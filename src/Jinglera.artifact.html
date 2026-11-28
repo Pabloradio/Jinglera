@@ -245,6 +245,11 @@ body.arranging .tile[data-id]:nth-child(2n){animation-delay:.14s}
 .welcome .acts{display:flex;flex-direction:column;gap:8px}
 .wcard{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;cursor:pointer}
 .wcard:hover{border-color:var(--accent)}
+.where{display:flex;gap:12px;align-items:flex-start;padding:4px 0 8px}
+.where i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--muted)}
+.where i.ok{background:#2b8a3e}.where i.err{background:#e67700}
+.where b{display:block;font-size:16px}.where span{color:var(--muted);font-size:13px;line-height:1.4}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 0}
 .wcard.pri{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
 .wcard i{grid-row:1/3;display:flex;align-items:center;justify-content:center;color:var(--accent)}
 .wcard i svg{width:26px;height:26px}
@@ -576,7 +581,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Funciona como artefacto de Claude (con Google Drive vía conector)
    y como archivo local (carpeta del disco o almacenamiento del navegador).
    ===================================================================== */
-const APP_VERSION = "0.13.0";
+const APP_VERSION = "0.14.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -718,8 +723,13 @@ const GD = (() => {
     token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
     try{ localStorage.removeItem("jinglera-gtok"); }catch(e){}
   }
+  async function whoAmI(){
+    if(email || !token) return email || DEV.gEmail || "";
+    try{ const u=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{ headers:{ Authorization:"Bearer "+token } }); if(u.ok){ email=(await u.json()).email||""; DEV.gEmail=email; persistDev(); } }catch(e){}
+    return email;
+  }
   function expire(){ token=null; expires=0; try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
-  return { prepare, signIn, chooseAudio, signOut, expire, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
+  return { prepare, signIn, chooseAudio, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
 /* Google Drive desde la web: la app solo ve su propia carpeta Jinglera y los archivos que eliges en el selector */
 function authError(){ const e=new Error(tr("Hay que volver a conectar con Google Drive")); e.auth=true; return e; }
@@ -818,19 +828,35 @@ function GDriveProvider(){
   return P;
 }
 /* Guardar en Google Drive (web): se activa al iniciar sesión con Google y lo que haya en este dispositivo se copia allí */
-async function ensureCloud(){
+async function ensureCloud(force){
   if(!GDRIVE_OK || !GD.signedIn) return;
-  if(DEV.source!=="auto" && DEV.source!=="gdrive") return;
+  if(!force && DEV.source!=="auto" && DEV.source!=="gdrive") return;   // eligió «Solo este dispositivo»: al elegir audios no se cambia solo
   if(provider && provider.web && status.state!=="err") return;
+  const isNew = !(provider && provider.web);
   DEV.gStore=true; DEV.source="auto"; persistDev();
   showProgress(tr("Conectando con Google Drive…"));
   try{ await connectSource(true); } finally { hideProgress(); }
+  if(isNew && provider && provider.web && status.state==="ok"){
+    await GD.whoAmI();
+    if(force) connectedDlg("Conectado a Google Drive", tr("Cuenta: {1}. Tus paneles, ajustes y audios se guardan en Mi unidad › {2} y se mantienen al día en todos los dispositivos donde conectes.", GD.email||"—", ROOT_NAME), provider.rootId);
+    else toast(tr("Conectado a Google Drive ({1}): tus jingles se guardan allí.", GD.email||"—"));
+  }
 }
+/* Confirmación visible al conectar una cuenta o una carpeta */
+function connectedDlg(title, text, driveFolderId){
+  openSheet((sh, close)=>{
+    sh.innerHTML='<div class="sh-h"><h2></h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0"></p></div><div class="sh-f">'+(driveFolderId?'<button class="btn" id="cd-open">Ver la carpeta en Drive ↗</button>':'')+'<span style="flex:1"></span><button class="btn pri" id="cd-ok">Entendido</button></div>';
+    $("h2",sh).textContent="✓ "+tr(title); $("p",sh).textContent=text;
+    $("#cd-ok",sh).onclick=close;
+    const o=$("#cd-open",sh); if(o) o.onclick=()=>{ openDriveFolder(driveFolderId); close(); };
+  });
+}
+function openDriveFolder(id){ const a=document.createElement("a"); a.href="https://drive.google.com/drive/folders/"+encodeURIComponent(id); a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); }
 /* Un toque: vuelve a conectar (Google pide confirmarlo cada hora como mucho) */
 async function connectGoogle(){
   try{ await GD.signIn(); }catch(e){ toast(e.message===tr("Conectando con Google…") ? tr("Conectando con Google…")+" "+tr("Vuelve a tocar en un momento.") : tr("No se pudo usar Google Drive: {1}", errMsg(e)), true); return false; }
-  if(provider && provider.web){ UI.banner(null); await syncNow({ toast:true }); }
-  else await ensureCloud();
+  if(provider && provider.web){ UI.banner(null); await syncNow(); if(status.state==="ok") toast(tr("Conectado de nuevo a Google Drive")); }
+  else await ensureCloud(true);
   return true;
 }
 function googleBanner(){
@@ -2391,7 +2417,6 @@ function renderStatus(){
   const c=$("#st"); if(!c) return;
   c.className="chip "+(status.state==="ok"?"ok":status.state==="busy"?"busy":status.state==="err"?"err":"");
   c.innerHTML='<i></i><span></span>'; $("span",c).textContent = status.text + (dirty && status.state==="ok" ? " · sin guardar" : "");
-  const syb=$("#syncbtn"); if(syb) syb.hidden = !(provider && provider.scan);
   const sb=$("#savebtn"); if(sb){ sb.hidden = set().autosave || !provider || !provider.writePanel; sb.classList.toggle("hl", dirty); }
 }
 function applySettings(){
@@ -2427,8 +2452,7 @@ const UI = (() => {
         <button class="ib" id="prevp" aria-label="Panel anterior">${ICON.left}</button>
         <div class="pagename"><button class="pn" id="pn" data-notr></button></div>
         <button class="ib" id="nextp" aria-label="Panel siguiente">${ICON.right}</button>
-        <button class="chip" id="st" title="Dónde se guarda, añadir audios y copias de seguridad"></button>
-        <button class="ib" id="syncbtn" title="Comprobar cambios y más opciones" hidden>${ICON.sync}</button>
+        <button class="chip" id="st" title="Tus jingles: dónde se guardan, añadir y copias de seguridad"></button>
         <button class="ib" id="undobtn" title="Deshacer" disabled>${ICON.undo}</button>
         <button class="ib" id="savebtn" title="Guardar" hidden>${ICON.save}</button>
         <button class="ib" id="fsbtn" title="Pantalla completa">${ICON.full}</button>
@@ -2446,7 +2470,6 @@ const UI = (() => {
       <div class="trashzone" id="trashz"><div class="dz lib" id="dzlib">A la Biblioteca</div><div class="dz del" id="dzdel">Eliminar</div></div>`;
     board=$("#board"); track=$("#track"); tabs=$("#tabs");
     bindHandle($("#ghr"),"r"); bindHandle($("#ghb"),"b"); bindHandle($("#ghc"),"c");
-    $("#syncbtn").onclick=()=>syncMenu($("#syncbtn"));
     $("#libbtn").onclick=()=>librarySheet();
     longPress($("#undobtn"), ()=>popMenu($("#undobtn"), "Historial", [
       { label: hist.length ? "Deshacer: "+hist[hist.length-1].label : "Nada que deshacer", disabled:!hist.length, run:undo },
@@ -2459,7 +2482,7 @@ const UI = (() => {
     $("#setbtn").onclick=()=>settingsSheet();
     $("#fsbtn").onclick=toggleFS;
     $("#savebtn").onclick=()=>saveRemote();
-    $("#st").onclick=()=>sourceMenu($("#st"));
+    $("#st").onclick=()=>dataSheet();
     $("#stopall").addEventListener("pointerdown", e=>{ e.preventDefault(); const live=Audio_.state().some(v=>!v.stopping); Audio_.stopAll(live?set().stopAllFadeMs:5); });
     const mv=$("#mvol"); mv.value=set().masterVol; mv.oninput=()=>{ set().masterVol=+mv.value; Audio_.setMaster(+mv.value); }; mv.onchange=()=>touch();
     document.addEventListener("fullscreenchange", ()=>{ $("#fsbtn").innerHTML = document.fullscreenElement?ICON.unfull:ICON.full; setTimeout(()=>positionTrack(false),50); });
@@ -3069,16 +3092,6 @@ async function disconnectAccount(){
 }
 
 /* --------------------------- sincronización --------------------------- */
-function syncMenu(anchor){
-  const w = whereName(), can = provider && provider.scan;
-  popMenu(anchor, w==="Drive" ? "Google Drive" : w, [
-    { label:tr("Comprobar cambios en {1}", w), disabled:!can, run:()=>syncNow({ toast:true }) },
-    { label:tr("Volver a cargar lo guardado en {1}", w), disabled:!can, run:()=>syncNow({ direction:"pull", toast:true }) },
-    { label:tr("Guardar en {1} lo de este dispositivo", w), disabled:!can, run:()=>syncNow({ direction:"push", toast:true }) },
-    "-",
-    { label:"Copias de seguridad…", run:()=>backupsSheet() }
-  ]);
-}
 async function backupsSheet(){
   const list = (await IDB.get("kv","backups")) || [];
   const haveKeys = new Set((await IDB.keys("blobs"))||[]);
@@ -3119,32 +3132,72 @@ async function backupsSheet(){
 }
 
 /* ------------------------- menú del indicador ------------------------ */
-function sourceMenu(anchor){
+/* ---------------------- «Tus jingles»: dónde se guardan, añadir y copias ---------------------- */
+function whereNow(){
   const inClaude = HAS_CLAUDE && IN_FRAME;
-  const kind = provider ? provider.kind : "local";
-  const rootId = (provider && provider.rootId) || DEV.driveRootId || "";
-  const toLib = async fs => { if(fs.length){ await addToLibrary(fs); librarySheet(); } };
-  const needG = provider && provider.web && !GD.signedIn;
-  const items = [
-    needG ? { label:"Conectar con Google Drive", run: ()=>connectGoogle() } : null,
-    GDRIVE_OK && !(provider && provider.web) ? { label:"Guardar todo en Google Drive…", run: ()=>connectGoogle() } : null,
-    needG || (GDRIVE_OK && !(provider && provider.web)) ? "-" : null,
-    { label:"Añadir audios a la Biblioteca…", run: async()=>toLib(await pickFiles(true)) },
-    { label:"Añadir una carpeta a la Biblioteca…", run: async()=>toLib(await pickFolderFiles()) },
-    GDRIVE_OK ? { label:"Añadir desde Google Drive a la Biblioteca…", run: async()=>toLib(await fromGoogleDrive()) } : null,
-    "-",
-    { label:"Copias de seguridad…", run: ()=>backupsSheet() },
-    { label:"Guardar una copia en un archivo…", run: ()=>exportZip() },
-    { label:"Abrir una copia desde un archivo…", run: ()=>openCopyFile() },
-    (provider && provider.scan) ? "-" : null,
-    (provider && provider.scan) ? { label:tr("Comprobar cambios en {1}", whereName()), run: ()=>syncNow({ toast:true }) } : null,
-    (provider && provider.scan) ? { label:tr("Más opciones de {1}…", whereName()), run: ()=>syncMenu(anchor) } : null,
-    kind==="folder" && status.state==="err" ? { label:"Reconectar la carpeta", run: ()=>reconnectFolder() } : null,
-    rootId && { label:"Ver la carpeta en Google Drive ↗", run: ()=>{ const a=document.createElement("a"); a.href="https://drive.google.com/drive/folders/"+encodeURIComponent(rootId); a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); } },
-    "-",
-    { label:"Dónde se guarda y más opciones…", run: ()=>settingsSheet("datos") }
-  ];
-  popMenu(anchor, status.text, items.filter(Boolean));
+  const k = provider ? (provider.web ? "gdrive" : provider.kind) : "local";
+  if(k==="gdrive") return { k, title: GD.signedIn ? tr("Google Drive · {1}", GD.email||"—") : tr("Google Drive (sin conectar)"),
+    hint: GD.signedIn ? tr("Se guarda solo en Mi unidad › {1} y se mantiene al día en todos los dispositivos donde conectes.", ROOT_NAME) : tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios.") };
+  if(k==="drive") return { k, title:"Google Drive (desde Claude)", hint: tr("Se guarda solo en Mi unidad › {1} con el Google Drive conectado a tu cuenta de Claude.", ROOT_NAME) };
+  if(k==="folder") return { k, title: tr("Carpeta «{1}»", provider.root ? provider.root.name : ""), hint: tr("Se guarda sola en esa carpeta de este ordenador: una subcarpeta por panel y jinglera.json con la disposición.") };
+  return { k:"local", title: tr("Solo en este dispositivo"), hint: GDRIVE_OK ? tr("Se guarda en este navegador. Conecta Google Drive para tenerlo también en tus otros dispositivos y no perderlo si se borra el navegador.") : tr("Se guarda en este navegador. Usa las copias de seguridad para no perderlo si se borra el navegador.") };
+}
+function dataSheet(){
+  const inClaude = HAS_CLAUDE && IN_FRAME;
+  openSheet((sh, close)=>{
+    const w = whereNow();
+    const opts = [ inClaude ? ["drive","Google Drive (desde Claude)"] : GDRIVE_OK ? ["gdrive","Google Drive"] : null,
+      HAS_FSA && !inClaude ? ["folder","Una carpeta de este ordenador"] : null, ["local","Solo este dispositivo"] ].filter(Boolean);
+    sh.innerHTML=`<div class="sh-h"><h2>Tus jingles</h2></div>
+      <div class="sh-b">
+        <div class="grp"><h3>Dónde se guardan</h3>
+          <div class="where"><i class="${w.k==="local"?"":status.state==="err"?"err":"ok"}"></i><div><b data-notr></b><span></span></div></div>
+          <div class="row"><span class="lb"></span><div class="ctl" id="dd-acts"></div></div>
+          <div class="row"><label for="dd-src">Guardar en<span class="hint">Al cambiar, tus paneles y audios se llevan al nuevo sitio y no se borra nada del anterior. Antes se guarda una copia.</span></label><div class="ctl"><select id="dd-src">${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div></div>
+        </div>
+        <div class="grp"><h3>Añadir jingles</h3>
+          <div class="row"><span class="lb">A un panel o a la Biblioteca<span class="hint">Desde este dispositivo, una carpeta${GDRIVE_OK?" o Google Drive":""}, o abriendo una copia. Las mismas opciones que al empezar.</span></span><div class="ctl"><button class="btn pri" id="dd-add">Añadir…</button></div></div>
+        </div>
+        <div class="grp"><h3>Copias de seguridad</h3>
+          <div class="row"><span class="lb">Automáticas<span class="hint">La app guarda una copia sola unos segundos después de cada cambio, con sus audios, en este dispositivo.</span></span><div class="ctl"><button class="btn" id="dd-bk">Ver copias…</button></div></div>
+          <div class="row"><span class="lb">En un archivo<span class="hint">Un .zip con tus paneles, la Biblioteca y todos los audios, para guardarlo donde quieras o llevarlo a otro equipo.</span></span><div class="ctl"><button class="btn" id="dd-zip">Guardar…</button><button class="btn" id="dd-open">Abrir…</button></div></div>
+        </div>
+        ${provider && provider.scan ? `<details class="grp adv"><summary>Si algo no cuadra entre dispositivos</summary>
+          <div class="note">Normalmente no hace falta: la app guarda cada cambio y trae lo nuevo al abrirse y al volver a ella.</div>
+          <div class="row"><span class="lb">Comprobar ahora</span><div class="ctl"><button class="btn" id="dd-sync">Comprobar</button></div></div>
+          <div class="row"><span class="lb">Quedarme con lo guardado allí<span class="hint">Sustituye lo de este dispositivo (antes se guarda una copia)</span></span><div class="ctl"><button class="btn" id="dd-pull">Recargar</button></div></div>
+          <div class="row"><span class="lb">Quedarme con lo de este dispositivo<span class="hint">Lo guarda allí encima de lo que haya</span></span><div class="ctl"><button class="btn" id="dd-push">Guardar aquí allí</button></div></div>
+        </details>` : ""}
+      </div>
+      <div class="sh-f"><span style="flex:1"></span><button class="btn pri" id="dd-x">Cerrar</button></div>`;
+    $(".where b",sh).textContent=w.title; $(".where span",sh).textContent=w.hint;
+    const acts=$("#dd-acts",sh); const btn=(label, fn, pri)=>{ const b=document.createElement("button"); b.className="btn"+(pri?" pri":""); b.textContent=label; b.onclick=fn; acts.appendChild(b); };
+    if(w.k==="gdrive" && !GD.signedIn) btn("Conectar", ()=>{ close(); connectGoogle(); }, true);
+    if(w.k==="local" && GDRIVE_OK) btn("Conectar con Google Drive", ()=>{ close(); connectGoogle(); }, true);
+    if((w.k==="gdrive"||w.k==="drive") && provider.rootId) btn("Ver la carpeta en Drive ↗", ()=>openDriveFolder(provider.rootId));
+    if(w.k==="gdrive" && GD.signedIn) btn("Cerrar sesión", async()=>{ close(); GD.signOut(); DEV.gStore=false; DEV.source="local"; persistDev(); await connectSource(true); toast("Sesión cerrada. Tus jingles siguen en este dispositivo y en tu Drive."); });
+    if(w.k==="folder") btn("Cambiar de carpeta…", ()=>{ close(); chooseFolder(); });
+    if(w.k==="drive") btn("Permisos de esta app…", async()=>{ try{ const pm=await window.claude.use("permissions"); if(!pm) throw 0; await pm.manage(); }catch(e){ toast("Abre los permisos desde el menú del artefacto en Claude", true); } });
+    if(!acts.children.length) acts.parentElement.remove();
+    const src=$("#dd-src",sh); src.value=w.k;
+    src.onchange=async()=>{
+      const v=src.value; close();
+      await backupLocal("Antes de cambiar dónde se guarda");
+      if(v==="gdrive"){ DEV.source="auto"; persistDev(); return connectGoogle(); }
+      if(v==="drive"){ DEV.source="drive"; persistDev(); return connectSource(true); }
+      if(v==="folder"){ return chooseFolder(); }
+      DEV.source="local"; DEV.gStore=false; persistDev(); await connectSource(true);
+      toast(tr("Ahora se guarda solo en este dispositivo. Lo que había en {1} sigue allí.", w.title));
+    };
+    $("#dd-add",sh).onclick=()=>{ close(); showWelcome(true); };
+    $("#dd-bk",sh).onclick=()=>{ close(); backupsSheet(); };
+    $("#dd-zip",sh).onclick=()=>exportZip();
+    $("#dd-open",sh).onclick=()=>{ close(); openCopyFile(); };
+    const d1=$("#dd-sync",sh); if(d1) d1.onclick=()=>{ close(); syncNow({ toast:true }); };
+    const d2=$("#dd-pull",sh); if(d2) d2.onclick=()=>{ close(); syncNow({ direction:"pull", toast:true }); };
+    const d3=$("#dd-push",sh); if(d3) d3.onclick=()=>{ close(); syncNow({ direction:"push", toast:true }); };
+    $("#dd-x",sh).onclick=close;
+  });
 }
 
 /* ---------------------- pulsación larga genérica ---------------------- */
@@ -3328,25 +3381,13 @@ function settingsSheet(tab="rep"){
         <div class="row"><label for="s-fontScale">Tamaño del texto<span class="hint" id="s-fsv"></span></label><div class="ctl"><input type="range" id="s-fontScale" data-k="fontScale" data-num="1" min="0.6" max="2" step="0.05"></div></div>
         </div>`,
       datos:()=>`
-        ${GDRIVE_OK ? `<div class="grp"><h3>Cuenta de Google</h3>
-        <div class="row"><span class="lb">Google Drive<span class="hint" id="s-gacc"></span><span class="hint">Con la sesión iniciada, tus paneles, ajustes y audios se guardan en la carpeta Jinglera de tu Drive y aparecen en todos los dispositivos donde inicies sesión. La app solo ve esa carpeta y los archivos que eliges en el selector de Google, nunca el resto de tu Drive.</span></span><div class="ctl"><button class="btn" id="s-gin">Iniciar sesión</button><button class="btn" id="s-gout">Cerrar sesión</button></div></div>
-        </div>` : ""}
-        <div class="grp"><h3>Cuenta y conexión</h3>
-        <div class="row"><span class="lb">Conectado a<span class="hint" id="s-acc"></span></span><div class="ctl"><button class="btn danger" id="s-disc">Desconectar…</button></div></div>
-        ${HAS_CLAUDE&&IN_FRAME
-          ? `<div class="row"><span class="lb">Usar otra cuenta de Google<span class="hint">Dentro de Claude, la app usa el Google Drive conectado a tu cuenta de Claude. Para cambiar de cuenta: claude.ai → Ajustes → Conectores → Google Drive → Desconectar, y vuelve a conectarlo con la otra cuenta. Con «Permisos de esta app» puedes quitarle o devolverle el acceso a Drive.</span></span><div class="ctl"><button class="btn" id="s-perm">Permisos de esta app…</button></div></div>`
-          : ""}
+        <div class="grp"><h3>Dónde se guardan</h3>
+        <div class="row"><span class="lb" id="s-where" data-notr></span><div class="ctl"><button class="btn pri" id="s-data">Tus jingles…</button></div></div>
         </div>
         <div class="grp"><h3>Formato de audio</h3>
         ${sel("mp3Mode","Convertir a MP3 los audios que añadas","WAV, AIFF y FLAC se convierten antes de guardarlos y subirlos. MP3, OGG o M4A no se tocan. 320 kbps es la máxima calidad del MP3",[["off","No convertir"],["320","MP3 320 kbps"],["256","MP3 256 kbps"]])}
         ${sel("bundleMp3","Audios dentro de la copia HTML","Solo afecta a la copia con audios: tus originales no cambian. Un WAV de 9 MB queda en unos 2 MB a 320 kbps",[["320","MP3 320 kbps"],["256","MP3 256 kbps"],["off","Originales, sin convertir"]])}
         <div class="row"><span class="lb">Convertir los jingles que ya tienes<span class="hint">Crea una versión MP3 de cada WAV, AIFF o FLAC (con la calidad elegida arriba, o 320 kbps si está en «No convertir»), la guarda junto al original y la casilla pasa a usarla con los mismos ajustes</span></span><div class="ctl"><button class="btn" id="s-conv">Convertir…</button></div></div>
-        </div>
-        <div class="grp"><h3>Dónde se guarda</h3>
-        <div class="row"><span class="lb">Ahora mismo<span class="hint" id="s-where"></span></span><div class="ctl">${provider&&provider.scan?`<button class="btn" id="s-sync">${ICON.sync.replace('<svg','<svg width="16" height="16"')} Comprobar cambios</button>`:""}<button class="btn" id="s-bkp">Copias de seguridad…</button></div></div>
-        <div class="row"><label for="s-source">Guardar en<span class="hint">«Una carpeta del disco»: la app guarda allí tus paneles (una subcarpeta por panel) y copia tus jingles. Lo que ya tienes no se pierde al cambiar.</span></label><div class="ctl"><select id="s-source">
-          <option value="auto">Automático</option>${HAS_CLAUDE&&IN_FRAME?'<option value="drive">Google Drive (dentro de Claude)</option>':GDRIVE_OK?'<option value="gdrive">Google Drive</option>':''}${HAS_FSA?'<option value="folder">Una carpeta del disco</option>':''}<option value="local">Solo este navegador</option></select></div></div>
-        ${HAS_FSA&&!(HAS_CLAUDE&&IN_FRAME)?`<div class="row"><span class="lb">Carpeta del disco<span class="hint" id="s-fname">—</span><span class="hint">Elígela una vez y la app la recuerda. Tus paneles y jingles se copian a ella; lo que haya dentro se añade.</span></span><div class="ctl"><button class="btn" id="s-folder">Elegir carpeta…</button></div></div>`:""}
         </div>
         <div class="grp"><h3>Guardado</h3>
         ${chk("autosave","Guardado automático","Si lo desactivas, aparece un botón Guardar arriba")}
@@ -3391,7 +3432,7 @@ function settingsSheet(tab="rep"){
         <div><b>Mantener pulsada la pestaña de un panel</b> (abajo): filas y columnas con + y −, organizar casillas y más opciones.</div>
         <div><b>Organizar casillas</b>: se arrastra sin pulsación larga y nada suena. Los tiradores naranjas del borde derecho e inferior añaden o quitan columnas y filas; pellizcar con dos dedos agranda o achica las casillas.</div>
         <div><b>Franja de deslizar</b> (encima de las pestañas): desliza para cambiar de panel sin tocar las casillas; tocar su tercio izquierdo o derecho va al panel anterior o siguiente. Las pestañas también cambian de panel con un toque.</div>
-        <div><b>Indicador de arriba</b> (dónde se guarda): añadir audios a la Biblioteca y copias de seguridad. La app guarda sola una copia unos segundos después de cada cambio; desde ahí puedes volver a cualquiera, guardar todo en un archivo .zip o abrir uno.</div>
+        <div><b>Indicador de arriba</b> («Tus jingles»): dónde se guardan, añadir jingles y copias de seguridad. Todo se guarda solo; la app guarda también una copia unos segundos después de cada cambio.</div>
         <div><b>Deslizar</b> a izquierda o derecha: cambiar de panel. También con las pestañas de abajo o con las flechas del teclado.</div>
         <div><b>Arrastrar archivos</b> desde el Explorador sobre una casilla o sobre la cuadrícula para añadirlos.</div>
         <div><span class="kbd">Esc</span> para todo · <span class="kbd">←</span> <span class="kbd">→</span> cambian de panel · cada casilla puede tener su tecla.</div>
@@ -3442,23 +3483,8 @@ function settingsSheet(tab="rep"){
         s.onchange=async()=>{ try{ await Audio_.setSink(s.value); DEV.sinkId=s.value; persistDev(); toast("Salida cambiada"); }catch(e){ toast(errMsg(e), true); s.value=DEV.sinkId||""; } };
       }
       if(t==="datos"){
-        $("#s-where",sh).textContent=provider?provider.label:"—";
-        const so=$("#s-source",sh); so.value=DEV.source; so.onchange=async()=>{ await backupLocal("Antes de cambiar dónde se guarda"); DEV.source=so.value; persistDev(); close(); if(so.value==="folder" && !(await IDB.get("kv","folder"))) return chooseFolder(); if(so.value==="gdrive"){ DEV.source="auto"; persistDev(); return connectGoogle(); } await connectSource(true); };
-        const ssy=$("#s-sync",sh); if(ssy) ssy.onclick=()=>syncNow({toast:true});
-        const fb=$("#s-folder",sh); if(fb) fb.onclick=async()=>{ close(); await chooseFolder(); };
-        const fn=$("#s-fname",sh); if(fn) IDB.get("kv","folder").then(h=>{ fn.textContent = h ? "Ahora: «"+h.name+"»"+(provider&&provider.kind==="folder"?" (en uso)":"") : "Todavía no has elegido ninguna"; if(h && fb) fb.textContent="Cambiar carpeta…"; });
-        $("#s-bkp",sh).onclick=()=>{ close(); backupsSheet(); };
-        $("#s-acc",sh).textContent=accountText();
-        $("#s-disc",sh).disabled = !provider || provider.kind==="local";
-        $("#s-disc",sh).onclick=()=>{ close(); disconnectAccount(); };
-        const ga=$("#s-gacc",sh);
-        if(ga){
-          const drawG=()=>{ ga.textContent = GD.email ? tr("Sesión iniciada como {1}", GD.email) : tr("Sin sesión iniciada"); $("#s-gout",sh).disabled=!GD.email; };
-          drawG();
-          $("#s-gin",sh).onclick=async()=>{ if(await connectGoogle()){ drawG(); close(); } };
-          $("#s-gout",sh).onclick=async()=>{ GD.signOut(); drawG(); if(provider && provider.web){ DEV.gStore=false; DEV.source="local"; persistDev(); close(); await connectSource(true); } toast(tr("Sesión cerrada. Tus jingles siguen en este dispositivo y en tu Drive.")); };
-        }
-        const sperm=$("#s-perm",sh); if(sperm) sperm.onclick=async()=>{ try{ const pm=await window.claude.use("permissions"); if(!pm) throw 0; await pm.manage(); }catch(e){ toast("Abre los permisos desde el menú del artefacto en Claude", true); } };
+        $("#s-where",sh).textContent=whereNow().title;
+        $("#s-data",sh).onclick=()=>{ close(); dataSheet(); };
         $("#s-conv",sh).onclick=()=>{ close(); convertExisting(); };
         $("#s-bk",sh).onclick=()=>{ close(); backupsSheet(); };
         $("#s-ign",sh).textContent = S.ignored.length ? S.ignored.length+" archivo(s) quitados del panel que Drive no dejó borrar" : "Ninguno";
@@ -3504,7 +3530,8 @@ async function chooseFolder(){
     DEV.source="folder"; persistDev();
     provider = FolderProvider(h);
     UI.banner(null);
-    await syncNow({toast:true});
+    await syncNow();
+    if(status.state==="ok") connectedDlg("Carpeta conectada", tr("«{1}»: tus paneles y audios se guardan en esta carpeta, una subcarpeta por panel, más jinglera.json con la disposición y los ajustes.", h.name));
   }catch(e){ if(e && e.name==="AbortError") return; toast(IN_FRAME?"Dentro de Claude no se pueden abrir carpetas del disco. Usa la copia local de la app.":"No se pudo abrir la carpeta: "+errMsg(e), true); }
 }
 async function reconnectFolder(){
@@ -3590,11 +3617,11 @@ async function clearStaleMissing(){
 }
 const isAllEmpty = () => S.pages.every(p=>!p.tiles.length) && !S.library.length;
 function maybeWelcome(){ if(isAllEmpty()) showWelcome(); }
-function showWelcome(){
+function showWelcome(manual){
   if(document.getElementById("welcome")) return;
   const w=document.createElement("div"); w.className="welcome-layer"; w.id="welcome";
   w.innerHTML=`<div class="welcome" style="background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)">
-    <h1>Empieza cargando tus jingles</h1>
+    <h1>${manual ? "Añadir jingles" : "Empieza cargando tus jingles"}</h1>
     <p>También puedes arrastrar audios aquí desde el explorador de archivos.</p>
     <div class="acts">
       ${GDRIVE_OK && !(provider && provider.web && GD.signedIn) ? `<button class="wcard pri" id="w-cloud"><i>${ICON.wdrive}</i><b>Conectar con Google Drive</b><span>Tus paneles, ajustes y audios se guardan en tu Drive y aparecen en todos tus dispositivos. Solo hay que hacerlo una vez en cada uno.</span></button>` : ''}

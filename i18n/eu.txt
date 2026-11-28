@@ -613,3 +613,5 @@ Jinglera-con-audios.html: klik bikoitza egin, eta konexiorik gabe jotzen du hasi
 Jinglera.html audiorik eta zure daturik gabe: edonori eman diezaiokezu
 Panelez aldatu
 Ireki aplikazioa pabloradio.github.io/Jinglera helbidean: hortik zure Google Driveko audioak karga ditzakezu. Konexiorik gabe lan egiteko, deskargatu karpeta osoa (.zip) «Datuak eta Drive» atalean, deskonprimatu eta ireki Jinglera.html Edge edo Chrome-rekin; aukeratu karpeta hori «Ireki karpeta» aukerarekin eta aplikazioak harekin lan egingo du.
+Kargatu berriro
+Nabigatzaile honek ez dio aplikazioari bere memoria erabiltzen uzten. Itxi Jinglerako beste fitxa edo leihoak eta kargatu berriro.

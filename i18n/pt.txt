@@ -613,3 +613,5 @@ Jinglera-con-audios.html: clique duas vezes e toca sem conexão desde o primeiro
 Jinglera.html sem áudios nem dados seus: pode dá-lo a qualquer pessoa
 Mudar de painel
 Abra o app em pabloradio.github.io/Jinglera: de lá você pode carregar áudios do seu Google Drive. Para trabalhar sem conexão, baixe a pasta completa (.zip) em «Dados e Drive», descompacte e abra Jinglera.html no Edge ou no Chrome; escolha essa pasta com «Abrir pasta» e o app trabalhará com ela.
+Recarregar
+Este navegador não deixa o app usar a memória dele. Feche as outras abas ou janelas do Jinglera e recarregue.

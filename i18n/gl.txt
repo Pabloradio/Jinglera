@@ -613,3 +613,5 @@ Jinglera-con-audios.html: dobre clic e soa sen conexión desde o primeiro moment
 Jinglera.html sen audios nin datos teus: podes darlla a calquera
 Cambiar de panel
 Abre a aplicación en pabloradio.github.io/Jinglera: desde aí podes cargar audios do teu Google Drive. Para traballar sen conexión, descarga o cartafol completo (.zip) en «Datos e Drive», descomprímeo e abre Jinglera.html con Edge ou Chrome; escolle ese cartafol con «Abrir cartafol» e a aplicación traballará con el.
+Volver cargar
+Este navegador non deixa que a aplicación use a súa memoria. Pecha as outras lapelas ou xanelas de Jinglera e volve cargar.

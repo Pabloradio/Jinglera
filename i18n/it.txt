@@ -1,0 +1,575 @@
+In questo browser
+Pannello {1}
+I {1} jingle di «{2}» non entrano in {3} tasti
+Dimensione di «{1}»
+Dimensione di tutti i pannelli
+Tutti i pannelli ora hanno {1} × {2}
+Libreria
+Pannello
+la cartella
+copia locale
+Salvataggio…
+Impossibile salvare: {1}
+Impossibile salvare in {1}
+errore sconosciuto
+«{1}» è pronto: tocca di nuovo
+«{1}» si sta ancora scaricando
+Nessun audio caricato per «{1}»
+L'audio si attiva al primo tocco.
++ uscita {1} ms
+Latenza del browser: {1} ms{2} · {3} Hz
+Questo browser non permette di scegliere l'uscita
+Google Drive · {1}
+01 Pannello 1
+Il connettore non ha restituito il contenuto ({1})
+Impossibile leggere jinglera.json da Drive: {1}
+Il pannello non ha una cartella in Drive
+file da {1} MB: caricalo direttamente nella cartella «{2}» di Drive e premi Sincronizza
+Nessuna connessione con lo script (niente internet, o l'indirizzo non è quello dell'app web?)
+Lo script ha risposto con l'errore {1}
+Risposta inattesa dallo script: controlla che l'accesso sia «Chiunque» e che l'indirizzo finisca con /exec
+errore dello script
+Il jinglera.json di Drive non è valido
+Collegarsi a Google Drive senza Claude
+Apri
+con il tuo account Google e fai clic su
+Nuovo progetto
+Cancella quello che appare e incolla il codice qui sotto. La tua chiave è già nella prima riga.
+Salva (icona del dischetto) e dagli un nome, per esempio «Jinglera».
+Fai clic su
+Esegui il deployment → Nuovo deployment
+App web
+Io
+Chiunque
+Esegui il deployment
+e autorizza l'accesso a Drive. Google avviserà che l'app non è verificata perché è tua: entra in
+Avanzate → Vai a Jinglera
+Copia l'
+URL dell'app web
+(finisce con /exec), incollalo in Impostazioni → Dati e Drive e premi
+Collega
+Lo script può leggere e scrivere solo dentro la cartella Jinglera e richiede la chiave a ogni richiesta. Se un giorno lo modifichi, usa «Gestisci deployment → Modifica → Nuova versione» per mantenere lo stesso URL.
+Scarica come file
+Chiudi
+Copia il codice
+Codice copiato
+Codice selezionato: premi Ctrl+C
+Cartella · {1}
+Il jinglera.json della cartella non è valido
+Ci sono due versioni del layout
+Quello salvato in {1} è del {2}. Quello di questo dispositivo è del {3}. Quale vuoi usare?
+Usa quello di {1}
+Usa quello di questo dispositivo
+Recupero da {1}…
+Invio a {1}…
+Sincronizzazione…
+Hai modifiche non inviate
+Il layout di questo dispositivo ha modifiche che non sono arrivate a {1} (del {2}). Quello di {3} è del {4}. Quale vuoi usare? L'altro resterà come copia locale.
+Prima di recuperare il layout da {1}
+Sostituito da quello di {1} durante la sincronizzazione
+Layout recuperato da {1}
+Layout inviato a {1}
+Sincronizzato
+Nessuna connessione con {1}
+il tuo Google Drive (cartella {1})
+la cartella «{1}»
+Copia jingle
+Questo browser ha {1} jingle che forse non sono in {2}. Li copio lì? Quelli che esistono già con lo stesso nome non vengono duplicati.
+Copia
+No, grazie
+Copia {1}/{2}…
+Impossibile copiare «{1}»: {2}
+Collega Google Drive in claude.ai → Impostazioni → Connettori
+Ricollega Google Drive in claude.ai → Impostazioni → Connettori
+Manca il tuo permesso per usare Google Drive · tocca per riprovare
+La tua organizzazione blocca questo strumento di Drive
+Scegli quale connessione di Google Drive usare
+Drive non risponde in questo momento · tocca per riprovare
+Nessun permesso per la cartella · tocca per ricollegare
+Non trovo la cartella · tocca per sceglierla
+Errore di sincronizzazione: {1}
+Download degli audio {1}{2}/{3}…
+{1} audio non si sono potuti scaricare. Premi Sincronizza per riprovare.
+Nessun file audio trovato
+Aggiungi «{1}»
+Aggiungi {1} audio
+«{1}» è stato aggiunto qui, ma non si è potuto copiare in {2}: {3}
+Sostituisci audio
+L'altro file andrà in uno spazio libero.
+Gli altri {1} file andranno negli spazi liberi.
+Sostituire «{1}» con «{2}»? Il colore e le impostazioni del tasto restano.{3}
+Sostituisci
+Tieni quello attuale
+Cambia l'audio di «{1}»
+Impossibile copiare il nuovo audio: {1}
+Togli «{1}»
+Viene tolto dal pannello e il file va nel cestino di Google Drive. Se Drive non lo permette (file caricati fuori da Jinglera), il file resta in Drive ma l'app lo nasconderà.
+Il file verrà spostato nel cestino della cartella (_papelera).
+Verrà cancellato da questo browser.
+Togli
+Annulla
+«{1}» tolto
+Annulla
+Annulla: {1} (Ctrl+Z). Tieni premuto per ripetere
+Tieni premuto per ripetere
+Niente da annullare
+Non c'è niente da annullare
+Annullato: {1}
+Ripeti
+Non c'è niente da ripetere
+Ripetuto: {1}
+Metti «{1}» nella Libreria
+«{1}» messo nella Libreria
+Aggiungi «{1}» a «{2}»
+«{1}» aggiunto a «{2}»
+Elimina «{1}»
+«{1}» eliminato
+Aggiungi «{1}» alla Libreria
+Aggiungi {1} audio alla Libreria
+«{1}» è nella Libreria di questo browser, ma non si è potuto copiare in {2}: {3}
+Aggiungi audio…
+Fatto
+Cerca…
+«Al pannello» lo mette nel primo spazio libero di «{1}».
+La Libreria è vuota. Quando togli un jingle da un pannello puoi metterlo qui invece di eliminarlo. Puoi anche aggiungere audio direttamente.
+Nessun audio corrisponde alla ricerca.
+Al pannello
+Elimina
+Ascolta
+Sposta «{1}»
+Nuovo pannello «{1}»
+Impossibile creare la cartella: {1}
+Rinomina «{1}»
+Elimina il pannello «{1}»
+la cartella (_papelera)
+La cartella andrà nel cestino di {1}.
+Verranno cancellati da questo browser.
+Contiene {1} jingle.{2}
+Elimina pannello
+Pannello «{1}» eliminato
+manca il codificatore MP3
+errore del codificatore
+Conversione di «{1}» in MP3…
+Non ci sono jingle in WAV, AIFF o FLAC
+Converti in MP3 {1} kbps
+Converti
+Conversione in MP3: {1}{2}{3} di {4}…
+audio non scaricato
+{1} jingle convertiti in MP3{2}
+Download pronto: {1}
+Impossibile scaricare: {1}
+Preparazione della copia…
+1. Decomprimi questa cartella dove vuoi (per esempio in Documenti).
+2. Apri Jinglera.html con Edge o Chrome (doppio clic).
+3. Premi «Apri cartella Jinglera» e scegli QUESTA cartella (quella che contiene jinglera.json).
+Ogni sottocartella è un pannello. Puoi aggiungere audio copiandoli in una sottocartella e premendo Sincronizza.
+Se il tuo browser non permette di aprire cartelle (Firefox), usa «Importa cartella»: gli audio vengono salvati dentro il browser.
+Preparazione della copia: MP3 {1}…
+Preparazione dell'app con gli audio…
+Mancano {1} audio da scaricare.
+Pagina web
+Inserimento dei jingle in «{1}»…
+«{1}» aggiornato ({2} MB){3}
+Impossibile salvare la copia con gli audio: {1}
+Estrazione dei jingle in «{1}»…
+{1} senza audio scaricato.
+{1} jingle copiati in «{2}». L'app ora lavora con quella cartella.{3}
+Impossibile estrarre i jingle: {1}
+Altre informazioni
+OK
+Salva
+· non salvato
+Scorri qui per cambiare pannello
+STOP
+Nella Libreria
+Pannello precedente
+Pannello successivo
+Stato della sincronizzazione
+Sincronizza
+Schermo intero
+Impostazioni
+Trascina per aggiungere o togliere colonne
+Trascina per aggiungere o togliere righe
+Trascina per cambiare righe e colonne
+Libreria: audio che non sono in nessun pannello
+Volume generale
+Ferma tutto (Esc)
+Cronologia
+Annulla: {1}
+Ripeti: {1}
+Niente da ripetere
+Nome del pannello
+Nuovo pannello
+Crea
+LOOP
+MIX
+{1} × {2} su questo schermo
+Dimensione della griglia
+Togli lo spazio
+Rilascia sul bordo per creare un nuovo pannello… (o torna indietro)
+Togli uno spazio
+Sposta uno spazio
+Rilascia per sostituire
+Rilascia per caricare qui
+Lo schermo intero non è permesso qui. Premi F11 nel browser o usa la copia locale.
+Impossibile attivare lo schermo intero (funziona anche F11).
+▶ Ascolta
+Nome
+Colore
+Suono
+Volume
+Dissolvenza in entrata (ms)
+Dissolvenza all'arresto (ms)
+Inizia a (s)
+Termina a (s)
+Ripeti in loop
+Comportamento
+Se lo tocchi mentre suona
+Come nelle Impostazioni
+Ferma
+Ricomincia
+Non fare nulla
+Rilancia sopra
+Con gli altri jingle
+«Mixa sempre» serve per effetti o basi che non devono tagliare né essere tagliati
+Mixa sempre
+Tasto di scelta rapida
+Premi un tasto nel riquadro
+Cambia audio…
+· {1} MB
+File: {1} · {2}{3}{4}
+Automatico
+Altro colore
+Il tasto «{1}» è stato tolto da «{2}»
+Impostazioni di «{1}»
+Nessun account: i dati sono solo in questo browser
+Cartella «{1}» di questo computer
+Google Drive del tuo account Claude (cartella {1})
+Google Drive tramite il tuo script ({1})
+Disconnetti
+L'app smetterà di usare: {1}. I tuoi file in Drive o nella cartella non vengono toccati.
+Cancellare anche i dati di questo browser?
+Se userai un altro account, conviene cancellare il layout e gli audio salvati in questo browser per non mescolarli. Se li tieni, continueranno a suonare offline.
+Cancella
+Tieni
+Disconnesso. Per entrare con un altro account Google, cambialo in claude.ai → Impostazioni → Connettori
+Disconnesso
+Sincronizza con {1}
+Unisci (vince il più recente)
+Recupera da {1}: vince {2}
+Invia a {1}: vince questo dispositivo
+Copie locali del layout…
+Copie locali del layout
+Si salvano da sole su questo dispositivo quando l'app sostituisce il tuo layout con quello di {1}, quando non riesce a salvare o quando non c'è connessione. Quando ne ripristini una, viene inviata a {2}.
+Salva una copia ora
+Non ci sono ancora copie.
+Ripristina
+{1} · {2} pannello/i, {3} jingle
+Ripristina questa copia
+Il tuo layout attuale resterà salvato come un'altra copia.
+Prima di ripristinare una copia
+Ripristina una copia
+Copia ripristinata
+Copia manuale
+Apri cartella locale (solo nella copia scaricata)
+Apri cartella locale…
+{1}Apri la cartella di Google Drive
+Per usare Drive nella copia locale, installa lo script: Impostazioni → Dati e Drive
+{1}Usa solo questo browser
+Sincronizza…
+Vedi la cartella in Google Drive ↗
+Altre opzioni dei dati…
+Meno
+Più
+Righe
+Colonne
+Applica questa dimensione a tutti i pannelli
+Rinomina
+Termina di organizzare
+Organizza i tasti
+Griglia e altre opzioni…
+Sposta il pannello a sinistra
+Sposta pannello
+Sposta il pannello a destra
+Elimina pannello…
+Organizzazione.
+Trascina i tasti per spostarli. Tira le maniglie arancioni o fai pinch con due dita per cambiare la dimensione. Qui i tocchi non suonano.
+Fatto
+Griglia di questo pannello
+Dimensione propria
+Altrimenti usa quella generale ({1}×{2})
+Aggiungi audio
+Scegli uno o più file per gli spazi liberi
+Puoi anche trascinarli da Esplora file sulla griglia o su un tasto
+Scegli file…
+Ordine
+Posizione {1} di {2}
+← Prima
+Dopo →
+Cartella: {1}
+Riproduzione
+Schermo
+Dati e Drive
+Pannelli
+Aiuto
+Ripristina i valori predefiniti
+Quando suona un tasto
+«Al tocco» è il più rapido. «Al rilascio» permette di scorrere sui tasti senza farli partire.
+Al tocco (latenza minima)
+Al rilascio
+Con «Al tocco»: taglia il suono se tengo premuto per spostare
+Evita che si senta un jingle mentre riorganizzi
+Quello che sta già suonando…
+Sfuma con il nuovo (dissolvenza incrociata)
+Si interrompe di colpo
+Continua a suonare (si mescolano)
+Durata della dissolvenza incrociata (ms)
+Azione
+Ogni tasto può avere la sua
+Fermarlo
+Dissolvenza del pulsante STOP (ms)
+Premerlo due volte taglia subito
+Il tasto Esc ferma tutto
+Contatore sul tasto
+Tempo rimanente
+Tempo trascorso
+Entrambi
+Nessuno
+Avvisa negli ultimi (s)
+Tieni sveglia l'uscita audio
+Evita che il primo jingle dopo un lungo silenzio arrivi in ritardo o tagliato
+Avvio
+Quando parte un altro jingle
+Quando tocchi uno che sta già suonando
+Tempo
+Uscita audio
+Dispositivo
+Predefinito di sistema
+Cerca
+Distribuzione
+«Adatta allo spazio» distribuisce i tasti perché siano il più grandi possibile su ogni schermo: meno tasti, più grandi
+Adatta allo spazio
+Righe e colonne fisse
+Spaziatura (px)
+Forma dei tasti
+«Riempi» allunga i tasti per occupare tutto lo schermo
+Quadrati
+Rettangolari 4:3
+Rettangolari 3:2
+Panoramici 16:9
+Verticali 3:4
+Riempi lo spazio
+Arrotondamento degli angoli (px)
+Maniglie per cambiare righe e colonne
+Sempre visibili accanto alla griglia. Il punto dell'angolo cambia righe e colonne insieme
+Destra, sotto e angolo
+Solo il punto dell'angolo
+Nessuna (solo quando organizzi)
+Comportamento degli spazi
+Cosa succede agli altri jingle quando sposti, togli o inserisci
+Separatori: compatta fino al prossimo spazio
+Fissi: ogni jingle mantiene il suo posto
+Lista continua: si sposta tutto il pannello
+Fascia per scorrere tra i pannelli
+Tra la griglia e le schede. Utile con «Al tocco», dove scorrere sui tasti li farebbe suonare
+Sempre
+Solo con avvio «Al tocco»
+Mai
+Mostra «+» nei tasti vuoti
+Pressione lunga per spostare (ms)
+Tieni premuto, trascina e rilascia. Se rilasci senza muovere si aprono le impostazioni del tasto.
+Scorri sui tasti per cambiare pannello
+Solo con «Al rilascio». Con «Al tocco», scorri dagli spazi o usa le schede.
+Chiedi conferma prima di togliere
+Attiva i tasti di scelta rapida
+Tema
+Come il sistema
+Scuro
+Chiaro
+Lingua
+Lingua dell'app
+«Automatico» usa la lingua del sistema o del browser. Se non è disponibile, si usa l'inglese.
+Griglia generale
+Gesti
+Aspetto
+Dimensione del testo
+Usa un altro account Google
+Dentro Claude, l'app usa il Google Drive collegato al tuo account Claude. Per cambiare account: claude.ai → Impostazioni → Connettori → Google Drive → Disconnetti, e ricollegalo con l'altro account. Con «Permessi di questa app» puoi togliere o restituire l'accesso a Drive.
+Permessi di questa app…
+Disconnetti quello attuale, installa lo script nell'altro account («Vedi lo script e i passaggi», più sotto) e incolla il suo indirizzo e la sua chiave.
+Converti in MP3 gli audio che aggiungi
+WAV, AIFF e FLAC vengono convertiti prima di essere salvati e caricati. MP3, OGG o M4A non vengono toccati. 320 kbps è la qualità massima dell'MP3
+Non convertire
+Audio dentro la copia HTML
+Riguarda solo la copia con gli audio: i tuoi originali non cambiano. Un WAV da 9 MB diventa circa 2 MB a 320 kbps
+Originali, non convertiti
+Google Drive (dentro Claude)
+Google Drive (con script)
+Cartella del disco
+Cartella Jinglera
+Il browser non lascia che l'app apra da sola la cartella da cui viene eseguita: bisogna sceglierla una volta e poi se la ricorda.
+Scegli cartella…
+Qui, dentro Claude, Drive funziona con il connettore. Questi dati servono per la copia locale: vengono salvati in jinglera.json e dentro ogni copia che scarichi (e in Jinglera/_app del tuo Drive), così la copia locale si collega da sola.
+Collega questa copia dell'app alla tua cartella Jinglera di Google Drive con un piccolo script che installi una volta sola nel tuo account Google.
+Salvataggio automatico
+Se lo disattivi, compare un pulsante Salva in alto
+Attendi prima di salvare (ms)
+Raggruppa più modifiche di seguito in un solo salvataggio
+Se il layout salvato e quello di questo dispositivo non coincidono
+Usa il più recente
+Vince sempre il cloud o la cartella
+Vince sempre questo dispositivo
+Chiedimelo
+Se un audio sparisce dalla sua cartella
+Mantieni il tasto segnato
+Togli il tasto
+Audio preparati in memoria
+Pannello attuale e vicini
+Tutti i pannelli
+Solo il pannello attuale
+Estrai i jingle in una cartella
+Crea una sottocartella per pannello con i suoi audio, più jinglera.json e Jinglera.html, e passa a lavorare con quella cartella
+Metti i jingle in un file HTML
+Salva l'app con tutti gli audio dentro. «Aggiorna» riscrive quello stesso file con il layout e gli audio attuali
+Salva come…
+Aggiorna
+Salva l'app in Drive
+Copia Jinglera.html in Jinglera/_app
+Carica su Drive
+Account e connessione
+Collegato a
+Disconnetti…
+Versione da condividere
+Jinglera.html senza i tuoi dati di connessione né i tuoi jingle: chi la apre parte da zero e collega la propria cartella o il proprio Drive. Non condividere le altre copie: contengono l'indirizzo e la chiave del tuo script.
+Scarica
+Formato audio
+Converti i jingle che hai già
+Crea una versione MP3 di ogni WAV, AIFF o FLAC (con la qualità scelta sopra, o 320 kbps se è su «Non convertire»), la salva accanto all'originale e il tasto passa a usarla con le stesse impostazioni
+Converti…
+Dove si salva
+In questo momento
+{1} Sincronizza
+Origine dei dati
+Solo questo browser
+Importa una cartella
+Copia i suoi audio e il suo jinglera.json dentro questo browser
+Importa…
+Google Drive senza Claude
+Indirizzo dello script
+(finisce con /exec)
+Chiave
+La stessa che compare nella prima riga dello script
+Vedi lo script e i passaggi
+Salvataggio
+Copie da usare senza Claude
+Cartella completa (.zip)
+L'app, jinglera.json e una sottocartella per pannello con i suoi audio. Decomprimi e apri Jinglera.html.
+Scarica .zip
+Un solo file con tutto
+Jinglera-con-audios.html: doppio clic e suona offline fin dal primo momento. Se può, poi si sincronizza con Drive o con la sua cartella e porta solo le novità
+Solo l'app
+Jinglera.html senza audio, con i tuoi dati di connessione. Per darla a un'altra persona usa «Versione da condividere»
+Copie e file nascosti
+Si salvano da sole prima di sostituire il tuo layout e quando la connessione non funziona
+Vedi le copie…
+File nascosti
+Mostra di nuovo
+Manutenzione
+Cancella i dati di questo browser
+Non tocca Drive né la cartella. Dopo la cancellazione, tutto viene ricaricato dall'origine.
+Cancella…
++ Nuovo pannello
+Uso
+Tocca
+un tasto: suona. Tocca uno vuoto: scegli un audio.
+Tasti vuoti
+: tienili premuti per spostarli. Fanno da separatori: portane uno tra due jingle per aprire uno spazio, o in alto per toglierlo. Cosa succede al resto dipende da Impostazioni → Schermo → Comportamento degli spazi.
+Al rilascio
+Tieni premuto
+e trascina: sposta. Portalo al bordo sinistro o destro per passarlo a un altro pannello, o in alto per toglierlo. Tieni premuto e rilascia senza muovere: impostazioni del tasto.
+Tocca il nome del pannello
+(in alto): rinominarlo.
+Tieni premuta la scheda di un pannello
+(in basso): righe e colonne con + e −, organizza i tasti e altre opzioni.
+Fascia di scorrimento
+Pulsante di sincronizzazione
+(in alto): unisci, recupera da Drive (vince Drive) o invia a Drive (vince questo dispositivo). Prima di sostituire il tuo layout si salva una copia locale.
+Scorri
+a sinistra o a destra: cambia pannello. Anche con le schede in basso o con le frecce della tastiera.
+Trascina i file
+da Esplora file su un tasto o sulla griglia per aggiungerli.
+ferma tutto ·
+cambiano pannello · ogni tasto può avere il suo tasto rapido.
+Cartelle
+Dentro la cartella Jinglera, ogni sottocartella è un pannello e il suo nome è quello del pannello (un numero davanti, come «02 Stacchetti», fissa l'ordine iniziale e non viene mostrato). Le cartelle che iniziano con «_» vengono ignorate. jinglera.json salva posizioni, colori e impostazioni.
+Crediti
+Codifica MP3: LAME (lamejs 1.2.1, licenza LGPL-3.0), lame.sourceforge.net. È incluso come blocco indipendente dentro il file.
+Senza Claude
+Scarica la cartella completa (.zip) in «Dati e Drive», decomprimila e apri Jinglera.html con Edge o Chrome. Scegli quella cartella con «Apri cartella» e l'app lavorerà con essa.
+Uscita {1}{2}
+Il browser qui non mostra i nomi delle uscite
+Qui non si possono elencare le uscite audio
+Uscita cambiata
+Questa modalità non ha un'origine esterna da sincronizzare
+(in uso)
+Ora: «{1}»{2}
+Non ne hai ancora scelta nessuna
+Cambia cartella…
+L'indirizzo deve essere quello dell'app web dello script (https://script.google.com/…/exec)
+Salvato. La copia locale lo userà per collegarsi a Drive.
+Incolla l'indirizzo dell'app web dello script (https://script.google.com/…/exec)
+Apri i permessi dal menu dell'artefatto in Claude
+{1} file tolti dal pannello che Drive non ha lasciato cancellare
+Riscrivi «{1}»
+Caricamento…
+Jinglera.html salvato in Drive (Jinglera/_app)
+Impossibile caricare: {1}
+Cancella i dati di questo browser
+Il layout e gli audio salvati in questo browser vengono cancellati. Drive e le cartelle non vengono toccati.
+Modifica
+Ripristina le impostazioni
+Tutte le impostazioni generali tornano ai valori predefiniti. I pannelli, i jingle e le loro impostazioni non cambiano.
+Cambia impostazioni
+Dentro Claude non si possono aprire cartelle del disco. Usa la copia locale dell'app.
+Impossibile aprire la cartella: {1}
+Senza permesso non posso leggere la cartella
+Non ho trovato audio in quella cartella
+Importati {1} pannello/i
+Collegamento a Google Drive…
+Riprova
+Usa solo questo browser
+Google Drive non è disponibile in questa vista
+Manca l'indirizzo dello script: Impostazioni → Dati e Drive
+Tocca per ricollegare la cartella «{1}»
+La cartella
+ha di nuovo bisogno del tuo permesso. Nel frattempo suonano gli audio salvati in questo browser.
+Ricollega
+Apri cartella Jinglera…
+Scegli da dove arrivano i tuoi jingle. Ogni sottocartella della cartella Jinglera è un pannello.
+Importa una cartella in questo browser…
+Inizia aggiungendo audio singoli…
+Inizia con il pannello vuoto
+Quale layout vuoi usare?
+Questo file porta il layout del {1}, ma questo browser ne ha uno più recente, del {2}. Gli audio del file vengono caricati comunque.
+Usa quello del file
+Usa quello di questo browser
+Prima di caricare una copia con gli audio
+Jingle caricati dal file
+{1} · non salvato
+Applicato a {1} pannello/i; {2} non entrano
+Non c'è nessun layout salvato in {1}; si mantiene quello di questo dispositivo
+Spostato nel pannello. Il file resta nella sua cartella di Drive (è stato caricato fuori da Jinglera e Drive non permette di spostarlo da qui); non influisce sul funzionamento.
+Nome cambiato nell'app; non si è potuto rinominare la cartella: {1}
+Impossibile convertire «{1}» in MP3; si usa l'originale ({2})
+{1} jingle in WAV, AIFF o FLAC. Ogni tasto userà la sua versione MP3 con le stesse impostazioni; l'MP3 si salva accanto all'originale{2}. Gli originali che Drive non lascia cancellare restano nascosti. Non si può annullare.
+; {1} con errori
+Mancano {1} audio da scaricare; sincronizza ed esporta di nuovo.
+Scorri per cambiare pannello; tocca a sinistra o a destra per andare al precedente o al successivo
+Ogni sottocartella è un pannello; gli audio dentro, i suoi tasti
+: pulsante ↶ in alto o Ctrl+Z; tienilo premuto o Ctrl+Y per ripetere. Funziona per spostare, togliere, aggiungere, spazi, dimensioni, pannelli e impostazioni. I file tolti aspettano 12 s prima di andare nel cestino; dopo, annullare recupera il tasto e il file si può recuperare dal cestino di Drive.
+(pulsante in basso a sinistra): conserva gli audio che non sono in nessun pannello. Quando trascini un tasto compaiono in alto due zone: «Nella Libreria» lo conserva senza cancellarlo; «Elimina» lo manda nel cestino. Dalla Libreria si possono ascoltare, aggiungere al pannello attuale o eliminare. In Drive è la sottocartella «Biblioteca».
+un tasto che trascini: al centro di un altro, si scambiano (il suo bordo viene evidenziato); tra due tasti, si inserisce e sposta gli altri a destra (li vedrai spostarsi e una barra arancione).
+: si trascina senza pressione lunga e non suona niente. Le maniglie arancioni del bordo destro e inferiore aggiungono o tolgono colonne e righe; il pinch con due dita ingrandisce o rimpicciolisce i tasti.
+(sopra le schede): scorri per cambiare pannello senza toccare i tasti; toccare il suo terzo sinistro o destro porta al pannello precedente o successivo. Anche le schede cambiano pannello con un tocco.
+Con «Apri cartella» l'app legge e salva direttamente in quella cartella; va bene quella dello .zip scaricato o quella di Google Drive per desktop.
+Questo browser non permette di aprire cartelle; usa Edge o Chrome per lavorare direttamente su una cartella.

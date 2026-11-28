@@ -1,0 +1,575 @@
+En aquest navegador
+Panell {1}
+Els {1} jingles de «{2}» no caben en {3} caselles
+Mida de «{1}»
+Mida de tots els panells
+Ara tots els panells tenen {1} × {2}
+Biblioteca
+Panell
+la carpeta
+còpia local
+Desant…
+No s'ha pogut desar: {1}
+No s'ha pogut desar a {1}
+error desconegut
+«{1}» ja està a punt: torna a tocar
+«{1}» encara s'està baixant
+No hi ha àudio carregat per a «{1}»
+L'àudio s'activa amb el primer toc.
++ sortida {1} ms
+Latència del navegador: {1} ms{2} · {3} Hz
+Aquest navegador no permet triar la sortida
+Google Drive · {1}
+01 Panell 1
+El connector no ha retornat el contingut ({1})
+No he pogut llegir el jinglera.json de Drive: {1}
+El panell no té carpeta a Drive
+fitxer de {1} MB: puja'l directament a la carpeta «{2}» de Drive i prem Sincronitza
+No hi ha connexió amb l'script (sense internet, o l'adreça no és la de l'aplicació web?)
+L'script ha respost amb l'error {1}
+Resposta inesperada de l'script: comprova que l'accés sigui «Qualsevol usuari» i que l'adreça acabi en /exec
+error de l'script
+El jinglera.json de Drive no és vàlid
+Connectar amb Google Drive sense Claude
+Obre
+amb el teu compte de Google i fes clic a
+Projecte nou
+Esborra el que hi aparegui i enganxa-hi el codi de sota. La teva clau ja és a la primera línia.
+Desa (icona del disquet) i posa-li un nom, per exemple «Jinglera».
+Fes clic a
+Implementa → Implementació nova
+Aplicació web
+Jo
+Qualsevol usuari
+Implementa
+i autoritza l'accés a Drive. Google avisarà que l'aplicació no està verificada perquè és teva: entra a
+Configuració avançada → Ves a Jinglera
+Copia l'
+URL de l'aplicació web
+(acaba en /exec), enganxa-la a Configuració → Dades i Drive i prem
+Connecta
+L'script només pot llegir i escriure dins de la carpeta Jinglera i exigeix la clau a cada petició. Si algun dia el modifiques, fes servir «Gestiona les implementacions → Edita → Versió nova» per conservar la mateixa URL.
+Baixa com a fitxer
+Tanca
+Copia el codi
+Codi copiat
+Codi seleccionat: prem Ctrl+C
+Carpeta · {1}
+El jinglera.json de la carpeta no és vàlid
+Hi ha dues versions de la disposició
+La desada a {1} és del {2}. La d'aquest dispositiu és del {3}. Quina vols fer servir?
+Fes servir la de {1}
+Fes servir la d'aquest dispositiu
+Portant de {1}…
+Enviant a {1}…
+Sincronitzant…
+Tens canvis sense enviar
+La disposició d'aquest dispositiu té canvis que no han arribat a {1} (del {2}). La de {3} és del {4}. Quina vols fer servir? L'altra quedarà com a còpia local.
+Abans de portar la disposició de {1}
+Substituïda per la de {1} en sincronitzar
+Disposició portada de {1}
+Disposició enviada a {1}
+Sincronitzat
+Sense connexió amb {1}
+el teu Google Drive (carpeta {1})
+la carpeta «{1}»
+Copiar jingles
+Aquest navegador té {1} jingle(s) que potser no són a {2}. Els hi copio? Els que ja existeixin amb el mateix nom no es dupliquen.
+Copia
+No, gràcies
+Copiant {1}/{2}…
+No s'ha pogut copiar «{1}»: {2}
+Connecta Google Drive a claude.ai → Configuració → Connectors
+Torna a connectar Google Drive a claude.ai → Configuració → Connectors
+Falta el teu permís per fer servir Google Drive · toca per tornar-ho a provar
+La teva organització bloqueja aquesta eina de Drive
+Tria quina connexió de Google Drive vols fer servir
+Drive no respon ara mateix · toca per tornar-ho a provar
+Sense permís per a la carpeta · toca per tornar a connectar
+No trobo la carpeta · toca per triar-la
+Error en sincronitzar: {1}
+Baixant àudios {1}{2}/{3}…
+No s'han pogut baixar {1} àudio(s). Prem Sincronitza per tornar-ho a provar.
+No he trobat fitxers d'àudio
+Afegeix «{1}»
+Afegeix {1} àudios
+«{1}» s'ha afegit aquí, però no s'ha pogut copiar a {2}: {3}
+Substitueix l'àudio
+L'altre fitxer anirà a un buit lliure.
+Els altres {1} fitxers aniran als buits lliures.
+Vols substituir «{1}» per «{2}»? Es conserven el color i la configuració de la casella.{3}
+Substitueix
+Mantén l'actual
+Canvia l'àudio de «{1}»
+No s'ha pogut copiar l'àudio nou: {1}
+Treu «{1}»
+Es treu del panell i el fitxer va a la paperera de Google Drive. Si Drive no ho permet (fitxers pujats fora de Jinglera), el fitxer es queda a Drive però l'aplicació l'amagarà.
+El fitxer es mourà a la paperera de la carpeta (_papelera).
+S'esborrarà d'aquest navegador.
+Treu
+Cancel·la
+S'ha tret «{1}»
+Desfés
+Desfés: {1} (Ctrl+Z). Mantén premut per refer
+Mantén premut per refer
+No hi ha res per desfer
+No hi ha res a desfer
+Desfet: {1}
+Refés
+No hi ha res a refer
+Refet: {1}
+Desa «{1}» a la Biblioteca
+«{1}» desat a la Biblioteca
+Afegeix «{1}» a «{2}»
+«{1}» afegit a «{2}»
+Elimina «{1}»
+«{1}» eliminat
+Afegeix «{1}» a la Biblioteca
+Afegeix {1} àudios a la Biblioteca
+«{1}» és a la Biblioteca d'aquest navegador, però no s'ha pogut copiar a {2}: {3}
+Afegeix àudios…
+Fet
+Cerca…
+«Al panell» el col·loca al primer buit de «{1}».
+La Biblioteca és buida. Quan treus un jingle d'un panell, el pots desar aquí en lloc d'eliminar-lo. També hi pots afegir àudios directament.
+Cap àudio coincideix amb la cerca.
+Al panell
+Elimina
+Prova
+Mou «{1}»
+Panell nou «{1}»
+No s'ha pogut crear la carpeta: {1}
+Canvia el nom de «{1}»
+Elimina el panell «{1}»
+la carpeta (_papelera)
+La carpeta anirà a la paperera de {1}.
+S'esborraran d'aquest navegador.
+Té {1} jingle(s).{2}
+Elimina el panell
+Panell «{1}» eliminat
+falta el codificador MP3
+error del codificador
+Convertint «{1}» a MP3…
+No hi ha jingles en WAV, AIFF ni FLAC
+Converteix a MP3 {1} kbps
+Converteix
+Convertint a MP3: {1}{2}{3} de {4}…
+àudio no baixat
+{1} jingle(s) convertits a MP3{2}
+Baixada a punt: {1}
+No s'ha pogut baixar: {1}
+Preparant la còpia…
+1. Descomprimeix aquesta carpeta on vulguis (per exemple a Documents).
+2. Obre Jinglera.html amb Edge o Chrome (doble clic).
+3. Prem «Obre la carpeta Jinglera» i tria AQUESTA carpeta (la que conté jinglera.json).
+Cada subcarpeta és un panell. Pots afegir àudios copiant-los a una subcarpeta i prement Sincronitza.
+Si el teu navegador no permet obrir carpetes (Firefox), fes servir «Importa una carpeta»: els àudios es desen dins del navegador.
+Preparant la còpia: MP3 {1}…
+Preparant l'aplicació amb àudios…
+Falten {1} àudio(s) per baixar.
+Pàgina web
+Ficant els jingles a «{1}»…
+«{1}» actualitzat ({2} MB){3}
+No s'ha pogut desar la còpia amb àudios: {1}
+Traient els jingles a «{1}»…
+{1} sense àudio baixat.
+{1} jingle(s) copiats a «{2}». Ara l'aplicació treballa amb aquesta carpeta.{3}
+No s'han pogut treure els jingles: {1}
+Més informació
+D'acord
+Desa
+· sense desar
+Llisca aquí per canviar de panell
+ATURA
+A la Biblioteca
+Panell anterior
+Panell següent
+Estat de la sincronització
+Sincronitza
+Pantalla completa
+Configuració
+Arrossega per afegir o treure columnes
+Arrossega per afegir o treure files
+Arrossega per canviar files i columnes
+Biblioteca: àudios que no són a cap panell
+Volum general
+Atura-ho tot (Esc)
+Historial
+Desfés: {1}
+Refés: {1}
+No hi ha res per refer
+Nom del panell
+Panell nou
+Crea
+BUCLE
+MESCLA
+{1} × {2} en aquesta pantalla
+Mida de la quadrícula
+Treu el buit
+Deixa anar a la vora per crear un panell nou… (o torna enrere)
+Treure un buit
+Moure un buit
+Deixa anar per substituir
+Deixa anar per carregar aquí
+Aquí no es permet la pantalla completa. Prem F11 al navegador o fes servir la còpia local.
+No s'ha pogut activar la pantalla completa (F11 també funciona).
+▶ Prova
+Nom
+Color
+So
+Volum
+Fosa d'entrada (ms)
+Fosa en aturar (ms)
+Comença a (s)
+Acaba a (s)
+Repeteix en bucle
+Comportament
+Si el toques mentre sona
+Com a la Configuració
+Atura
+Torna a començar
+No facis res
+Torna a llançar-lo a sobre
+Amb altres jingles
+«Mescla sempre» serveix per a efectes o fons que no han de tallar ni ser tallats
+Mescla sempre
+Tecla de drecera
+Prem una tecla al requadre
+Canvia l'àudio…
+· {1} MB
+Fitxer: {1} · {2}{3}{4}
+Automàtic
+Un altre color
+S'ha tret la tecla «{1}» de «{2}»
+Configuració de «{1}»
+Cap compte: les dades són només en aquest navegador
+Carpeta «{1}» d'aquest ordinador
+Google Drive del teu compte de Claude (carpeta {1})
+Google Drive mitjançant el teu script ({1})
+Desconnecta
+L'aplicació deixarà de fer servir: {1}. Els teus fitxers a Drive o a la carpeta no es toquen.
+Vols esborrar també les dades d'aquest navegador?
+Si faràs servir un altre compte, convé esborrar la disposició i els àudios desats en aquest navegador per no barrejar-los. Si els conserves, continuaran sonant sense connexió.
+Esborra
+Conserva
+Desconnectat. Per entrar amb un altre compte de Google, canvia'l a claude.ai → Configuració → Connectors
+Desconnectat
+Sincronitza amb {1}
+Combina (mana la més recent)
+Porta de {1}: mana {2}
+Envia a {1}: mana aquest dispositiu
+Còpies locals de la disposició…
+Còpies locals de la disposició
+Es desen soles en aquest dispositiu quan l'aplicació substitueix la teva disposició per la de {1}, quan no pot desar o quan no hi ha connexió. Quan en restaures una, s'envia a {2}.
+Desa una còpia ara
+Encara no hi ha còpies.
+Restaura
+{1} · {2} panell(s), {3} jingle(s)
+Restaura aquesta còpia
+La teva disposició actual quedarà desada com una altra còpia.
+Abans de restaurar una còpia
+Restaurar una còpia
+Còpia restaurada
+Còpia manual
+Obre una carpeta local (només a la còpia baixada)
+Obre una carpeta local…
+{1}Obre la carpeta de Google Drive
+Per fer servir Drive a la còpia local, instal·la l'script: Configuració → Dades i Drive
+{1}Fes servir només aquest navegador
+Sincronitza…
+Mostra la carpeta a Google Drive ↗
+Més opcions de dades…
+Menys
+Més
+Files
+Columnes
+Aplica aquesta mida a tots els panells
+Canvia el nom
+Acaba d'organitzar
+Organitza les caselles
+Quadrícula i més opcions…
+Mou el panell a l'esquerra
+Moure el panell
+Mou el panell a la dreta
+Elimina el panell…
+Organitzant.
+Arrossega les caselles per moure-les. Estira les nanses taronges o pessiga amb dos dits per canviar-ne la mida. Aquí els tocs no sonen.
+Fet
+Quadrícula d'aquest panell
+Mida pròpia
+Si no, fa servir la general ({1}×{2})
+Afegeix àudios
+Tria un o diversos fitxers per als buits lliures
+També els pots arrossegar des de l'Explorador sobre la quadrícula o sobre una casella
+Tria fitxers…
+Ordre
+Posició {1} de {2}
+← Abans
+Després →
+Carpeta: {1}
+Reproducció
+Pantalla
+Dades i Drive
+Panells
+Ajuda
+Restaura els valors per defecte
+Quan sona una casella
+«En tocar» és el més ràpid. «En aixecar el dit» permet lliscar per sobre de les caselles sense disparar-les.
+En tocar (latència mínima)
+En aixecar el dit
+Amb «En tocar»: talla el so si mantinc premut per moure
+Evita que se senti un jingle mentre reorganitzes
+El que ja sona…
+Es fon amb el nou (fosa encadenada)
+Es talla en sec
+Continua sonant (es mesclen)
+Durada de la fosa encadenada (ms)
+Acció
+Cada casella en pot tenir una de pròpia
+Aturar-lo
+Fosa del botó ATURA (ms)
+Prémer-lo dues vegades talla a l'instant
+La tecla Esc ho atura tot
+Comptador a la casella
+Temps restant
+Temps transcorregut
+Tots dos
+Cap
+Avisa en els últims (s)
+Mantén desperta la sortida d'àudio
+Evita que el primer jingle després d'un silenci llarg arribi tard o tallat
+Dispar
+En llançar un altre jingle
+En tocar-ne un que ja sona
+Temps
+Sortida d'àudio
+Dispositiu
+Predeterminat del sistema
+Cerca
+Distribució
+«Ajusta a l'espai» reparteix les caselles perquè siguin tan grans com sigui possible a cada pantalla: com menys caselles, més grans
+Ajusta a l'espai
+Files i columnes fixes
+Separació (px)
+Forma de les caselles
+«Omple» estira les caselles per ocupar tota la pantalla
+Quadrades
+Rectangulars 4:3
+Rectangulars 3:2
+Panoràmiques 16:9
+Verticals 3:4
+Omple l'espai
+Arrodoniment de les cantonades (px)
+Nanses per canviar files i columnes
+Sempre visibles al costat de la quadrícula. El punt de la cantonada canvia files i columnes alhora
+Dreta, baix i cantonada
+Només el punt de la cantonada
+Cap (només en organitzar)
+Comportament dels buits
+Què passa amb els altres jingles quan mous, treus o insereixes
+Separadors: es compacta fins al buit següent
+Fixos: cada jingle conserva el seu lloc
+Llista contínua: es desplaça tot el panell
+Franja per lliscar entre panells
+Entre la quadrícula i les pestanyes. Útil amb «En tocar», on lliscar sobre les caselles les faria sonar
+Sempre
+Només amb el dispar «En tocar»
+Mai
+Mostra «+» a les caselles buides
+Pulsació llarga per moure (ms)
+Mantén premut, arrossega i deixa anar. Si deixes anar sense moure, s'obre la configuració de la casella.
+Llisca sobre les caselles per canviar de panell
+Només amb «En aixecar el dit». Amb «En tocar», llisca des dels buits o fes servir les pestanyes.
+Demana confirmació en treure
+Activa les tecles de drecera
+Tema
+Com el sistema
+Fosc
+Clar
+Idioma
+Idioma de l'aplicació
+«Automàtic» fa servir l'idioma del sistema o del navegador. Si no està disponible, es fa servir l'anglès.
+Quadrícula general
+Gestos
+Aspecte
+Mida del text
+Fes servir un altre compte de Google
+Dins de Claude, l'aplicació fa servir el Google Drive connectat al teu compte de Claude. Per canviar de compte: claude.ai → Configuració → Connectors → Google Drive → Desconnecta, i torna-hi a connectar amb l'altre compte. Amb «Permisos d'aquesta aplicació» li pots treure o tornar l'accés a Drive.
+Permisos d'aquesta aplicació…
+Desconnecta l'actual, instal·la l'script a l'altre compte («Mostra l'script i els passos», més avall) i enganxa'n l'adreça i la clau.
+Converteix a MP3 els àudios que afegeixis
+Els WAV, AIFF i FLAC es converteixen abans de desar-los i pujar-los. Els MP3, OGG o M4A no es toquen. 320 kbps és la màxima qualitat del MP3
+No converteixis
+Àudios dins de la còpia HTML
+Només afecta la còpia amb àudios: els teus originals no canvien. Un WAV de 9 MB queda en uns 2 MB a 320 kbps
+Originals, sense convertir
+Google Drive (dins de Claude)
+Google Drive (amb script)
+Carpeta del disc
+Carpeta Jinglera
+El navegador no deixa que l'aplicació obri pel seu compte la carpeta des de la qual s'executa: cal triar-la una vegada i després la recorda.
+Tria una carpeta…
+Aquí, dins de Claude, Drive funciona amb el connector. Aquestes dades serveixen per a la còpia local: es desen a jinglera.json i dins de cada còpia que baixis (i a Jinglera/_app del teu Drive), així la còpia local es connecta sola.
+Connecta aquesta còpia de l'aplicació amb la teva carpeta Jinglera de Google Drive mitjançant un petit script que instal·les una sola vegada al teu compte de Google.
+Desament automàtic
+Si el desactives, apareix un botó Desa a dalt
+Espera abans de desar (ms)
+Agrupa diversos canvis seguits en un sol desament
+Si la disposició desada i la d'aquest dispositiu no coincideixen
+Fes servir la més recent
+Mana sempre el núvol o la carpeta
+Mana sempre aquest dispositiu
+Pregunta-m'ho
+Si un àudio desapareix de la seva carpeta
+Mantén la casella marcada
+Treu la casella
+Àudios preparats a la memòria
+Panell actual i veïns
+Tots els panells
+Només el panell actual
+Treu els jingles a una carpeta
+Crea una subcarpeta per panell amb els seus àudios, més jinglera.json i Jinglera.html, i passa a treballar amb aquesta carpeta
+Fica els jingles en un fitxer HTML
+Desa l'aplicació amb tots els àudios a dins. «Actualitza» reescriu aquest mateix fitxer amb la disposició i els àudios actuals
+Desa com a…
+Actualitza
+Desa l'aplicació a Drive
+Copia Jinglera.html a Jinglera/_app
+Puja a Drive
+Compte i connexió
+Connectat a
+Desconnecta…
+Versió per compartir
+Jinglera.html sense les teves dades de connexió ni els teus jingles: qui l'obri comença de zero i connecta la seva pròpia carpeta o el seu propi Drive. No comparteixis les altres còpies: porten l'adreça i la clau del teu script.
+Baixa
+Format d'àudio
+Converteix els jingles que ja tens
+Crea una versió MP3 de cada WAV, AIFF o FLAC (amb la qualitat triada a dalt, o 320 kbps si està a «No converteixis»), la desa al costat de l'original i la casella la passa a fer servir amb la mateixa configuració
+Converteix…
+On es desa
+Ara mateix
+{1} Sincronitza
+Origen de les dades
+Només aquest navegador
+Importa una carpeta
+Copia els seus àudios i el seu jinglera.json dins d'aquest navegador
+Importa…
+Google Drive sense Claude
+Adreça de l'script
+(acaba en /exec)
+Clau
+La mateixa que hi ha a la primera línia de l'script
+Mostra l'script i els passos
+Desament
+Còpies per fer servir sense Claude
+Carpeta completa (.zip)
+L'aplicació, jinglera.json i una subcarpeta per panell amb els seus àudios. Descomprimeix-la i obre Jinglera.html.
+Baixa el .zip
+Un sol fitxer amb tot
+Jinglera-con-audios.html: doble clic i sona sense connexió des del primer moment. Si pot, després se sincronitza amb Drive o amb la seva carpeta i només porta el que és nou
+Només l'aplicació
+Jinglera.html sense àudios, amb les teves dades de connexió. Per donar-la a una altra persona fes servir «Versió per compartir»
+Còpies i fitxers amagats
+Es desen soles abans de substituir la teva disposició i quan falla la connexió
+Mostra les còpies…
+Fitxers amagats
+Torna a mostrar
+Manteniment
+Esborra les dades d'aquest navegador
+No toca Drive ni la carpeta. Després d'esborrar, es torna a carregar tot des de l'origen.
+Esborra…
++ Panell nou
+Ús
+Toca
+una casella: sona. Toca'n una de buida: tria un àudio.
+Caselles buides
+: mantén-les premudes per moure-les. Serveixen de separadors: porta'n una entre dos jingles per obrir un buit, o a dalt per treure-la. El que passi amb la resta depèn de Configuració → Pantalla → Comportament dels buits.
+En deixar anar
+Mantén premut
+i arrossega: mou. Porta-la a la vora esquerra o dreta per passar-la a un altre panell, o a dalt per treure-la. Mantén premut i deixa anar sense moure: configuració de la casella.
+Toca el nom del panell
+(a dalt): canviar-li el nom.
+Mantén premuda la pestanya d'un panell
+(a baix): files i columnes amb + i −, organitzar caselles i més opcions.
+Franja de lliscar
+Botó de sincronitzar
+(a dalt): combinar, portar de Drive (mana Drive) o enviar a Drive (mana aquest dispositiu). Abans de substituir la teva disposició es desa una còpia local.
+Llisca
+a l'esquerra o a la dreta: canviar de panell. També amb les pestanyes de baix o amb les fletxes del teclat.
+Arrossega fitxers
+des de l'Explorador sobre una casella o sobre la quadrícula per afegir-los.
+ho atura tot ·
+canvien de panell · cada casella pot tenir la seva tecla.
+Carpetes
+Dins de la carpeta Jinglera, cada subcarpeta és un panell i el seu nom és el del panell (un número al davant, com «02 Cortinetes», fixa l'ordre inicial i no es mostra). Les carpetes que comencen per «_» s'ignoren. jinglera.json desa posicions, colors i configuració.
+Crèdits
+Codificació MP3: LAME (lamejs 1.2.1, llicència LGPL-3.0), lame.sourceforge.net. Va com a bloc independent dins del fitxer.
+Sense Claude
+Baixa la carpeta completa (.zip) a «Dades i Drive», descomprimeix-la i obre Jinglera.html amb Edge o Chrome. Tria aquesta carpeta amb «Obre una carpeta» i l'aplicació hi treballarà.
+Sortida {1}{2}
+El navegador no mostra aquí els noms de les sortides
+Aquí no es poden llistar les sortides d'àudio
+Sortida canviada
+Aquest mode no té cap origen extern per sincronitzar
+(en ús)
+Ara: «{1}»{2}
+Encara no n'has triat cap
+Canvia de carpeta…
+L'adreça ha de ser la de l'aplicació web de l'script (https://script.google.com/…/exec)
+Desat. La còpia local el farà servir per connectar-se a Drive.
+Enganxa l'adreça de l'aplicació web de l'script (https://script.google.com/…/exec)
+Obre els permisos des del menú de l'artefacte a Claude
+{1} fitxer(s) trets del panell que Drive no ha deixat esborrar
+Reescriu «{1}»
+Pujant…
+Jinglera.html desada a Drive (Jinglera/_app)
+No s'ha pogut pujar: {1}
+Esborra les dades d'aquest navegador
+S'esborren la disposició i els àudios desats en aquest navegador. Drive i les carpetes no es toquen.
+Edita
+Restaura la configuració
+Tota la configuració general torna als valors per defecte. Els panells, els jingles i la seva configuració pròpia no canvien.
+Canvia la configuració
+Dins de Claude no es poden obrir carpetes del disc. Fes servir la còpia local de l'aplicació.
+No s'ha pogut obrir la carpeta: {1}
+Sense permís no puc llegir la carpeta
+No he trobat àudios en aquesta carpeta
+S'han importat {1} panell(s)
+Connectant amb Google Drive…
+Torna-ho a provar
+Fes servir només aquest navegador
+Google Drive no està disponible en aquesta vista
+Falta l'adreça de l'script: Configuració → Dades i Drive
+Toca per tornar a connectar la carpeta «{1}»
+La carpeta
+necessita el teu permís una altra vegada. Mentrestant sonen els àudios desats en aquest navegador.
+Torna a connectar
+Obre la carpeta Jinglera…
+Tria d'on surten els teus jingles. Cada subcarpeta de la carpeta Jinglera és un panell.
+Importa una carpeta a aquest navegador…
+Comença afegint àudios solts…
+Comença amb el panell buit
+Quina disposició vols fer servir?
+Aquest fitxer porta la disposició del {1}, però aquest navegador en té una de més recent, del {2}. Els àudios del fitxer es carreguen igualment.
+Fes servir la del fitxer
+Fes servir la d'aquest navegador
+Abans de carregar una còpia amb àudios
+Jingles carregats des del fitxer
+{1} · sense desar
+Aplicat a {1} panell(s); {2} no hi caben
+No hi ha cap disposició desada a {1}; es manté la d'aquest dispositiu
+Mogut al panell. El fitxer es queda a la seva carpeta de Drive (es va pujar fora de Jinglera i Drive no deixa moure'l des d'aquí); no afecta el funcionament.
+Nom canviat a l'aplicació; no s'ha pogut canviar el nom de la carpeta: {1}
+No s'ha pogut convertir «{1}» a MP3; es fa servir l'original ({2})
+{1} jingle(s) en WAV, AIFF o FLAC. Cada casella passarà a fer servir la seva versió MP3 amb la mateixa configuració; el MP3 es desa al costat de l'original{2}. Els originals que Drive no deixi esborrar queden amagats. No es pot desfer.
+; {1} amb error
+Falten {1} àudio(s) per baixar; sincronitza i torna a exportar.
+Llisca per canviar de panell; toca a l'esquerra o a la dreta per anar a l'anterior o al següent
+Cada subcarpeta és un panell; els àudios de dins, les seves caselles
+: botó ↶ de dalt o Ctrl+Z; mantén-lo premut o Ctrl+Y per refer. Serveix per moure, treure, afegir, buits, mides, panells i configuració. Els fitxers trets esperen 12 s abans d'anar a la paperera; després, desfer recupera la casella, i el fitxer es pot treure de la paperera de Drive.
+(botó de baix a l'esquerra): desa els àudios que no són a cap panell. Quan arrossegues una casella apareixen a dalt dues zones: «A la Biblioteca» la desa sense esborrar-la; «Elimina» l'envia a la paperera. Des de la Biblioteca es proven, s'afegeixen al panell actual o s'eliminen. A Drive és la subcarpeta «Biblioteca».
+una casella que arrossegues: al centre d'una altra, s'intercanvien (se'n marca la vora); entre dues caselles, s'insereix i desplaça les altres cap a la dreta (veuràs com s'aparten i una barra taronja).
+: s'arrossega sense pulsació llarga i no sona res. Les nanses taronges de la vora dreta i inferior afegeixen o treuen columnes i files; pessigar amb dos dits fa més grans o més petites les caselles.
+(damunt de les pestanyes): llisca per canviar de panell sense tocar les caselles; tocar-ne el terç esquerre o dret porta al panell anterior o següent. Les pestanyes també canvien de panell amb un toc.
+Amb «Obre una carpeta» l'aplicació llegeix i desa directament en aquesta carpeta; serveix la del .zip baixat o la de Google Drive per a ordinadors.
+Aquest navegador no permet obrir carpetes; fes servir Edge o Chrome per treballar directament sobre una carpeta.

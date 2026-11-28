@@ -1,0 +1,575 @@
+Dans ce navigateur
+Panneau {1}
+Les {1} jingles de « {2} » ne tiennent pas dans {3} touches
+Taille de « {1} »
+Taille de tous les panneaux
+Tous les panneaux ont maintenant {1} × {2}
+Bibliothèque
+Panneau
+le dossier
+copie locale
+Enregistrement…
+Impossible d'enregistrer : {1}
+Impossible d'enregistrer dans {1}
+erreur inconnue
+« {1} » est prêt : touchez à nouveau
+« {1} » est encore en téléchargement
+Aucun son chargé pour « {1} »
+Le son s'active au premier toucher.
++ sortie {1} ms
+Latence du navigateur : {1} ms{2} · {3} Hz
+Ce navigateur ne permet pas de choisir la sortie
+Google Drive · {1}
+01 Panneau 1
+Le connecteur n'a pas renvoyé le contenu ({1})
+Impossible de lire jinglera.json depuis Drive : {1}
+Le panneau n'a pas de dossier dans Drive
+fichier de {1} Mo : envoyez-le directement dans le dossier « {2} » de Drive et appuyez sur Synchroniser
+Pas de connexion avec le script (pas d'internet, ou l'adresse n'est pas celle de l'application Web ?)
+Le script a répondu avec l'erreur {1}
+Réponse inattendue du script : vérifiez que l'accès est « Tout le monde » et que l'adresse se termine par /exec
+erreur du script
+Le jinglera.json de Drive n'est pas valide
+Se connecter à Google Drive sans Claude
+Ouvrez
+avec votre compte Google et cliquez sur
+Nouveau projet
+Effacez ce qui apparaît et collez le code ci-dessous. Votre clé est déjà sur la première ligne.
+Enregistrez (icône de disquette) et donnez-lui un nom, par exemple « Jinglera ».
+Cliquez sur
+Déployer → Nouveau déploiement
+Application Web
+Moi
+Tout le monde
+Déployer
+et autorisez l'accès à Drive. Google indiquera que l'application n'est pas validée car elle est à vous : allez dans
+Paramètres avancés → Accéder à Jinglera
+Copiez l'
+URL de l'application Web
+(elle se termine par /exec), collez-la dans Réglages → Données et Drive et appuyez sur
+Connecter
+Le script ne peut lire et écrire que dans le dossier Jinglera et exige la clé à chaque requête. Si un jour vous le modifiez, utilisez « Gérer les déploiements → Modifier → Nouvelle version » pour garder la même URL.
+Télécharger comme fichier
+Fermer
+Copier le code
+Code copié
+Code sélectionné : appuyez sur Ctrl+C
+Dossier · {1}
+Le jinglera.json du dossier n'est pas valide
+Il y a deux versions de la disposition
+Celle enregistrée dans {1} date du {2}. Celle de cet appareil date du {3}. Laquelle voulez-vous utiliser ?
+Utiliser celle de {1}
+Utiliser celle de cet appareil
+Récupération depuis {1}…
+Envoi vers {1}…
+Synchronisation…
+Vous avez des modifications non envoyées
+La disposition de cet appareil a des modifications qui ne sont pas arrivées à {1} (du {2}). Celle de {3} date du {4}. Laquelle voulez-vous utiliser ? L'autre sera conservée comme copie locale.
+Avant de récupérer la disposition de {1}
+Remplacée par celle de {1} lors de la synchronisation
+Disposition récupérée depuis {1}
+Disposition envoyée vers {1}
+Synchronisé
+Pas de connexion avec {1}
+votre Google Drive (dossier {1})
+le dossier « {1} »
+Copier les jingles
+Ce navigateur contient {1} jingle(s) qui ne sont peut-être pas dans {2}. Les y copier ? Ceux qui existent déjà sous le même nom ne seront pas dupliqués.
+Copier
+Non merci
+Copie {1}/{2}…
+Impossible de copier « {1} » : {2}
+Connectez Google Drive dans claude.ai → Paramètres → Connecteurs
+Reconnectez Google Drive dans claude.ai → Paramètres → Connecteurs
+Votre autorisation d'utiliser Google Drive manque · touchez pour réessayer
+Votre organisation bloque cet outil Drive
+Choisissez quelle connexion Google Drive utiliser
+Drive ne répond pas pour l'instant · touchez pour réessayer
+Pas d'autorisation pour le dossier · touchez pour reconnecter
+Dossier introuvable · touchez pour le choisir
+Erreur de synchronisation : {1}
+Téléchargement des sons {1}{2}/{3}…
+{1} son(s) n'ont pas pu être téléchargés. Appuyez sur Synchroniser pour réessayer.
+Aucun fichier audio trouvé
+Ajouter « {1} »
+Ajouter {1} sons
+« {1} » a été ajouté ici, mais n'a pas pu être copié dans {2} : {3}
+Remplacer le son
+L'autre fichier ira dans un emplacement libre.
+Les {1} autres fichiers iront dans les emplacements libres.
+Remplacer « {1} » par « {2} » ? La couleur et les réglages de la touche sont conservés.{3}
+Remplacer
+Garder l'actuel
+Changer le son de « {1} »
+Impossible de copier le nouveau son : {1}
+Retirer « {1} »
+Il est retiré du panneau et le fichier va dans la corbeille de Google Drive. Si Drive ne l'autorise pas (fichiers envoyés en dehors de Jinglera), le fichier reste dans Drive mais l'application le masquera.
+Le fichier sera déplacé dans la corbeille du dossier (_papelera).
+Il sera supprimé de ce navigateur.
+Retirer
+Annuler
+« {1} » retiré
+Annuler
+Annuler : {1} (Ctrl+Z). Maintenez appuyé pour rétablir
+Maintenez appuyé pour rétablir
+Rien à annuler
+Il n'y a rien à annuler
+Annulé : {1}
+Rétablir
+Il n'y a rien à rétablir
+Rétabli : {1}
+Ranger « {1} » dans la Bibliothèque
+« {1} » rangé dans la Bibliothèque
+Ajouter « {1} » à « {2} »
+« {1} » ajouté à « {2} »
+Supprimer « {1} »
+« {1} » supprimé
+Ajouter « {1} » à la Bibliothèque
+Ajouter {1} sons à la Bibliothèque
+« {1} » est dans la Bibliothèque de ce navigateur, mais n'a pas pu être copié dans {2} : {3}
+Ajouter des sons…
+Terminé
+Rechercher…
+« Au panneau » le place dans le premier emplacement libre de « {1} ».
+La Bibliothèque est vide. Quand vous retirez un jingle d'un panneau, vous pouvez le ranger ici au lieu de le supprimer. Vous pouvez aussi ajouter des sons directement.
+Aucun son ne correspond à la recherche.
+Au panneau
+Supprimer
+Écouter
+Déplacer « {1} »
+Nouveau panneau « {1} »
+Impossible de créer le dossier : {1}
+Renommer « {1} »
+Supprimer le panneau « {1} »
+le dossier (_papelera)
+Le dossier ira dans la corbeille de {1}.
+Ils seront supprimés de ce navigateur.
+Il contient {1} jingle(s).{2}
+Supprimer le panneau
+Panneau « {1} » supprimé
+l'encodeur MP3 est manquant
+erreur de l'encodeur
+Conversion de « {1} » en MP3…
+Il n'y a pas de jingles en WAV, AIFF ou FLAC
+Convertir en MP3 {1} kbps
+Convertir
+Conversion en MP3 : {1}{2}{3} sur {4}…
+son non téléchargé
+{1} jingle(s) convertis en MP3{2}
+Téléchargement prêt : {1}
+Impossible de télécharger : {1}
+Préparation de la copie…
+1. Décompressez ce dossier où vous voulez (par exemple dans Documents).
+2. Ouvrez Jinglera.html avec Edge ou Chrome (double-clic).
+3. Appuyez sur « Ouvrir le dossier Jinglera » et choisissez CE dossier (celui qui contient jinglera.json).
+Chaque sous-dossier est un panneau. Vous pouvez ajouter des sons en les copiant dans un sous-dossier et en appuyant sur Synchroniser.
+Si votre navigateur ne permet pas d'ouvrir des dossiers (Firefox), utilisez « Importer un dossier » : les sons sont stockés dans le navigateur.
+Préparation de la copie : MP3 {1}…
+Préparation de l'application avec les sons…
+{1} son(s) pas encore téléchargés.
+Page Web
+Insertion des jingles dans « {1} »…
+« {1} » mis à jour ({2} Mo){3}
+Impossible d'enregistrer la copie avec les sons : {1}
+Extraction des jingles vers « {1} »…
+{1} sans son téléchargé.
+{1} jingle(s) copiés dans « {2} ». L'application travaille maintenant avec ce dossier.{3}
+Impossible d'extraire les jingles : {1}
+Plus d'informations
+OK
+Enregistrer
+· non enregistré
+Glissez ici pour changer de panneau
+STOP
+Vers la Bibliothèque
+Panneau précédent
+Panneau suivant
+État de la synchronisation
+Synchroniser
+Plein écran
+Réglages
+Faites glisser pour ajouter ou retirer des colonnes
+Faites glisser pour ajouter ou retirer des lignes
+Faites glisser pour changer lignes et colonnes
+Bibliothèque : sons qui ne sont dans aucun panneau
+Volume général
+Tout arrêter (Échap)
+Historique
+Annuler : {1}
+Rétablir : {1}
+Rien à rétablir
+Nom du panneau
+Nouveau panneau
+Créer
+BOUCLE
+MIX
+{1} × {2} sur cet écran
+Taille de la grille
+Retirer l'emplacement vide
+Lâchez sur le bord pour créer un nouveau panneau… (ou revenez)
+Retirer un emplacement vide
+Déplacer un emplacement vide
+Lâcher pour remplacer
+Lâcher pour charger ici
+Le plein écran n'est pas autorisé ici. Appuyez sur F11 dans le navigateur ou utilisez la copie locale.
+Impossible d'activer le plein écran (F11 fonctionne aussi).
+▶ Écouter
+Nom
+Couleur
+Son
+Volume
+Fondu d'entrée (ms)
+Fondu à l'arrêt (ms)
+Commencer à (s)
+Finir à (s)
+Répéter en boucle
+Comportement
+Si on la touche pendant la lecture
+Comme dans les Réglages
+Arrêter
+Recommencer
+Ne rien faire
+Relancer par-dessus
+Avec les autres jingles
+« Toujours mixer » sert pour des effets ou des fonds qui ne doivent ni couper ni être coupés
+Toujours mixer
+Touche de raccourci
+Appuyez sur une touche dans le cadre
+Changer le son…
+· {1} Mo
+Fichier : {1} · {2}{3}{4}
+Automatique
+Autre couleur
+La touche « {1} » a été retirée de « {2} »
+Réglages de « {1} »
+Aucun compte : les données sont seulement dans ce navigateur
+Dossier « {1} » de cet ordinateur
+Google Drive de votre compte Claude (dossier {1})
+Google Drive via votre script ({1})
+Déconnecter
+L'application cessera d'utiliser : {1}. Vos fichiers dans Drive ou dans le dossier ne sont pas touchés.
+Supprimer aussi les données de ce navigateur ?
+Si vous allez utiliser un autre compte, mieux vaut supprimer la disposition et les sons stockés dans ce navigateur pour ne pas les mélanger. Si vous les gardez, ils continueront à jouer hors connexion.
+Supprimer
+Garder
+Déconnecté. Pour vous connecter avec un autre compte Google, changez-le dans claude.ai → Paramètres → Connecteurs
+Déconnecté
+Synchroniser avec {1}
+Fusionner (la plus récente l'emporte)
+Récupérer depuis {1} : {2} l'emporte
+Envoyer vers {1} : cet appareil l'emporte
+Copies locales de la disposition…
+Copies locales de la disposition
+Elles sont enregistrées automatiquement sur cet appareil quand l'application remplace votre disposition par celle de {1}, quand elle ne peut pas enregistrer ou quand il n'y a pas de connexion. Quand vous en restaurez une, elle est envoyée vers {2}.
+Enregistrer une copie maintenant
+Il n'y a encore aucune copie.
+Restaurer
+{1} · {2} panneau(x), {3} jingle(s)
+Restaurer cette copie
+Votre disposition actuelle sera conservée comme une autre copie.
+Avant de restaurer une copie
+Restaurer une copie
+Copie restaurée
+Copie manuelle
+Ouvrir un dossier local (seulement dans la copie téléchargée)
+Ouvrir un dossier local…
+{1}Ouvrir le dossier Google Drive
+Pour utiliser Drive dans la copie locale, installez le script : Réglages → Données et Drive
+{1}Utiliser seulement ce navigateur
+Synchroniser…
+Voir le dossier dans Google Drive ↗
+Plus d'options de données…
+Moins
+Plus
+Lignes
+Colonnes
+Appliquer cette taille à tous les panneaux
+Renommer
+Terminer l'organisation
+Organiser les touches
+Grille et autres options…
+Déplacer le panneau à gauche
+Déplacer le panneau
+Déplacer le panneau à droite
+Supprimer le panneau…
+Organisation.
+Faites glisser les touches pour les déplacer. Tirez sur les poignées orange ou pincez avec deux doigts pour changer la taille. Ici, toucher ne joue rien.
+Terminé
+Grille de ce panneau
+Taille propre
+Sinon, utilise la générale ({1}×{2})
+Ajouter des sons
+Choisissez un ou plusieurs fichiers pour les emplacements libres
+Vous pouvez aussi les faire glisser depuis l'explorateur de fichiers sur la grille ou sur une touche
+Choisir des fichiers…
+Ordre
+Position {1} sur {2}
+← Avant
+Après →
+Dossier : {1}
+Lecture
+Écran
+Données et Drive
+Panneaux
+Aide
+Rétablir les valeurs par défaut
+Quand une touche joue
+« Au toucher » est le plus rapide. « Au relâchement » permet de glisser sur les touches sans les déclencher.
+Au toucher (latence minimale)
+Au relâchement
+Avec « Au toucher » : couper le son si je maintiens appuyé pour déplacer
+Évite qu'un jingle se fasse entendre en réorganisant
+Ce qui joue déjà…
+Se fond avec le nouveau (fondu enchaîné)
+Est coupé net
+Continue de jouer (ils se mélangent)
+Durée du fondu enchaîné (ms)
+Action
+Chaque touche peut avoir la sienne
+L'arrêter
+Fondu du bouton STOP (ms)
+Appuyer deux fois coupe instantanément
+La touche Échap arrête tout
+Compteur sur la touche
+Temps restant
+Temps écoulé
+Les deux
+Aucun
+Avertir dans les dernières (s)
+Garder la sortie audio éveillée
+Évite que le premier jingle après un long silence arrive en retard ou coupé
+Déclenchement
+Quand un autre jingle démarre
+Quand on touche un jingle qui joue déjà
+Temps
+Sortie audio
+Appareil
+Par défaut du système
+Rechercher
+Répartition
+« Ajuster à l'espace » répartit les touches pour qu'elles soient le plus grandes possible sur chaque écran : moins il y a de touches, plus elles sont grandes
+Ajuster à l'espace
+Lignes et colonnes fixes
+Espacement (px)
+Forme des touches
+« Remplir » étire les touches pour occuper tout l'écran
+Carrées
+Rectangulaires 4:3
+Rectangulaires 3:2
+Panoramiques 16:9
+Verticales 3:4
+Remplir l'espace
+Arrondi des coins (px)
+Poignées pour changer lignes et colonnes
+Toujours visibles près de la grille. Le point du coin change lignes et colonnes en même temps
+Droite, bas et coin
+Seulement le point du coin
+Aucune (seulement en organisant)
+Comportement des emplacements vides
+Ce qui arrive aux autres jingles quand on déplace, retire ou insère
+Séparateurs : compacte jusqu'au prochain emplacement vide
+Fixes : chaque jingle garde sa place
+Liste continue : tout le panneau se décale
+Bande pour glisser entre les panneaux
+Entre la grille et les onglets. Utile avec « Au toucher », où glisser sur les touches les ferait jouer
+Toujours
+Seulement avec le déclenchement « Au toucher »
+Jamais
+Afficher « + » sur les touches vides
+Appui long pour déplacer (ms)
+Maintenez appuyé, faites glisser et lâchez. Si vous relâchez sans bouger, les réglages de la touche s'ouvrent.
+Glisser sur les touches pour changer de panneau
+Seulement avec « Au relâchement ». Avec « Au toucher », glissez depuis les emplacements vides ou utilisez les onglets.
+Demander confirmation pour retirer
+Activer les touches de raccourci
+Thème
+Comme le système
+Sombre
+Clair
+Langue
+Langue de l'application
+« Automatique » utilise la langue du système ou du navigateur. Si elle n'est pas disponible, l'anglais est utilisé.
+Grille générale
+Gestes
+Apparence
+Taille du texte
+Utiliser un autre compte Google
+Dans Claude, l'application utilise le Google Drive connecté à votre compte Claude. Pour changer de compte : claude.ai → Paramètres → Connecteurs → Google Drive → Déconnecter, puis reconnectez-le avec l'autre compte. Avec « Autorisations de cette application » vous pouvez retirer ou rendre son accès à Drive.
+Autorisations de cette application…
+Déconnectez le compte actuel, installez le script dans l'autre compte (« Voir le script et les étapes », plus bas) et collez son adresse et sa clé.
+Convertir en MP3 les sons que vous ajoutez
+Les WAV, AIFF et FLAC sont convertis avant d'être stockés et envoyés. Les MP3, OGG ou M4A ne sont pas touchés. 320 kbps est la qualité maximale du MP3
+Ne pas convertir
+Sons dans la copie HTML
+Ne concerne que la copie avec les sons : vos originaux ne changent pas. Un WAV de 9 Mo fait environ 2 Mo à 320 kbps
+Originaux, non convertis
+Google Drive (dans Claude)
+Google Drive (avec script)
+Dossier du disque
+Dossier Jinglera
+Le navigateur ne laisse pas l'application ouvrir seule le dossier d'où elle s'exécute : il faut le choisir une fois, ensuite elle s'en souvient.
+Choisir un dossier…
+Ici, dans Claude, Drive fonctionne avec le connecteur. Ces données servent à la copie locale : elles sont enregistrées dans jinglera.json et dans chaque copie que vous téléchargez (et dans Jinglera/_app de votre Drive), ainsi la copie locale se connecte toute seule.
+Connectez cette copie de l'application à votre dossier Jinglera de Google Drive avec un petit script que vous installez une seule fois dans votre compte Google.
+Enregistrement automatique
+Si vous le désactivez, un bouton Enregistrer apparaît en haut
+Attendre avant d'enregistrer (ms)
+Regroupe plusieurs modifications à la suite en un seul enregistrement
+Si la disposition enregistrée et celle de cet appareil ne correspondent pas
+Utiliser la plus récente
+Le cloud ou le dossier l'emporte toujours
+Cet appareil l'emporte toujours
+Me demander
+Si un son disparaît de son dossier
+Garder la touche marquée
+Retirer la touche
+Sons préparés en mémoire
+Panneau actuel et voisins
+Tous les panneaux
+Seulement le panneau actuel
+Extraire les jingles vers un dossier
+Crée un sous-dossier par panneau avec ses sons, plus jinglera.json et Jinglera.html, et passe à travailler avec ce dossier
+Mettre les jingles dans un fichier HTML
+Enregistre l'application avec tous les sons à l'intérieur. « Mettre à jour » réécrit ce même fichier avec la disposition et les sons actuels
+Enregistrer sous…
+Mettre à jour
+Enregistrer l'application dans Drive
+Copie Jinglera.html dans Jinglera/_app
+Envoyer vers Drive
+Compte et connexion
+Connecté à
+Déconnecter…
+Version à partager
+Jinglera.html sans vos données de connexion ni vos jingles : qui l'ouvre part de zéro et connecte son propre dossier ou son propre Drive. Ne partagez pas les autres copies : elles contiennent l'adresse et la clé de votre script.
+Télécharger
+Format audio
+Convertir les jingles que vous avez déjà
+Crée une version MP3 de chaque WAV, AIFF ou FLAC (avec la qualité choisie ci-dessus, ou 320 kbps si « Ne pas convertir » est choisi), la range à côté de l'original et la touche l'utilise avec les mêmes réglages
+Convertir…
+Où c'est enregistré
+En ce moment
+{1} Synchroniser
+Origine des données
+Seulement ce navigateur
+Importer un dossier
+Copie ses sons et son jinglera.json dans ce navigateur
+Importer…
+Google Drive sans Claude
+Adresse du script
+(se termine par /exec)
+Clé
+La même que sur la première ligne du script
+Voir le script et les étapes
+Enregistrement
+Copies à utiliser sans Claude
+Dossier complet (.zip)
+L'application, jinglera.json et un sous-dossier par panneau avec ses sons. Décompressez et ouvrez Jinglera.html.
+Télécharger le .zip
+Un seul fichier avec tout
+Jinglera-con-audios.html : double-clic et ça joue hors connexion dès le premier instant. Si possible, il se synchronise ensuite avec Drive ou son dossier et ne récupère que le nouveau
+Application seule
+Jinglera.html sans sons, avec vos données de connexion. Pour la donner à quelqu'un, utilisez « Version à partager »
+Copies et fichiers masqués
+Elles sont enregistrées automatiquement avant de remplacer votre disposition et quand la connexion échoue
+Voir les copies…
+Fichiers masqués
+Afficher de nouveau
+Maintenance
+Supprimer les données de ce navigateur
+Ne touche ni Drive ni le dossier. Après la suppression, tout est rechargé depuis l'origine.
+Supprimer…
++ Nouveau panneau
+Utilisation
+Toucher
+une touche : elle joue. Toucher une touche vide : choisir un son.
+Touches vides
+ : maintenez-les appuyées pour les déplacer. Elles servent de séparateurs : placez-en une entre deux jingles pour ouvrir un emplacement, ou en haut pour la retirer. Ce qui arrive au reste dépend de Réglages → Écran → Comportement des emplacements vides.
+En lâchant
+Maintenir appuyé
+et faire glisser : déplacer. Amenez-la au bord gauche ou droit pour la passer dans un autre panneau, ou en haut pour la retirer. Maintenir et relâcher sans bouger : réglages de la touche.
+Toucher le nom du panneau
+(en haut) : le renommer.
+Maintenir appuyé l'onglet d'un panneau
+(en bas) : lignes et colonnes avec + et −, organiser les touches et autres options.
+Bande de glissement
+Bouton de synchronisation
+(en haut) : fusionner, récupérer depuis Drive (Drive l'emporte) ou envoyer vers Drive (cet appareil l'emporte). Avant de remplacer votre disposition, une copie locale est enregistrée.
+Glisser
+à gauche ou à droite : changer de panneau. Aussi avec les onglets du bas ou les flèches du clavier.
+Faire glisser des fichiers
+depuis l'explorateur de fichiers sur une touche ou sur la grille pour les ajouter.
+arrête tout ·
+changent de panneau · chaque touche peut avoir son raccourci.
+Dossiers
+Dans le dossier Jinglera, chaque sous-dossier est un panneau et son nom est celui du panneau (un numéro devant, comme « 02 Virgules », fixe l'ordre initial et n'est pas affiché). Les dossiers qui commencent par « _ » sont ignorés. jinglera.json garde les positions, les couleurs et les réglages.
+Crédits
+Encodage MP3 : LAME (lamejs 1.2.1, licence LGPL-3.0), lame.sourceforge.net. Il est inclus comme bloc indépendant dans le fichier.
+Sans Claude
+Téléchargez le dossier complet (.zip) dans « Données et Drive », décompressez-le et ouvrez Jinglera.html avec Edge ou Chrome. Choisissez ce dossier avec « Ouvrir un dossier » et l'application travaillera avec.
+Sortie {1}{2}
+Le navigateur n'affiche pas ici les noms des sorties
+Impossible de lister les sorties audio ici
+Sortie modifiée
+Ce mode n'a pas de source externe à synchroniser
+(utilisé)
+Actuel : « {1} »{2}
+Vous n'en avez encore choisi aucun
+Changer de dossier…
+L'adresse doit être celle de l'application Web du script (https://script.google.com/…/exec)
+Enregistré. La copie locale l'utilisera pour se connecter à Drive.
+Collez l'adresse de l'application Web du script (https://script.google.com/…/exec)
+Ouvrez les autorisations depuis le menu de l'artefact dans Claude
+{1} fichier(s) retirés du panneau que Drive n'a pas laissé supprimer
+Réécrire « {1} »
+Envoi…
+Jinglera.html enregistré dans Drive (Jinglera/_app)
+Impossible d'envoyer : {1}
+Supprimer les données de ce navigateur
+La disposition et les sons stockés dans ce navigateur sont supprimés. Drive et les dossiers ne sont pas touchés.
+Modifier
+Rétablir les réglages
+Tous les réglages généraux reviennent à leurs valeurs par défaut. Les panneaux, les jingles et leurs réglages propres ne changent pas.
+Modifier les réglages
+Dans Claude, impossible d'ouvrir des dossiers du disque. Utilisez la copie locale de l'application.
+Impossible d'ouvrir le dossier : {1}
+Sans autorisation, je ne peux pas lire le dossier
+Aucun son trouvé dans ce dossier
+{1} panneau(x) importé(s)
+Connexion à Google Drive…
+Réessayer
+Utiliser seulement ce navigateur
+Google Drive n'est pas disponible dans cette vue
+L'adresse du script manque : Réglages → Données et Drive
+Touchez pour reconnecter le dossier « {1} »
+Le dossier
+a de nouveau besoin de votre autorisation. En attendant, les sons stockés dans ce navigateur continuent de jouer.
+Reconnecter
+Ouvrir le dossier Jinglera…
+Choisissez d'où viennent vos jingles. Chaque sous-dossier du dossier Jinglera est un panneau.
+Importer un dossier dans ce navigateur…
+Commencer en ajoutant des sons isolés…
+Commencer avec le panneau vide
+Quelle disposition voulez-vous utiliser ?
+Ce fichier apporte la disposition du {1}, mais ce navigateur en a une plus récente, du {2}. Les sons du fichier sont chargés quand même.
+Utiliser celle du fichier
+Utiliser celle de ce navigateur
+Avant de charger une copie avec les sons
+Jingles chargés depuis le fichier
+{1} · non enregistré
+Appliqué à {1} panneau(x) ; {2} ne tiennent pas
+Aucune disposition enregistrée dans {1} ; celle de cet appareil est conservée
+Déplacé dans le panneau. Le fichier reste dans son dossier Drive (il a été envoyé en dehors de Jinglera et Drive ne permet pas de le déplacer d'ici) ; cela n'affecte pas le fonctionnement.
+Nom changé dans l'application ; le dossier n'a pas pu être renommé : {1}
+Impossible de convertir « {1} » en MP3 ; l'original est utilisé ({2})
+{1} jingle(s) en WAV, AIFF ou FLAC. Chaque touche utilisera sa version MP3 avec les mêmes réglages ; le MP3 est rangé à côté de l'original{2}. Les originaux que Drive ne laisse pas supprimer restent masqués. Impossible d'annuler.
+ ; {1} avec erreur
+{1} son(s) pas encore téléchargés ; synchronisez et exportez de nouveau.
+Glissez pour changer de panneau ; touchez à gauche ou à droite pour aller au précédent ou au suivant
+Chaque sous-dossier est un panneau ; les sons à l'intérieur, ses touches
+ : bouton ↶ en haut ou Ctrl+Z ; maintenez-le appuyé ou Ctrl+Y pour rétablir. Fonctionne pour déplacer, retirer, ajouter, emplacements vides, tailles, panneaux et réglages. Les fichiers retirés attendent 12 s avant d'aller à la corbeille ; ensuite, annuler récupère la touche, et le fichier peut être sorti de la corbeille de Drive.
+(bouton en bas à gauche) : garde les sons qui ne sont dans aucun panneau. En faisant glisser une touche, deux zones apparaissent en haut : « Vers la Bibliothèque » la garde sans la supprimer ; « Supprimer » l'envoie à la corbeille. Depuis la Bibliothèque, on peut écouter, ajouter au panneau actuel ou supprimer. Dans Drive, c'est le sous-dossier « Biblioteca ».
+une touche que vous faites glisser : au centre d'une autre, elles s'échangent (son bord est mis en évidence) ; entre deux touches, elle s'insère et pousse les autres vers la droite (vous les verrez s'écarter, avec une barre orange).
+ : on fait glisser sans appui long et rien ne joue. Les poignées orange des bords droit et inférieur ajoutent ou retirent des colonnes et des lignes ; pincer avec deux doigts agrandit ou réduit les touches.
+(au-dessus des onglets) : glissez pour changer de panneau sans toucher les touches ; toucher son tiers gauche ou droit mène au panneau précédent ou suivant. Les onglets changent aussi de panneau d'un toucher.
+Avec « Ouvrir un dossier », l'application lit et enregistre directement dans ce dossier ; cela marche avec celui du .zip téléchargé ou celui de Google Drive pour ordinateur.
+Ce navigateur ne permet pas d'ouvrir des dossiers ; utilisez Edge ou Chrome pour travailler directement sur un dossier.

@@ -1,0 +1,575 @@
+Nabigatzaile honetan
+Panela {1}
+«{2}» paneleko {1} jingleak ez dira sartzen {3} laukitan
+Tamaina: «{1}»
+Panel guztien tamaina
+Panel guztiek {1} × {2} dute orain
+Liburutegia
+Panela
+karpeta
+kopia lokala
+Gordetzen…
+Ezin izan da gorde: {1}
+Ezin izan da hemen gorde: {1}
+errore ezezaguna
+«{1}» prest dago: ukitu berriro
+«{1}» deskargatzen ari da oraindik
+Ez dago audiorik kargatuta: «{1}»
+Audioa lehen ukituarekin aktibatzen da.
++ irteera {1} ms
+Nabigatzailearen latentzia: {1} ms{2} · {3} Hz
+Nabigatzaile honek ez du uzten irteera aukeratzen
+Google Drive · {1}
+01 Panela 1
+Konektoreak ez du edukia itzuli ({1})
+Ezin izan da Driveko jinglera.json irakurri: {1}
+Panelak ez du karpetarik Driven
+{1} MB-ko fitxategia: igo zuzenean Driveko «{2}» karpetara eta sakatu Sinkronizatu
+Ez dago konexiorik scriptarekin (Interneterik ez, edo helbidea ez da web-aplikazioarena?)
+Scriptak errore honekin erantzun du: {1}
+Scriptaren ustekabeko erantzuna: egiaztatu sarbidea «Edonork» dela eta helbidea /exec-ekin amaitzen dela
+scriptaren errorea
+Driveko jinglera.json ez da baliozkoa
+Konektatu Google Drivera Claude gabe
+Ireki
+zure Google kontuarekin eta sakatu
+Proiektu berria
+Ezabatu agertzen dena eta itsatsi beheko kodea. Zure gakoa lehen lerroan dago jada.
+Gorde (disketearen ikonoa) eta jarri izen bat, adibidez «Jinglera».
+Sakatu
+Inplementatu → Inplementazio berria
+Web-aplikazioa
+Ni
+Edonork
+Inplementatu
+eta baimendu Driverako sarbidea. Googlek abisatuko du aplikazioa ez dagoela egiaztatuta, zurea delako: sartu hemen:
+Ezarpen aurreratuak → Joan Jinglera-ra
+Kopiatu
+Web-aplikazioaren URLa
+(/exec-ekin amaitzen da), itsatsi Ezarpenak → Datuak eta Drive atalean eta sakatu
+Konektatu
+Scriptak Jinglera karpetaren barruan bakarrik irakur eta idatz dezake, eta eskaera bakoitzean gakoa eskatzen du. Egunen batean aldatzen baduzu, erabili «Kudeatu inplementazioak → Editatu → Bertsio berria» URL bera mantentzeko.
+Deskargatu fitxategi gisa
+Itxi
+Kopiatu kodea
+Kodea kopiatuta
+Kodea hautatuta: sakatu Ctrl+C
+Karpeta · {1}
+Karpetako jinglera.json ez da baliozkoa
+Antolaketaren bi bertsio daude
+Hemen gordetakoa ({1}) data honetakoa da: {2}. Gailu honetakoa: {3}. Zein erabili nahi duzu?
+Erabili hemengoa: {1}
+Erabili gailu honetakoa
+Hemendik ekartzen: {1}…
+Hona bidaltzen: {1}…
+Sinkronizatzen…
+Bidali gabeko aldaketak dituzu
+Gailu honetako antolaketak hona iritsi ez diren aldaketak ditu: {1} ({2}). Hemengoa ({3}) data honetakoa da: {4}. Zein erabili nahi duzu? Bestea kopia lokal gisa geratuko da.
+Antolaketa ekarri aurretik: {1}
+Sinkronizatzean hemengoarekin ordeztua: {1}
+Antolaketa hemendik ekarria: {1}
+Antolaketa hona bidalia: {1}
+Sinkronizatuta
+Konexiorik ez: {1}
+zure Google Drive ({1} karpeta)
+«{1}» karpeta
+Kopiatu jingleak
+Nabigatzaile honek {1} jingle ditu, agian hemen ez daudenak: {2}. Hara kopiatu? Izen bera duten lehendik daudenak ez dira bikoiztuko.
+Kopiatu
+Ez, eskerrik asko
+Kopiatzen {1}/{2}…
+Ezin izan da «{1}» kopiatu: {2}
+Konektatu Google Drive hemen: claude.ai → Ezarpenak → Konektoreak
+Konektatu berriro Google Drive hemen: claude.ai → Ezarpenak → Konektoreak
+Google Drive erabiltzeko baimena falta da · ukitu berriro saiatzeko
+Zure erakundeak Driveko tresna hau blokeatzen du
+Aukeratu zein Google Drive konexio erabili
+Drivek ez du erantzuten orain · ukitu berriro saiatzeko
+Ez dago baimenik karpetarako · ukitu berriro konektatzeko
+Ez dut karpeta aurkitzen · ukitu aukeratzeko
+Errorea sinkronizatzean: {1}
+Audioak deskargatzen {1}{2}/{3}…
+Ezin izan dira {1} audio deskargatu. Sakatu Sinkronizatu berriro saiatzeko.
+Ez dut audio-fitxategirik aurkitu
+Gehitu «{1}»
+Gehitu {1} audio
+«{1}» hemen gehitu da, baina ezin izan da hona kopiatu: {2}: {3}
+Ordeztu audioa
+Beste fitxategia hutsune libre batera joango da.
+Beste {1} fitxategiak hutsune libreetara joango dira.
+«{1}» ordeztu nahi duzu honekin: «{2}»? Laukiaren kolorea eta ezarpenak mantentzen dira.{3}
+Ordeztu
+Mantendu oraingoa
+Aldatu audioa: «{1}»
+Ezin izan da audio berria kopiatu: {1}
+Kendu «{1}»
+Paneletik kentzen da eta fitxategia Google Driveko zakarrontzira doa. Drivek uzten ez badu (Jingleratik kanpo igotako fitxategiak), fitxategia Driven geratzen da, baina aplikazioak ezkutatu egingo du.
+Fitxategia karpetako zakarrontzira eramango da (_papelera).
+Nabigatzaile honetatik ezabatuko da.
+Kendu
+Utzi
+Kenduta: «{1}»
+Desegin
+Desegin: {1} (Ctrl+Z). Eutsi sakatuta berregiteko
+Eutsi sakatuta berregiteko
+Ez dago desegiteko ezer
+Ez dago ezer desegiteko
+Desegina: {1}
+Berregin
+Ez dago ezer berregiteko
+Berregina: {1}
+Gorde «{1}» Liburutegian
+«{1}» Liburutegian gordeta
+Gehitu «{1}» → «{2}»
+«{1}» gehituta → «{2}»
+Ezabatu «{1}»
+«{1}» ezabatuta
+Gehitu «{1}» Liburutegira
+Gehitu {1} audio Liburutegira
+«{1}» nabigatzaile honetako Liburutegian dago, baina ezin izan da hona kopiatu: {2}: {3}
+Gehitu audioak…
+Eginda
+Bilatu…
+«Panelera» aukerak «{1}» paneleko lehen hutsunean jartzen du.
+Liburutegia hutsik dago. Panel batetik jingle bat kentzean, hemen gorde dezakezu ezabatu beharrean. Audioak zuzenean ere gehi ditzakezu.
+Ez dago bilaketarekin bat datorren audiorik.
+Panelera
+Ezabatu
+Probatu
+Mugitu «{1}»
+Panel berria: «{1}»
+Ezin izan da karpeta sortu: {1}
+Aldatu izena: «{1}»
+Ezabatu panela: «{1}»
+karpeta (_papelera)
+Karpeta hemengo zakarrontzira joango da: {1}.
+Nabigatzaile honetatik ezabatuko dira.
+{1} jingle ditu.{2}
+Ezabatu panela
+«{1}» panela ezabatuta
+MP3 kodetzailea falta da
+kodetzailearen errorea
+«{1}» MP3ra bihurtzen…
+Ez dago jinglerik WAV, AIFF edo FLAC formatuan
+Bihurtu MP3ra {1} kbps
+Bihurtu
+MP3ra bihurtzen: {1}{2}{3} / {4}…
+audioa ez dago deskargatuta
+{1} jingle MP3ra bihurtuta{2}
+Deskarga prest: {1}
+Ezin izan da deskargatu: {1}
+Kopia prestatzen…
+1. Deskonprimatu karpeta hau nahi duzun tokian (adibidez Dokumentuak karpetan).
+2. Ireki Jinglera.html Edge edo Chromerekin (klik bikoitza).
+3. Sakatu «Ireki Jinglera karpeta» eta aukeratu karpeta HAU (jinglera.json duena).
+Azpikarpeta bakoitza panel bat da. Audioak gehi ditzakezu azpikarpeta batera kopiatuz eta Sinkronizatu sakatuz.
+Zure nabigatzaileak karpetak irekitzen uzten ez badu (Firefox), erabili «Inportatu karpeta»: audioak nabigatzailearen barruan gordetzen dira.
+Kopia prestatzen: MP3 {1}…
+Aplikazioa audioekin prestatzen…
+{1} audio deskargatzeke daude.
+Web-orria
+Jingleak sartzen hemen: «{1}»…
+«{1}» eguneratuta ({2} MB){3}
+Ezin izan da audiodun kopia gorde: {1}
+Jingleak ateratzen hona: «{1}»…
+{1} audio deskargaturik gabe.
+{1} jingle kopiatuta hona: «{2}». Aplikazioak karpeta horrekin egiten du lan orain.{3}
+Ezin izan dira jingleak atera: {1}
+Informazio gehiago
+Ados
+Gorde
+· gorde gabe
+Irristatu hemen panelez aldatzeko
+GELDITU
+Liburutegira
+Aurreko panela
+Hurrengo panela
+Sinkronizazioaren egoera
+Sinkronizatu
+Pantaila osoa
+Ezarpenak
+Arrastatu zutabeak gehitu edo kentzeko
+Arrastatu errenkadak gehitu edo kentzeko
+Arrastatu errenkadak eta zutabeak aldatzeko
+Liburutegia: inongo paneletan ez dauden audioak
+Bolumen orokorra
+Gelditu dena (Esc)
+Historia
+Desegin: {1}
+Berregin: {1}
+Ez dago berregiteko ezer
+Panelaren izena
+Panel berria
+Sortu
+BEGIZTA
+NAHASI
+{1} × {2} pantaila honetan
+Saretaren tamaina
+Kendu hutsunea
+Askatu ertzean panel berri bat sortzeko… (edo itzuli atzera)
+Kendu hutsune bat
+Mugitu hutsune bat
+Askatu ordezteko
+Askatu hemen kargatzeko
+Hemen ez da pantaila osoa onartzen. Sakatu F11 nabigatzailean edo erabili kopia lokala.
+Ezin izan da pantaila osoa aktibatu (F11-k ere balio du).
+▶ Probatu
+Izena
+Kolorea
+Soinua
+Bolumena
+Sarrerako iraungitzea (ms)
+Gelditzean iraungitzea (ms)
+Hasi hemen (s)
+Amaitu hemen (s)
+Errepikatu begiztan
+Portaera
+Jotzen ari dela ukitzean
+Ezarpenetan bezala
+Gelditu
+Hasi berriro
+Ez egin ezer
+Jo berriro gainetik
+Beste jingleekin
+«Beti nahasi» ez moztu eta moztu behar ez diren efektu edo hondoetarako da
+Beti nahasi
+Laster-tekla
+Sakatu tekla bat laukian
+Aldatu audioa…
+· {1} MB
+Fitxategia: {1} · {2}{3}{4}
+Automatikoa
+Beste kolore bat
+«{1}» tekla kendu zaio: «{2}»
+Ezarpenak: «{1}»
+Konturik ez: datuak nabigatzaile honetan bakarrik daude
+«{1}» karpeta, ordenagailu honetan
+Zure Claude kontuko Google Drive ({1} karpeta)
+Google Drive zure scriptaren bidez ({1})
+Deskonektatu
+Aplikazioak hau erabiltzeari utziko dio: {1}. Driveko edo karpetako zure fitxategiak ez dira ukitzen.
+Nabigatzaile honetako datuak ere ezabatu?
+Beste kontu bat erabiliko baduzu, komeni da nabigatzaile honetan gordetako antolaketa eta audioak ezabatzea, ez nahasteko. Gordetzen badituzu, konexiorik gabe joaten jarraituko dute.
+Ezabatu
+Gorde
+Deskonektatuta. Beste Google kontu batekin sartzeko, aldatu hemen: claude.ai → Ezarpenak → Konektoreak
+Deskonektatuta
+Sinkronizatu honekin: {1}
+Konbinatu (berrienak agintzen du)
+Ekarri hemendik: {1} ({2}-k agintzen du)
+Bidali hona: {1} (gailu honek agintzen du)
+Antolaketaren kopia lokalak…
+Antolaketaren kopia lokalak
+Gailu honetan gordetzen dira berez, aplikazioak zure antolaketa beste honekin ordezten duenean: {1}; gorde ezin duenean edo konexiorik ez dagoenean. Bat leheneratzean, hona bidaltzen da: {2}.
+Gorde kopia bat orain
+Oraindik ez dago kopiarik.
+Leheneratu
+{1} · {2} panel, {3} jingle
+Leheneratu kopia hau
+Zure oraingo antolaketa beste kopia gisa gordeko da.
+Kopia bat leheneratu aurretik
+Leheneratu kopia bat
+Kopia leheneratuta
+Eskuzko kopia
+Ireki karpeta lokala (deskargatutako kopian bakarrik)
+Ireki karpeta lokala…
+{1}Ireki Google Driveko karpeta
+Drive kopia lokalean erabiltzeko, instalatu scripta: Ezarpenak → Datuak eta Drive
+{1}Erabili nabigatzaile hau bakarrik
+Sinkronizatu…
+Ikusi karpeta Google Driven ↗
+Datuen aukera gehiago…
+Gutxiago
+Gehiago
+Errenkadak
+Zutabeak
+Aplikatu tamaina hau panel guztiei
+Aldatu izena
+Amaitu antolatzen
+Antolatu laukiak
+Sareta eta aukera gehiago…
+Mugitu panela ezkerrera
+Mugitu panela
+Mugitu panela eskuinera
+Ezabatu panela…
+Antolatzen.
+Arrastatu laukiak mugitzeko. Tira helduleku laranjetatik edo egin atximurka bi hatzekin tamaina aldatzeko. Hemen ukituek ez dute jotzen.
+Eginda
+Panel honetako sareta
+Tamaina propioa
+Bestela, orokorra erabiltzen du ({1}×{2})
+Gehitu audioak
+Aukeratu fitxategi bat edo gehiago hutsune libreetarako
+Fitxategi-arakatzailetik ere arrasta ditzakezu saretara edo lauki batera
+Aukeratu fitxategiak…
+Ordena
+Posizioa: {1} / {2}
+← Aurretik
+Ondoren →
+Karpeta: {1}
+Erreprodukzioa
+Pantaila
+Datuak eta Drive
+Panelak
+Laguntza
+Leheneratu balio lehenetsiak
+Noiz jotzen duen lauki batek
+«Ukitzean» da azkarrena. «Hatza altxatzean» aukerak laukien gainetik irristatzen uzten du, haiek abiarazi gabe.
+Ukitzean (latentzia txikiena)
+Hatza altxatzean
+«Ukitzean» aukerarekin: moztu soinua mugitzeko sakatuta eusten badiot
+Berrantolatzean jingle bat entzutea saihesten du
+Dagoeneko jotzen ari dena…
+Berriarekin urtzen da (gurutzatutako iraungitzea)
+Bat-batean mozten da
+Jotzen jarraitzen du (nahasten dira)
+Gurutzatutako iraungitzearen iraupena (ms)
+Ekintza
+Lauki bakoitzak berea izan dezake
+Gelditu
+GELDITU botoiaren iraungitzea (ms)
+Bi aldiz sakatzeak berehala mozten du
+Esc teklak dena gelditzen du
+Kontagailua laukian
+Geratzen den denbora
+Igarotako denbora
+Biak
+Bat ere ez
+Abisatu azkeneko (s)
+Mantendu esna audio-irteera
+Isilune luze baten ondorengo lehen jinglea berandu edo moztuta iristea saihesten du
+Abiaraztea
+Beste jingle bat abiaraztean
+Dagoeneko jotzen ari den bat ukitzean
+Denbora
+Audio-irteera
+Gailua
+Sistemaren lehenetsia
+Bilatu
+Banaketa
+«Egokitu espaziora» aukerak laukiak banatzen ditu pantaila bakoitzean ahalik eta handienak izan daitezen: zenbat eta lauki gutxiago, orduan eta handiagoak
+Egokitu espaziora
+Errenkada eta zutabe finkoak
+Tartea (px)
+Laukien forma
+«Bete» aukerak laukiak luzatzen ditu pantaila osoa betetzeko
+Karratuak
+Laukizuzenak 4:3
+Laukizuzenak 3:2
+Panoramikoak 16:9
+Bertikalak 3:4
+Bete espazioa
+Ertzen biribiltzea (px)
+Errenkadak eta zutabeak aldatzeko heldulekuak
+Beti ikusgai saretaren ondoan. Izkinako puntuak errenkadak eta zutabeak batera aldatzen ditu
+Eskuinean, behean eta izkinan
+Izkinako puntua bakarrik
+Bat ere ez (antolatzean bakarrik)
+Hutsuneen portaera
+Zer gertatzen zaien gainerako jingleei mugitzean, kentzean edo txertatzean
+Bereizleak: hurrengo hutsuneraino trinkotzen da
+Finkoak: jingle bakoitzak bere tokia gordetzen du
+Zerrenda jarraitua: panel osoa lekualdatzen da
+Panelen artean irristatzeko zerrenda
+Saretaren eta fitxen artean. Erabilgarria «Ukitzean» aukerarekin, laukien gainean irristatzeak haiek joarazi egingo lituzkeelako
+Beti
+«Ukitzean» abiaraztearekin bakarrik
+Inoiz ez
+Erakutsi «+» lauki hutsetan
+Sakatze luzea mugitzeko (ms)
+Eutsi sakatuta, arrastatu eta askatu. Mugitu gabe askatzen baduzu, laukiaren ezarpenak irekitzen dira.
+Irristatu laukien gainean panelez aldatzeko
+«Hatza altxatzean» aukerarekin bakarrik. «Ukitzean» aukerarekin, irristatu hutsuneetatik edo erabili fitxak.
+Eskatu berrespena kentzean
+Aktibatu laster-teklak
+Gaia
+Sistemak bezala
+Iluna
+Argia
+Hizkuntza
+Aplikazioaren hizkuntza
+«Automatikoa» aukerak sistemaren edo nabigatzailearen hizkuntza erabiltzen du. Erabilgarri ez badago, ingelesa erabiltzen da.
+Sareta orokorra
+Keinuak
+Itxura
+Testuaren tamaina
+Erabili beste Google kontu bat
+Claude barruan, aplikazioak zure Claude kontura konektatutako Google Drive erabiltzen du. Kontuz aldatzeko: claude.ai → Ezarpenak → Konektoreak → Google Drive → Deskonektatu, eta konektatu berriro beste kontuarekin. «Aplikazio honen baimenak» aukerarekin Driverako sarbidea ken edo itzul diezaiokezu.
+Aplikazio honen baimenak…
+Deskonektatu oraingoa, instalatu scripta beste kontuan («Ikusi scripta eta urratsak», beherago) eta itsatsi haren helbidea eta gakoa.
+Bihurtu MP3ra gehitzen dituzun audioak
+WAV, AIFF eta FLAC fitxategiak gorde eta igo aurretik bihurtzen dira. MP3, OGG edo M4A fitxategiak ez dira ukitzen. 320 kbps da MP3aren kalitaterik handiena
+Ez bihurtu
+Audioak HTML kopiaren barruan
+Audiodun kopiari bakarrik eragiten dio: zure jatorrizkoak ez dira aldatzen. 9 MB-ko WAV bat 2 MB ingurukoa da 320 kbps-tan
+Jatorrizkoak, bihurtu gabe
+Google Drive (Claude barruan)
+Google Drive (scriptarekin)
+Diskoko karpeta
+Jinglera karpeta
+Nabigatzaileak ez dio uzten aplikazioari bere kabuz irekitzen exekutatzen den karpeta: behin aukeratu behar da, eta gero gogoratu egiten du.
+Aukeratu karpeta…
+Hemen, Claude barruan, Drivek konektorearekin funtzionatzen du. Datu hauek kopia lokalerako dira: jinglera.json fitxategian eta deskargatzen duzun kopia bakoitzaren barruan gordetzen dira (baita zure Driveko Jinglera/_app karpetan ere), horrela kopia lokala bere kabuz konektatzen da.
+Konektatu aplikazioaren kopia hau Google Driveko zure Jinglera karpetarekin, zure Google kontuan behin bakarrik instalatzen duzun script txiki baten bidez.
+Gordetze automatikoa
+Desaktibatzen baduzu, Gorde botoi bat agertzen da goian
+Itxaron gorde aurretik (ms)
+Jarraian egindako hainbat aldaketa gordetze bakarrean biltzen ditu
+Gordetako antolaketa eta gailu honetakoa bat ez badatoz
+Erabili berriena
+Hodeiak edo karpetak agintzen du beti
+Gailu honek agintzen du beti
+Galdetu niri
+Audio bat bere karpetatik desagertzen bada
+Mantendu laukia markatuta
+Kendu laukia
+Memorian prestatutako audioak
+Oraingo panela eta ondokoak
+Panel guztiak
+Oraingo panela bakarrik
+Atera jingleak karpeta batera
+Azpikarpeta bat sortzen du panel bakoitzeko bere audioekin, gehi jinglera.json eta Jinglera.html, eta karpeta horrekin lan egitera pasatzen da
+Sartu jingleak HTML fitxategi batean
+Aplikazioa gordetzen du audio guztiak barruan dituela. «Eguneratu» aukerak fitxategi bera berridazten du oraingo antolaketarekin eta audioekin
+Gorde honela…
+Eguneratu
+Gorde aplikazioa Driven
+Jinglera.html kopiatzen du Jinglera/_app karpetara
+Igo Drivera
+Kontua eta konexioa
+Hona konektatuta
+Deskonektatu…
+Partekatzeko bertsioa
+Jinglera.html zure konexio-daturik eta jinglerik gabe: irekitzen duenak hutsetik hasi eta bere karpeta edo bere Drive konektatzen du. Ez partekatu beste kopiak: zure scriptaren helbidea eta gakoa dituzte.
+Deskargatu
+Audio-formatua
+Bihurtu dituzun jingleak
+MP3 bertsio bat sortzen du WAV, AIFF edo FLAC bakoitzetik (goian aukeratutako kalitatearekin, edo 320 kbps «Ez bihurtu» badago), jatorrizkoaren ondoan gordetzen du, eta laukiak hura erabiltzen du ezarpen berekin
+Bihurtu…
+Non gordetzen den
+Oraintxe
+{1} Sinkronizatu
+Datuen jatorria
+Nabigatzaile hau bakarrik
+Inportatu karpeta bat
+Haren audioak eta jinglera.json kopiatzen ditu nabigatzaile honen barrura
+Inportatu…
+Google Drive Claude gabe
+Scriptaren helbidea
+(/exec-ekin amaitzen da)
+Gakoa
+Scriptaren lehen lerroan agertzen den bera
+Ikusi scripta eta urratsak
+Gordetzea
+Claude gabe erabiltzeko kopiak
+Karpeta osoa (.zip)
+Aplikazioa, jinglera.json eta azpikarpeta bat panel bakoitzeko bere audioekin. Deskonprimatu eta ireki Jinglera.html.
+Deskargatu .zip
+Fitxategi bakarra dena barruan duela
+Jinglera-con-audios.html: klik bikoitza eta lehen unetik joko du konexiorik gabe. Ahal badu, gero Driverekin edo bere karpetarekin sinkronizatzen da eta berria bakarrik ekartzen du
+Aplikazioa bakarrik
+Jinglera.html audiorik gabe, zure konexio-datuekin. Beste norbaiti emateko, erabili «Partekatzeko bertsioa»
+Kopiak eta ezkutuko fitxategiak
+Berez gordetzen dira zure antolaketa ordeztu aurretik eta konexioak huts egiten duenean
+Ikusi kopiak…
+Ezkutuko fitxategiak
+Erakutsi berriro
+Mantentzea
+Ezabatu nabigatzaile honetako datuak
+Ez ditu Drive ez karpeta ukitzen. Ezabatu ondoren, dena jatorritik kargatzen da berriro.
+Ezabatu…
++ Panel berria
+Erabilera
+Ukitu
+lauki bat: jo egiten du. Ukitu huts bat: aukeratu audio bat.
+Lauki hutsak
+: eutsi sakatuta mugitzeko. Bereizle gisa balio dute: eraman bat bi jingleren artera hutsune bat irekitzeko, edo gora kentzeko. Gainerakoarekin gertatzen dena honen araberakoa da: Ezarpenak → Pantaila → Hutsuneen portaera.
+Askatzean
+Eutsi sakatuta
+eta arrastatu: mugitu. Eraman ezkerreko edo eskuineko ertzera beste panel batera pasatzeko, edo gora kentzeko. Eutsi eta askatu mugitu gabe: laukiaren ezarpenak.
+Ukitu panelaren izena
+(goian): aldatu izena.
+Eutsi sakatuta panel baten fitxa
+(behean): errenkadak eta zutabeak + eta − botoiekin, antolatu laukiak eta aukera gehiago.
+Irristatzeko zerrenda
+Sinkronizatzeko botoia
+(goian): konbinatu, ekarri Drivetik (Drivek agintzen du) edo bidali Drivera (gailu honek agintzen du). Zure antolaketa ordeztu aurretik kopia lokal bat gordetzen da.
+Irristatu
+ezkerrera edo eskuinera: aldatu panelez. Baita beheko fitxekin edo teklatuko geziekin ere.
+Arrastatu fitxategiak
+fitxategi-arakatzailetik lauki batera edo saretara, gehitzeko.
+dena gelditzen du ·
+panelez aldatzen dute · lauki bakoitzak bere tekla izan dezake.
+Karpetak
+Jinglera karpetaren barruan, azpikarpeta bakoitza panel bat da eta haren izena panelarena da (aurrean zenbaki batek, «02 Gortinak» adibidez, hasierako ordena finkatzen du eta ez da erakusten). «_» ikurrarekin hasten diren karpetak ez dira kontuan hartzen. jinglera.json fitxategiak posizioak, koloreak eta ezarpenak gordetzen ditu.
+Kredituak
+MP3 kodeketa: LAME (lamejs 1.2.1, LGPL-3.0 lizentzia), lame.sourceforge.net. Bloke independente gisa doa fitxategiaren barruan.
+Claude gabe
+Deskargatu karpeta osoa (.zip) «Datuak eta Drive» atalean, deskonprimatu eta ireki Jinglera.html Edge edo Chromerekin. Aukeratu karpeta hori «Ireki karpeta» aukerarekin eta aplikazioak harekin egingo du lan.
+Irteera {1}{2}
+Nabigatzaileak ez ditu hemen irteeren izenak erakusten
+Ezin dira hemen audio-irteerak zerrendatu
+Irteera aldatuta
+Modu honek ez du sinkronizatzeko kanpoko jatorririk
+(erabiltzen)
+Orain: «{1}»{2}
+Oraindik ez duzu bat ere aukeratu
+Aldatu karpeta…
+Helbideak scriptaren web-aplikazioarena izan behar du (https://script.google.com/…/exec)
+Gordeta. Kopia lokalak hau erabiliko du Drivera konektatzeko.
+Itsatsi scriptaren web-aplikazioaren helbidea (https://script.google.com/…/exec)
+Ireki baimenak Claudeko artefaktuaren menutik
+{1} fitxategi kendu dira paneletik, Drivek ezabatzen utzi ez dituenak
+Berridatzi «{1}»
+Igotzen…
+Jinglera.html Driven gordeta (Jinglera/_app)
+Ezin izan da igo: {1}
+Ezabatu nabigatzaile honetako datuak
+Nabigatzaile honetan gordetako antolaketa eta audioak ezabatzen dira. Drive eta karpetak ez dira ukitzen.
+Editatu
+Leheneratu ezarpenak
+Ezarpen orokor guztiak balio lehenetsietara itzultzen dira. Panelak, jingleak eta haien ezarpen propioak ez dira aldatzen.
+Aldatu ezarpenak
+Claude barruan ezin dira diskoko karpetak ireki. Erabili aplikazioaren kopia lokala.
+Ezin izan da karpeta ireki: {1}
+Baimenik gabe ezin dut karpeta irakurri
+Ez dut audiorik aurkitu karpeta horretan
+{1} panel inportatuta
+Google Drivera konektatzen…
+Saiatu berriro
+Erabili nabigatzaile hau bakarrik
+Google Drive ez dago erabilgarri ikuspegi honetan
+Scriptaren helbidea falta da: Ezarpenak → Datuak eta Drive
+Ukitu karpeta berriro konektatzeko: «{1}»
+Karpetak
+zure baimena behar du berriro. Bitartean, nabigatzaile honetan gordetako audioek jotzen jarraitzen dute.
+Konektatu berriro
+Ireki Jinglera karpeta…
+Aukeratu nondik datozen zure jingleak. Jinglera karpetako azpikarpeta bakoitza panel bat da.
+Inportatu karpeta bat nabigatzaile honetara…
+Hasi audio solteak gehituz…
+Hasi panel hutsarekin
+Zein antolaketa erabili nahi duzu?
+Fitxategi honek data honetako antolaketa dakar: {1}; baina nabigatzaile honek berriago bat du, data honetakoa: {2}. Fitxategiko audioak kargatzen dira hala ere.
+Erabili fitxategikoa
+Erabili nabigatzaile honetakoa
+Audiodun kopia bat kargatu aurretik
+Jingleak fitxategitik kargatuta
+{1} · gorde gabe
+{1} paneli aplikatuta; {2} ez dira sartzen
+Ez dago antolaketarik gordeta hemen: {1}; gailu honetakoa mantentzen da
+Panelean mugituta. Fitxategia bere Driveko karpetan geratzen da (Jingleratik kanpo igo zen eta Drivek ez du uzten hemendik mugitzen); ez dio funtzionamenduari eragiten.
+Izena aplikazioan aldatuta; ezin izan zaio karpetari izena aldatu: {1}
+Ezin izan da «{1}» MP3ra bihurtu; jatorrizkoa erabiltzen da ({2})
+{1} jingle WAV, AIFF edo FLAC formatuan. Lauki bakoitzak bere MP3 bertsioa erabiliko du ezarpen berekin; MP3a jatorrizkoaren ondoan gordetzen da{2}. Drivek ezabatzen uzten ez dituen jatorrizkoak ezkutuan geratzen dira. Ezin da desegin.
+; {1} errorerekin
+{1} audio deskargatzeke daude; sinkronizatu eta esportatu berriro.
+Irristatu panelez aldatzeko; ukitu ezkerrean edo eskuinean aurrekora edo hurrengora joateko
+Azpikarpeta bakoitza panel bat da; barruko audioak, haren laukiak
+: goiko ↶ botoia edo Ctrl+Z; eutsi sakatuta edo Ctrl+Y berregiteko. Mugitzeko, kentzeko, gehitzeko, hutsuneetarako, tamainetarako, paneletarako eta ezarpenetarako balio du. Kendutako fitxategiek 12 s itxaroten dute zakarrontzira joan aurretik; ondoren, desegiteak laukia berreskuratzen du, eta fitxategia Driveko zakarrontzitik atera daiteke.
+(beheko ezkerreko botoia): inongo paneletan ez dauden audioak gordetzen ditu. Lauki bat arrastatzean bi gune agertzen dira goian: «Liburutegira» aukerak ezabatu gabe gordetzen du; «Ezabatu» aukerak zakarrontzira bidaltzen du. Liburutegitik probatu, oraingo panelera gehitu edo ezabatu daitezke. Driven «Biblioteca» azpikarpeta da.
+arrastatzen ari zaren lauki bat: beste baten erdian, trukatu egiten dira (haren ertza nabarmentzen da); bi lauki artean, txertatu egiten da eta gainerakoak eskuinera bultzatzen ditu (alboratzen ikusiko dituzu eta barra laranja bat).
+: sakatze luzerik gabe arrastatzen da eta ez da ezer jotzen. Eskuineko eta beheko ertzeko heldulekuek zutabeak eta errenkadak gehitzen edo kentzen dituzte; bi hatzekin atximurka egiteak laukiak handitu edo txikitzen ditu.
+(fitxen gainean): irristatu panelez aldatzeko laukiak ukitu gabe; haren ezkerreko edo eskuineko herena ukitzeak aurreko edo hurrengo panelera eramaten du. Fitxek ere ukitu batez aldatzen dute panela.
+«Ireki karpeta» aukerarekin aplikazioak zuzenean irakurri eta gordetzen du karpeta horretan; deskargatutako .zip-ekoak edo ordenagailurako Google Driveko karpetak balio du.
+Nabigatzaile honek ez du karpetak irekitzen uzten; erabili Edge edo Chrome karpeta batekin zuzenean lan egiteko.

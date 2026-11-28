@@ -1,0 +1,575 @@
+Neste navegador
+Panel {1}
+Os {1} jingles de «{2}» non caben en {3} caselas
+Tamaño de «{1}»
+Tamaño de todos os paneis
+Agora todos os paneis teñen {1} × {2}
+Biblioteca
+Panel
+o cartafol
+copia local
+Gardando…
+Non se puido gardar: {1}
+Non se puido gardar en {1}
+erro descoñecido
+«{1}» xa está listo: volve tocar
+«{1}» aínda se está a descargar
+Non hai audio cargado para «{1}»
+O audio actívase co primeiro toque.
++ saída {1} ms
+Latencia do navegador: {1} ms{2} · {3} Hz
+Este navegador non permite escoller a saída
+Google Drive · {1}
+01 Panel 1
+O conector non devolveu o contido ({1})
+Non puiden ler o jinglera.json de Drive: {1}
+O panel non ten cartafol en Drive
+ficheiro de {1} MB: súbeo directamente ao cartafol «{2}» de Drive e preme Sincronizar
+Non hai conexión co script (sen internet, ou o enderezo non é o da aplicación web?)
+O script respondeu co erro {1}
+Resposta inesperada do script: comproba que o acceso é «Calquera usuario» e que o enderezo remata en /exec
+erro do script
+O jinglera.json de Drive non é válido
+Conectar con Google Drive sen Claude
+Abre
+coa túa conta de Google e preme en
+Proxecto novo
+Borra o que apareza e pega o código de abaixo. A túa chave xa vai na primeira liña.
+Garda (icona do disquete) e ponlle un nome, por exemplo «Jinglera».
+Preme en
+Implementar → Nova implementación
+Aplicación web
+Eu
+Calquera usuario
+Implementar
+e autoriza o acceso a Drive. Google avisará de que a aplicación non está verificada porque é túa: entra en
+Configuración avanzada → Ir a Jinglera
+Copia o
+URL da aplicación web
+(remata en /exec), pégao en Axustes → Datos e Drive e preme
+Conectar
+O script só pode ler e escribir dentro do cartafol Jinglera e esixe a chave en cada petición. Se algún día o modificas, usa «Xestionar implementacións → Editar → Nova versión» para conservar o mesmo URL.
+Descargar como ficheiro
+Pechar
+Copiar código
+Código copiado
+Código seleccionado: preme Ctrl+C
+Cartafol · {1}
+O jinglera.json do cartafol non é válido
+Hai dúas versións da disposición
+A gardada en {1} é do {2}. A deste dispositivo é do {3}. Cal queres usar?
+Usar a de {1}
+Usar a deste dispositivo
+Traendo de {1}…
+Enviando a {1}…
+Sincronizando…
+Tes cambios sen enviar
+A disposición deste dispositivo ten cambios que non chegaron a {1} (do {2}). A de {3} é do {4}. Cal queres usar? A outra quedará como copia local.
+Antes de traer a disposición de {1}
+Substituída pola de {1} ao sincronizar
+Disposición traída de {1}
+Disposición enviada a {1}
+Sincronizado
+Sen conexión con {1}
+o teu Google Drive (cartafol {1})
+o cartafol «{1}»
+Copiar jingles
+Este navegador ten {1} jingle(s) que quizais non estean en {2}. Cópioos alí? Os que xa existan co mesmo nome non se duplican.
+Copiar
+Non, grazas
+Copiando {1}/{2}…
+Non se puido copiar «{1}»: {2}
+Conecta Google Drive en claude.ai → Configuración → Conectores
+Volve conectar Google Drive en claude.ai → Configuración → Conectores
+Falta o teu permiso para usar Google Drive · toca para tentalo de novo
+A túa organización bloquea esta ferramenta de Drive
+Escolle que conexión de Google Drive usar
+Drive non responde agora · toca para tentalo de novo
+Sen permiso para o cartafol · toca para volver conectar
+Non atopo o cartafol · toca para escollelo
+Erro ao sincronizar: {1}
+Descargando audios {1}{2}/{3}…
+Non se puideron descargar {1} audio(s). Preme Sincronizar para tentalo de novo.
+Non atopei ficheiros de audio
+Engadir «{1}»
+Engadir {1} audios
+«{1}» engadiuse aquí, pero non se puido copiar a {2}: {3}
+Substituír audio
+O outro ficheiro irá a un oco libre.
+Os outros {1} ficheiros irán aos ocos libres.
+Substituír «{1}» por «{2}»? Consérvanse a cor e os axustes da casela.{3}
+Substituír
+Manter o actual
+Cambiar o audio de «{1}»
+Non se puido copiar o audio novo: {1}
+Quitar «{1}»
+Quítase do panel e o ficheiro vai ao lixo de Google Drive. Se Drive non o permite (ficheiros subidos fóra de Jinglera), o ficheiro queda en Drive pero a aplicación ocultarao.
+O ficheiro moverase ao lixo do cartafol (_papelera).
+Borrarase deste navegador.
+Quitar
+Cancelar
+Quitado «{1}»
+Desfacer
+Desfacer: {1} (Ctrl+Z). Mantén premido para refacer
+Mantén premido para refacer
+Nada que desfacer
+Non hai nada que desfacer
+Desfeito: {1}
+Refacer
+Non hai nada que refacer
+Refeito: {1}
+Gardar «{1}» na Biblioteca
+«{1}» gardado na Biblioteca
+Engadir «{1}» a «{2}»
+«{1}» engadido a «{2}»
+Eliminar «{1}»
+«{1}» eliminado
+Engadir «{1}» á Biblioteca
+Engadir {1} audios á Biblioteca
+«{1}» está na Biblioteca deste navegador, pero non se puido copiar a {2}: {3}
+Engadir audios…
+Feito
+Buscar…
+«Ao panel» colócao no primeiro oco de «{1}».
+A Biblioteca está baleira. Ao quitar un jingle dun panel podes gardalo aquí en vez de eliminalo. Tamén podes engadir audios directamente.
+Ningún audio coincide coa busca.
+Ao panel
+Eliminar
+Probar
+Mover «{1}»
+Panel novo «{1}»
+Non se puido crear o cartafol: {1}
+Renomear «{1}»
+Eliminar o panel «{1}»
+o cartafol (_papelera)
+O cartafol irá ao lixo de {1}.
+Borraranse deste navegador.
+Ten {1} jingle(s).{2}
+Eliminar panel
+Panel «{1}» eliminado
+falta o codificador MP3
+erro do codificador
+Convertendo «{1}» a MP3…
+Non hai jingles en WAV, AIFF nin FLAC
+Converter a MP3 {1} kbps
+Converter
+Convertendo a MP3: {1}{2}{3} de {4}…
+audio non descargado
+{1} jingle(s) convertidos a MP3{2}
+Descarga lista: {1}
+Non se puido descargar: {1}
+Preparando a copia…
+1. Descomprime este cartafol onde queiras (por exemplo en Documentos).
+2. Abre Jinglera.html con Edge ou Chrome (dobre clic).
+3. Preme «Abrir cartafol Jinglera» e escolle ESTE cartafol (o que contén jinglera.json).
+Cada subcartafol é un panel. Podes engadir audios copiándoos nun subcartafol e premendo Sincronizar.
+Se o teu navegador non permite abrir cartafoles (Firefox), usa «Importar cartafol»: os audios gárdanse dentro do navegador.
+Preparando a copia: MP3 {1}…
+Preparando a aplicación con audios…
+Faltan {1} audio(s) por descargar.
+Páxina web
+Metendo os jingles en «{1}»…
+«{1}» actualizado ({2} MB){3}
+Non se puido gardar a copia con audios: {1}
+Sacando os jingles a «{1}»…
+{1} sen audio descargado.
+{1} jingle(s) copiados a «{2}». Agora a aplicación traballa con ese cartafol.{3}
+Non se puideron sacar os jingles: {1}
+Máis información
+Aceptar
+Gardar
+· sen gardar
+Esvara aquí para cambiar de panel
+PARAR
+Á Biblioteca
+Panel anterior
+Panel seguinte
+Estado da sincronización
+Sincronizar
+Pantalla completa
+Axustes
+Arrastra para engadir ou quitar columnas
+Arrastra para engadir ou quitar filas
+Arrastra para cambiar filas e columnas
+Biblioteca: audios que non están en ningún panel
+Volume xeral
+Parar todo (Esc)
+Historial
+Desfacer: {1}
+Refacer: {1}
+Nada que refacer
+Nome do panel
+Panel novo
+Crear
+BUCLE
+MESTURA
+{1} × {2} nesta pantalla
+Tamaño da grade
+Quitar o oco
+Solta no bordo para crear un panel novo… (ou volve atrás)
+Quitar un oco
+Mover un oco
+Solta para substituír
+Solta para cargar aquí
+Aquí non se permite a pantalla completa. Preme F11 no navegador ou usa a copia local.
+Non se puido activar a pantalla completa (F11 tamén serve).
+▶ Probar
+Nome
+Cor
+Son
+Volume
+Esvaecemento de entrada (ms)
+Esvaecemento ao parar (ms)
+Comezar en (s)
+Rematar en (s)
+Repetir en bucle
+Comportamento
+Ao tocalo mentres soa
+Como en Axustes
+Parar
+Volver comezar
+Non facer nada
+Lanzar outra vez por riba
+Con outros jingles
+«Mesturar sempre» serve para efectos ou camas que non deben cortar nin ser cortados
+Mesturar sempre
+Tecla de atallo
+Preme unha tecla no recadro
+Cambiar audio…
+· {1} MB
+Ficheiro: {1} · {2}{3}{4}
+Automático
+Outra cor
+Quitouse a tecla «{1}» de «{2}»
+Axustes de «{1}»
+Ningunha conta: os datos están só neste navegador
+Cartafol «{1}» deste ordenador
+Google Drive da túa conta de Claude (cartafol {1})
+Google Drive mediante o teu script ({1})
+Desconectar
+A aplicación deixará de usar: {1}. Os teus ficheiros en Drive ou no cartafol non se tocan.
+Borrar tamén os datos deste navegador?
+Se vas usar outra conta, convén borrar a disposición e os audios gardados neste navegador para non mesturalos. Se os conservas, seguirán soando sen conexión.
+Borrar
+Conservar
+Desconectado. Para entrar con outra conta de Google, cámbiaa en claude.ai → Configuración → Conectores
+Desconectado
+Sincronizar con {1}
+Combinar (manda a máis recente)
+Traer de {1}: manda {2}
+Enviar a {1}: manda este dispositivo
+Copias locais da disposición…
+Copias locais da disposición
+Gárdanse soas neste dispositivo cando a aplicación substitúe a túa disposición pola de {1}, cando non pode gardar ou cando non hai conexión. Ao restaurar unha, envíase a {2}.
+Gardar unha copia agora
+Aínda non hai copias.
+Restaurar
+{1} · {2} panel(es), {3} jingle(s)
+Restaurar esta copia
+A túa disposición actual quedará gardada como outra copia.
+Antes de restaurar unha copia
+Restaurar unha copia
+Copia restaurada
+Copia manual
+Abrir cartafol local (só na copia descargada)
+Abrir cartafol local…
+{1}Abrir cartafol de Google Drive
+Para usar Drive na copia local, instala o script: Axustes → Datos e Drive
+{1}Usar só este navegador
+Sincronizar…
+Ver o cartafol en Google Drive ↗
+Máis opcións de datos…
+Menos
+Máis
+Filas
+Columnas
+Aplicar este tamaño a todos os paneis
+Cambiar nome
+Rematar de organizar
+Organizar caselas
+Grade e máis opcións…
+Mover panel á esquerda
+Mover panel
+Mover panel á dereita
+Eliminar panel…
+Organizando.
+Arrastra as caselas para movelas. Tira dos tiradores laranxas ou belisca con dous dedos para cambiar o tamaño. Aquí os toques non soan.
+Listo
+Grade deste panel
+Tamaño propio
+Se non, usa o xeral ({1}×{2})
+Engadir audios
+Escolle un ou varios ficheiros para os ocos libres
+Tamén podes arrastralos desde o Explorador sobre a grade ou sobre unha casela
+Escoller ficheiros…
+Orde
+Posición {1} de {2}
+← Antes
+Despois →
+Cartafol: {1}
+Reprodución
+Pantalla
+Datos e Drive
+Paneis
+Axuda
+Restaurar valores predeterminados
+Cando soa unha casela
+«Ao tocar» é o máis rápido. «Ao levantar o dedo» permite esvarar sobre as caselas sen disparalas.
+Ao tocar (latencia mínima)
+Ao levantar o dedo
+Con «Ao tocar»: cortar o son se manteño premido para mover
+Evita que se oia un jingle ao reorganizar
+O que xa soa…
+Fúndese co novo (fundido encadeado)
+Córtase en seco
+Segue soando (mestúranse)
+Duración do fundido encadeado (ms)
+Acción
+Cada casela pode ter a súa
+Paralo
+Esvaecemento do botón PARAR (ms)
+Premelo dúas veces corta ao instante
+A tecla Esc para todo
+Contador na casela
+Tempo restante
+Tempo transcorrido
+Ambos
+Ningún
+Avisar nos últimos (s)
+Manter esperta a saída de audio
+Evita que o primeiro jingle despois dun silencio longo chegue tarde ou cortado
+Disparo
+Ao lanzar outro jingle
+Ao tocar un que xa soa
+Tempo
+Saída de audio
+Dispositivo
+Predeterminado do sistema
+Buscar
+Distribución
+«Axustar ao espazo» reparte as caselas para que sexan o máis grandes posible en cada pantalla: canto menos caselas, máis grandes
+Axustar ao espazo
+Filas e columnas fixas
+Separación (px)
+Forma das caselas
+«Encher» estira as caselas para ocupar toda a pantalla
+Cadradas
+Rectangulares 4:3
+Rectangulares 3:2
+Panorámicas 16:9
+Verticais 3:4
+Encher o espazo
+Arredondamento das esquinas (px)
+Tiradores para cambiar filas e columnas
+Sempre visibles xunto á grade. O punto da esquina cambia filas e columnas á vez
+Dereita, abaixo e esquina
+Só o punto da esquina
+Ningún (só ao organizar)
+Comportamento dos ocos
+Que lles pasa aos demais jingles ao mover, quitar ou inserir
+Separadores: compáctase ata o seguinte oco
+Fixos: cada jingle conserva o seu sitio
+Lista continua: desprázase todo o panel
+Franxa para esvarar entre paneis
+Entre a grade e as lapelas. Útil con «Ao tocar», onde esvarar sobre as caselas faríaas soar
+Sempre
+Só co disparo «Ao tocar»
+Nunca
+Amosar «+» nas caselas baleiras
+Pulsación longa para mover (ms)
+Mantén premido, arrastra e solta. Se soltas sen mover, ábrense os axustes da casela.
+Esvarar sobre as caselas para cambiar de panel
+Só con «Ao levantar o dedo». Con «Ao tocar», esvara desde os ocos ou usa as lapelas.
+Pedir confirmación ao quitar
+Activar teclas de atallo
+Tema
+Como o sistema
+Escuro
+Claro
+Idioma
+Idioma da aplicación
+«Automático» usa o idioma do sistema ou do navegador. Se non está dispoñible, úsase o inglés.
+Grade xeral
+Xestos
+Aparencia
+Tamaño do texto
+Usar outra conta de Google
+Dentro de Claude, a aplicación usa o Google Drive conectado á túa conta de Claude. Para cambiar de conta: claude.ai → Configuración → Conectores → Google Drive → Desconectar, e volve conectalo coa outra conta. Con «Permisos desta aplicación» podes quitarlle ou devolverlle o acceso a Drive.
+Permisos desta aplicación…
+Desconecta a actual, instala o script na outra conta («Ver o script e os pasos», máis abaixo) e pega o seu enderezo e a súa chave.
+Converter a MP3 os audios que engadas
+WAV, AIFF e FLAC convértense antes de gardalos e subilos. MP3, OGG ou M4A non se tocan. 320 kbps é a calidade máxima do MP3
+Non converter
+Audios dentro da copia HTML
+Só afecta á copia con audios: os teus orixinais non cambian. Un WAV de 9 MB queda nuns 2 MB a 320 kbps
+Orixinais, sen converter
+Google Drive (dentro de Claude)
+Google Drive (con script)
+Cartafol do disco
+Cartafol Jinglera
+O navegador non deixa que a aplicación abra pola súa conta o cartafol desde o que se executa: hai que escollelo unha vez e despois lémbrao.
+Escoller cartafol…
+Aquí, dentro de Claude, Drive funciona co conector. Estes datos serven para a copia local: gárdanse en jinglera.json e dentro de cada copia que descargues (e en Jinglera/_app do teu Drive), así a copia local conéctase soa.
+Conecta esta copia da aplicación co teu cartafol Jinglera de Google Drive mediante un pequeno script que instalas unha soa vez na túa conta de Google.
+Gardado automático
+Se o desactivas, aparece un botón Gardar arriba
+Agardar antes de gardar (ms)
+Agrupa varios cambios seguidos nun só gardado
+Se a disposición gardada e a deste dispositivo non coinciden
+Usar a máis recente
+Manda sempre a nube ou o cartafol
+Manda sempre este dispositivo
+Preguntarme
+Se un audio desaparece do seu cartafol
+Manter a casela marcada
+Quitar a casela
+Audios preparados na memoria
+Panel actual e veciños
+Todos os paneis
+Só o panel actual
+Sacar os jingles a un cartafol
+Crea un subcartafol por panel cos seus audios, máis jinglera.json e Jinglera.html, e pasa a traballar con ese cartafol
+Meter os jingles nun ficheiro HTML
+Garda a aplicación con todos os audios dentro. «Actualizar» reescribe ese mesmo ficheiro coa disposición e os audios actuais
+Gardar como…
+Actualizar
+Gardar a aplicación en Drive
+Copia Jinglera.html en Jinglera/_app
+Subir a Drive
+Conta e conexión
+Conectado a
+Desconectar…
+Versión para compartir
+Jinglera.html sen os teus datos de conexión nin os teus jingles: quen a abra empeza de cero e conecta o seu propio cartafol ou o seu propio Drive. Non compartas as outras copias: levan o enderezo e a chave do teu script.
+Descargar
+Formato de audio
+Converter os jingles que xa tes
+Crea unha versión MP3 de cada WAV, AIFF ou FLAC (coa calidade escollida arriba, ou 320 kbps se está en «Non converter»), gárdaa xunto ao orixinal e a casela pasa a usala cos mesmos axustes
+Converter…
+Onde se garda
+Agora mesmo
+{1} Sincronizar
+Orixe dos datos
+Só este navegador
+Importar un cartafol
+Copia os seus audios e o seu jinglera.json dentro deste navegador
+Importar…
+Google Drive sen Claude
+Enderezo do script
+(remata en /exec)
+Chave
+A mesma que figura na primeira liña do script
+Ver o script e os pasos
+Gardado
+Copias para usar sen Claude
+Cartafol completo (.zip)
+A aplicación, jinglera.json e un subcartafol por panel cos seus audios. Descomprime e abre Jinglera.html.
+Descargar .zip
+Un só ficheiro con todo
+Jinglera-con-audios.html: dobre clic e soa sen conexión desde o primeiro momento. Se pode, despois sincronízase con Drive ou co seu cartafol e trae só o novo
+Só a aplicación
+Jinglera.html sen audios, cos teus datos de conexión. Para darlla a outra persoa usa «Versión para compartir»
+Copias e ficheiros ocultos
+Gárdanse soas antes de substituír a túa disposición e cando falla a conexión
+Ver copias…
+Ficheiros ocultos
+Amosar de novo
+Mantemento
+Borrar os datos deste navegador
+Non toca Drive nin o cartafol. Despois de borrar, volve cargarse todo desde a orixe.
+Borrar…
++ Panel novo
+Uso
+Tocar
+unha casela: soa. Tocar unha baleira: escoller un audio.
+Caselas baleiras
+: mantenas premidas para movelas. Serven de separadores: leva unha entre dous jingles para abrir un oco, ou arriba para quitala. O que lle pase ao resto depende de Axustes → Pantalla → Comportamento dos ocos.
+Ao soltar
+Manter premido
+e arrastrar: mover. Levala ao bordo esquerdo ou dereito para pasala a outro panel, ou arriba para quitala. Manter premido e soltar sen mover: axustes da casela.
+Tocar o nome do panel
+(arriba): cambiarlle o nome.
+Manter premida a lapela dun panel
+(abaixo): filas e columnas con + e −, organizar caselas e máis opcións.
+Franxa de esvarar
+Botón de sincronizar
+(arriba): combinar, traer de Drive (manda Drive) ou enviar a Drive (manda este dispositivo). Antes de substituír a túa disposición gárdase unha copia local.
+Esvarar
+á esquerda ou á dereita: cambiar de panel. Tamén coas lapelas de abaixo ou coas frechas do teclado.
+Arrastrar ficheiros
+desde o Explorador sobre unha casela ou sobre a grade para engadilos.
+para todo ·
+cambian de panel · cada casela pode ter a súa tecla.
+Cartafoles
+Dentro do cartafol Jinglera, cada subcartafol é un panel e o seu nome é o do panel (un número diante, como «02 Cortiñas», fixa a orde inicial e non se amosa). Os cartafoles que comezan por «_» ignóranse. jinglera.json garda posicións, cores e axustes.
+Créditos
+Codificación MP3: LAME (lamejs 1.2.1, licenza LGPL-3.0), lame.sourceforge.net. Vai como bloque independente dentro do ficheiro.
+Sen Claude
+Descarga o cartafol completo (.zip) en «Datos e Drive», descomprímeo e abre Jinglera.html con Edge ou Chrome. Escolle ese cartafol con «Abrir cartafol» e a aplicación traballará con el.
+Saída {1}{2}
+O navegador non amosa aquí os nomes das saídas
+Aquí non se poden listar as saídas de audio
+Saída cambiada
+Este modo non ten orixe externa que sincronizar
+(en uso)
+Agora: «{1}»{2}
+Aínda non escolliches ningún
+Cambiar cartafol…
+O enderezo debe ser o da aplicación web do script (https://script.google.com/…/exec)
+Gardado. A copia local usarao para conectarse a Drive.
+Pega o enderezo da aplicación web do script (https://script.google.com/…/exec)
+Abre os permisos desde o menú do artefacto en Claude
+{1} ficheiro(s) quitados do panel que Drive non deixou borrar
+Reescribir «{1}»
+Subindo…
+Jinglera.html gardada en Drive (Jinglera/_app)
+Non se puido subir: {1}
+Borrar datos deste navegador
+Bórranse a disposición e os audios gardados neste navegador. Drive e os cartafoles non se tocan.
+Editar
+Restaurar axustes
+Todos os axustes xerais volven aos seus valores predeterminados. Os paneis, os jingles e os seus axustes propios non cambian.
+Cambiar axustes
+Dentro de Claude non se poden abrir cartafoles do disco. Usa a copia local da aplicación.
+Non se puido abrir o cartafol: {1}
+Sen permiso non podo ler o cartafol
+Non atopei audios nese cartafol
+Importados {1} panel(es)
+Conectando con Google Drive…
+Tentar de novo
+Usar só este navegador
+Google Drive non está dispoñible nesta vista
+Falta o enderezo do script: Axustes → Datos e Drive
+Toca para volver conectar o cartafol «{1}»
+O cartafol
+necesita o teu permiso outra vez. Mentres tanto soan os audios gardados neste navegador.
+Volver conectar
+Abrir cartafol Jinglera…
+Escolle de onde saen os teus jingles. Cada subcartafol do cartafol Jinglera é un panel.
+Importar un cartafol a este navegador…
+Comezar engadindo audios soltos…
+Comezar co panel baleiro
+Que disposición queres usar?
+Este ficheiro trae a disposición do {1}, pero este navegador ten unha máis recente, do {2}. Os audios do ficheiro cárganse igualmente.
+Usar a do ficheiro
+Usar a deste navegador
+Antes de cargar unha copia con audios
+Jingles cargados desde o ficheiro
+{1} · sen gardar
+Aplicado a {1} panel(es); {2} non caben
+Non hai ningunha disposición gardada en {1}; mantense a deste dispositivo
+Movido no panel. O ficheiro segue no seu cartafol de Drive (subiuse fóra de Jinglera e Drive non deixa movelo desde aquí); non afecta ao funcionamento.
+Nome cambiado na aplicación; non se puido renomear o cartafol: {1}
+Non se puido converter «{1}» a MP3; úsase o orixinal ({2})
+{1} jingle(s) en WAV, AIFF ou FLAC. Cada casela pasará a usar a súa versión MP3 cos mesmos axustes; o MP3 gárdase xunto ao orixinal{2}. Os orixinais que Drive non deixe borrar quedan ocultos. Non se pode desfacer.
+; {1} con erro
+Faltan {1} audio(s) por descargar; sincroniza e volve exportar.
+Esvara para cambiar de panel; toca á esquerda ou á dereita para ir ao anterior ou ao seguinte
+Cada subcartafol é un panel; os audios de dentro, as súas caselas
+: botón ↶ de arriba ou Ctrl+Z; mantelo premido ou Ctrl+Y para refacer. Serve para mover, quitar, engadir, ocos, tamaños, paneis e axustes. Os ficheiros quitados agardan 12 s antes de ir ao lixo; despois, desfacer recupera a casela, e o ficheiro pódese sacar do lixo de Drive.
+(botón de abaixo á esquerda): garda os audios que non están en ningún panel. Ao arrastrar unha casela aparecen arriba dúas zonas: «Á Biblioteca» gárdaa sen borrala; «Eliminar» mándaa ao lixo. Desde a Biblioteca próbanse, engádense ao panel actual ou elimínanse. En Drive é o subcartafol «Biblioteca».
+unha casela que arrastras: no centro doutra, intercámbianse (márcase o seu bordo); entre dúas caselas, insírese e despraza as demais cara á dereita (verás como se apartan e unha barra laranxa).
+: arrástrase sen pulsación longa e nada soa. Os tiradores laranxas do bordo dereito e inferior engaden ou quitan columnas e filas; beliscar con dous dedos agranda ou achica as caselas.
+(enriba das lapelas): esvara para cambiar de panel sen tocar as caselas; tocar o seu terzo esquerdo ou dereito vai ao panel anterior ou seguinte. As lapelas tamén cambian de panel cun toque.
+Con «Abrir cartafol» a aplicación le e garda directamente nese cartafol; serve o do .zip descargado ou o de Google Drive para ordenador.
+Este navegador non permite abrir cartafoles; usa Edge ou Chrome para traballar directamente sobre un cartafol.

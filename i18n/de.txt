@@ -1,0 +1,575 @@
+In diesem Browser
+Panel {1}
+Die {1} Jingles von „{2}“ passen nicht in {3} Tasten
+Größe von „{1}“
+Größe aller Panels
+Alle Panels haben jetzt {1} × {2}
+Bibliothek
+Panel
+der Ordner
+lokale Kopie
+Wird gespeichert…
+Speichern fehlgeschlagen: {1}
+Speichern in {1} fehlgeschlagen
+unbekannter Fehler
+„{1}“ ist jetzt bereit: nochmal tippen
+„{1}“ wird noch heruntergeladen
+Kein Audio für „{1}“ geladen
+Der Ton wird mit dem ersten Tippen aktiviert.
++ Ausgabe {1} ms
+Browser-Latenz: {1} ms{2} · {3} Hz
+Dieser Browser erlaubt keine Wahl des Ausgangs
+Google Drive · {1}
+01 Panel 1
+Der Connector hat den Inhalt nicht geliefert ({1})
+jinglera.json konnte nicht aus Drive gelesen werden: {1}
+Das Panel hat keinen Ordner in Drive
+Datei mit {1} MB: lade sie direkt in den Ordner „{2}“ in Drive hoch und tippe auf Synchronisieren
+Keine Verbindung zum Skript (kein Internet, oder die Adresse ist nicht die der Web-App?)
+Das Skript hat mit Fehler {1} geantwortet
+Unerwartete Antwort vom Skript: prüfe, ob der Zugriff „Jeder“ ist und die Adresse auf /exec endet
+Skriptfehler
+Die jinglera.json in Drive ist ungültig
+Ohne Claude mit Google Drive verbinden
+Öffne
+mit deinem Google-Konto und klicke auf
+Neues Projekt
+Lösche, was dort steht, und füge den Code unten ein. Dein Schlüssel steht schon in der ersten Zeile.
+Speichere (Disketten-Symbol) und gib einen Namen ein, zum Beispiel „Jinglera“.
+Klicke auf
+Bereitstellen → Neue Bereitstellung
+Web-App
+Ich
+Jeder
+Bereitstellen
+und erlaube den Zugriff auf Drive. Google warnt, dass die App nicht überprüft ist, weil sie dir gehört: gehe zu
+Erweitert → Zu Jinglera wechseln
+Kopiere die
+URL der Web-App
+(sie endet auf /exec), füge sie unter Einstellungen → Daten & Drive ein und tippe auf
+Verbinden
+Das Skript kann nur im Ordner Jinglera lesen und schreiben und verlangt bei jeder Anfrage den Schlüssel. Wenn du es einmal änderst, nutze „Bereitstellungen verwalten → Bearbeiten → Neue Version“, um dieselbe URL zu behalten.
+Als Datei herunterladen
+Schließen
+Code kopieren
+Code kopiert
+Code markiert: drücke Strg+C
+Ordner · {1}
+Die jinglera.json im Ordner ist ungültig
+Es gibt zwei Versionen der Anordnung
+Die in {1} gespeicherte ist vom {2}. Die auf diesem Gerät ist vom {3}. Welche möchtest du verwenden?
+Die aus {1} verwenden
+Die von diesem Gerät verwenden
+Wird von {1} geholt…
+Wird an {1} gesendet…
+Wird synchronisiert…
+Du hast nicht gesendete Änderungen
+Die Anordnung auf diesem Gerät hat Änderungen, die {1} nicht erreicht haben (vom {2}). Die aus {3} ist vom {4}. Welche möchtest du verwenden? Die andere bleibt als lokale Kopie erhalten.
+Vor dem Holen der Anordnung aus {1}
+Beim Synchronisieren durch die aus {1} ersetzt
+Anordnung aus {1} geholt
+Anordnung an {1} gesendet
+Synchronisiert
+Keine Verbindung zu {1}
+dein Google Drive (Ordner {1})
+der Ordner „{1}“
+Jingles kopieren
+Dieser Browser hat {1} Jingle(s), die vielleicht nicht in {2} sind. Dorthin kopieren? Gleichnamige vorhandene Dateien werden nicht doppelt angelegt.
+Kopieren
+Nein, danke
+Kopiere {1}/{2}…
+„{1}“ konnte nicht kopiert werden: {2}
+Verbinde Google Drive unter claude.ai → Einstellungen → Connectors
+Verbinde Google Drive erneut unter claude.ai → Einstellungen → Connectors
+Deine Erlaubnis für Google Drive fehlt · zum Wiederholen tippen
+Deine Organisation blockiert dieses Drive-Werkzeug
+Wähle, welche Google-Drive-Verbindung verwendet werden soll
+Drive antwortet gerade nicht · zum Wiederholen tippen
+Keine Berechtigung für den Ordner · zum erneuten Verbinden tippen
+Ordner nicht gefunden · tippen, um ihn auszuwählen
+Fehler beim Synchronisieren: {1}
+Audios werden heruntergeladen {1}{2}/{3}…
+{1} Audio(s) konnten nicht heruntergeladen werden. Tippe auf Synchronisieren, um es erneut zu versuchen.
+Keine Audiodateien gefunden
+„{1}“ hinzufügen
+{1} Audios hinzufügen
+„{1}“ wurde hier hinzugefügt, konnte aber nicht nach {2} kopiert werden: {3}
+Audio ersetzen
+Die andere Datei kommt in eine freie Lücke.
+Die anderen {1} Dateien kommen in die freien Lücken.
+„{1}“ durch „{2}“ ersetzen? Farbe und Einstellungen der Taste bleiben erhalten.{3}
+Ersetzen
+Aktuelles behalten
+Audio von „{1}“ ändern
+Das neue Audio konnte nicht kopiert werden: {1}
+„{1}“ entfernen
+Es wird aus dem Panel entfernt und die Datei kommt in den Papierkorb von Google Drive. Wenn Drive es nicht erlaubt (außerhalb von Jinglera hochgeladene Dateien), bleibt die Datei in Drive, aber die App blendet sie aus.
+Die Datei wird in den Papierkorb des Ordners verschoben (_papelera).
+Es wird aus diesem Browser gelöscht.
+Entfernen
+Abbrechen
+„{1}“ entfernt
+Rückgängig
+Rückgängig: {1} (Strg+Z). Gedrückt halten zum Wiederherstellen
+Gedrückt halten zum Wiederherstellen
+Nichts rückgängig zu machen
+Es gibt nichts rückgängig zu machen
+Rückgängig gemacht: {1}
+Wiederherstellen
+Es gibt nichts wiederherzustellen
+Wiederhergestellt: {1}
+„{1}“ in der Bibliothek aufbewahren
+„{1}“ in der Bibliothek aufbewahrt
+„{1}“ zu „{2}“ hinzufügen
+„{1}“ zu „{2}“ hinzugefügt
+„{1}“ löschen
+„{1}“ gelöscht
+„{1}“ zur Bibliothek hinzufügen
+{1} Audios zur Bibliothek hinzufügen
+„{1}“ ist in der Bibliothek dieses Browsers, konnte aber nicht nach {2} kopiert werden: {3}
+Audios hinzufügen…
+Fertig
+Suchen…
+„Ins Panel“ legt es in die erste freie Lücke von „{1}“.
+Die Bibliothek ist leer. Wenn du einen Jingle aus einem Panel entfernst, kannst du ihn hier aufbewahren, statt ihn zu löschen. Du kannst auch direkt Audios hinzufügen.
+Kein Audio passt zur Suche.
+Ins Panel
+Löschen
+Anhören
+„{1}“ verschieben
+Neues Panel „{1}“
+Ordner konnte nicht erstellt werden: {1}
+„{1}“ umbenennen
+Panel „{1}“ löschen
+der Ordner (_papelera)
+Der Ordner kommt in den Papierkorb von {1}.
+Sie werden aus diesem Browser gelöscht.
+Enthält {1} Jingle(s).{2}
+Panel löschen
+Panel „{1}“ gelöscht
+der MP3-Encoder fehlt
+Encoder-Fehler
+„{1}“ wird in MP3 umgewandelt…
+Es gibt keine Jingles in WAV, AIFF oder FLAC
+In MP3 {1} kbps umwandeln
+Umwandeln
+Umwandlung in MP3: {1}{2}{3} von {4}…
+Audio nicht heruntergeladen
+{1} Jingle(s) in MP3 umgewandelt{2}
+Download bereit: {1}
+Download fehlgeschlagen: {1}
+Kopie wird vorbereitet…
+1. Entpacke diesen Ordner, wo du möchtest (zum Beispiel in Dokumente).
+2. Öffne Jinglera.html mit Edge oder Chrome (Doppelklick).
+3. Tippe auf „Jinglera-Ordner öffnen“ und wähle DIESEN Ordner (den mit jinglera.json).
+Jeder Unterordner ist ein Panel. Du kannst Audios hinzufügen, indem du sie in einen Unterordner kopierst und auf Synchronisieren tippst.
+Wenn dein Browser keine Ordner öffnen kann (Firefox), nutze „Ordner importieren“: Die Audios werden im Browser gespeichert.
+Kopie wird vorbereitet: MP3 {1}…
+App mit Audios wird vorbereitet…
+{1} Audio(s) noch nicht heruntergeladen.
+Webseite
+Jingles werden in „{1}“ eingefügt…
+„{1}“ aktualisiert ({2} MB){3}
+Kopie mit Audios konnte nicht gespeichert werden: {1}
+Jingles werden nach „{1}“ ausgelagert…
+{1} ohne heruntergeladenes Audio.
+{1} Jingle(s) nach „{2}“ kopiert. Die App arbeitet jetzt mit diesem Ordner.{3}
+Jingles konnten nicht ausgelagert werden: {1}
+Mehr Informationen
+OK
+Speichern
+· nicht gespeichert
+Hier wischen, um das Panel zu wechseln
+STOPP
+In die Bibliothek
+Vorheriges Panel
+Nächstes Panel
+Synchronisierungsstatus
+Synchronisieren
+Vollbild
+Einstellungen
+Ziehen, um Spalten hinzuzufügen oder zu entfernen
+Ziehen, um Zeilen hinzuzufügen oder zu entfernen
+Ziehen, um Zeilen und Spalten zu ändern
+Bibliothek: Audios, die in keinem Panel sind
+Gesamtlautstärke
+Alles stoppen (Esc)
+Verlauf
+Rückgängig: {1}
+Wiederherstellen: {1}
+Nichts wiederherzustellen
+Name des Panels
+Neues Panel
+Erstellen
+SCHLEIFE
+MIX
+{1} × {2} auf diesem Bildschirm
+Rastergröße
+Lücke entfernen
+Am Rand loslassen, um ein neues Panel zu erstellen… (oder zurückgehen)
+Eine Lücke entfernen
+Eine Lücke verschieben
+Loslassen zum Ersetzen
+Loslassen, um hier zu laden
+Vollbild ist hier nicht erlaubt. Drücke F11 im Browser oder nutze die lokale Kopie.
+Vollbild konnte nicht aktiviert werden (F11 geht auch).
+▶ Anhören
+Name
+Farbe
+Ton
+Lautstärke
+Einblenden (ms)
+Ausblenden beim Stoppen (ms)
+Beginnen bei (s)
+Enden bei (s)
+In Schleife wiederholen
+Verhalten
+Bei Antippen während der Wiedergabe
+Wie in den Einstellungen
+Stoppen
+Neu starten
+Nichts tun
+Nochmal darüber abspielen
+Mit anderen Jingles
+„Immer mischen“ ist für Effekte oder Betten, die weder schneiden noch geschnitten werden sollen
+Immer mischen
+Tastenkürzel
+Drücke eine Taste im Feld
+Audio ändern…
+· {1} MB
+Datei: {1} · {2}{3}{4}
+Automatisch
+Andere Farbe
+Die Taste „{1}“ wurde von „{2}“ entfernt
+Einstellungen von „{1}“
+Kein Konto: Die Daten sind nur in diesem Browser
+Ordner „{1}“ auf diesem Computer
+Google Drive deines Claude-Kontos (Ordner {1})
+Google Drive über dein Skript ({1})
+Trennen
+Die App hört auf, Folgendes zu verwenden: {1}. Deine Dateien in Drive oder im Ordner bleiben unverändert.
+Auch die Daten in diesem Browser löschen?
+Wenn du ein anderes Konto verwenden willst, lösche am besten die Anordnung und die Audios in diesem Browser, damit sie sich nicht vermischen. Wenn du sie behältst, spielen sie weiter offline.
+Löschen
+Behalten
+Getrennt. Um dich mit einem anderen Google-Konto anzumelden, ändere es unter claude.ai → Einstellungen → Connectors
+Getrennt
+Mit {1} synchronisieren
+Zusammenführen (die neueste gewinnt)
+Von {1} holen: {2} gewinnt
+An {1} senden: dieses Gerät gewinnt
+Lokale Kopien der Anordnung…
+Lokale Kopien der Anordnung
+Sie werden automatisch auf diesem Gerät gespeichert, wenn die App deine Anordnung durch die aus {1} ersetzt, wenn sie nicht speichern kann oder wenn keine Verbindung besteht. Wenn du eine wiederherstellst, wird sie an {2} gesendet.
+Jetzt eine Kopie speichern
+Es gibt noch keine Kopien.
+Wiederherstellen
+{1} · {2} Panel(s), {3} Jingle(s)
+Diese Kopie wiederherstellen
+Deine aktuelle Anordnung wird als weitere Kopie aufbewahrt.
+Vor dem Wiederherstellen einer Kopie
+Eine Kopie wiederherstellen
+Kopie wiederhergestellt
+Manuelle Kopie
+Lokalen Ordner öffnen (nur in der heruntergeladenen Kopie)
+Lokalen Ordner öffnen…
+{1}Google-Drive-Ordner öffnen
+Um Drive in der lokalen Kopie zu nutzen, installiere das Skript: Einstellungen → Daten & Drive
+{1}Nur diesen Browser verwenden
+Synchronisieren…
+Ordner in Google Drive ansehen ↗
+Weitere Datenoptionen…
+Weniger
+Mehr
+Zeilen
+Spalten
+Diese Größe auf alle Panels anwenden
+Umbenennen
+Ordnen beenden
+Tasten ordnen
+Raster und weitere Optionen…
+Panel nach links verschieben
+Panel verschieben
+Panel nach rechts verschieben
+Panel löschen…
+Ordnen.
+Ziehe die Tasten, um sie zu verschieben. Zieh an den orangefarbenen Griffen oder ziehe zwei Finger zusammen, um die Größe zu ändern. Hier spielt Antippen nichts ab.
+Fertig
+Raster dieses Panels
+Eigene Größe
+Sonst wird die allgemeine verwendet ({1}×{2})
+Audios hinzufügen
+Wähle eine oder mehrere Dateien für die freien Lücken
+Du kannst sie auch aus dem Datei-Explorer auf das Raster oder auf eine Taste ziehen
+Dateien auswählen…
+Reihenfolge
+Position {1} von {2}
+← Davor
+Danach →
+Ordner: {1}
+Wiedergabe
+Bildschirm
+Daten & Drive
+Panels
+Hilfe
+Standardwerte wiederherstellen
+Wann eine Taste spielt
+„Beim Berühren“ ist am schnellsten. „Beim Loslassen“ erlaubt es, über die Tasten zu wischen, ohne sie auszulösen.
+Beim Berühren (minimale Latenz)
+Beim Loslassen
+Mit „Beim Berühren“: Ton abbrechen, wenn ich zum Verschieben gedrückt halte
+Verhindert, dass beim Umordnen ein Jingle zu hören ist
+Was schon läuft…
+Blendet in den neuen über (Crossfade)
+Wird sofort abgeschnitten
+Läuft weiter (sie mischen sich)
+Dauer des Crossfades (ms)
+Aktion
+Jede Taste kann ihre eigene haben
+Stoppen
+Ausblendung der STOPP-Taste (ms)
+Zweimal drücken schneidet sofort ab
+Die Esc-Taste stoppt alles
+Zähler auf der Taste
+Restzeit
+Verstrichene Zeit
+Beides
+Keiner
+In den letzten (s) warnen
+Audioausgabe wach halten
+Verhindert, dass der erste Jingle nach langer Stille zu spät oder abgeschnitten kommt
+Auslösen
+Wenn ein anderer Jingle startet
+Wenn man einen antippt, der schon läuft
+Zeit
+Audioausgabe
+Gerät
+Systemstandard
+Suchen
+Verteilung
+„An Platz anpassen“ verteilt die Tasten so, dass sie auf jedem Bildschirm so groß wie möglich sind: je weniger Tasten, desto größer
+An Platz anpassen
+Feste Zeilen und Spalten
+Abstand (px)
+Form der Tasten
+„Füllen“ dehnt die Tasten auf den ganzen Bildschirm
+Quadratisch
+Rechteckig 4:3
+Rechteckig 3:2
+Breitbild 16:9
+Hochformat 3:4
+Platz füllen
+Eckenrundung (px)
+Griffe zum Ändern von Zeilen und Spalten
+Immer neben dem Raster sichtbar. Der Eckpunkt ändert Zeilen und Spalten gleichzeitig
+Rechts, unten und Ecke
+Nur der Eckpunkt
+Keine (nur beim Ordnen)
+Verhalten der Lücken
+Was mit den anderen Jingles passiert, wenn man verschiebt, entfernt oder einfügt
+Trenner: rückt bis zur nächsten Lücke auf
+Fest: jeder Jingle behält seinen Platz
+Durchgehende Liste: das ganze Panel verschiebt sich
+Streifen zum Wischen zwischen Panels
+Zwischen Raster und Reitern. Nützlich mit „Beim Berühren“, wo Wischen über die Tasten sie abspielen würde
+Immer
+Nur mit Auslösen „Beim Berühren“
+Nie
+„+“ auf leeren Tasten anzeigen
+Langes Drücken zum Verschieben (ms)
+Gedrückt halten, ziehen und loslassen. Wenn du ohne Bewegung loslässt, öffnen sich die Einstellungen der Taste.
+Über die Tasten wischen, um das Panel zu wechseln
+Nur mit „Beim Loslassen“. Mit „Beim Berühren“ von den Lücken aus wischen oder die Reiter verwenden.
+Vor dem Entfernen nachfragen
+Tastenkürzel aktivieren
+Design
+Wie das System
+Dunkel
+Hell
+Sprache
+Sprache der App
+„Automatisch“ verwendet die Sprache des Systems oder Browsers. Ist sie nicht verfügbar, wird Englisch verwendet.
+Allgemeines Raster
+Gesten
+Darstellung
+Textgröße
+Ein anderes Google-Konto verwenden
+In Claude verwendet die App das Google Drive, das mit deinem Claude-Konto verbunden ist. Zum Wechseln des Kontos: claude.ai → Einstellungen → Connectors → Google Drive → Trennen, und mit dem anderen Konto neu verbinden. Mit „Berechtigungen dieser App“ kannst du ihr den Zugriff auf Drive entziehen oder zurückgeben.
+Berechtigungen dieser App…
+Trenne das aktuelle, installiere das Skript im anderen Konto („Skript und Schritte ansehen“, weiter unten) und füge dessen Adresse und Schlüssel ein.
+Hinzugefügte Audios in MP3 umwandeln
+WAV, AIFF und FLAC werden vor dem Speichern und Hochladen umgewandelt. MP3, OGG oder M4A bleiben unverändert. 320 kbps ist die höchste MP3-Qualität
+Nicht umwandeln
+Audios in der HTML-Kopie
+Betrifft nur die Kopie mit Audios: deine Originale ändern sich nicht. Ein WAV mit 9 MB wird bei 320 kbps zu etwa 2 MB
+Originale, nicht umgewandelt
+Google Drive (in Claude)
+Google Drive (mit Skript)
+Ordner auf der Festplatte
+Ordner Jinglera
+Der Browser lässt die App den Ordner, aus dem sie läuft, nicht selbst öffnen: Du musst ihn einmal wählen, danach merkt sie ihn sich.
+Ordner wählen…
+Hier in Claude funktioniert Drive über den Connector. Diese Daten sind für die lokale Kopie: Sie werden in jinglera.json und in jeder heruntergeladenen Kopie gespeichert (und in Jinglera/_app in deinem Drive), damit sich die lokale Kopie von selbst verbindet.
+Verbinde diese Kopie der App mit deinem Jinglera-Ordner in Google Drive über ein kleines Skript, das du einmalig in deinem Google-Konto installierst.
+Automatisch speichern
+Wenn du es deaktivierst, erscheint oben eine Speichern-Taste
+Vor dem Speichern warten (ms)
+Fasst mehrere aufeinanderfolgende Änderungen zu einem Speichervorgang zusammen
+Wenn die gespeicherte Anordnung und die auf diesem Gerät nicht übereinstimmen
+Die neueste verwenden
+Cloud oder Ordner gewinnen immer
+Dieses Gerät gewinnt immer
+Mich fragen
+Wenn ein Audio aus seinem Ordner verschwindet
+Taste markiert lassen
+Taste entfernen
+Im Speicher vorbereitete Audios
+Aktuelles Panel und Nachbarn
+Alle Panels
+Nur das aktuelle Panel
+Jingles in einen Ordner auslagern
+Erstellt pro Panel einen Unterordner mit seinen Audios, dazu jinglera.json und Jinglera.html, und arbeitet dann mit diesem Ordner
+Jingles in eine HTML-Datei packen
+Speichert die App mit allen Audios darin. „Aktualisieren“ schreibt dieselbe Datei mit der aktuellen Anordnung und den aktuellen Audios neu
+Speichern unter…
+Aktualisieren
+App in Drive speichern
+Kopiert Jinglera.html nach Jinglera/_app
+In Drive hochladen
+Konto und Verbindung
+Verbunden mit
+Trennen…
+Version zum Teilen
+Jinglera.html ohne deine Verbindungsdaten und ohne deine Jingles: Wer sie öffnet, fängt bei null an und verbindet den eigenen Ordner oder das eigene Drive. Teile die anderen Kopien nicht: Sie enthalten Adresse und Schlüssel deines Skripts.
+Herunterladen
+Audioformat
+Vorhandene Jingles umwandeln
+Erstellt eine MP3-Version jeder WAV-, AIFF- oder FLAC-Datei (in der oben gewählten Qualität oder mit 320 kbps, wenn „Nicht umwandeln“ eingestellt ist), speichert sie neben dem Original, und die Taste verwendet sie mit denselben Einstellungen
+Umwandeln…
+Speicherort
+Gerade jetzt
+{1} Synchronisieren
+Datenquelle
+Nur dieser Browser
+Einen Ordner importieren
+Kopiert seine Audios und seine jinglera.json in diesen Browser
+Importieren…
+Google Drive ohne Claude
+Adresse des Skripts
+(endet auf /exec)
+Schlüssel
+Derselbe wie in der ersten Zeile des Skripts
+Skript und Schritte ansehen
+Speichern
+Kopien zur Nutzung ohne Claude
+Vollständiger Ordner (.zip)
+Die App, jinglera.json und ein Unterordner pro Panel mit seinen Audios. Entpacken und Jinglera.html öffnen.
+.zip herunterladen
+Eine einzige Datei mit allem
+Jinglera-con-audios.html: Doppelklick, und es spielt vom ersten Moment an offline. Wenn möglich, synchronisiert es sich danach mit Drive oder seinem Ordner und holt nur Neues
+Nur die App
+Jinglera.html ohne Audios, mit deinen Verbindungsdaten. Um sie jemand anderem zu geben, nutze „Version zum Teilen“
+Kopien und ausgeblendete Dateien
+Sie werden automatisch gespeichert, bevor deine Anordnung ersetzt wird und wenn die Verbindung fehlschlägt
+Kopien ansehen…
+Ausgeblendete Dateien
+Wieder anzeigen
+Wartung
+Daten in diesem Browser löschen
+Drive und der Ordner bleiben unverändert. Nach dem Löschen wird alles erneut aus der Quelle geladen.
+Löschen…
++ Neues Panel
+Bedienung
+Tippe
+auf eine Taste: sie spielt. Tippe auf eine leere: Audio auswählen.
+Leere Tasten
+: halte sie gedrückt, um sie zu verschieben. Sie dienen als Trenner: Bring eine zwischen zwei Jingles, um eine Lücke zu öffnen, oder nach oben, um sie zu entfernen. Was mit dem Rest passiert, hängt von Einstellungen → Bildschirm → Verhalten der Lücken ab.
+Beim Loslassen
+Gedrückt halten
+und ziehen: verschieben. Bring sie an den linken oder rechten Rand, um sie in ein anderes Panel zu legen, oder nach oben, um sie zu entfernen. Gedrückt halten und ohne Bewegung loslassen: Einstellungen der Taste.
+Tippe auf den Panel-Namen
+(oben): umbenennen.
+Halte den Reiter eines Panels gedrückt
+(unten): Zeilen und Spalten mit + und −, Tasten ordnen und weitere Optionen.
+Wischstreifen
+Synchronisieren-Taste
+(oben): zusammenführen, von Drive holen (Drive gewinnt) oder an Drive senden (dieses Gerät gewinnt). Bevor deine Anordnung ersetzt wird, wird eine lokale Kopie gespeichert.
+Wische
+nach links oder rechts: Panel wechseln. Auch mit den Reitern unten oder den Pfeiltasten.
+Dateien ziehen
+aus dem Datei-Explorer auf eine Taste oder das Raster, um sie hinzuzufügen.
+stoppt alles ·
+wechseln das Panel · jede Taste kann ihr eigenes Kürzel haben.
+Ordner
+Im Ordner Jinglera ist jeder Unterordner ein Panel, und sein Name ist der des Panels (eine Zahl davor, wie „02 Trenner“, legt die anfängliche Reihenfolge fest und wird nicht angezeigt). Ordner, die mit „_“ beginnen, werden ignoriert. jinglera.json speichert Positionen, Farben und Einstellungen.
+Danksagung
+MP3-Kodierung: LAME (lamejs 1.2.1, Lizenz LGPL-3.0), lame.sourceforge.net. Ist als eigener Block in der Datei enthalten.
+Ohne Claude
+Lade den vollständigen Ordner (.zip) unter „Daten & Drive“ herunter, entpacke ihn und öffne Jinglera.html mit Edge oder Chrome. Wähle diesen Ordner mit „Ordner öffnen“, und die App arbeitet damit.
+Ausgang {1}{2}
+Der Browser zeigt hier die Namen der Ausgänge nicht an
+Audioausgänge können hier nicht aufgelistet werden
+Ausgang geändert
+Dieser Modus hat keine externe Quelle zum Synchronisieren
+(in Verwendung)
+Jetzt: „{1}“{2}
+Du hast noch keinen gewählt
+Ordner wechseln…
+Die Adresse muss die der Web-App des Skripts sein (https://script.google.com/…/exec)
+Gespeichert. Die lokale Kopie verbindet sich damit mit Drive.
+Füge die Adresse der Web-App des Skripts ein (https://script.google.com/…/exec)
+Öffne die Berechtigungen über das Artefakt-Menü in Claude
+{1} Datei(en) aus dem Panel entfernt, die Drive nicht löschen ließ
+„{1}“ neu schreiben
+Wird hochgeladen…
+Jinglera.html in Drive gespeichert (Jinglera/_app)
+Hochladen fehlgeschlagen: {1}
+Daten dieses Browsers löschen
+Die in diesem Browser gespeicherte Anordnung und die Audios werden gelöscht. Drive und die Ordner bleiben unverändert.
+Bearbeiten
+Einstellungen zurücksetzen
+Alle allgemeinen Einstellungen kehren zu ihren Standardwerten zurück. Panels, Jingles und deren eigene Einstellungen ändern sich nicht.
+Einstellungen ändern
+In Claude können keine Ordner der Festplatte geöffnet werden. Nutze die lokale Kopie der App.
+Ordner konnte nicht geöffnet werden: {1}
+Ohne Berechtigung kann ich den Ordner nicht lesen
+In diesem Ordner wurden keine Audios gefunden
+{1} Panel(s) importiert
+Verbindung mit Google Drive…
+Erneut versuchen
+Nur diesen Browser verwenden
+Google Drive ist in dieser Ansicht nicht verfügbar
+Die Adresse des Skripts fehlt: Einstellungen → Daten & Drive
+Tippen, um den Ordner „{1}“ erneut zu verbinden
+Der Ordner
+braucht erneut deine Erlaubnis. In der Zwischenzeit spielen die in diesem Browser gespeicherten Audios.
+Erneut verbinden
+Jinglera-Ordner öffnen…
+Wähle, woher deine Jingles kommen. Jeder Unterordner des Jinglera-Ordners ist ein Panel.
+Einen Ordner in diesen Browser importieren…
+Mit einzelnen Audios beginnen…
+Mit leerem Panel beginnen
+Welche Anordnung möchtest du verwenden?
+Diese Datei bringt die Anordnung vom {1}, aber dieser Browser hat eine neuere vom {2}. Die Audios der Datei werden trotzdem geladen.
+Die aus der Datei verwenden
+Die dieses Browsers verwenden
+Vor dem Laden einer Kopie mit Audios
+Jingles aus der Datei geladen
+{1} · nicht gespeichert
+Auf {1} Panel(s) angewendet; {2} passen nicht
+In {1} ist keine Anordnung gespeichert; die dieses Geräts bleibt erhalten
+Im Panel verschoben. Die Datei bleibt in ihrem Drive-Ordner (sie wurde außerhalb von Jinglera hochgeladen und Drive lässt sie von hier aus nicht verschieben); das beeinträchtigt die Funktion nicht.
+Name in der App geändert; der Ordner konnte nicht umbenannt werden: {1}
+„{1}“ konnte nicht in MP3 umgewandelt werden; das Original wird verwendet ({2})
+{1} Jingle(s) in WAV, AIFF oder FLAC. Jede Taste verwendet dann ihre MP3-Version mit denselben Einstellungen; die MP3 wird neben dem Original gespeichert{2}. Originale, die Drive nicht löschen lässt, bleiben ausgeblendet. Kann nicht rückgängig gemacht werden.
+; {1} mit Fehler
+{1} Audio(s) noch nicht heruntergeladen; synchronisiere und exportiere erneut.
+Wische, um das Panel zu wechseln; tippe links oder rechts, um zum vorherigen oder nächsten zu gehen
+Jeder Unterordner ist ein Panel; die Audios darin sind seine Tasten
+: Taste ↶ oben oder Strg+Z; gedrückt halten oder Strg+Y zum Wiederherstellen. Gilt für Verschieben, Entfernen, Hinzufügen, Lücken, Größen, Panels und Einstellungen. Entfernte Dateien warten 12 s, bevor sie in den Papierkorb kommen; danach holt Rückgängig die Taste zurück, und die Datei lässt sich aus dem Drive-Papierkorb wiederherstellen.
+(Taste unten links): bewahrt die Audios auf, die in keinem Panel sind. Beim Ziehen einer Taste erscheinen oben zwei Zonen: „In die Bibliothek“ bewahrt sie auf, ohne sie zu löschen; „Löschen“ schickt sie in den Papierkorb. In der Bibliothek kann man anhören, zum aktuellen Panel hinzufügen oder löschen. In Drive ist es der Unterordner „Biblioteca“.
+eine Taste, die du ziehst: in der Mitte einer anderen tauschen sie die Plätze (ihr Rand wird markiert); zwischen zwei Tasten wird sie eingefügt und schiebt die übrigen nach rechts (du siehst, wie sie ausweichen, und einen orangefarbenen Balken).
+: Ziehen ohne langes Drücken, und nichts spielt. Die orangefarbenen Griffe am rechten und unteren Rand fügen Spalten und Zeilen hinzu oder entfernen sie; Zusammenziehen mit zwei Fingern vergrößert oder verkleinert die Tasten.
+(über den Reitern): wische, um das Panel zu wechseln, ohne die Tasten zu berühren; Tippen auf das linke oder rechte Drittel führt zum vorherigen oder nächsten Panel. Auch die Reiter wechseln das Panel mit einem Tippen.
+Mit „Ordner öffnen“ liest und speichert die App direkt in diesem Ordner; das geht mit dem aus der heruntergeladenen .zip oder mit dem von Google Drive für den Desktop.
+Dieser Browser kann keine Ordner öffnen; nutze Edge oder Chrome, um direkt mit einem Ordner zu arbeiten.

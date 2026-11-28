@@ -1,0 +1,575 @@
+In this browser
+Panel {1}
+The {1} jingles of “{2}” don't fit in {3} pads
+Size of “{1}”
+Size of all panels
+All panels are now {1} × {2}
+Library
+Panel
+the folder
+local copy
+Saving…
+Couldn't save: {1}
+Couldn't save to {1}
+unknown error
+“{1}” is ready now: tap again
+“{1}” is still downloading
+No audio loaded for “{1}”
+Audio starts with the first tap.
++ output {1} ms
+Browser latency: {1} ms{2} · {3} Hz
+This browser doesn't let you choose the output
+Google Drive · {1}
+01 Panel 1
+The connector didn't return the content ({1})
+Couldn't read jinglera.json from Drive: {1}
+The panel has no folder in Drive
+{1} MB file: upload it directly to the “{2}” folder in Drive and press Sync
+No connection to the script (no internet, or the address isn't the web app's?)
+The script returned error {1}
+Unexpected answer from the script: check that access is “Anyone” and that the address ends in /exec
+script error
+jinglera.json in Drive isn't valid
+Connect to Google Drive without Claude
+Open
+with your Google account and click
+New project
+Delete whatever appears and paste the code below. Your key is already on the first line.
+Save (floppy disk icon) and give it a name, for example “Jinglera”.
+Click
+Deploy → New deployment
+Web app
+Me
+Anyone
+Deploy
+and allow access to Drive. Google will warn that the app isn't verified because it's yours: go to
+Advanced → Go to Jinglera
+Copy the
+Web app URL
+(it ends in /exec), paste it in Settings → Data & Drive and press
+Connect
+The script can only read and write inside the Jinglera folder and requires the key on every request. If you ever change it, use “Manage deployments → Edit → New version” to keep the same URL.
+Download as a file
+Close
+Copy code
+Code copied
+Code selected: press Ctrl+C
+Folder · {1}
+jinglera.json in the folder isn't valid
+There are two versions of the layout
+The one saved in {1} is from {2}. The one on this device is from {3}. Which one do you want to use?
+Use the one in {1}
+Use the one on this device
+Fetching from {1}…
+Sending to {1}…
+Syncing…
+You have unsent changes
+The layout on this device has changes that didn't reach {1} (from {2}). The one in {3} is from {4}. Which one do you want to use? The other one will be kept as a local copy.
+Before fetching the layout from {1}
+Replaced by the one in {1} when syncing
+Layout fetched from {1}
+Layout sent to {1}
+Synced
+No connection to {1}
+your Google Drive (folder {1})
+the folder “{1}”
+Copy jingles
+This browser has {1} jingle(s) that may not be in {2}. Copy them there? Those that already exist with the same name won't be duplicated.
+Copy
+No, thanks
+Copying {1}/{2}…
+Couldn't copy “{1}”: {2}
+Connect Google Drive in claude.ai → Settings → Connectors
+Reconnect Google Drive in claude.ai → Settings → Connectors
+Your permission to use Google Drive is missing · tap to retry
+Your organization blocks this Drive tool
+Choose which Google Drive connection to use
+Drive isn't responding right now · tap to retry
+No permission for the folder · tap to reconnect
+Can't find the folder · tap to choose it
+Sync error: {1}
+Downloading audio {1}{2}/{3}…
+{1} audio file(s) couldn't be downloaded. Press Sync to retry.
+No audio files found
+Add “{1}”
+Add {1} audio files
+“{1}” was added here, but couldn't be copied to {2}: {3}
+Replace audio
+The other file will go to an empty gap.
+The other {1} files will go to the empty gaps.
+Replace “{1}” with “{2}”? The pad's color and settings are kept.{3}
+Replace
+Keep the current one
+Change the audio of “{1}”
+Couldn't copy the new audio: {1}
+Remove “{1}”
+It's removed from the panel and the file goes to the Google Drive trash. If Drive doesn't allow it (files uploaded outside Jinglera), the file stays in Drive but the app will hide it.
+The file will be moved to the folder's trash (_papelera).
+It will be deleted from this browser.
+Remove
+Cancel
+Removed “{1}”
+Undo
+Undo: {1} (Ctrl+Z). Press and hold to redo
+Press and hold to redo
+Nothing to undo
+There's nothing to undo
+Undone: {1}
+Redo
+There's nothing to redo
+Redone: {1}
+Keep “{1}” in the Library
+“{1}” kept in the Library
+Add “{1}” to “{2}”
+“{1}” added to “{2}”
+Delete “{1}”
+“{1}” deleted
+Add “{1}” to the Library
+Add {1} audio files to the Library
+“{1}” is in this browser's Library, but couldn't be copied to {2}: {3}
+Add audio…
+Done
+Search…
+“To panel” puts it in the first empty gap of “{1}”.
+The Library is empty. When you remove a jingle from a panel you can keep it here instead of deleting it. You can also add audio files directly.
+No audio matches the search.
+To panel
+Delete
+Preview
+Move “{1}”
+New panel “{1}”
+Couldn't create the folder: {1}
+Rename “{1}”
+Delete the panel “{1}”
+the folder (_papelera)
+The folder will go to the trash of {1}.
+They will be deleted from this browser.
+It has {1} jingle(s).{2}
+Delete panel
+Panel “{1}” deleted
+the MP3 encoder is missing
+encoder error
+Converting “{1}” to MP3…
+There are no jingles in WAV, AIFF or FLAC
+Convert to MP3 {1} kbps
+Convert
+Converting to MP3: {1}{2}{3} of {4}…
+audio not downloaded
+{1} jingle(s) converted to MP3{2}
+Download ready: {1}
+Couldn't download: {1}
+Preparing the copy…
+1. Unzip this folder wherever you like (for example in Documents).
+2. Open Jinglera.html with Edge or Chrome (double-click).
+3. Press “Open Jinglera folder” and choose THIS folder (the one containing jinglera.json).
+Each subfolder is a panel. You can add audio by copying it into a subfolder and pressing Sync.
+If your browser can't open folders (Firefox), use “Import folder”: the audio is stored inside the browser.
+Preparing the copy: MP3 {1}…
+Preparing the app with audio…
+{1} audio file(s) not downloaded yet.
+Web page
+Putting the jingles into “{1}”…
+“{1}” updated ({2} MB){3}
+Couldn't save the copy with audio: {1}
+Copying the jingles out to “{1}”…
+{1} without downloaded audio.
+{1} jingle(s) copied to “{2}”. The app now works with that folder.{3}
+Couldn't copy the jingles out: {1}
+More information
+OK
+Save
+· not saved
+Swipe here to change panel
+STOP
+To the Library
+Previous panel
+Next panel
+Sync status
+Sync
+Full screen
+Settings
+Drag to add or remove columns
+Drag to add or remove rows
+Drag to change rows and columns
+Library: audio that isn't on any panel
+Master volume
+Stop all (Esc)
+History
+Undo: {1}
+Redo: {1}
+Nothing to redo
+Panel name
+New panel
+Create
+LOOP
+MIX
+{1} × {2} on this screen
+Grid size
+Remove the gap
+Drop at the edge to create a new panel… (or go back)
+Remove a gap
+Move a gap
+Drop to replace
+Drop to load here
+Full screen isn't allowed here. Press F11 in the browser or use the local copy.
+Couldn't switch to full screen (F11 works too).
+▶ Preview
+Name
+Color
+Sound
+Volume
+Fade in (ms)
+Fade on stop (ms)
+Start at (s)
+End at (s)
+Loop
+Behavior
+When tapped while playing
+As in Settings
+Stop
+Start over
+Do nothing
+Play again on top
+With other jingles
+“Always mix” is for effects or beds that shouldn't cut or be cut
+Always mix
+Shortcut key
+Press a key in the box
+Change audio…
+· {1} MB
+File: {1} · {2}{3}{4}
+Automatic
+Other color
+The key “{1}” was removed from “{2}”
+Settings of “{1}”
+No account: the data is only in this browser
+Folder “{1}” on this computer
+Google Drive of your Claude account (folder {1})
+Google Drive through your script ({1})
+Disconnect
+The app will stop using: {1}. Your files in Drive or in the folder aren't touched.
+Also delete the data in this browser?
+If you're going to use another account, it's best to delete the layout and audio stored in this browser so they don't get mixed. If you keep them, they'll keep playing offline.
+Delete
+Keep
+Disconnected. To sign in with another Google account, change it in claude.ai → Settings → Connectors
+Disconnected
+Sync with {1}
+Merge (the newest wins)
+Fetch from {1}: {2} wins
+Send to {1}: this device wins
+Local copies of the layout…
+Local copies of the layout
+They're saved automatically on this device when the app replaces your layout with the one in {1}, when it can't save or when there's no connection. When you restore one, it's sent to {2}.
+Save a copy now
+There are no copies yet.
+Restore
+{1} · {2} panel(s), {3} jingle(s)
+Restore this copy
+Your current layout will be kept as another copy.
+Before restoring a copy
+Restore a copy
+Copy restored
+Manual copy
+Open local folder (only in the downloaded copy)
+Open local folder…
+{1}Open Google Drive folder
+To use Drive in the local copy, install the script: Settings → Data & Drive
+{1}Use this browser only
+Sync…
+View the folder in Google Drive ↗
+More data options…
+Less
+More
+Rows
+Columns
+Apply this size to all panels
+Rename
+Stop arranging
+Arrange pads
+Grid and more options…
+Move panel left
+Move panel
+Move panel right
+Delete panel…
+Arranging.
+Drag the pads to move them. Pull the orange handles or pinch with two fingers to change the size. Taps don't play here.
+Done
+Grid of this panel
+Own size
+Otherwise it uses the general one ({1}×{2})
+Add audio
+Choose one or more files for the empty gaps
+You can also drag them from your file explorer onto the grid or onto a pad
+Choose files…
+Order
+Position {1} of {2}
+← Before
+After →
+Folder: {1}
+Playback
+Screen
+Data & Drive
+Panels
+Help
+Restore defaults
+When a pad plays
+“On touch” is the fastest. “On release” lets you swipe over the pads without triggering them.
+On touch (lowest latency)
+On release
+With “On touch”: cut the sound if I press and hold to move
+Prevents a jingle from being heard while rearranging
+What's already playing…
+Crossfades with the new one
+Cuts off immediately
+Keeps playing (they mix)
+Crossfade length (ms)
+Action
+Each pad can have its own
+Stop it
+STOP button fade (ms)
+Pressing it twice cuts instantly
+The Esc key stops everything
+Counter on the pad
+Time remaining
+Time elapsed
+Both
+None
+Warn in the last (s)
+Keep the audio output awake
+Prevents the first jingle after a long silence from arriving late or clipped
+Triggering
+When another jingle starts
+When tapping one that's already playing
+Time
+Audio output
+Device
+System default
+Search
+Layout
+“Fit to space” arranges the pads so they're as big as possible on each screen: the fewer pads, the bigger they are
+Fit to space
+Fixed rows and columns
+Spacing (px)
+Pad shape
+“Fill” stretches the pads to fill the whole screen
+Square
+Rectangular 4:3
+Rectangular 3:2
+Widescreen 16:9
+Vertical 3:4
+Fill the space
+Corner rounding (px)
+Handles to change rows and columns
+Always visible next to the grid. The corner dot changes rows and columns at once
+Right, bottom and corner
+Only the corner dot
+None (only when arranging)
+Gap behavior
+What happens to the other jingles when you move, remove or insert
+Separators: compacts up to the next gap
+Fixed: each jingle keeps its place
+Continuous list: the whole panel shifts
+Strip for swiping between panels
+Between the grid and the tabs. Useful with “On touch”, where swiping over the pads would play them
+Always
+Only with “On touch” triggering
+Never
+Show “+” on empty pads
+Long press to move (ms)
+Press and hold, drag and drop. If you release without moving, the pad's settings open.
+Swipe over the pads to change panel
+Only with “On release”. With “On touch”, swipe from the gaps or use the tabs.
+Ask for confirmation when removing
+Enable shortcut keys
+Theme
+Like the system
+Dark
+Light
+Language
+App language
+“Automatic” uses the system or browser language. If it isn't available, English is used.
+General grid
+Gestures
+Appearance
+Text size
+Use another Google account
+Inside Claude, the app uses the Google Drive connected to your Claude account. To change account: claude.ai → Settings → Connectors → Google Drive → Disconnect, and connect it again with the other account. With “Permissions of this app” you can remove or restore its access to Drive.
+Permissions of this app…
+Disconnect the current one, install the script in the other account (“View the script and the steps”, below) and paste its address and key.
+Convert the audio you add to MP3
+WAV, AIFF and FLAC are converted before being stored and uploaded. MP3, OGG or M4A aren't touched. 320 kbps is the highest MP3 quality
+Don't convert
+Audio inside the HTML copy
+It only affects the copy with audio: your originals don't change. A 9 MB WAV becomes about 2 MB at 320 kbps
+Originals, not converted
+Google Drive (inside Claude)
+Google Drive (with script)
+Disk folder
+Jinglera folder
+The browser doesn't let the app open the folder it runs from on its own: you have to choose it once and then it remembers it.
+Choose folder…
+Here, inside Claude, Drive works with the connector. This data is for the local copy: it's saved in jinglera.json and inside every copy you download (and in Jinglera/_app in your Drive), so the local copy connects on its own.
+Connect this copy of the app to your Jinglera folder in Google Drive with a small script you install once in your Google account.
+Autosave
+If you turn it off, a Save button appears at the top
+Wait before saving (ms)
+Groups several changes in a row into a single save
+If the saved layout and the one on this device don't match
+Use the newest
+The cloud or the folder always wins
+This device always wins
+Ask me
+If an audio file disappears from its folder
+Keep the pad marked
+Remove the pad
+Audio prepared in memory
+Current panel and neighbors
+All panels
+Only the current panel
+Copy the jingles out to a folder
+Creates a subfolder per panel with its audio, plus jinglera.json and Jinglera.html, and switches to working with that folder
+Put the jingles into an HTML file
+Saves the app with all the audio inside. “Update” rewrites that same file with the current layout and audio
+Save as…
+Update
+Save the app to Drive
+Copies Jinglera.html to Jinglera/_app
+Upload to Drive
+Account and connection
+Connected to
+Disconnect…
+Version for sharing
+Jinglera.html without your connection data or your jingles: whoever opens it starts from scratch and connects their own folder or their own Drive. Don't share the other copies: they contain your script's address and key.
+Download
+Audio format
+Convert the jingles you already have
+Creates an MP3 version of each WAV, AIFF or FLAC (with the quality chosen above, or 320 kbps if set to “Don't convert”), stores it next to the original and the pad starts using it with the same settings
+Convert…
+Where it's stored
+Right now
+{1} Sync
+Data source
+This browser only
+Import a folder
+Copies its audio and its jinglera.json into this browser
+Import…
+Google Drive without Claude
+Script address
+(ends in /exec)
+Key
+The same one as on the first line of the script
+View the script and the steps
+Saving
+Copies for use without Claude
+Complete folder (.zip)
+The app, jinglera.json and a subfolder per panel with its audio. Unzip it and open Jinglera.html.
+Download .zip
+A single file with everything
+Jinglera-con-audios.html: double-click and it plays offline from the very first moment. If it can, it then syncs with Drive or with its folder and only brings what's new
+App only
+Jinglera.html without audio, with your connection data. To give it to someone else use “Version for sharing”
+Copies and hidden files
+They're saved automatically before replacing your layout and when the connection fails
+View copies…
+Hidden files
+Show again
+Maintenance
+Delete the data in this browser
+Drive and the folder aren't touched. After deleting, everything is loaded again from the source.
+Delete…
++ New panel
+Use
+Tap
+a pad: it plays. Tap an empty one: choose an audio file.
+Empty pads
+: press and hold to move them. They work as separators: take one between two jingles to open a gap, or to the top to remove it. What happens to the rest depends on Settings → Screen → Gap behavior.
+When you drop
+Press and hold
+and drag: move. Take it to the left or right edge to send it to another panel, or to the top to remove it. Press and release without moving: the pad's settings.
+Tap the panel name
+(top): rename it.
+Press and hold a panel's tab
+(bottom): rows and columns with + and −, arrange pads and more options.
+Swipe strip
+Sync button
+(top): merge, fetch from Drive (Drive wins) or send to Drive (this device wins). Before replacing your layout, a local copy is saved.
+Swipe
+left or right: change panel. Also with the tabs at the bottom or the keyboard arrows.
+Drag files
+from your file explorer onto a pad or onto the grid to add them.
+stops everything ·
+change panel · each pad can have its own key.
+Folders
+Inside the Jinglera folder, each subfolder is a panel and its name is the panel's name (a number in front, like “02 Stingers”, sets the initial order and isn't shown). Folders starting with “_” are ignored. jinglera.json stores positions, colors and settings.
+Credits
+MP3 encoding: LAME (lamejs 1.2.1, LGPL-3.0 license), lame.sourceforge.net. It's included as a separate block inside the file.
+Without Claude
+Download the complete folder (.zip) in “Data & Drive”, unzip it and open Jinglera.html with Edge or Chrome. Choose that folder with “Open folder” and the app will work with it.
+Output {1}{2}
+The browser doesn't show the output names here
+Audio outputs can't be listed here
+Output changed
+This mode has no external source to sync
+(in use)
+Now: “{1}”{2}
+You haven't chosen one yet
+Change folder…
+The address must be the script's web app address (https://script.google.com/…/exec)
+Saved. The local copy will use it to connect to Drive.
+Paste the script's web app address (https://script.google.com/…/exec)
+Open the permissions from the artifact menu in Claude
+{1} file(s) removed from the panel that Drive didn't let us delete
+Rewrite “{1}”
+Uploading…
+Jinglera.html saved to Drive (Jinglera/_app)
+Couldn't upload: {1}
+Delete this browser's data
+The layout and audio stored in this browser are deleted. Drive and the folders aren't touched.
+Edit
+Restore settings
+All general settings go back to their default values. Panels, jingles and their own settings don't change.
+Change settings
+Folders on the disk can't be opened inside Claude. Use the local copy of the app.
+Couldn't open the folder: {1}
+Without permission I can't read the folder
+No audio files found in that folder
+Imported {1} panel(s)
+Connecting to Google Drive…
+Retry
+Use this browser only
+Google Drive isn't available in this view
+The script address is missing: Settings → Data & Drive
+Tap to reconnect the folder “{1}”
+The folder
+needs your permission again. Meanwhile, the audio stored in this browser keeps playing.
+Reconnect
+Open Jinglera folder…
+Choose where your jingles come from. Each subfolder of the Jinglera folder is a panel.
+Import a folder into this browser…
+Start by adding individual audio files…
+Start with an empty panel
+Which layout do you want to use?
+This file brings the layout from {1}, but this browser has a more recent one, from {2}. The file's audio is loaded anyway.
+Use the file's one
+Use this browser's one
+Before loading a copy with audio
+Jingles loaded from the file
+{1} · not saved
+Applied to {1} panel(s); {2} don't fit
+There's no layout saved in {1}; the one on this device is kept
+Moved in the panel. The file stays in its Drive folder (it was uploaded outside Jinglera and Drive doesn't let us move it from here); it doesn't affect how the app works.
+Name changed in the app; the folder couldn't be renamed: {1}
+Couldn't convert “{1}” to MP3; the original is used ({2})
+{1} jingle(s) in WAV, AIFF or FLAC. Each pad will use its MP3 version with the same settings; the MP3 is stored next to the original{2}. Originals that Drive doesn't let us delete stay hidden. This can't be undone.
+; {1} with errors
+{1} audio file(s) not downloaded yet; sync and export again.
+Swipe to change panel; tap on the left or right to go to the previous or next one
+Each subfolder is a panel; the audio inside, its pads
+: ↶ button at the top or Ctrl+Z; press and hold it or Ctrl+Y to redo. It works for moving, removing, adding, gaps, sizes, panels and settings. Removed files wait 12 s before going to the trash; after that, undo brings the pad back, and the file can be recovered from the Drive trash.
+(button at the bottom left): keeps the audio that isn't on any panel. When you drag a pad, two zones appear at the top: “To the Library” keeps it without deleting it; “Delete” sends it to the trash. From the Library you can preview, add to the current panel or delete. In Drive it's the “Biblioteca” subfolder.
+a pad you're dragging: on the center of another, they swap (its border is highlighted); between two pads, it's inserted and pushes the rest to the right (you'll see them move aside and an orange bar).
+: drag without a long press and nothing plays. The orange handles on the right and bottom edges add or remove columns and rows; pinching with two fingers makes the pads bigger or smaller.
+(above the tabs): swipe to change panel without touching the pads; tapping its left or right third goes to the previous or next panel. The tabs also change panel with a tap.
+With “Open folder” the app reads and saves directly in that folder; it works with the downloaded .zip or with the Google Drive for desktop folder.
+This browser can't open folders; use Edge or Chrome to work directly on a folder.

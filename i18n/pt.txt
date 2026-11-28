@@ -573,3 +573,23 @@ um botão que você arrasta: no centro de outro, eles trocam de lugar (a borda d
 (acima das abas): deslize para mudar de painel sem tocar nos botões; tocar o terço esquerdo ou direito vai para o painel anterior ou seguinte. As abas também mudam de painel com um toque.
 Com «Abrir pasta» o app lê e salva diretamente nessa pasta; serve a do .zip baixado ou a do Google Drive para computador.
 Este navegador não permite abrir pastas; use o Edge ou o Chrome para trabalhar diretamente sobre uma pasta.
+Arquivo ausente
+Começar de novo
+Esvaziar os painéis
+Todos os jingles passam para a Biblioteca. Os arquivos não são alterados. Pode ser desfeito.
+Esvaziar…
+Esvaziar painéis e Biblioteca
+Remove todos os jingles dos painéis e da Biblioteca. Os arquivos que o app enviou vão para a lixeira; os demais ficam onde estão, ocultos. Pode ser desfeito.
+Mostrando os jingles guardados neste dispositivo.
+Comece carregando seus jingles
+Escolha áudios do seu dispositivo: eles irão para os espaços livres deste painel. Se escolher uma pasta com subpastas, cada subpasta será um painel. Você também pode arrastá-los para cá do explorador de arquivos.
+Escolher uma pasta…
+Adicioná-los à Biblioteca…
+Os painéis já estão vazios
+Os {1} jingles dos painéis passarão para a Biblioteca.
+Esvaziar
+Painéis esvaziados: os jingles estão na Biblioteca
+Não há nada para esvaziar
+Serão removidos {1} jingle(s). Os arquivos que o app enviou irão para a lixeira em alguns segundos; os demais ficarão onde estão, ocultos.
+Remover tudo
+Painéis e Biblioteca esvaziados

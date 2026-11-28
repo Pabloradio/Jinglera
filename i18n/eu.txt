@@ -573,3 +573,23 @@ arrastatzen ari zaren lauki bat: beste baten erdian, trukatu egiten dira (haren 
 (fitxen gainean): irristatu panelez aldatzeko laukiak ukitu gabe; haren ezkerreko edo eskuineko herena ukitzeak aurreko edo hurrengo panelera eramaten du. Fitxek ere ukitu batez aldatzen dute panela.
 «Ireki karpeta» aukerarekin aplikazioak zuzenean irakurri eta gordetzen du karpeta horretan; deskargatutako .zip-ekoak edo ordenagailurako Google Driveko karpetak balio du.
 Nabigatzaile honek ez du karpetak irekitzen uzten; erabili Edge edo Chrome karpeta batekin zuzenean lan egiteko.
+Fitxategia falta da
+Hasi berriro
+Hustu panelak
+Jingle guztiak Liburutegira pasatzen dira. Fitxategiak ez dira ukitzen. Desegin daiteke.
+Hustu…
+Hustu panelak eta Liburutegia
+Jingle guztiak kentzen ditu paneletatik eta Liburutegitik. Aplikazioak igotako fitxategiak zakarrontzira doaz; gainerakoak dauden tokian geratzen dira, ezkutuan. Desegin daiteke.
+Gailu honetan gordetako jingleak erakusten dira.
+Hasi zure jingleak kargatuz
+Aukeratu audioak zure gailutik: panel honetako hutsuneetara joango dira. Azpikarpetak dituen karpeta bat aukeratzen baduzu, azpikarpeta bakoitza panel bat izango da. Fitxategi-arakatzailetik ere arrasta ditzakezu hona.
+Aukeratu karpeta bat…
+Gehitu Liburutegira…
+Panelak hutsik daude jada
+Paneletako {1} jingleak Liburutegira pasatuko dira.
+Hustu
+Panelak hustuta: jingleak Liburutegian daude
+Ez dago ezer husteko
+{1} jingle kenduko dira. Aplikazioak igotako fitxategiak zakarrontzira joango dira segundo gutxiren buruan; gainerakoak dauden tokian geratuko dira, ezkutuan.
+Kendu dena
+Panelak eta Liburutegia hustuta

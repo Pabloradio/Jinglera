@@ -573,3 +573,23 @@ un tasto che trascini: al centro di un altro, si scambiano (il suo bordo viene e
 (sopra le schede): scorri per cambiare pannello senza toccare i tasti; toccare il suo terzo sinistro o destro porta al pannello precedente o successivo. Anche le schede cambiano pannello con un tocco.
 Con «Apri cartella» l'app legge e salva direttamente in quella cartella; va bene quella dello .zip scaricato o quella di Google Drive per desktop.
 Questo browser non permette di aprire cartelle; usa Edge o Chrome per lavorare direttamente su una cartella.
+File mancante
+Ricomincia
+Svuota i pannelli
+Tutti i jingle passano nella Libreria. I file non vengono toccati. Si può annullare.
+Svuota…
+Svuota pannelli e Libreria
+Toglie tutti i jingle dai pannelli e dalla Libreria. I file caricati dall'app vanno nel cestino; gli altri restano dove sono, nascosti. Si può annullare.
+Vengono mostrati i jingle salvati su questo dispositivo.
+Inizia caricando i tuoi jingle
+Scegli gli audio dal tuo dispositivo: andranno negli spazi liberi di questo pannello. Se scegli una cartella con sottocartelle, ogni sottocartella diventerà un pannello. Puoi anche trascinarli qui da Esplora file.
+Scegli una cartella…
+Aggiungili alla Libreria…
+I pannelli sono già vuoti
+I {1} jingle dei pannelli passeranno nella Libreria.
+Svuota
+Pannelli svuotati: i jingle sono nella Libreria
+Non c'è niente da svuotare
+Verranno tolti {1} jingle. I file caricati dall'app andranno nel cestino tra pochi secondi; gli altri resteranno dove sono, nascosti.
+Togli tutto
+Pannelli e Libreria svuotati

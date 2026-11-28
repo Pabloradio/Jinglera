@@ -573,3 +573,23 @@ une touche que vous faites glisser : au centre d'une autre, elles s'échangent (
 (au-dessus des onglets) : glissez pour changer de panneau sans toucher les touches ; toucher son tiers gauche ou droit mène au panneau précédent ou suivant. Les onglets changent aussi de panneau d'un toucher.
 Avec « Ouvrir un dossier », l'application lit et enregistre directement dans ce dossier ; cela marche avec celui du .zip téléchargé ou celui de Google Drive pour ordinateur.
 Ce navigateur ne permet pas d'ouvrir des dossiers ; utilisez Edge ou Chrome pour travailler directement sur un dossier.
+Fichier manquant
+Recommencer
+Vider les panneaux
+Tous les jingles passent dans la Bibliothèque. Les fichiers ne sont pas touchés. Peut être annulé.
+Vider…
+Vider les panneaux et la Bibliothèque
+Retire tous les jingles des panneaux et de la Bibliothèque. Les fichiers envoyés par l'application vont à la corbeille ; les autres restent où ils sont, masqués. Peut être annulé.
+Affichage des jingles stockés sur cet appareil.
+Commencez par charger vos jingles
+Choisissez des sons sur votre appareil : ils iront dans les emplacements libres de ce panneau. Si vous choisissez un dossier avec des sous-dossiers, chaque sous-dossier deviendra un panneau. Vous pouvez aussi les faire glisser ici depuis l'explorateur de fichiers.
+Choisir un dossier…
+Les ajouter à la Bibliothèque…
+Les panneaux sont déjà vides
+Les {1} jingles des panneaux passeront dans la Bibliothèque.
+Vider
+Panneaux vidés : les jingles sont dans la Bibliothèque
+Il n'y a rien à vider
+{1} jingle(s) seront retirés. Les fichiers envoyés par l'application iront à la corbeille dans quelques secondes ; les autres resteront où ils sont, masqués.
+Tout retirer
+Panneaux et Bibliothèque vidés

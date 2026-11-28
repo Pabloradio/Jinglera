@@ -573,3 +573,23 @@ eine Taste, die du ziehst: in der Mitte einer anderen tauschen sie die Plätze (
 (über den Reitern): wische, um das Panel zu wechseln, ohne die Tasten zu berühren; Tippen auf das linke oder rechte Drittel führt zum vorherigen oder nächsten Panel. Auch die Reiter wechseln das Panel mit einem Tippen.
 Mit „Ordner öffnen“ liest und speichert die App direkt in diesem Ordner; das geht mit dem aus der heruntergeladenen .zip oder mit dem von Google Drive für den Desktop.
 Dieser Browser kann keine Ordner öffnen; nutze Edge oder Chrome, um direkt mit einem Ordner zu arbeiten.
+Datei fehlt
+Neu beginnen
+Panels leeren
+Alle Jingles kommen in die Bibliothek. Die Dateien bleiben unverändert. Lässt sich rückgängig machen.
+Leeren…
+Panels und Bibliothek leeren
+Entfernt alle Jingles aus den Panels und der Bibliothek. Von der App hochgeladene Dateien kommen in den Papierkorb; die übrigen bleiben, wo sie sind, ausgeblendet. Lässt sich rückgängig machen.
+Es werden die auf diesem Gerät gespeicherten Jingles angezeigt.
+Lade zuerst deine Jingles
+Wähle Audiodateien von deinem Gerät: Sie kommen in die freien Lücken dieses Panels. Wenn du einen Ordner mit Unterordnern wählst, wird jeder Unterordner ein Panel. Du kannst sie auch aus dem Datei-Explorer hierher ziehen.
+Ordner wählen…
+Zur Bibliothek hinzufügen…
+Die Panels sind schon leer
+Die {1} Jingles der Panels kommen in die Bibliothek.
+Leeren
+Panels geleert: Die Jingles sind in der Bibliothek
+Es gibt nichts zu leeren
+{1} Jingle(s) werden entfernt. Von der App hochgeladene Dateien kommen in wenigen Sekunden in den Papierkorb; die übrigen bleiben, wo sie sind, ausgeblendet.
+Alles entfernen
+Panels und Bibliothek geleert

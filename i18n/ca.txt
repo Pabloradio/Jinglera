@@ -573,3 +573,23 @@ una casella que arrossegues: al centre d'una altra, s'intercanvien (se'n marca l
 (damunt de les pestanyes): llisca per canviar de panell sense tocar les caselles; tocar-ne el terç esquerre o dret porta al panell anterior o següent. Les pestanyes també canvien de panell amb un toc.
 Amb «Obre una carpeta» l'aplicació llegeix i desa directament en aquesta carpeta; serveix la del .zip baixat o la de Google Drive per a ordinadors.
 Aquest navegador no permet obrir carpetes; fes servir Edge o Chrome per treballar directament sobre una carpeta.
+Falta el fitxer
+Començar de nou
+Buida els panells
+Tots els jingles passen a la Biblioteca. Els fitxers no es toquen. Es pot desfer.
+Buida…
+Buida els panells i la Biblioteca
+Treu tots els jingles dels panells i de la Biblioteca. Els fitxers que va pujar l'aplicació van a la paperera; els altres es queden on són, amagats. Es pot desfer.
+Es mostren els jingles desats en aquest dispositiu.
+Comença carregant els teus jingles
+Tria àudios del teu dispositiu: aniran als buits d'aquest panell. Si tries una carpeta amb subcarpetes, cada subcarpeta serà un panell. També els pots arrossegar aquí des de l'explorador de fitxers.
+Tria una carpeta…
+Afegeix-los a la Biblioteca…
+Els panells ja són buits
+Els {1} jingles dels panells passaran a la Biblioteca.
+Buida
+Panells buidats: els jingles són a la Biblioteca
+No hi ha res a buidar
+Es trauran {1} jingle(s). Els fitxers que va pujar l'aplicació aniran a la paperera d'aquí a uns segons; els altres es quedaran on són, amagats.
+Treu-ho tot
+Panells i Biblioteca buidats

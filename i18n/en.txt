@@ -573,3 +573,23 @@ a pad you're dragging: on the center of another, they swap (its border is highli
 (above the tabs): swipe to change panel without touching the pads; tapping its left or right third goes to the previous or next panel. The tabs also change panel with a tap.
 With “Open folder” the app reads and saves directly in that folder; it works with the downloaded .zip or with the Google Drive for desktop folder.
 This browser can't open folders; use Edge or Chrome to work directly on a folder.
+File missing
+Start over
+Empty the panels
+All jingles go to the Library. The files aren't touched. It can be undone.
+Empty…
+Empty panels and Library
+Removes all jingles from the panels and the Library. Files uploaded by the app go to the trash; the rest stay where they are, hidden. It can be undone.
+Showing the jingles stored on this device.
+Start by loading your jingles
+Choose audio files from your device: they'll go to the empty gaps of this panel. If you choose a folder with subfolders, each subfolder becomes a panel. You can also drag them here from your file explorer.
+Choose a folder…
+Add them to the Library…
+The panels are already empty
+The {1} jingles in the panels will go to the Library.
+Empty
+Panels emptied: the jingles are in the Library
+There's nothing to empty
+{1} jingle(s) will be removed. Files uploaded by the app will go to the trash in a few seconds; the rest will stay where they are, hidden.
+Remove everything
+Panels and Library emptied

@@ -573,3 +573,23 @@ unha casela que arrastras: no centro doutra, intercámbianse (márcase o seu bor
 (enriba das lapelas): esvara para cambiar de panel sen tocar as caselas; tocar o seu terzo esquerdo ou dereito vai ao panel anterior ou seguinte. As lapelas tamén cambian de panel cun toque.
 Con «Abrir cartafol» a aplicación le e garda directamente nese cartafol; serve o do .zip descargado ou o de Google Drive para ordenador.
 Este navegador non permite abrir cartafoles; usa Edge ou Chrome para traballar directamente sobre un cartafol.
+Falta o ficheiro
+Comezar de novo
+Baleirar os paneis
+Todos os jingles pasan á Biblioteca. Os ficheiros non se tocan. Pódese desfacer.
+Baleirar…
+Baleirar paneis e Biblioteca
+Quita todos os jingles dos paneis e da Biblioteca. Os ficheiros que subiu a aplicación van ao lixo; os demais quedan onde están, ocultos. Pódese desfacer.
+Amósanse os jingles gardados neste dispositivo.
+Comeza cargando os teus jingles
+Escolle audios do teu dispositivo: irán aos ocos deste panel. Se escolles un cartafol con subcartafoles, cada subcartafol será un panel. Tamén podes arrastralos aquí desde o explorador de ficheiros.
+Escoller un cartafol…
+Engadilos á Biblioteca…
+Os paneis xa están baleiros
+Os {1} jingles dos paneis pasarán á Biblioteca.
+Baleirar
+Paneis baleirados: os jingles están na Biblioteca
+Non hai nada que baleirar
+Quitaranse {1} jingle(s). Os ficheiros que subiu a aplicación irán ao lixo nuns segundos; os demais quedarán onde están, ocultos.
+Quitar todo
+Paneis e Biblioteca baleirados

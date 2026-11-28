@@ -615,3 +615,79 @@ Canviar de panell
 Obre l'aplicació a pabloradio.github.io/Jinglera: des d'allà pots carregar àudios del teu Google Drive. Per treballar sense connexió, baixa la carpeta completa (.zip) a «Dades i Drive», descomprimeix-la i obre Jinglera.html amb Edge o Chrome; tria aquesta carpeta amb «Obre la carpeta» i l'aplicació hi treballarà.
 Torna a carregar
 Aquest navegador no deixa que l'aplicació faci servir la seva memòria. Tanca les altres pestanyes o finestres de Jinglera i torna a carregar.
+Còpia automàtica
+«{1}» ja té els seus propis panells
+Obres els panells desats a «{1}» o hi portes els d'aquest dispositiu? En tots dos casos abans es desa una còpia del que tens i ho pots desfer.
+Obre els de «{1}»
+Porta els meus
+Carregar la disposició de {1}
+Al dia amb {1}
+Copiant els teus jingles a {1}: {2}/{3}…
+{1} jingle(s) copiats a {2}; {3} no s'han pogut copiar i continuen sonant des d'aquest dispositiu
+{1} jingle(s) copiats a {2}
+{1} jingle(s) recuperats al seu lloc
+Tots
+Sense panell
+Als panells
+{1} àudio(s) · {2} sense panell
+«Afegeix a» el col·loca al primer buit lliure del panell que estàs veient («{1}»).
+La Biblioteca és buida. Aquí apareixen tots els teus àudios, siguin o no en un panell. Quan treus un jingle d'un panell, es queda aquí.
+A «{1}»
+Treu de «{1}»
+Es queda a la Biblioteca, sense panell
+Afegeix a «{1}»
+«{1}» creat. Toca el nom a dalt per canviar-lo.
+Falten {1} àudio(s) que no són en aquest dispositiu; la còpia porta la resta.
+No és un fitxer .zip
+Obrint la còpia…
+No s'ha pogut obrir la còpia: {1}
+Obrir aquesta còpia
+Els teus panells i la teva Biblioteca se substitueixen pels de la còpia ({1} panell(s), {2} jingle(s)). Abans es desa una còpia del que tens i ho pots desfer.
+Obre la còpia
+Abans d'obrir una còpia
+Obre una còpia
+Còpia oberta: {1} panell(s), {2} jingle(s)
+On es desa, afegir àudios i còpies de seguretat
+Comprova canvis i més opcions
+Comprova canvis a {1}
+Torna a carregar el que hi ha desat a {1}
+Desa a {1} el d'aquest dispositiu
+Còpies de seguretat…
+Còpies de seguretat
+L'aplicació desa sola una còpia dels teus panells i la teva Biblioteca uns segons després de cada canvi, i una altra abans de substituir-los. Es desen en aquest dispositiu amb els seus àudios (les 40 últimes). Quan en restauris una, el que tens ara queda com una altra còpia.
+Còpia en un fitxer
+Un .zip amb els teus panells, la Biblioteca i tots els àudios. Desa'l on vulguis (un altre disc, Drive, un llapis USB) i obre'l aquí o en un altre ordinador per recuperar-ho tot.
+Desa en un fitxer…
+Obre una còpia…
+{1} panell(s), {2} jingle(s)
+sense l'àudio de {1}
+Afegeix àudios a la Biblioteca…
+Afegeix una carpeta a la Biblioteca…
+Afegeix des de Google Drive a la Biblioteca…
+Desa una còpia en un fitxer…
+Obre una còpia des d'un fitxer…
+Més opcions de {1}…
+Torna a connectar la carpeta
+On es desa i més opcions…
+S'apaga amb una fosa (el nou entra directe)
+Durada de la fosa de sortida (ms)
+Només amb «S'apaga amb una fosa»
+Una carpeta del disc
+Tria-la una vegada i l'aplicació la recorda. Els teus panells i jingles s'hi copien; el que hi hagi a dins s'afegeix.
+Desa a
+«Una carpeta del disc»: l'aplicació hi desa els teus panells (una subcarpeta per panell) i hi copia els teus jingles. El que ja tens no es perd en canviar.
+Còpia completa (.zip)
+Els teus panells, la Biblioteca i tots els àudios, més l'aplicació. Serveix de còpia de seguretat (obre-la amb «Obre una còpia») i per fer servir l'aplicació sense connexió: descomprimeix-la i obre Jinglera.html.
+Indicador de dalt
+(on es desa): afegir àudios a la Biblioteca i còpies de seguretat. L'aplicació desa sola una còpia uns segons després de cada canvi; des d'allà pots tornar a qualsevol, desar-ho tot en un fitxer .zip o obrir-ne un.
+Abans de canviar on es desa
+Des de Google Drive
+Inicia la sessió i tria àudios del teu Drive. Van a aquest panell.
+També pots arrossegar àudios aquí des de l'explorador de fitxers.
+Tria fitxers
+Àudios d'aquest dispositiu. Van als buits lliures d'aquest panell.
+Tria una carpeta
+Si té subcarpetes, cadascuna es converteix en un panell amb els seus àudios.
+Desa'ls sense col·locar-los encara i passa'ls després als panells que vulguis.
+Recupera panells, Biblioteca i àudios des d'un fitxer de còpia de Jinglera (.zip).
+Comprova canvis

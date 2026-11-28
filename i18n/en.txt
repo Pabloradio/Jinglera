@@ -615,3 +615,79 @@ Switching panels
 Open the app at pabloradio.github.io/Jinglera: from there you can load audio from your Google Drive. To work offline, download the full folder (.zip) in “Data & Drive”, unzip it and open Jinglera.html in Edge or Chrome; choose that folder with “Open folder” and the app will work with it.
 Reload
 This browser won't let the app use its storage. Close any other Jinglera tabs or windows and reload.
+Automatic backup
+“{1}” already has its own panels
+Open the panels saved in “{1}”, or take this device's panels there? Either way, a backup of what you have is saved first and you can undo it.
+Open those in “{1}”
+Take mine
+Load the layout from {1}
+Up to date with {1}
+Copying your jingles to {1}: {2}/{3}…
+{1} jingle(s) copied to {2}; {3} couldn't be copied and still play from this device
+{1} jingle(s) copied to {2}
+{1} jingle(s) restored to their place
+All
+No panel
+On panels
+{1} audio file(s) · {2} with no panel
+“Add to” puts it in the first free slot of the panel you're viewing (“{1}”).
+The Library is empty. All your audio files appear here, whether they're on a panel or not. When you remove a jingle from a panel, it stays here.
+On “{1}”
+Remove from “{1}”
+It stays in the Library, with no panel
+Add to “{1}”
+“{1}” created. Tap its name at the top to change it.
+{1} audio file(s) aren't on this device; the backup includes the rest.
+It isn't a .zip file
+Opening the backup…
+Couldn't open the backup: {1}
+Open this backup
+Your panels and Library are replaced by the backup's ({1} panel(s), {2} jingle(s)). A backup of what you have is saved first and you can undo it.
+Open the backup
+Before opening a backup
+Open a backup
+Backup opened: {1} panel(s), {2} jingle(s)
+Where it's stored, adding audio and backups
+Check for changes and more options
+Check for changes in {1}
+Reload what's saved in {1}
+Save this device's version to {1}
+Backups…
+Backups
+The app automatically saves a backup of your panels and Library a few seconds after each change, and another before replacing them. They're kept on this device with their audio (the last 40). When you restore one, what you have now is kept as another backup.
+Backup in a file
+A .zip with your panels, the Library and all the audio. Keep it wherever you like (another disk, Drive, a USB stick) and open it here or on another computer to get everything back.
+Save to a file…
+Open a backup…
+{1} panel(s), {2} jingle(s)
+missing the audio of {1}
+Add audio to the Library…
+Add a folder to the Library…
+Add from Google Drive to the Library…
+Save a backup to a file…
+Open a backup from a file…
+More {1} options…
+Reconnect the folder
+Where it's stored and more options…
+Fades out (the new one starts straight away)
+Fade-out length (ms)
+Only with “Fades out”
+A folder on disk
+Choose it once and the app remembers it. Your panels and jingles are copied to it; whatever is inside gets added.
+Save to
+“A folder on disk”: the app saves your panels there (one subfolder per panel) and copies your jingles. Nothing you already have is lost when you switch.
+Full backup (.zip)
+Your panels, the Library and all the audio, plus the app. It works as a backup (open it with “Open a backup”) and for using the app offline: unzip it and open Jinglera.html.
+Indicator at the top
+(where it's stored): add audio to the Library and backups. The app automatically saves a backup a few seconds after each change; from there you can go back to any of them, save everything to a .zip file or open one.
+Before changing where it's stored
+From Google Drive
+Sign in and choose audio from your Drive. It goes to this panel.
+You can also drag audio here from your file explorer.
+Choose files
+Audio from this device. It goes into the free slots of this panel.
+Choose a folder
+If it has subfolders, each one becomes a panel with its audio.
+Keep them without placing them yet, and move them to any panels you like later.
+Restore panels, Library and audio from a Jinglera backup file (.zip).
+Check for changes

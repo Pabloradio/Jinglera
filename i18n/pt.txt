@@ -615,3 +615,79 @@ Mudar de painel
 Abra o app em pabloradio.github.io/Jinglera: de lá você pode carregar áudios do seu Google Drive. Para trabalhar sem conexão, baixe a pasta completa (.zip) em «Dados e Drive», descompacte e abra Jinglera.html no Edge ou no Chrome; escolha essa pasta com «Abrir pasta» e o app trabalhará com ela.
 Recarregar
 Este navegador não deixa o app usar a memória dele. Feche as outras abas ou janelas do Jinglera e recarregue.
+Cópia automática
+«{1}» já tem os seus próprios painéis
+Abrir os painéis guardados em «{1}» ou levar para lá os deste dispositivo? Nos dois casos, antes é guardada uma cópia do que você tem e pode desfazer.
+Abrir os de «{1}»
+Levar os meus
+Carregar a disposição de {1}
+Em dia com {1}
+Copiando suas vinhetas para {1}: {2}/{3}…
+{1} vinheta(s) copiadas para {2}; {3} não puderam ser copiadas e continuam tocando a partir deste dispositivo
+{1} vinheta(s) copiadas para {2}
+{1} vinheta(s) recuperadas no seu lugar
+Todos
+Sem painel
+Nos painéis
+{1} áudio(s) · {2} sem painel
+«Adicionar a» coloca-o no primeiro espaço livre do painel que você está vendo («{1}»).
+A Biblioteca está vazia. Aqui aparecem todos os seus áudios, estejam ou não num painel. Ao tirar uma vinheta de um painel, ela fica aqui.
+Em «{1}»
+Tirar de «{1}»
+Fica na Biblioteca, sem painel
+Adicionar a «{1}»
+«{1}» criado. Toque no nome lá em cima para mudá-lo.
+Faltam {1} áudio(s) que não estão neste dispositivo; a cópia leva o resto.
+Não é um arquivo .zip
+Abrindo a cópia…
+Não foi possível abrir a cópia: {1}
+Abrir esta cópia
+Os seus painéis e a sua Biblioteca são substituídos pelos da cópia ({1} painel(éis), {2} vinheta(s)). Antes é guardada uma cópia do que você tem e pode desfazer.
+Abrir a cópia
+Antes de abrir uma cópia
+Abrir uma cópia
+Cópia aberta: {1} painel(éis), {2} vinheta(s)
+Onde é guardado, adicionar áudios e cópias de segurança
+Verificar alterações e mais opções
+Verificar alterações em {1}
+Recarregar o que está guardado em {1}
+Guardar em {1} o deste dispositivo
+Cópias de segurança…
+Cópias de segurança
+O app guarda sozinho uma cópia dos seus painéis e da sua Biblioteca alguns segundos depois de cada alteração, e outra antes de substituí-los. São guardadas neste dispositivo com os seus áudios (as 40 últimas). Ao restaurar uma, o que você tem agora fica como outra cópia.
+Cópia num arquivo
+Um .zip com os seus painéis, a Biblioteca e todos os áudios. Guarde-o onde quiser (outro disco, Drive, um pendrive) e abra-o aqui ou noutro computador para recuperar tudo.
+Guardar num arquivo…
+Abrir uma cópia…
+{1} painel(éis), {2} vinheta(s)
+sem o áudio de {1}
+Adicionar áudios à Biblioteca…
+Adicionar uma pasta à Biblioteca…
+Adicionar do Google Drive à Biblioteca…
+Guardar uma cópia num arquivo…
+Abrir uma cópia a partir de um arquivo…
+Mais opções de {1}…
+Reconectar a pasta
+Onde é guardado e mais opções…
+Apaga com um fade (a nova entra direto)
+Duração do fade de saída (ms)
+Só com «Apaga com um fade»
+Uma pasta do disco
+Escolha-a uma vez e o app lembra-se dela. Os seus painéis e vinhetas são copiados para ela; o que houver dentro é adicionado.
+Guardar em
+«Uma pasta do disco»: o app guarda lá os seus painéis (uma subpasta por painel) e copia as suas vinhetas. O que você já tem não se perde ao mudar.
+Cópia completa (.zip)
+Os seus painéis, a Biblioteca e todos os áudios, mais o app. Serve de cópia de segurança (abra-a com «Abrir uma cópia») e para usar o app sem conexão: descompacte e abra Jinglera.html.
+Indicador lá em cima
+(onde é guardado): adicionar áudios à Biblioteca e cópias de segurança. O app guarda sozinho uma cópia alguns segundos depois de cada alteração; dali você pode voltar a qualquer uma, guardar tudo num arquivo .zip ou abrir um.
+Antes de mudar onde é guardado
+Do Google Drive
+Faça login e escolha áudios do seu Drive. Vão para este painel.
+Também pode arrastar áudios para aqui a partir do explorador de arquivos.
+Escolher arquivos
+Áudios deste dispositivo. Vão para os espaços livres deste painel.
+Escolher uma pasta
+Se tiver subpastas, cada uma se torna um painel com os seus áudios.
+Guarde-os sem colocá-los ainda e passe-os depois para os painéis que quiser.
+Recupere painéis, Biblioteca e áudios a partir de um arquivo de cópia do Jinglera (.zip).
+Verificar alterações

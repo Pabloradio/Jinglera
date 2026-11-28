@@ -615,3 +615,79 @@ Panelez aldatu
 Ireki aplikazioa pabloradio.github.io/Jinglera helbidean: hortik zure Google Driveko audioak karga ditzakezu. Konexiorik gabe lan egiteko, deskargatu karpeta osoa (.zip) «Datuak eta Drive» atalean, deskonprimatu eta ireki Jinglera.html Edge edo Chrome-rekin; aukeratu karpeta hori «Ireki karpeta» aukerarekin eta aplikazioak harekin lan egingo du.
 Kargatu berriro
 Nabigatzaile honek ez dio aplikazioari bere memoria erabiltzen uzten. Itxi Jinglerako beste fitxa edo leihoak eta kargatu berriro.
+Babeskopia automatikoa
+«{1}»-ek baditu bere panelak
+«{1}»-en gordetako panelak ireki, ala gailu honetakoak hara eraman? Bi kasuetan, lehenik daukazunaren kopia bat gordetzen da eta desegin dezakezu.
+Ireki «{1}»-ekoak
+Eraman nireak
+Kargatu {1}-ko antolaketa
+Eguneratuta {1}-rekin
+Zure jingleak {1}-ra kopiatzen: {2}/{3}…
+{1} jingle kopiatuta {2}-ra; {3} ezin izan dira kopiatu eta gailu honetatik jotzen jarraitzen dute
+{1} jingle kopiatuta {2}-ra
+{1} jingle bere lekuan berreskuratuta
+Guztiak
+Panelik gabe
+Paneletan
+{1} audio · {2} panelik gabe
+«Gehitu hona» aukerak ikusten ari zaren paneleko lehen hutsunean jartzen du («{1}»).
+Liburutegia hutsik dago. Hemen agertzen dira zure audio guztiak, panel batean egon ala ez. Panel batetik jingle bat kentzean, hemen geratzen da.
+«{1}»-en
+Kendu «{1}»-etik
+Liburutegian geratzen da, panelik gabe
+Gehitu «{1}»-era
+«{1}» sortuta. Ukitu goiko izena aldatzeko.
+Gailu honetan ez dauden {1} audio falta dira; kopiak gainerakoak ditu.
+Ez da .zip fitxategi bat
+Kopia irekitzen…
+Ezin izan da kopia ireki: {1}
+Ireki kopia hau
+Zure panelak eta Liburutegia kopiakoekin ordezten dira ({1} panel, {2} jingle). Lehenik daukazunaren kopia bat gordetzen da eta desegin dezakezu.
+Ireki kopia
+Kopia bat ireki aurretik
+Ireki kopia bat
+Kopia irekita: {1} panel, {2} jingle
+Non gordetzen den, audioak gehitu eta babeskopiak
+Egiaztatu aldaketak eta aukera gehiago
+Egiaztatu aldaketak {1}-n
+Kargatu berriro {1}-n gordetakoa
+Gorde {1}-n gailu honetakoa
+Babeskopiak…
+Babeskopiak
+Aplikazioak berak gordetzen du zure panelen eta Liburutegiaren kopia bat aldaketa bakoitzetik segundo gutxira, eta beste bat ordeztu aurretik. Gailu honetan gordetzen dira beren audioekin (azken 40ak). Bat leheneratzean, orain daukazuna beste kopia gisa geratzen da.
+Kopia fitxategi batean
+Zure panelak, Liburutegia eta audio guztiak dituen .zip bat. Gorde nahi duzun lekuan (beste disko bat, Drive, USB bat) eta ireki hemen edo beste ordenagailu batean dena berreskuratzeko.
+Gorde fitxategi batean…
+Ireki kopia bat…
+{1} panel, {2} jingle
+{1}-ren audiorik gabe
+Gehitu audioak Liburutegira…
+Gehitu karpeta bat Liburutegira…
+Gehitu Google Drivetik Liburutegira…
+Gorde kopia bat fitxategi batean…
+Ireki kopia bat fitxategi batetik…
+{1}-ren aukera gehiago…
+Konektatu berriro karpeta
+Non gordetzen den eta aukera gehiago…
+Desagertuz itzaltzen da (berria zuzenean sartzen da)
+Irteerako desagertzearen iraupena (ms)
+«Desagertuz itzaltzen da» aukerarekin bakarrik
+Diskoko karpeta bat
+Aukeratu behin eta aplikazioak gogoratuko du. Zure panelak eta jingleak bertara kopiatzen dira; barruan dagoena gehitzen da.
+Gorde hemen
+«Diskoko karpeta bat»: aplikazioak bertan gordetzen ditu zure panelak (azpikarpeta bat panel bakoitzeko) eta zure jingleak kopiatzen ditu. Aldatzean ez da ezer galtzen.
+Kopia osoa (.zip)
+Zure panelak, Liburutegia eta audio guztiak, gehi aplikazioa. Babeskopia gisa balio du («Ireki kopia bat» aukerarekin irekitzen da) eta aplikazioa konexiorik gabe erabiltzeko: deskonprimatu eta ireki Jinglera.html.
+Goiko adierazlea
+(non gordetzen den): audioak Liburutegira gehitu eta babeskopiak. Aplikazioak berak kopia bat gordetzen du aldaketa bakoitzetik segundo gutxira; hortik edozeinetara itzul zaitezke, dena .zip fitxategi batean gorde edo bat ireki.
+Non gordetzen den aldatu aurretik
+Google Drivetik
+Hasi saioa eta aukeratu zure Driveko audioak. Panel honetara doaz.
+Fitxategi-arakatzailetik audioak hona arrastatu ere egin ditzakezu.
+Aukeratu fitxategiak
+Gailu honetako audioak. Panel honetako hutsune libreetara doaz.
+Aukeratu karpeta bat
+Azpikarpetak baditu, bakoitza panel bihurtzen da bere audioekin.
+Gorde itzazu oraindik kokatu gabe, eta gero eraman nahi dituzun paneletara.
+Berreskuratu panelak, Liburutegia eta audioak Jinglera kopia-fitxategi batetik (.zip).
+Egiaztatu aldaketak

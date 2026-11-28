@@ -615,3 +615,79 @@ Cambiare pannello
 Apri l'app su pabloradio.github.io/Jinglera: da lì puoi caricare audio dal tuo Google Drive. Per lavorare offline, scarica la cartella completa (.zip) in «Dati e Drive», estraila e apri Jinglera.html con Edge o Chrome; scegli quella cartella con «Apri cartella» e l'app lavorerà con essa.
 Ricarica
 Questo browser non lascia usare all'app la sua memoria. Chiudi le altre schede o finestre di Jinglera e ricarica.
+Copia automatica
+«{1}» ha già i suoi pannelli
+Aprire i pannelli salvati in «{1}» o portarci quelli di questo dispositivo? In entrambi i casi prima viene salvata una copia di ciò che hai e puoi annullare.
+Apri quelli di «{1}»
+Porta i miei
+Caricare la disposizione da {1}
+Aggiornato con {1}
+Copia dei tuoi jingle in {1}: {2}/{3}…
+{1} jingle copiati in {2}; {3} non sono stati copiati e continuano a suonare da questo dispositivo
+{1} jingle copiati in {2}
+{1} jingle recuperati al loro posto
+Tutti
+Senza pannello
+Nei pannelli
+{1} audio · {2} senza pannello
+«Aggiungi a» lo mette nel primo spazio libero del pannello che stai vedendo («{1}»).
+La Libreria è vuota. Qui compaiono tutti i tuoi audio, che siano in un pannello o no. Quando togli un jingle da un pannello, resta qui.
+In «{1}»
+Togli da «{1}»
+Resta nella Libreria, senza pannello
+Aggiungi a «{1}»
+«{1}» creato. Tocca il nome in alto per cambiarlo.
+Mancano {1} audio che non sono su questo dispositivo; la copia contiene il resto.
+Non è un file .zip
+Apertura della copia…
+Impossibile aprire la copia: {1}
+Aprire questa copia
+I tuoi pannelli e la tua Libreria vengono sostituiti da quelli della copia ({1} pannello/i, {2} jingle). Prima viene salvata una copia di ciò che hai e puoi annullare.
+Apri la copia
+Prima di aprire una copia
+Apri una copia
+Copia aperta: {1} pannello/i, {2} jingle
+Dove si salva, aggiungere audio e backup
+Controlla modifiche e altre opzioni
+Controlla modifiche in {1}
+Ricarica ciò che è salvato in {1}
+Salva in {1} quello di questo dispositivo
+Backup…
+Backup
+L'app salva da sola una copia dei tuoi pannelli e della Libreria qualche secondo dopo ogni modifica, e un'altra prima di sostituirli. Si conservano su questo dispositivo con i loro audio (le ultime 40). Quando ne ripristini una, quello che hai ora resta come un'altra copia.
+Copia in un file
+Uno .zip con i tuoi pannelli, la Libreria e tutti gli audio. Conservalo dove vuoi (un altro disco, Drive, una chiavetta) e aprilo qui o su un altro computer per recuperare tutto.
+Salva in un file…
+Apri una copia…
+{1} pannello/i, {2} jingle
+senza l'audio di {1}
+Aggiungi audio alla Libreria…
+Aggiungi una cartella alla Libreria…
+Aggiungi da Google Drive alla Libreria…
+Salva una copia in un file…
+Apri una copia da un file…
+Altre opzioni di {1}…
+Ricollega la cartella
+Dove si salva e altre opzioni…
+Si spegne in dissolvenza (il nuovo entra subito)
+Durata della dissolvenza in uscita (ms)
+Solo con «Si spegne in dissolvenza»
+Una cartella del disco
+Sceglila una volta e l'app la ricorda. I tuoi pannelli e jingle vengono copiati lì; quello che contiene viene aggiunto.
+Salva in
+«Una cartella del disco»: l'app salva lì i tuoi pannelli (una sottocartella per pannello) e copia i tuoi jingle. Quello che hai già non si perde cambiando.
+Copia completa (.zip)
+I tuoi pannelli, la Libreria e tutti gli audio, più l'app. Serve da backup (aprila con «Apri una copia») e per usare l'app offline: estrai e apri Jinglera.html.
+Indicatore in alto
+(dove si salva): aggiungere audio alla Libreria e backup. L'app salva da sola una copia qualche secondo dopo ogni modifica; da lì puoi tornare a qualunque copia, salvare tutto in un file .zip o aprirne uno.
+Prima di cambiare dove si salva
+Da Google Drive
+Accedi e scegli audio dal tuo Drive. Vanno in questo pannello.
+Puoi anche trascinare qui gli audio dall'esplora file.
+Scegli file
+Audio di questo dispositivo. Vanno negli spazi liberi di questo pannello.
+Scegli una cartella
+Se ha sottocartelle, ognuna diventa un pannello con i suoi audio.
+Conservali senza posizionarli ancora e poi spostali nei pannelli che vuoi.
+Recupera pannelli, Libreria e audio da un file di copia di Jinglera (.zip).
+Controlla modifiche

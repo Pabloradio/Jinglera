@@ -615,3 +615,79 @@ Cambiar de panel
 Abre a aplicación en pabloradio.github.io/Jinglera: desde aí podes cargar audios do teu Google Drive. Para traballar sen conexión, descarga o cartafol completo (.zip) en «Datos e Drive», descomprímeo e abre Jinglera.html con Edge ou Chrome; escolle ese cartafol con «Abrir cartafol» e a aplicación traballará con el.
 Volver cargar
 Este navegador non deixa que a aplicación use a súa memoria. Pecha as outras lapelas ou xanelas de Jinglera e volve cargar.
+Copia automática
+«{1}» xa ten os seus propios paneis
+Abres os paneis gardados en «{1}» ou levas alí os deste dispositivo? Nos dous casos gárdase antes unha copia do que tes e podes desfacelo.
+Abrir os de «{1}»
+Levar os meus
+Cargar a disposición de {1}
+Ao día con {1}
+Copiando as túas cuñas a {1}: {2}/{3}…
+{1} cuña(s) copiadas a {2}; {3} non se puideron copiar e seguen soando desde este dispositivo
+{1} cuña(s) copiadas a {2}
+{1} cuña(s) recuperadas no seu sitio
+Todos
+Sen panel
+Nos paneis
+{1} audio(s) · {2} sen panel
+«Engadir a» colócao no primeiro oco libre do panel que estás a ver («{1}»).
+A Biblioteca está baleira. Aquí aparecen todos os teus audios, estean ou non nun panel. Ao quitar unha cuña dun panel, queda aquí.
+En «{1}»
+Quitar de «{1}»
+Queda na Biblioteca, sen panel
+Engadir a «{1}»
+«{1}» creado. Toca o seu nome arriba para cambialo.
+Faltan {1} audio(s) que non están neste dispositivo; a copia leva o resto.
+Non é un ficheiro .zip
+Abrindo a copia…
+Non se puido abrir a copia: {1}
+Abrir esta copia
+Os teus paneis e a túa Biblioteca substitúense polos da copia ({1} panel(es), {2} cuña(s)). Antes gárdase unha copia do que tes e podes desfacelo.
+Abrir a copia
+Antes de abrir unha copia
+Abrir unha copia
+Copia aberta: {1} panel(es), {2} cuña(s)
+Onde se garda, engadir audios e copias de seguranza
+Comprobar cambios e máis opcións
+Comprobar cambios en {1}
+Volver cargar o gardado en {1}
+Gardar en {1} o deste dispositivo
+Copias de seguranza…
+Copias de seguranza
+A aplicación garda soa unha copia dos teus paneis e da túa Biblioteca uns segundos despois de cada cambio, e outra antes de substituílos. Gárdanse neste dispositivo cos seus audios (as 40 últimas). Ao restaurar unha, o que tes agora queda como outra copia.
+Copia nun ficheiro
+Un .zip cos teus paneis, a Biblioteca e todos os audios. Gárdao onde queiras (outro disco, Drive, un pendrive) e ábreo aquí ou noutro equipo para recuperalo todo.
+Gardar nun ficheiro…
+Abrir unha copia…
+{1} panel(es), {2} cuña(s)
+sen o audio de {1}
+Engadir audios á Biblioteca…
+Engadir un cartafol á Biblioteca…
+Engadir desde Google Drive á Biblioteca…
+Gardar unha copia nun ficheiro…
+Abrir unha copia desde un ficheiro…
+Máis opcións de {1}…
+Volver conectar o cartafol
+Onde se garda e máis opcións…
+Apágase cun fundido (a nova entra directa)
+Duración do fundido de saída (ms)
+Só con «Apágase cun fundido»
+Un cartafol do disco
+Escóllea unha vez e a aplicación lémbraa. Os teus paneis e cuñas cópianse nel; o que haxa dentro engádese.
+Gardar en
+«Un cartafol do disco»: a aplicación garda alí os teus paneis (un subcartafol por panel) e copia as túas cuñas. O que xa tes non se perde ao cambiar.
+Copia completa (.zip)
+Os teus paneis, a Biblioteca e todos os audios, máis a aplicación. Serve de copia de seguranza (ábrea con «Abrir unha copia») e para usar a aplicación sen conexión: descomprime e abre Jinglera.html.
+Indicador de arriba
+(onde se garda): engadir audios á Biblioteca e copias de seguranza. A aplicación garda soa unha copia uns segundos despois de cada cambio; desde aí podes volver a calquera, gardalo todo nun ficheiro .zip ou abrir un.
+Antes de cambiar onde se garda
+Desde Google Drive
+Inicia sesión e escolle audios do teu Drive. Van a este panel.
+Tamén podes arrastrar audios aquí desde o explorador de ficheiros.
+Escoller ficheiros
+Audios deste dispositivo. Van aos ocos libres deste panel.
+Escoller un cartafol
+Se ten subcartafoles, cada un convértese nun panel cos seus audios.
+Gárdaos sen colocalos aínda e pásaos despois aos paneis que queiras.
+Recupera paneis, Biblioteca e audios desde un ficheiro de copia de Jinglera (.zip).
+Comprobar cambios

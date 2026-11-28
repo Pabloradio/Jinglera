@@ -615,3 +615,79 @@ Panel wechseln
 Öffne die App unter pabloradio.github.io/Jinglera: dort kannst du Audios aus deinem Google Drive laden. Um offline zu arbeiten, lade den kompletten Ordner (.zip) unter „Daten & Drive“ herunter, entpacke ihn und öffne Jinglera.html mit Edge oder Chrome; wähle diesen Ordner mit „Ordner öffnen“, dann arbeitet die App damit.
 Neu laden
 Dieser Browser lässt die App ihren Speicher nicht nutzen. Schließe die anderen Jinglera-Tabs oder -Fenster und lade neu.
+Automatische Sicherung
+„{1}“ hat bereits eigene Panels
+Die in „{1}“ gespeicherten Panels öffnen oder die dieses Geräts dorthin mitnehmen? In beiden Fällen wird vorher eine Sicherung gespeichert, und du kannst es rückgängig machen.
+Die von „{1}“ öffnen
+Meine mitnehmen
+Anordnung aus {1} laden
+Auf dem Stand von {1}
+Deine Jingles werden nach {1} kopiert: {2}/{3}…
+{1} Jingle(s) nach {2} kopiert; {3} konnten nicht kopiert werden und spielen weiter von diesem Gerät
+{1} Jingle(s) nach {2} kopiert
+{1} Jingle(s) an ihrem Platz wiederhergestellt
+Alle
+Ohne Panel
+In Panels
+{1} Audio(s) · {2} ohne Panel
+„Hinzufügen zu“ legt es in den ersten freien Platz des angezeigten Panels („{1}“).
+Die Bibliothek ist leer. Hier erscheinen alle deine Audios, ob sie in einem Panel sind oder nicht. Wenn du einen Jingle aus einem Panel entfernst, bleibt er hier.
+In „{1}“
+Aus „{1}“ entfernen
+Er bleibt in der Bibliothek, ohne Panel
+Zu „{1}“ hinzufügen
+„{1}“ erstellt. Tippe oben auf den Namen, um ihn zu ändern.
+{1} Audio(s) fehlen auf diesem Gerät; die Sicherung enthält den Rest.
+Das ist keine .zip-Datei
+Sicherung wird geöffnet…
+Die Sicherung konnte nicht geöffnet werden: {1}
+Diese Sicherung öffnen
+Deine Panels und deine Bibliothek werden durch die der Sicherung ersetzt ({1} Panel(s), {2} Jingle(s)). Vorher wird eine Sicherung gespeichert, und du kannst es rückgängig machen.
+Sicherung öffnen
+Vor dem Öffnen einer Sicherung
+Sicherung öffnen
+Sicherung geöffnet: {1} Panel(s), {2} Jingle(s)
+Speicherort, Audios hinzufügen und Sicherungen
+Änderungen prüfen und weitere Optionen
+Änderungen in {1} prüfen
+In {1} Gespeichertes neu laden
+Stand dieses Geräts in {1} speichern
+Sicherungen…
+Sicherungen
+Die App speichert einige Sekunden nach jeder Änderung automatisch eine Sicherung deiner Panels und Bibliothek, und eine weitere, bevor sie ersetzt werden. Sie bleiben mit ihren Audios auf diesem Gerät (die letzten 40). Wenn du eine wiederherstellst, bleibt dein aktueller Stand als weitere Sicherung erhalten.
+Sicherung in einer Datei
+Eine .zip-Datei mit deinen Panels, der Bibliothek und allen Audios. Bewahre sie auf, wo du willst (andere Festplatte, Drive, USB-Stick), und öffne sie hier oder auf einem anderen Rechner, um alles wiederherzustellen.
+In einer Datei speichern…
+Sicherung öffnen…
+{1} Panel(s), {2} Jingle(s)
+ohne das Audio von {1}
+Audios zur Bibliothek hinzufügen…
+Ordner zur Bibliothek hinzufügen…
+Aus Google Drive zur Bibliothek hinzufügen…
+Sicherung in einer Datei speichern…
+Sicherung aus einer Datei öffnen…
+Weitere {1}-Optionen…
+Ordner erneut verbinden
+Speicherort und weitere Optionen…
+Wird ausgeblendet (der neue startet sofort)
+Dauer der Ausblendung (ms)
+Nur mit „Wird ausgeblendet“
+Ein Ordner auf der Festplatte
+Wähle ihn einmal, und die App merkt ihn sich. Deine Panels und Jingles werden dorthin kopiert; was darin liegt, wird hinzugefügt.
+Speichern in
+„Ein Ordner auf der Festplatte“: Die App speichert dort deine Panels (ein Unterordner pro Panel) und kopiert deine Jingles. Beim Wechseln geht nichts verloren.
+Vollständige Sicherung (.zip)
+Deine Panels, die Bibliothek und alle Audios, dazu die App. Dient als Sicherung (öffnen mit „Sicherung öffnen“) und zur Offline-Nutzung: entpacken und Jinglera.html öffnen.
+Anzeige oben
+(Speicherort): Audios zur Bibliothek hinzufügen und Sicherungen. Die App speichert einige Sekunden nach jeder Änderung automatisch eine Sicherung; dort kannst du zu jeder zurückkehren, alles als .zip speichern oder eine öffnen.
+Vor dem Ändern des Speicherorts
+Aus Google Drive
+Melde dich an und wähle Audios aus deinem Drive. Sie kommen in dieses Panel.
+Du kannst Audios auch aus dem Datei-Explorer hierher ziehen.
+Dateien wählen
+Audios von diesem Gerät. Sie kommen in die freien Plätze dieses Panels.
+Ordner wählen
+Hat er Unterordner, wird jeder zu einem Panel mit seinen Audios.
+Bewahre sie auf, ohne sie schon zu platzieren, und lege sie später in beliebige Panels.
+Stelle Panels, Bibliothek und Audios aus einer Jinglera-Sicherungsdatei (.zip) wieder her.
+Änderungen prüfen

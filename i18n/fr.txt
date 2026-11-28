@@ -615,3 +615,79 @@ Changer de panneau
 Ouvrez l'application sur pabloradio.github.io/Jinglera : vous pourrez y charger des sons depuis votre Google Drive. Pour travailler hors ligne, téléchargez le dossier complet (.zip) dans « Données et Drive », décompressez-le et ouvrez Jinglera.html avec Edge ou Chrome ; choisissez ce dossier avec « Ouvrir un dossier » et l'application travaillera avec lui.
 Recharger
 Ce navigateur ne laisse pas l'application utiliser sa mémoire. Fermez les autres onglets ou fenêtres de Jinglera et rechargez.
+Copie automatique
+« {1} » a déjà ses propres panneaux
+Ouvrir les panneaux enregistrés dans « {1} » ou y emmener ceux de cet appareil ? Dans les deux cas, une copie de ce que vous avez est d'abord enregistrée et vous pouvez annuler.
+Ouvrir ceux de « {1} »
+Emmener les miens
+Charger la disposition de {1}
+À jour avec {1}
+Copie de vos jingles vers {1} : {2}/{3}…
+{1} jingle(s) copiés vers {2} ; {3} n'ont pas pu être copiés et sont toujours lus depuis cet appareil
+{1} jingle(s) copiés vers {2}
+{1} jingle(s) récupérés à leur place
+Tous
+Sans panneau
+Dans les panneaux
+{1} son(s) · {2} sans panneau
+« Ajouter à » le place dans le premier emplacement libre du panneau affiché (« {1} »).
+La Bibliothèque est vide. Tous vos sons apparaissent ici, qu'ils soient dans un panneau ou non. Quand vous retirez un jingle d'un panneau, il reste ici.
+Dans « {1} »
+Retirer de « {1} »
+Il reste dans la Bibliothèque, sans panneau
+Ajouter à « {1} »
+« {1} » créé. Touchez son nom en haut pour le changer.
+Il manque {1} son(s) absents de cet appareil ; la copie contient le reste.
+Ce n'est pas un fichier .zip
+Ouverture de la copie…
+Impossible d'ouvrir la copie : {1}
+Ouvrir cette copie
+Vos panneaux et votre Bibliothèque sont remplacés par ceux de la copie ({1} panneau(x), {2} jingle(s)). Une copie de ce que vous avez est d'abord enregistrée et vous pouvez annuler.
+Ouvrir la copie
+Avant d'ouvrir une copie
+Ouvrir une copie
+Copie ouverte : {1} panneau(x), {2} jingle(s)
+Emplacement, ajout de sons et sauvegardes
+Vérifier les modifications et plus d'options
+Vérifier les modifications dans {1}
+Recharger ce qui est enregistré dans {1}
+Enregistrer dans {1} la version de cet appareil
+Sauvegardes…
+Sauvegardes
+L'application enregistre automatiquement une copie de vos panneaux et de votre Bibliothèque quelques secondes après chaque modification, et une autre avant de les remplacer. Elles sont conservées sur cet appareil avec leurs sons (les 40 dernières). Quand vous en restaurez une, ce que vous avez maintenant est conservé comme une autre copie.
+Copie dans un fichier
+Un .zip avec vos panneaux, la Bibliothèque et tous les sons. Gardez-le où vous voulez (un autre disque, Drive, une clé USB) et ouvrez-le ici ou sur un autre ordinateur pour tout récupérer.
+Enregistrer dans un fichier…
+Ouvrir une copie…
+{1} panneau(x), {2} jingle(s)
+sans le son de {1}
+Ajouter des sons à la Bibliothèque…
+Ajouter un dossier à la Bibliothèque…
+Ajouter depuis Google Drive à la Bibliothèque…
+Enregistrer une copie dans un fichier…
+Ouvrir une copie depuis un fichier…
+Plus d'options de {1}…
+Reconnecter le dossier
+Emplacement et plus d'options…
+S'éteint en fondu (le nouveau démarre directement)
+Durée du fondu de sortie (ms)
+Uniquement avec « S'éteint en fondu »
+Un dossier du disque
+Choisissez-le une fois et l'application s'en souvient. Vos panneaux et jingles y sont copiés ; ce qu'il contient est ajouté.
+Enregistrer dans
+« Un dossier du disque » : l'application y enregistre vos panneaux (un sous-dossier par panneau) et copie vos jingles. Rien de ce que vous avez ne se perd en changeant.
+Copie complète (.zip)
+Vos panneaux, la Bibliothèque et tous les sons, plus l'application. Elle sert de sauvegarde (ouvrez-la avec « Ouvrir une copie ») et pour utiliser l'application hors ligne : décompressez et ouvrez Jinglera.html.
+Indicateur en haut
+(emplacement) : ajouter des sons à la Bibliothèque et sauvegardes. L'application enregistre automatiquement une copie quelques secondes après chaque modification ; de là vous pouvez revenir à n'importe laquelle, tout enregistrer dans un fichier .zip ou en ouvrir un.
+Avant de changer l'emplacement
+Depuis Google Drive
+Connectez-vous et choisissez des sons dans votre Drive. Ils vont dans ce panneau.
+Vous pouvez aussi faire glisser des sons ici depuis l'explorateur de fichiers.
+Choisir des fichiers
+Sons de cet appareil. Ils vont dans les emplacements libres de ce panneau.
+Choisir un dossier
+S'il contient des sous-dossiers, chacun devient un panneau avec ses sons.
+Gardez-les sans les placer pour l'instant et mettez-les ensuite dans les panneaux de votre choix.
+Récupérez panneaux, Bibliothèque et sons depuis un fichier de copie Jinglera (.zip).
+Vérifier les modifications

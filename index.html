@@ -119,6 +119,10 @@ button{font:inherit;color:inherit}
 .lib-row .btn{height:36px;padding:0 10px}
 .lib-row.missing{opacity:.55}
 .empty-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.welcome-layer{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.welcome-layer .welcome{margin:auto;width:100%}
+.welcome-layer.drop .welcome{outline:3px dashed var(--accent);outline-offset:6px}
 
 /* ---------- bottom bar ---------- */
 .bottom{display:flex;align-items:center;gap:10px;padding-block:8px max(10px,env(safe-area-inset-bottom,0px))}
@@ -553,7 +557,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Funciona como artefacto de Claude (con Google Drive vía conector)
    y como archivo local (carpeta del disco o almacenamiento del navegador).
    ===================================================================== */
-const APP_VERSION = "0.9.0";
+const APP_VERSION = "0.9.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -3347,8 +3351,7 @@ const isAllEmpty = () => S.pages.every(p=>!p.tiles.length) && !S.library.length;
 function maybeWelcome(){ if(isAllEmpty()) showWelcome(); }
 function showWelcome(){
   if(document.getElementById("welcome")) return;
-  const board=UI.board;
-  const w=document.createElement("div"); w.className="empty-state"; w.id="welcome";
+  const w=document.createElement("div"); w.className="welcome-layer"; w.id="welcome";
   w.innerHTML=`<div class="welcome" style="background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)">
     <h1>Empieza cargando tus jingles</h1>
     <p>Elige audios de tu dispositivo: irán a los huecos de este panel. Si eliges una carpeta con subcarpetas, cada subcarpeta será un panel. También puedes arrastrarlos aquí desde el explorador de archivos.</p>
@@ -3360,8 +3363,11 @@ function showWelcome(){
       <button class="btn" id="w-close">Cerrar</button>
     </div>
   </div>`;
-  board.appendChild(w);
+  document.body.appendChild(w);
   const rm=()=>w.remove();
+  w.addEventListener("dragover", e=>{ if(e.dataTransfer && [...e.dataTransfer.types].includes("Files")){ e.preventDefault(); w.classList.add("drop"); } });
+  w.addEventListener("dragleave", e=>{ if(e.target===w) w.classList.remove("drop"); });
+  w.addEventListener("drop", e=>{ e.preventDefault(); w.classList.remove("drop"); const fs=[...(e.dataTransfer.files||[])]; if(fs.length){ rm(); addFiles(S.pages[cur], fs); } });
   const f=$("#w-folder",w); if(f) f.onclick=()=>{ rm(); chooseFolder(); };
   $("#w-files",w).onclick=async()=>{ const fs=await pickFiles(true); if(fs.length){ rm(); addFiles(S.pages[cur], fs); } };
   $("#w-dir",w).onclick=async()=>{ const fs=await pickFolderFiles(); if(fs.length){ rm(); addFolderFiles(fs); } };

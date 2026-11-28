@@ -573,7 +573,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Funciona como artefacto de Claude (con Google Drive vía conector)
    y como archivo local (carpeta del disco o almacenamiento del navegador).
    ===================================================================== */
-const APP_VERSION = "0.14.0";
+const APP_VERSION = "0.14.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -615,7 +615,7 @@ const DEFAULT_SETTINGS = {
   keepAlive:true,
   confirmDelete:true
 };
-const DEVICE_DEFAULTS = { gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false };
+const DEVICE_DEFAULTS = { pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -865,6 +865,14 @@ function showProgress(text, frac){
 }
 function hideProgress(){ const el=document.getElementById("progress"); if(el) el.remove(); }
 async function fromGoogleDrive(onPicked){
+  if(!DEV.pickerOk){
+    const ok = await confirmDlg("Selector de Google Drive",
+      "Vas a ver el selector de archivos de Google Drive. Google lo sirve desde docs.google.com, por eso la primera vez el navegador puede pedirte que permitas sus cookies: pulsa «Permitir cookies» y luego «Permitir». Solo sirve para que el selector sepa qué cuenta de Google usas; la app no ve nada más."
+      + (/Android|iPhone|iPad/i.test(navigator.userAgent) ? " En el móvil también puedes elegir archivos de Drive con «De este dispositivo»: el selector del teléfono incluye Google Drive." : ""),
+      "Continuar", "Cancelar");
+    if(!ok) return [];
+    DEV.pickerOk=true; persistDev();
+  }
   try{ return await GD.chooseAudio(onPicked); }
   catch(e){
     setStatus("ok", provider ? provider.label : "");
@@ -2316,6 +2324,7 @@ async function exportApp(){ await saveFile("Jinglera.html", new Blob([appSource(
 
 /* ------------------------------ UI helpers --------------------------- */
 const ICON = {
+  addj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l8-1.5"/><circle cx="6" cy="18" r="3"/><path d="M18 11v8M14 15h8"/></svg>',
   wfile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
   wfolder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg>',
   wdrive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="M8 3l6 10h8M2 13h12l-6 7"/></svg>',
@@ -2454,7 +2463,8 @@ const UI = (() => {
         <div class="gh r" id="ghr" title="Arrastra para añadir o quitar columnas"></div><div class="gh b" id="ghb" title="Arrastra para añadir o quitar filas"></div><div class="gh c" id="ghc" title="Arrastra para cambiar filas y columnas"></div><div class="gridlabel" id="glabel"></div></div>
       <div class="swipezone" id="swz" title="Desliza para cambiar de panel; toca a la izquierda o a la derecha para ir al anterior o al siguiente"><i></i><span>Desliza aquí para cambiar de panel</span><i></i></div>
       <div class="bottom">
-        <button class="ib libbtn" id="libbtn" title="Biblioteca: audios que no están en ningún panel">${ICON.lib}<span class="lbl">Biblioteca</span></button>
+        <button class="ib libbtn" id="libbtn" title="Biblioteca: todos tus audios">${ICON.lib}<span class="lbl">Biblioteca</span></button>
+        <button class="ib libbtn" id="addbtn" title="Añadir jingles: desde este dispositivo, una carpeta${GDRIVE_OK?", Google Drive":""} o una copia">${ICON.addj}<span class="lbl">Añadir</span></button>
         <div class="tabs" id="tabs"></div>
         <label class="vol" title="Volumen general">${ICON.vol}<input type="range" id="mvol" min="0" max="1.5" step="0.01"></label>
         <button class="stop" id="stopall" title="Parar todo (Esc)"><span class="sq"></span><span class="lbl">PARAR</span></button>
@@ -2463,6 +2473,7 @@ const UI = (() => {
     board=$("#board"); track=$("#track"); tabs=$("#tabs");
     bindHandle($("#ghr"),"r"); bindHandle($("#ghb"),"b"); bindHandle($("#ghc"),"c");
     $("#libbtn").onclick=()=>librarySheet();
+    $("#addbtn").onclick=()=>showWelcome(true);
     longPress($("#undobtn"), ()=>popMenu($("#undobtn"), "Historial", [
       { label: hist.length ? "Deshacer: "+hist[hist.length-1].label : "Nada que deshacer", disabled:!hist.length, run:undo },
       { label: redoSt.length ? "Rehacer: "+redoSt[redoSt.length-1].label : "Nada que rehacer", disabled:!redoSt.length, run:redo }
@@ -2770,7 +2781,9 @@ const Gestures = (() => {
     if(info.tEl){
       if(info.id && arranging){ tileSheet(info.id); }
       else if(info.id){ if(set().trigger==="up"){ const ft=findTile(info.id); if(ft && !ft.t.missing) Audio_.play(ft.t); else if(ft) tileSheet(ft.t.id); } }
-      else { const pi=+info.tEl.dataset.pi, pos=+info.tEl.dataset.pos; pickFiles(true).then(fs=>fs.length&&addFiles(S.pages[pi], fs, pos)); }
+      else { const pi=+info.tEl.dataset.pi, pos=+info.tEl.dataset.pos, put=fs=>fs.length&&addFiles(S.pages[pi], fs, pos);
+        if(!GDRIVE_OK) pickFiles(true).then(put);
+        else popMenu(info.tEl, "", [ { label:"De este dispositivo…", run: async()=>put(await pickFiles(true)) }, { label:"De Google Drive…", run: async()=>put(await fromGoogleDrive()) } ]); }
     }
   }
   function onCancel(e){

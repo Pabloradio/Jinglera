@@ -593,3 +593,19 @@ Non hai nada que baleirar
 Quitaranse {1} jingle(s). Os ficheiros que subiu a aplicación irán ao lixo nuns segundos; os demais quedarán onde están, ocultos.
 Quitar todo
 Paneis e Biblioteca baleirados
+non se puido cargar {1}
+Conectando con Google…
+Descargando de Google Drive {1}/{2}…
+Non se puido descargar «{1}» de Google Drive: {2}
+{1} audio(s) cargados desde Google Drive
+Non se puido usar Google Drive: {1}
+Desde Google Drive…
+Conta de Google
+Serve para escoller audios do teu Google Drive. A aplicación só ve os ficheiros que escolles no selector de Google, nunca o resto do teu Drive.
+Iniciar sesión
+Pechar sesión
+Sesión iniciada como {1}
+Sen sesión iniciada
+Sesión pechada
+Cargar desde Google Drive…
+Volve tocar nun momento.

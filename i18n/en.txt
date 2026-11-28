@@ -593,3 +593,19 @@ There's nothing to empty
 {1} jingle(s) will be removed. Files uploaded by the app will go to the trash in a few seconds; the rest will stay where they are, hidden.
 Remove everything
 Panels and Library emptied
+couldn't load {1}
+Connecting to Google…
+Downloading from Google Drive {1}/{2}…
+Couldn't download “{1}” from Google Drive: {2}
+{1} audio file(s) loaded from Google Drive
+Couldn't use Google Drive: {1}
+From Google Drive…
+Google account
+It lets you choose audio from your Google Drive. The app only sees the files you choose in Google's picker, never the rest of your Drive.
+Sign in
+Sign out
+Signed in as {1}
+Not signed in
+Signed out
+Load from Google Drive…
+Tap again in a moment.

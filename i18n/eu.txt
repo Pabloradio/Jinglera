@@ -593,3 +593,19 @@ Ez dago ezer husteko
 {1} jingle kenduko dira. Aplikazioak igotako fitxategiak zakarrontzira joango dira segundo gutxiren buruan; gainerakoak dauden tokian geratuko dira, ezkutuan.
 Kendu dena
 Panelak eta Liburutegia hustuta
+ezin izan da kargatu: {1}
+Googlera konektatzen…
+Google Drivetik deskargatzen {1}/{2}…
+Ezin izan da «{1}» Google Drivetik deskargatu: {2}
+{1} audio kargatuta Google Drivetik
+Ezin izan da Google Drive erabili: {1}
+Google Drivetik…
+Google kontua
+Zure Google Driveko audioak aukeratzeko balio du. Aplikazioak Googleren hautatzailean aukeratzen dituzun fitxategiak bakarrik ikusten ditu, inoiz ez zure Driveko gainerakoa.
+Hasi saioa
+Itxi saioa
+Saioa hasita: {1}
+Saiorik hasi gabe
+Saioa itxita
+Kargatu Google Drivetik…
+Ukitu berriro une batean.

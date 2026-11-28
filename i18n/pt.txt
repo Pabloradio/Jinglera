@@ -593,3 +593,19 @@ Não há nada para esvaziar
 Serão removidos {1} jingle(s). Os arquivos que o app enviou irão para a lixeira em alguns segundos; os demais ficarão onde estão, ocultos.
 Remover tudo
 Painéis e Biblioteca esvaziados
+não foi possível carregar {1}
+Conectando ao Google…
+Baixando do Google Drive {1}/{2}…
+Não foi possível baixar «{1}» do Google Drive: {2}
+{1} áudio(s) carregados do Google Drive
+Não foi possível usar o Google Drive: {1}
+Do Google Drive…
+Conta do Google
+Serve para escolher áudios do seu Google Drive. O app só vê os arquivos que você escolhe no seletor do Google, nunca o resto do seu Drive.
+Fazer login
+Sair
+Conectado como {1}
+Sem sessão iniciada
+Sessão encerrada
+Carregar do Google Drive…
+Toque de novo em um instante.

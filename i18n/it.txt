@@ -593,3 +593,19 @@ Non c'è niente da svuotare
 Verranno tolti {1} jingle. I file caricati dall'app andranno nel cestino tra pochi secondi; gli altri resteranno dove sono, nascosti.
 Togli tutto
 Pannelli e Libreria svuotati
+impossibile caricare {1}
+Collegamento a Google…
+Download da Google Drive {1}/{2}…
+Impossibile scaricare «{1}» da Google Drive: {2}
+{1} audio caricati da Google Drive
+Impossibile usare Google Drive: {1}
+Da Google Drive…
+Account Google
+Serve per scegliere audio dal tuo Google Drive. L'app vede solo i file che scegli nel selettore di Google, mai il resto del tuo Drive.
+Accedi
+Esci
+Accesso effettuato come {1}
+Nessun accesso
+Disconnesso
+Carica da Google Drive…
+Tocca di nuovo tra un attimo.

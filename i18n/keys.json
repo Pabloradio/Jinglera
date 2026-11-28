@@ -593,5 +593,21 @@
 "No hay nada que vaciar",
 "Se quitarán {1} jingle(s). Los archivos que subió la app irán a la papelera en unos segundos; los demás se quedarán donde están, ocultos.",
 "Quitar todo",
-"Paneles y Biblioteca vaciados"
+"Paneles y Biblioteca vaciados",
+"no se pudo cargar {1}",
+"Conectando con Google…",
+"Descargando de Google Drive {1}/{2}…",
+"No se pudo descargar «{1}» de Google Drive: {2}",
+"{1} audio(s) cargados desde Google Drive",
+"No se pudo usar Google Drive: {1}",
+"Desde Google Drive…",
+"Cuenta de Google",
+"Sirve para elegir audios de tu Google Drive. La app solo ve los archivos que eliges en el selector de Google, nunca el resto de tu Drive.",
+"Iniciar sesión",
+"Cerrar sesión",
+"Sesión iniciada como {1}",
+"Sin sesión iniciada",
+"Sesión cerrada",
+"Cargar desde Google Drive…",
+"Vuelve a tocar en un momento."
 ]

@@ -593,3 +593,19 @@ No hi ha res a buidar
 Es trauran {1} jingle(s). Els fitxers que va pujar l'aplicació aniran a la paperera d'aquí a uns segons; els altres es quedaran on són, amagats.
 Treu-ho tot
 Panells i Biblioteca buidats
+no s'ha pogut carregar {1}
+Connectant amb Google…
+Baixant de Google Drive {1}/{2}…
+No s'ha pogut baixar «{1}» de Google Drive: {2}
+{1} àudio(s) carregats des de Google Drive
+No s'ha pogut fer servir Google Drive: {1}
+Des de Google Drive…
+Compte de Google
+Serveix per triar àudios del teu Google Drive. L'aplicació només veu els fitxers que tries al selector de Google, mai la resta del teu Drive.
+Inicia la sessió
+Tanca la sessió
+Sessió iniciada com a {1}
+Sense sessió iniciada
+Sessió tancada
+Carrega des de Google Drive…
+Torna a tocar d'aquí a un moment.

@@ -593,3 +593,19 @@ Es gibt nichts zu leeren
 {1} Jingle(s) werden entfernt. Von der App hochgeladene Dateien kommen in wenigen Sekunden in den Papierkorb; die übrigen bleiben, wo sie sind, ausgeblendet.
 Alles entfernen
 Panels und Bibliothek geleert
+{1} konnte nicht geladen werden
+Verbindung mit Google…
+Download aus Google Drive {1}/{2}…
+„{1}“ konnte nicht aus Google Drive geladen werden: {2}
+{1} Audio(s) aus Google Drive geladen
+Google Drive konnte nicht verwendet werden: {1}
+Aus Google Drive…
+Google-Konto
+Damit wählst du Audios aus deinem Google Drive. Die App sieht nur die Dateien, die du in der Google-Auswahl wählst, nie den Rest deines Drive.
+Anmelden
+Abmelden
+Angemeldet als {1}
+Nicht angemeldet
+Abgemeldet
+Aus Google Drive laden…
+Tippe gleich noch einmal.

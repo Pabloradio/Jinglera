@@ -593,3 +593,19 @@ Il n'y a rien à vider
 {1} jingle(s) seront retirés. Les fichiers envoyés par l'application iront à la corbeille dans quelques secondes ; les autres resteront où ils sont, masqués.
 Tout retirer
 Panneaux et Bibliothèque vidés
+impossible de charger {1}
+Connexion à Google…
+Téléchargement depuis Google Drive {1}/{2}…
+Impossible de télécharger « {1} » depuis Google Drive : {2}
+{1} son(s) chargés depuis Google Drive
+Impossible d'utiliser Google Drive : {1}
+Depuis Google Drive…
+Compte Google
+Permet de choisir des sons dans votre Google Drive. L'application ne voit que les fichiers que vous choisissez dans le sélecteur de Google, jamais le reste de votre Drive.
+Se connecter
+Se déconnecter
+Connecté en tant que {1}
+Non connecté
+Déconnecté
+Charger depuis Google Drive…
+Touchez à nouveau dans un instant.

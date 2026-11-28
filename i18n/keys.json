@@ -691,5 +691,21 @@
 "Si tiene subcarpetas, cada una se convierte en un panel con sus audios.",
 "Guárdalos sin colocarlos todavía y pásalos luego a los paneles que quieras.",
 "Recupera paneles, Biblioteca y audios desde un archivo de copia de Jinglera (.zip).",
-"Comprobar cambios"
+"Comprobar cambios",
+"Hay que volver a conectar con Google Drive",
+"Sin conexión con Google Drive",
+"Google Drive no aceptó la subida",
+"Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios de Google Drive.",
+"Toca para conectar con Google Drive",
+"Google Drive de {1} (carpeta {2})",
+"Conectar con Google Drive",
+"Guardar todo en Google Drive…",
+"Con la sesión iniciada, tus paneles, ajustes y audios se guardan en la carpeta Jinglera de tu Drive y aparecen en todos los dispositivos donde inicies sesión. La app solo ve esa carpeta y los archivos que eliges en el selector de Google, nunca el resto de tu Drive.",
+"Sesión cerrada. Tus jingles siguen en este dispositivo y en tu Drive.",
+"Tus paneles, ajustes y audios se guardan en tu Drive y aparecen en todos tus dispositivos. Solo hay que hacerlo una vez en cada uno.",
+"Audios de este dispositivo o de tu Google Drive. Van a los huecos libres.",
+"Añadir a este panel",
+"De este dispositivo…",
+"Una carpeta de este dispositivo…",
+"De Google Drive…"
 ]

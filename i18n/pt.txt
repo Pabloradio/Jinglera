@@ -691,3 +691,19 @@ Se tiver subpastas, cada uma se torna um painel com os seus áudios.
 Guarde-os sem colocá-los ainda e passe-os depois para os painéis que quiser.
 Recupere painéis, Biblioteca e áudios a partir de um arquivo de cópia do Jinglera (.zip).
 Verificar alterações
+É preciso reconectar ao Google Drive
+Sem conexão com o Google Drive
+O Google Drive não aceitou o envio
+Suas vinhetas tocam a partir deste dispositivo. Conecte para guardar e trazer as alterações do Google Drive.
+Toque para conectar ao Google Drive
+Google Drive de {1} (pasta {2})
+Conectar ao Google Drive
+Guardar tudo no Google Drive…
+Com a sessão iniciada, os seus painéis, ajustes e áudios são guardados na pasta Jinglera do seu Drive e aparecem em todos os dispositivos onde fizer login. O app só vê essa pasta e os arquivos que você escolhe no seletor do Google, nunca o resto do seu Drive.
+Sessão encerrada. Suas vinhetas continuam neste dispositivo e no seu Drive.
+Seus painéis, ajustes e áudios são guardados no seu Drive e aparecem em todos os seus dispositivos. Só é preciso fazer isto uma vez em cada um.
+Áudios deste dispositivo ou do seu Google Drive. Vão para os espaços livres.
+Adicionar a este painel
+Deste dispositivo…
+Uma pasta deste dispositivo…
+Do Google Drive…

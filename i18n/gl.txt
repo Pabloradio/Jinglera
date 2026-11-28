@@ -691,3 +691,19 @@ Se ten subcartafoles, cada un convértese nun panel cos seus audios.
 Gárdaos sen colocalos aínda e pásaos despois aos paneis que queiras.
 Recupera paneis, Biblioteca e audios desde un ficheiro de copia de Jinglera (.zip).
 Comprobar cambios
+Hai que volver conectar con Google Drive
+Sen conexión con Google Drive
+Google Drive non aceptou a subida
+As túas cuñas soan desde este dispositivo. Conecta para gardar e traer os cambios de Google Drive.
+Toca para conectar con Google Drive
+Google Drive de {1} (cartafol {2})
+Conectar con Google Drive
+Gardar todo en Google Drive…
+Coa sesión iniciada, os teus paneis, axustes e audios gárdanse no cartafol Jinglera do teu Drive e aparecen en todos os dispositivos onde inicies sesión. A aplicación só ve ese cartafol e os ficheiros que escolles no selector de Google, nunca o resto do teu Drive.
+Sesión pechada. As túas cuñas seguen neste dispositivo e no teu Drive.
+Os teus paneis, axustes e audios gárdanse no teu Drive e aparecen en todos os teus dispositivos. Só hai que facelo unha vez en cada un.
+Audios deste dispositivo ou do teu Google Drive. Van aos ocos libres.
+Engadir a este panel
+Deste dispositivo…
+Un cartafol deste dispositivo…
+De Google Drive…

@@ -691,3 +691,19 @@ If it has subfolders, each one becomes a panel with its audio.
 Keep them without placing them yet, and move them to any panels you like later.
 Restore panels, Library and audio from a Jinglera backup file (.zip).
 Check for changes
+You need to reconnect to Google Drive
+No connection to Google Drive
+Google Drive didn't accept the upload
+Your jingles play from this device. Connect to save and fetch changes from Google Drive.
+Tap to connect to Google Drive
+Google Drive of {1} ({2} folder)
+Connect to Google Drive
+Save everything to Google Drive…
+While signed in, your panels, settings and audio are saved in the Jinglera folder of your Drive and show up on every device where you sign in. The app only sees that folder and the files you choose in Google's picker, never the rest of your Drive.
+Signed out. Your jingles are still on this device and in your Drive.
+Your panels, settings and audio are saved in your Drive and show up on all your devices. You only need to do this once on each one.
+Audio from this device or your Google Drive. It goes into the free slots.
+Add to this panel
+From this device…
+A folder on this device…
+From Google Drive…

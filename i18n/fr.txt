@@ -691,3 +691,19 @@ S'il contient des sous-dossiers, chacun devient un panneau avec ses sons.
 Gardez-les sans les placer pour l'instant et mettez-les ensuite dans les panneaux de votre choix.
 Récupérez panneaux, Bibliothèque et sons depuis un fichier de copie Jinglera (.zip).
 Vérifier les modifications
+Il faut se reconnecter à Google Drive
+Pas de connexion à Google Drive
+Google Drive n'a pas accepté l'envoi
+Vos jingles sont lus depuis cet appareil. Connectez-vous pour enregistrer et récupérer les modifications de Google Drive.
+Touchez pour vous connecter à Google Drive
+Google Drive de {1} (dossier {2})
+Se connecter à Google Drive
+Tout enregistrer dans Google Drive…
+Une fois connecté, vos panneaux, réglages et sons sont enregistrés dans le dossier Jinglera de votre Drive et apparaissent sur tous les appareils où vous vous connectez. L'application ne voit que ce dossier et les fichiers que vous choisissez dans le sélecteur de Google, jamais le reste de votre Drive.
+Déconnecté. Vos jingles restent sur cet appareil et dans votre Drive.
+Vos panneaux, réglages et sons sont enregistrés dans votre Drive et apparaissent sur tous vos appareils. Il suffit de le faire une fois sur chacun.
+Sons de cet appareil ou de votre Google Drive. Ils vont dans les emplacements libres.
+Ajouter à ce panneau
+Depuis cet appareil…
+Un dossier de cet appareil…
+Depuis Google Drive…

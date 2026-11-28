@@ -691,3 +691,19 @@ Se ha sottocartelle, ognuna diventa un pannello con i suoi audio.
 Conservali senza posizionarli ancora e poi spostali nei pannelli che vuoi.
 Recupera pannelli, Libreria e audio da un file di copia di Jinglera (.zip).
 Controlla modifiche
+Devi ricollegarti a Google Drive
+Nessuna connessione a Google Drive
+Google Drive non ha accettato il caricamento
+I tuoi jingle suonano da questo dispositivo. Collegati per salvare e ricevere le modifiche da Google Drive.
+Tocca per collegarti a Google Drive
+Google Drive di {1} (cartella {2})
+Collegati a Google Drive
+Salva tutto su Google Drive…
+Con l'accesso effettuato, i tuoi pannelli, impostazioni e audio vengono salvati nella cartella Jinglera del tuo Drive e compaiono su tutti i dispositivi dove accedi. L'app vede solo quella cartella e i file che scegli nel selettore di Google, mai il resto del tuo Drive.
+Disconnesso. I tuoi jingle restano su questo dispositivo e nel tuo Drive.
+I tuoi pannelli, impostazioni e audio vengono salvati nel tuo Drive e compaiono su tutti i tuoi dispositivi. Basta farlo una volta su ciascuno.
+Audio di questo dispositivo o del tuo Google Drive. Vanno negli spazi liberi.
+Aggiungi a questo pannello
+Da questo dispositivo…
+Una cartella di questo dispositivo…
+Da Google Drive…

@@ -691,3 +691,19 @@ Hat er Unterordner, wird jeder zu einem Panel mit seinen Audios.
 Bewahre sie auf, ohne sie schon zu platzieren, und lege sie später in beliebige Panels.
 Stelle Panels, Bibliothek und Audios aus einer Jinglera-Sicherungsdatei (.zip) wieder her.
 Änderungen prüfen
+Google Drive muss erneut verbunden werden
+Keine Verbindung zu Google Drive
+Google Drive hat den Upload nicht angenommen
+Deine Jingles spielen von diesem Gerät. Verbinde dich, um Änderungen in Google Drive zu speichern und abzurufen.
+Tippe, um Google Drive zu verbinden
+Google Drive von {1} (Ordner {2})
+Mit Google Drive verbinden
+Alles in Google Drive speichern…
+Wenn du angemeldet bist, werden deine Panels, Einstellungen und Audios im Ordner Jinglera deines Drive gespeichert und erscheinen auf allen Geräten, auf denen du dich anmeldest. Die App sieht nur diesen Ordner und die Dateien, die du in der Google-Auswahl wählst, nie den Rest deines Drive.
+Abgemeldet. Deine Jingles bleiben auf diesem Gerät und in deinem Drive.
+Deine Panels, Einstellungen und Audios werden in deinem Drive gespeichert und erscheinen auf all deinen Geräten. Das ist auf jedem nur einmal nötig.
+Audios von diesem Gerät oder aus deinem Google Drive. Sie kommen in die freien Plätze.
+Zu diesem Panel hinzufügen
+Von diesem Gerät…
+Ein Ordner auf diesem Gerät…
+Aus Google Drive…

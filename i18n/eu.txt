@@ -691,3 +691,19 @@ Azpikarpetak baditu, bakoitza panel bihurtzen da bere audioekin.
 Gorde itzazu oraindik kokatu gabe, eta gero eraman nahi dituzun paneletara.
 Berreskuratu panelak, Liburutegia eta audioak Jinglera kopia-fitxategi batetik (.zip).
 Egiaztatu aldaketak
+Google Drivera berriro konektatu behar da
+Ez dago Google Driverekin konexiorik
+Google Drivek ez du igoera onartu
+Zure jingleak gailu honetatik jotzen dira. Konektatu Google Driveko aldaketak gordetzeko eta ekartzeko.
+Ukitu Google Drivera konektatzeko
+{1}-ren Google Drive ({2} karpeta)
+Konektatu Google Drivera
+Gorde dena Google Driven…
+Saioa hasita, zure panelak, ezarpenak eta audioak zure Driveko Jinglera karpetan gordetzen dira eta saioa hasten duzun gailu guztietan agertzen dira. Aplikazioak karpeta hori eta Googleren hautatzailean aukeratzen dituzun fitxategiak bakarrik ikusten ditu, inoiz ez zure Driveko gainerakoa.
+Saioa itxita. Zure jingleak gailu honetan eta zure Driven jarraitzen dute.
+Zure panelak, ezarpenak eta audioak zure Driven gordetzen dira eta zure gailu guztietan agertzen dira. Gailu bakoitzean behin bakarrik egin behar da.
+Gailu honetako edo zure Google Driveko audioak. Hutsune libreetara doaz.
+Gehitu panel honetara
+Gailu honetatik…
+Gailu honetako karpeta bat…
+Google Drivetik…

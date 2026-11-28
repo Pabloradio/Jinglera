@@ -691,3 +691,19 @@ Si té subcarpetes, cadascuna es converteix en un panell amb els seus àudios.
 Desa'ls sense col·locar-los encara i passa'ls després als panells que vulguis.
 Recupera panells, Biblioteca i àudios des d'un fitxer de còpia de Jinglera (.zip).
 Comprova canvis
+Cal tornar a connectar amb Google Drive
+Sense connexió amb Google Drive
+Google Drive no ha acceptat la pujada
+Els teus jingles sonen des d'aquest dispositiu. Connecta't per desar i portar els canvis de Google Drive.
+Toca per connectar amb Google Drive
+Google Drive de {1} (carpeta {2})
+Connecta amb Google Drive
+Desa-ho tot a Google Drive…
+Amb la sessió iniciada, els teus panells, ajustos i àudios es desen a la carpeta Jinglera del teu Drive i apareixen a tots els dispositius on iniciïs la sessió. L'aplicació només veu aquesta carpeta i els fitxers que tries al selector de Google, mai la resta del teu Drive.
+Sessió tancada. Els teus jingles continuen en aquest dispositiu i al teu Drive.
+Els teus panells, ajustos i àudios es desen al teu Drive i apareixen a tots els teus dispositius. Només cal fer-ho una vegada a cadascun.
+Àudios d'aquest dispositiu o del teu Google Drive. Van als buits lliures.
+Afegeix a aquest panell
+D'aquest dispositiu…
+Una carpeta d'aquest dispositiu…
+De Google Drive…

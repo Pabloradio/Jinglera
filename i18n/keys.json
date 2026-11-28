@@ -609,5 +609,9 @@
 "Sin sesión iniciada",
 "Sesión cerrada",
 "Cargar desde Google Drive…",
-"Vuelve a tocar en un momento."
+"Vuelve a tocar en un momento.",
+"Jinglera-con-audios.html: doble clic y suena sin conexión desde el primer momento. Si eliges su carpeta, se sincroniza después con ella y trae solo lo nuevo",
+"Jinglera.html sin audios ni datos tuyos: puedes dársela a cualquiera",
+"Cambiar de panel",
+"Abre la app en pabloradio.github.io/Jinglera: desde ahí puedes cargar audios de tu Google Drive. Para trabajar sin conexión, descarga la carpeta completa (.zip) en «Datos y Drive», descomprímela y abre Jinglera.html con Edge o Chrome; elige esa carpeta con «Abrir carpeta» y la app trabajará con ella."
 ]

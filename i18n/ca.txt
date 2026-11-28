@@ -609,3 +609,7 @@ Sense sessió iniciada
 Sessió tancada
 Carrega des de Google Drive…
 Torna a tocar d'aquí a un moment.
+Jinglera-con-audios.html: doble clic i sona sense connexió des del primer moment. Si tries la seva carpeta, se sincronitza després amb ella i porta només el que sigui nou
+Jinglera.html sense àudios ni dades teves: la pots donar a qualsevol
+Canviar de panell
+Obre l'aplicació a pabloradio.github.io/Jinglera: des d'allà pots carregar àudios del teu Google Drive. Per treballar sense connexió, baixa la carpeta completa (.zip) a «Dades i Drive», descomprimeix-la i obre Jinglera.html amb Edge o Chrome; tria aquesta carpeta amb «Obre la carpeta» i l'aplicació hi treballarà.

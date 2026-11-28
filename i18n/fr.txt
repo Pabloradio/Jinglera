@@ -609,3 +609,7 @@ Non connecté
 Déconnecté
 Charger depuis Google Drive…
 Touchez à nouveau dans un instant.
+Jinglera-con-audios.html : double-cliquez et il joue hors ligne dès le départ. Si vous choisissez son dossier, il se synchronise ensuite avec lui et n'apporte que les nouveautés
+Jinglera.html sans sons ni données personnelles : vous pouvez le donner à n'importe qui
+Changer de panneau
+Ouvrez l'application sur pabloradio.github.io/Jinglera : vous pourrez y charger des sons depuis votre Google Drive. Pour travailler hors ligne, téléchargez le dossier complet (.zip) dans « Données et Drive », décompressez-le et ouvrez Jinglera.html avec Edge ou Chrome ; choisissez ce dossier avec « Ouvrir un dossier » et l'application travaillera avec lui.

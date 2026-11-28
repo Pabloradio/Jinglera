@@ -609,3 +609,7 @@ Nicht angemeldet
 Abgemeldet
 Aus Google Drive laden…
 Tippe gleich noch einmal.
+Jinglera-con-audios.html: Doppelklick, und es spielt sofort offline. Wenn du seinen Ordner wählst, synchronisiert es sich später damit und holt nur Neues
+Jinglera.html ohne Audios und ohne deine Daten: du kannst sie jedem geben
+Panel wechseln
+Öffne die App unter pabloradio.github.io/Jinglera: dort kannst du Audios aus deinem Google Drive laden. Um offline zu arbeiten, lade den kompletten Ordner (.zip) unter „Daten & Drive“ herunter, entpacke ihn und öffne Jinglera.html mit Edge oder Chrome; wähle diesen Ordner mit „Ordner öffnen“, dann arbeitet die App damit.

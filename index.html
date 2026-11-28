@@ -552,7 +552,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Funciona como artefacto de Claude (con Google Drive vía conector)
    y como archivo local (carpeta del disco o almacenamiento del navegador).
    ===================================================================== */
-const APP_VERSION = "0.8.0";
+const APP_VERSION = "0.8.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -808,6 +808,8 @@ function normalizeState(s){
   s.pages = (s.pages||[]).map(p => Object.assign(newPage(p.name||pageLabel(p.folder||"Panel")), p, { tiles:(p.tiles||[]).map(t=>newTile(t)) }));
   if(!s.pages.length) s.pages.push(newPage(tr("Panel {1}",1),"01 "+tr("Panel {1}",1)));
   s.ignored = Array.isArray(s.ignored) ? s.ignored : [];
+  // nombres genéricos de versiones anteriores («Página 2») → «Panel 2» en el idioma de la app
+  s.pages.forEach(p=>{ const m=/^(?:Página|Pagina|Page)\s+(\d+)$/i.exec(p.name||""); if(m) p.name=tr("Panel {1}", +m[1]); });
   s.library = (s.library||[]).map(t=>newTile(t));
   s.libraryFolder = s.libraryFolder || "Biblioteca";
   s.libraryId = s.libraryId || "";

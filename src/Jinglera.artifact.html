@@ -600,7 +600,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.19.0";
+const APP_VERSION = "0.19.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -3255,7 +3255,21 @@ function whenQuiet(fn){
 }
 window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installPrompt=e; maybeOfferInstall(); });
 window.addEventListener("appinstalled", ()=>{ installPrompt=null; toast(tr("Jinglera está instalada: la tienes con su icono y se abre en su propia ventana.")); });
+/* Safari (iPhone, iPad, Mac) has no install prompt: the app explains the two taps instead */
+function safariInstallHelp(){
+  if(!PWA_OK || isStandalone()) return "";
+  const ua=navigator.userAgent, touch=navigator.maxTouchPoints>1;
+  if(/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch)) return tr("Para instalar Jinglera en este dispositivo: toca el botón Compartir (el cuadrado con la flecha hacia arriba) y elige «Añadir a pantalla de inicio».");
+  if(/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua)) return tr("Para instalar Jinglera en este Mac: en el menú Archivo de Safari, elige «Añadir al Dock».");
+  return "";
+}
 function maybeOfferInstall(){
+  const help=!installPrompt && safariInstallHelp();
+  if(help && !installOffered && !isAllEmpty() && !(DEV.installAskAt && Date.now()-DEV.installAskAt < 30*86400000)){
+    installOffered=true;
+    whenQuiet(()=>UI.banner(esc(help), [[tr("Entendido"), ()=>{ DEV.installAskAt=Date.now(); persistDev(); UI.banner(null); }, true]]));
+    return;
+  }
   if(!installPrompt || installOffered || isStandalone() || isAllEmpty() || (DEV.installAskAt && Date.now()-DEV.installAskAt < 30*86400000)) return;
   installOffered=true;
   whenQuiet(()=>{ if(!installPrompt) return;
@@ -3704,6 +3718,7 @@ function settingsSheet(tab="rep"){
         <div class="grp"><h3>Copias para usar sin Claude</h3>
         <div class="row"><span class="lb">Copia completa (.zip)<span class="hint">Tus paneles, la Fonoteca y todos los audios, más la app. Sirve de copia de seguridad (ábrela con «Abrir una copia») y para usar la app sin conexión: descomprime y abre Jinglera.html.</span></span><div class="ctl"><button class="btn pri" id="s-zip">Descargar .zip</button></div></div>
         <div class="row"><span class="lb">Un solo archivo con todo<span class="hint">Jinglera-con-audios.html: doble clic y suena sin conexión desde el primer momento. Si eliges su carpeta, se sincroniza después con ella y trae solo lo nuevo</span></span><div class="ctl"><button class="btn" id="s-bundle">Descargar</button></div></div>
+        ${!installPrompt && safariInstallHelp() ? `<div class="row"><span class="lb">Instalar Jinglera en este dispositivo<span class="hint">${esc(safariInstallHelp())}</span></span></div>` : ""}
         ${installPrompt && !isStandalone() ? `<div class="row"><span class="lb">Instalar Jinglera en este dispositivo<span class="hint">Con su icono, en su propia ventana y funcionando sin conexión. Se actualiza sola.</span></span><div class="ctl"><button class="btn pri" id="s-install">Instalar</button></div></div>` : ""}
         <div class="row"><span class="lb">Solo la app<span class="hint">Jinglera.html sin audios ni datos tuyos: puedes dársela a cualquiera</span></span><div class="ctl"><button class="btn" id="s-app">Descargar</button></div></div>
         ${HAS_FSA && !(HAS_CLAUDE&&IN_FRAME) ? `<div class="row"><span class="lb">Sacar los jingles a una carpeta<span class="hint">Crea una subcarpeta por panel con sus audios, más jinglera.json y Jinglera.html, y pasa a trabajar con esa carpeta</span></span><div class="ctl"><button class="btn" id="s-extract">Elegir carpeta…</button></div></div>

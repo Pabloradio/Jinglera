@@ -594,7 +594,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.17.2";
+const APP_VERSION = "0.17.3";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -1329,7 +1329,8 @@ const Audio_ = (() => {
   function now(){ return ctx ? ctx.currentTime : 0; }
   function latencyInfo(){ if(!ctx) return "El audio se activa con el primer toque."; const b=(ctx.baseLatency||0)*1000, o=(ctx.outputLatency||0)*1000; return "Latencia del navegador: "+b.toFixed(1)+" ms"+(o?" + salida "+o.toFixed(1)+" ms":"")+" · "+ctx.sampleRate+" Hz"; }
   async function setSink(id){ ensure(); if(!ctx.setSinkId) throw new Error("Este navegador no permite elegir la salida"); await ctx.setSinkId(id||""); }
-  return { ensure, unlock, decode, forget, evictExcept, play, stopTile, stopAll, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
+  const anyPlaying = () => voices.some(v=>!v.stopping);
+  return { ensure, unlock, decode, forget, evictExcept, play, stopTile, stopAll, anyPlaying, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
 })();
 
 function preloadAround(){
@@ -2557,7 +2558,7 @@ function infoize(root){
     if(prev && prev.classList.contains("hint")){ prev.before(b); h.remove(); } else h.replaceWith(b);
   });
   root.querySelectorAll(".grp > .note:not([id])").forEach(n=>{
-    const h3=n.parentElement.querySelector(":scope > h3"); if(!h3) return;
+    const h3=n.parentElement.querySelector(":scope > h3, :scope > summary"); if(!h3) return;
     const b=document.createElement("button"); b.type="button"; b.className="info"; b.textContent="i"; b.setAttribute("aria-label","Más información"); b.dataset.info=n.textContent.trim();
     h3.appendChild(b); n.remove();
   });
@@ -2687,7 +2688,7 @@ const UI = (() => {
     $("#st").onclick=()=>{ if(provider && provider.web && !GD.signedIn) connectGoogle(); else dataSheet(); };
     $("#stopall").addEventListener("pointerdown", e=>{ e.preventDefault(); const live=Audio_.state().some(v=>!v.stopping); Audio_.stopAll(live?set().stopAllFadeMs:5); });
     const mv=$("#mvol"); mv.value=set().masterVol; mv.oninput=()=>{ set().masterVol=+mv.value; Audio_.setMaster(+mv.value); }; mv.onchange=()=>touch();
-    document.addEventListener("fullscreenchange", ()=>{ $("#fsbtn").innerHTML = document.fullscreenElement?ICON.unfull:ICON.full; setTimeout(()=>positionTrack(false),50); });
+    document.addEventListener("fullscreenchange", ()=>{ if(!document.fullscreenElement){ try{ navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); }catch(_){} } $("#fsbtn").innerHTML = document.fullscreenElement?ICON.unfull:ICON.full; setTimeout(()=>positionTrack(false),50); });
     let rz=0; window.addEventListener("resize", ()=>{ positionTrack(false); clearTimeout(rz); rz=setTimeout(()=>{ if(!document.querySelector(".ghost")) render(); }, 150); });
     Gestures.bind(board);
     FileDrop.bind(board);
@@ -3179,7 +3180,12 @@ const FileDrop = (() => {
 document.addEventListener("keydown", e=>{
   if(!S || document.querySelector(".scrim")) return;
   if(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-  if(e.key==="Escape" && set().escStops){ Audio_.stopAll(set().stopAllFadeMs); return; }
+  // Esc: first stops what is playing; with nothing playing, leaves full screen
+  if(e.key==="Escape"){
+    if(set().escStops && Audio_.anyPlaying()){ e.preventDefault(); Audio_.stopAll(set().stopAllFadeMs); return; }
+    if(document.fullscreenElement){ e.preventDefault(); document.exitFullscreen().catch(()=>{}); }
+    return;
+  }
   if(e.key==="ArrowRight"||e.key==="PageDown"){ goPage(cur+1); e.preventDefault(); return; }
   if(e.key==="ArrowLeft"||e.key==="PageUp"){ goPage(cur-1); e.preventDefault(); return; }
   if((e.ctrlKey||e.metaKey) && !e.altKey){
@@ -3198,7 +3204,11 @@ document.addEventListener("keydown", e=>{
 async function toggleFS(){
   try{
     if(document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen({ navigationUI:"hide" });
+    else {
+      await document.documentElement.requestFullscreen({ navigationUI:"hide" });
+      // Chrome/Edge: lock Esc so a short press reaches the app (to stop the audio); holding Esc still leaves full screen
+      try{ if(navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(["Escape"]); }catch(_){}
+    }
   }catch(e){ toast(IN_FRAME ? "Aquí no se permite la pantalla completa. Pulsa F11 en el navegador o usa la copia local." : "No se pudo activar la pantalla completa (F11 también sirve).", true); }
 }
 
@@ -3334,6 +3344,7 @@ async function backupsSheet(){
     });
     $("#bk-x",sh).onclick=close;
     $("#bk-now",sh).onclick=async()=>{ await backupLocal("Copia manual"); close(); backupsSheet(); };
+    infoize(sh);
   });
 }
 
@@ -3404,6 +3415,7 @@ function dataSheet(){
     const d2=$("#dd-pull",sh); if(d2) d2.onclick=()=>{ close(); syncNow({ direction:"pull", toast:true }); };
     const d3=$("#dd-push",sh); if(d3) d3.onclick=()=>{ close(); syncNow({ direction:"push", toast:true }); };
     $("#dd-x",sh).onclick=close;
+    infoize(sh);
   });
 }
 
@@ -3555,7 +3567,7 @@ function settingsSheet(tab="rep"){
         ${sel("retap","Acción","Cada casilla puede tener la suya",[["stop","Pararlo"],["restart","Volver a empezar"],["ignore","No hacer nada"],["overlap","Lanzar otra vez encima"]])}
         ${num("stopFadeMs","Fundido al parar (ms)","",0,10000,50)}
         ${num("stopAllFadeMs","Fundido del botón PARAR (ms)","Pulsarlo dos veces corta al instante",0,10000,50)}
-        ${chk("escStops","La tecla Esc para todo")}
+        ${chk("escStops","La tecla Esc para todo","Si no suena nada, Esc sale de la pantalla completa. En pantalla completa con Chrome o Edge, una pulsación corta de Esc para el audio y mantenerla pulsada sale de la pantalla completa.")}
         </div>
         <div class="grp"><h3>Tiempo</h3>
         ${sel("timeMode","Contador en la casilla","",[["remaining","Tiempo restante"],["elapsed","Tiempo transcurrido"],["both","Ambos"],["none","Ninguno"]])}
@@ -3676,7 +3688,7 @@ function settingsSheet(tab="rep"){
       if(true){ /* pan */ const f=$("#s-fsv",sh); if(f) f.textContent=Math.round(st.fontScale*100)+" %";
         const sl=$("#s-lang",sh); sl.value=DEV.lang||"auto"; sl.onchange=()=>{ DEV.lang=sl.value; persistDev(); setTimeout(()=>location.reload(), 150); }; }
       if(true){ /* rep */
-        $("#s-lat",sh).textContent=Audio_.latencyInfo();
+        { const h=$("#s-lat",sh); if(h){ h.removeAttribute("id"); h.textContent=Audio_.latencyInfo(); infoize(h.parentElement); } }
         const s=$("#s-sink",sh);
         const fill=async(ask)=>{
           try{

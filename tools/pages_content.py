@@ -26,7 +26,7 @@ C["es"] = dict(
   a_what="Qué hace",
   a_cards=[("Suena al instante","Cada botón dispara su audio en cuanto lo tocas, con cuenta atrás, aviso de final y fundidos configurables."),
            ("Paneles para cada programa","Organiza tus jingles en paneles y cambia de uno a otro deslizando. Un mismo audio puede estar en varios paneles."),
-           ("Biblioteca","Todos tus audios en un sitio: búscalos, pruébalos y decide en qué paneles va cada uno con un toque."),
+           ("Fonoteca","Todos tus audios en un sitio: búscalos, pruébalos y decide en qué paneles va cada uno con un toque."),
            ("En todos tus dispositivos","Conecta tu Google Drive y tus paneles, ajustes y audios aparecen al día en el ordenador del estudio y en tu móvil."),
            ("Sin perder nada","Deshacer y rehacer, copias de seguridad automáticas y copia completa en un archivo .zip."),
            ("Pensada para el directo","Pantalla completa, atajos de teclado y botón de parar todo. Los audios se guardan también en el dispositivo, así que siguen sonando aunque se caiga la conexión.")],

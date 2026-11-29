@@ -49,7 +49,7 @@ python3 tools/build.py
 ## Storage model
 
 - Providers share one interface (`scan`, `fetchFile`, `addFile`, `moveFile`, `trashFile`, `createPage`, `renamePage`, `trashPage`, `writePanel`): Google Drive from the web (Drive REST + Google sign-in, `drive.file` scope), Google Drive inside Claude (MCP connector), a disk folder (File System Access API) and the browser only (IndexedDB).
-- In Drive everything lives inside one `Jinglera` folder (marked with `appProperties`, so it is found even if the user moves it): one subfolder per panel, a `Biblioteca` subfolder and `jinglera.json` with the layout and settings.
+- In Drive everything lives inside one `Jinglera` folder (marked with `appProperties`, so it is found even if the user moves it): one subfolder per panel, a library subfolder (named once in the user's language, e.g. «Fonoteca», «Library»; found by its id afterwards) and `jinglera.json` with the layout and settings.
 - The layout decides where each jingle is; folders only provide files. Several tiles (on different panels) can point to the same file.
 
 ## Languages

@@ -817,3 +817,72 @@ Non, deixalo así
 Crear un panel por subcartafol
 {1} panel(es) creados a partir dos subcartafoles
 Cambios traídos de {1}
+Escolle o cartafol onde poñer Jinglera
+Cambiar de localización…
+Localización do cartafol Jinglera
+Todo o da aplicación (paneis, axustes, Biblioteca e audios) vai dentro dese cartafol. Podes movelo a outro cartafol do teu Drive: móvese con todo dentro e segue funcionando en todos os teus dispositivos.
+Mover a A miña unidade
+Ver en Drive ↗
+Agora está en: A miña unidade › {1}
+Movendo o cartafol Jinglera…
+Cartafol movido a A miña unidade › {1}
+Non se puido mover o cartafol: {1}
+Ese é o propio cartafol Jinglera: escolle o cartafol onde queres poñelo.
+Facer sempre o mesmo (pódese cambiar en Axustes → Datos e Drive)
+Desfacer: {1} (Ctrl+Z)
+Refacer: {1} (Ctrl+Y)
+Efectos de balde…
+20 efectos de son de uso libre, nun panel novo
+Toca un panel para poñer ou quitar o audio. Para seleccionar varios, mantén premido un audio (ou usa Ctrl ou Maiús ao facer clic).
+Recuperar unha copia…
+Xa tes os efectos no panel «{1}».
+Descargando os efectos de son…
+Non se puideron descargar os efectos: {1}
+{1} efectos de son engadidos ao panel «{2}». Son de uso libre, tamén para emitir.
+Estache sendo útil Jinglera? É de balde e sen publicidade. Se queres, podes apoiala convidándome a un café.
+Apoiar ♥
+Agora non
+Jinglera está instalada: tes a súa icona e ábrese na súa propia xanela.
+Para instalar Jinglera neste dispositivo: toca o botón Compartir (o cadrado coa frecha cara arriba) e escolle «Engadir á pantalla de inicio».
+Para instalar Jinglera neste Mac: no menú Ficheiro de Safari, escolle «Engadir ao Dock».
+Instala Jinglera neste dispositivo: terá a súa icona, abrirase na súa propia xanela e funcionará sen conexión.
+Instalar
+Hai unha versión nova de Jinglera.
+Máis tarde
+Recuperar unha copia
+Serven para volver atrás se algo sae mal, mesmo despois de pechar a aplicación, cando xa non se pode desfacer. Escolle unha e preme «Recuperar»: os teus paneis e a Biblioteca volven a como estaban entón, e o que tes agora gárdase antes como outra copia.
+Desde un ficheiro de copia (.zip)
+O que gardaches con «Gardar unha copia nun ficheiro», neste equipo ou noutro.
+Abrir ficheiro…
+Copias automáticas deste dispositivo
+A aplicación garda unha soa uns segundos despois de cada cambio e antes de substituír a túa disposición. Quedan as 20 últimas (as de máis de 30 días bórranse soas); case non ocupan porque non duplican os audios.
+Recuperar
+Recuperar esta copia
+Os teus paneis e a Biblioteca volven a como estaban nesta copia. O que tes agora gárdase antes como outra copia, e tamén podes desfacelo.
+Volve a como estaban os teus paneis antes dun cambio: desde as copias que a aplicación garda soa neste dispositivo ou desde un ficheiro de copia.
+Recuperar…
+Gardar unha copia nun ficheiro
+Se non soa nada, Esc sae da pantalla completa. En pantalla completa con Chrome ou Edge, unha pulsación curta de Esc para o audio e mantela premida sae da pantalla completa.
+Pasa cando este dispositivo ten cambios sen enviar e, mentres tanto, a disposición gardada tamén cambiou (por exemplo, desde outro dispositivo). Se non hai cambios sen enviar, sempre se trae a máis recente.
+Usar sempre a gardada
+Usar sempre a deste dispositivo
+Instalar Jinglera neste dispositivo
+Coa súa icona, na súa propia xanela e funcionando sen conexión. Actualízase soa.
+Copias que a aplicación garda soa neste dispositivo despois de cada cambio, ou un ficheiro de copia (.zip)
+Apoia Jinglera
+Jinglera é de balde e sen publicidade. Se che resulta útil, podes convidarme a un café en Ko-fi: axuda a mantela e a seguir mellorándoa.
+Apoiar en Ko-fi ♥
+Efectos de son de balde
+20 efectos creados para Jinglera, de uso libre (dominio público, CC0), tamén para emitir. Engádense nun panel novo.
+Que é Jinglera
+Privacidade
+Condicións do servizo
+Efectos de son do paquete gratuíto: creados para Jinglera e dedicados ao dominio público (CC0).
+Comezar con efectos de son de balde
+20 efectos de uso libre (aplausos, redobre, asubío, sinal horario…) nun panel listo para usar.
+Non hai espazo neste dispositivo para gardar estes audios: ocupan {1} e quedan libres {2}.
+Audios moi grandes
+{1} ficheiro(s) ocupan máis de 150 MB (por exemplo «{2}», {3}). Tardarán en cargarse e ocuparán moita memoria ao soar. Engadilos igualmente?
+Engadilos
+Este dispositivo quedou sen espazo para máis audios. Libera espazo ou quita audios que non uses.
+Amosar {1} máis

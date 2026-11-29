@@ -817,3 +817,72 @@ No, deixa-ho així
 Crea un panell per subcarpeta
 {1} panell(s) creats a partir de les subcarpetes
 Canvis portats de {1}
+Tria la carpeta on posar Jinglera
+Canvia d'ubicació…
+Ubicació de la carpeta Jinglera
+Tot el de l'aplicació (panells, ajustos, Biblioteca i àudios) va dins d'aquesta carpeta. La pots moure a una altra carpeta del teu Drive: es mou amb tot el contingut i continua funcionant a tots els teus dispositius.
+Mou a La meva unitat
+Mostra a Drive ↗
+Ara és a: La meva unitat › {1}
+S'està movent la carpeta Jinglera…
+Carpeta moguda a La meva unitat › {1}
+No s'ha pogut moure la carpeta: {1}
+Aquesta és la mateixa carpeta Jinglera: tria la carpeta on la vols posar.
+Fes sempre el mateix (es pot canviar a Configuració → Dades i Drive)
+Desfés: {1} (Ctrl+Z)
+Refés: {1} (Ctrl+Y)
+Efectes gratuïts…
+20 efectes de so d'ús lliure, en un panell nou
+Toca un panell per posar-hi o treure'n l'àudio. Per seleccionar-ne diversos, mantén premut un àudio (o fes servir Ctrl o Majúscules en fer clic).
+Recupera una còpia…
+Ja tens els efectes al panell «{1}».
+S'estan baixant els efectes de so…
+No s'han pogut baixar els efectes: {1}
+{1} efectes de so afegits al panell «{2}». Són d'ús lliure, també per emetre.
+Et resulta útil Jinglera? És gratuïta i sense publicitat. Si vols, pots donar-hi suport convidant-me a un cafè.
+Dona suport ♥
+Ara no
+Jinglera està instal·lada: té la seva icona i s'obre a la seva pròpia finestra.
+Per instal·lar Jinglera en aquest dispositiu: toca el botó Comparteix (el quadrat amb la fletxa cap amunt) i tria «Afegeix a la pantalla d'inici».
+Per instal·lar Jinglera en aquest Mac: al menú Arxiu del Safari, tria «Afegeix al Dock».
+Instal·la Jinglera en aquest dispositiu: tindrà la seva icona, s'obrirà a la seva pròpia finestra i funcionarà sense connexió.
+Instal·la
+Hi ha una versió nova de Jinglera.
+Més tard
+Recupera una còpia
+Serveixen per tornar enrere si alguna cosa va malament, fins i tot després de tancar l'aplicació, quan ja no es pot desfer. Tria'n una i prem «Recupera»: els teus panells i la Biblioteca tornen a com estaven aleshores, i el que tens ara es desa abans com una altra còpia.
+Des d'un fitxer de còpia (.zip)
+El que vas desar amb «Desa una còpia en un fitxer», en aquest equip o en un altre.
+Obre el fitxer…
+Còpies automàtiques d'aquest dispositiu
+L'aplicació en desa una sola uns segons després de cada canvi i abans de substituir la teva disposició. Es queden les 20 darreres (les de més de 30 dies s'esborren soles); gairebé no ocupen perquè no dupliquen els àudios.
+Recupera
+Recupera aquesta còpia
+Els teus panells i la Biblioteca tornen a com estaven en aquesta còpia. El que tens ara es desa abans com una altra còpia, i també ho pots desfer.
+Torna a com estaven els teus panells abans d'un canvi: des de les còpies que l'aplicació desa sola en aquest dispositiu o des d'un fitxer de còpia.
+Recupera…
+Desa una còpia en un fitxer
+Si no sona res, Esc surt de la pantalla completa. A pantalla completa amb Chrome o Edge, una pulsació curta d'Esc atura l'àudio i mantenir-la premuda surt de la pantalla completa.
+Passa quan aquest dispositiu té canvis sense enviar i, mentrestant, la disposició desada també ha canviat (per exemple, des d'un altre dispositiu). Si no hi ha canvis sense enviar, sempre es porta la més recent.
+Fes servir sempre la desada
+Fes servir sempre la d'aquest dispositiu
+Instal·la Jinglera en aquest dispositiu
+Amb la seva icona, a la seva pròpia finestra i funcionant sense connexió. S'actualitza sola.
+Còpies que l'aplicació desa sola en aquest dispositiu després de cada canvi, o un fitxer de còpia (.zip)
+Dona suport a Jinglera
+Jinglera és gratuïta i sense publicitat. Si et resulta útil, pots convidar-me a un cafè a Ko-fi: ajuda a mantenir-la i a continuar millorant-la.
+Dona suport a Ko-fi ♥
+Efectes de so gratuïts
+20 efectes creats per a Jinglera, d'ús lliure (domini públic, CC0), també per emetre. S'afegeixen en un panell nou.
+Què és Jinglera
+Privadesa
+Condicions del servei
+Efectes de so del paquet gratuït: creats per a Jinglera i dedicats al domini públic (CC0).
+Comença amb efectes de so gratuïts
+20 efectes d'ús lliure (aplaudiments, redoble, xiulet, senyal horari…) en un panell a punt per fer servir.
+No hi ha espai en aquest dispositiu per desar aquests àudios: ocupen {1} i en queden lliures {2}.
+Àudios molt grans
+{1} fitxer(s) ocupen més de 150 MB (per exemple «{2}», {3}). Trigaran a carregar-se i ocuparan molta memòria en sonar. Els vols afegir igualment?
+Afegeix-los
+Aquest dispositiu s'ha quedat sense espai per a més àudios. Allibera espai o treu àudios que no facis servir.
+Mostra'n {1} més

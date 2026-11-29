@@ -817,3 +817,72 @@ Non, laisser ainsi
 Créer un panneau par sous-dossier
 {1} panneau(x) créé(s) à partir des sous-dossiers
 Modifications récupérées depuis {1}
+Choisissez le dossier où placer Jinglera
+Changer d'emplacement…
+Emplacement du dossier Jinglera
+Tout ce qui concerne l'application (panneaux, réglages, Bibliothèque et sons) se trouve dans ce dossier. Vous pouvez le déplacer dans un autre dossier de votre Drive : il est déplacé avec tout son contenu et continue de fonctionner sur tous vos appareils.
+Déplacer vers Mon Drive
+Voir dans Drive ↗
+Il est maintenant dans : Mon Drive › {1}
+Déplacement du dossier Jinglera…
+Dossier déplacé vers Mon Drive › {1}
+Impossible de déplacer le dossier : {1}
+C'est le dossier Jinglera lui-même : choisissez le dossier où vous voulez le placer.
+Toujours faire de même (modifiable dans Réglages → Données et Drive)
+Annuler : {1} (Ctrl+Z)
+Rétablir : {1} (Ctrl+Y)
+Effets gratuits…
+20 effets sonores libres d'utilisation, dans un nouveau panneau
+Touchez un panneau pour y mettre ou en retirer le son. Pour en sélectionner plusieurs, maintenez un son appuyé (ou utilisez Ctrl ou Maj en cliquant).
+Récupérer une sauvegarde…
+Vous avez déjà les effets dans le panneau «{1}».
+Téléchargement des effets sonores…
+Impossible de télécharger les effets : {1}
+{1} effets sonores ajoutés au panneau «{2}». Ils sont libres d'utilisation, y compris à l'antenne.
+Jinglera vous est-il utile ? Il est gratuit et sans publicité. Si vous le souhaitez, vous pouvez le soutenir en m'offrant un café.
+Soutenir ♥
+Pas maintenant
+Jinglera est installé : il a son icône et s'ouvre dans sa propre fenêtre.
+Pour installer Jinglera sur cet appareil : touchez le bouton Partager (le carré avec la flèche vers le haut) et choisissez «Sur l'écran d'accueil».
+Pour installer Jinglera sur ce Mac : dans le menu Fichier de Safari, choisissez «Ajouter au Dock».
+Installez Jinglera sur cet appareil : il aura son icône, s'ouvrira dans sa propre fenêtre et fonctionnera hors ligne.
+Installer
+Une nouvelle version de Jinglera est disponible.
+Plus tard
+Récupérer une sauvegarde
+Elles permettent de revenir en arrière si quelque chose tourne mal, même après avoir fermé l'application, quand on ne peut plus annuler. Choisissez-en une et appuyez sur «Récupérer» : vos panneaux et la Bibliothèque reviennent à leur état d'alors, et ce que vous avez maintenant est d'abord enregistré comme une autre sauvegarde.
+Depuis un fichier de sauvegarde (.zip)
+Celui que vous avez enregistré avec «Enregistrer une sauvegarde dans un fichier», sur cet ordinateur ou un autre.
+Ouvrir le fichier…
+Sauvegardes automatiques de cet appareil
+L'application en enregistre une toute seule quelques secondes après chaque modification et avant de remplacer votre disposition. Les 20 dernières sont conservées (celles de plus de 30 jours sont supprimées automatiquement) ; elles n'occupent presque rien car elles ne dupliquent pas les sons.
+Récupérer
+Récupérer cette sauvegarde
+Vos panneaux et la Bibliothèque reviennent à leur état dans cette sauvegarde. Ce que vous avez maintenant est d'abord enregistré comme une autre sauvegarde, et vous pouvez aussi annuler.
+Revenez à l'état de vos panneaux avant une modification : depuis les sauvegardes que l'application enregistre seule sur cet appareil ou depuis un fichier de sauvegarde.
+Récupérer…
+Enregistrer une sauvegarde dans un fichier
+Si rien ne joue, Échap quitte le plein écran. En plein écran avec Chrome ou Edge, un appui court sur Échap arrête le son et un appui long quitte le plein écran.
+Cela arrive quand cet appareil a des modifications non envoyées et que, entre-temps, la disposition enregistrée a aussi changé (par exemple depuis un autre appareil). S'il n'y a pas de modifications en attente, la plus récente est toujours récupérée.
+Toujours utiliser celle enregistrée
+Toujours utiliser celle de cet appareil
+Installer Jinglera sur cet appareil
+Avec son icône, dans sa propre fenêtre et fonctionnant hors ligne. Il se met à jour tout seul.
+Sauvegardes que l'application enregistre seule sur cet appareil après chaque modification, ou un fichier de sauvegarde (.zip)
+Soutenez Jinglera
+Jinglera est gratuit et sans publicité. S'il vous est utile, vous pouvez m'offrir un café sur Ko-fi : cela aide à le maintenir et à l'améliorer.
+Soutenir sur Ko-fi ♥
+Effets sonores gratuits
+20 effets créés pour Jinglera, libres d'utilisation (domaine public, CC0), y compris à l'antenne. Ils sont ajoutés dans un nouveau panneau.
+Qu'est-ce que Jinglera
+Confidentialité
+Conditions d'utilisation
+Effets sonores du pack gratuit : créés pour Jinglera et versés dans le domaine public (CC0).
+Commencer avec des effets sonores gratuits
+20 effets libres d'utilisation (applaudissements, roulement de tambour, sifflet, top horaire…) dans un panneau prêt à l'emploi.
+Il n'y a pas assez de place sur cet appareil pour ces sons : ils occupent {1} et il reste {2} libres.
+Sons très volumineux
+{1} fichier(s) dépassent 150 Mo (par exemple «{2}», {3}). Ils mettront du temps à se charger et occuperont beaucoup de mémoire à la lecture. Les ajouter quand même ?
+Les ajouter
+Cet appareil n'a plus de place pour d'autres sons. Libérez de l'espace ou retirez les sons que vous n'utilisez pas.
+Afficher {1} de plus

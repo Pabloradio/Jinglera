@@ -817,3 +817,72 @@ Ez, utzi horrela
 Sortu panel bat azpikarpeta bakoitzeko
 {1} panel sortuta azpikarpetetatik abiatuta
 {1}(e)tik ekarritako aldaketak
+Aukeratu Jinglera jartzeko karpeta
+Aldatu kokapena…
+Jinglera karpetaren kokapena
+Aplikazioko guztia (panelak, ezarpenak, Liburutegia eta audioak) karpeta horren barruan dago. Zure Driveko beste karpeta batera mugi dezakezu: dena barruan duela mugitzen da eta zure gailu guztietan funtzionatzen jarraitzen du.
+Mugitu Nire unitatera
+Ikusi Driven ↗
+Orain hemen dago: Nire unitatea › {1}
+Jinglera karpeta mugitzen…
+Karpeta hona mugitu da: Nire unitatea › {1}
+Ezin izan da karpeta mugitu: {1}
+Hori Jinglera karpeta bera da: aukeratu non jarri nahi duzun karpeta.
+Egin beti gauza bera (Ezarpenak → Datuak eta Drive atalean alda daiteke)
+Desegin: {1} (Ctrl+Z)
+Berregin: {1} (Ctrl+Y)
+Doako efektuak…
+Erabilera libreko 20 soinu-efektu, panel berri batean
+Ukitu panel bat audioa jartzeko edo kentzeko. Hainbat hautatzeko, eutsi audio bat sakatuta (edo erabili Ctrl edo Maius klik egitean).
+Berreskuratu kopia bat…
+Efektuak dagoeneko badituzu «{1}» panelean.
+Soinu-efektuak deskargatzen…
+Ezin izan dira efektuak deskargatu: {1}
+{1} soinu-efektu gehitu dira «{2}» panelera. Erabilera librekoak dira, emititzeko ere bai.
+Erabilgarria zaizu Jinglera? Doakoa da eta publizitaterik gabea. Nahi baduzu, kafe bat gonbidatuz lagun dezakezu.
+Lagundu ♥
+Orain ez
+Jinglera instalatuta dago: bere ikonoa du eta bere leihoan irekitzen da.
+Jinglera gailu honetan instalatzeko: ukitu Partekatu botoia (gora begira dagoen gezia duen karratua) eta aukeratu «Gehitu hasierako pantailan».
+Jinglera Mac honetan instalatzeko: Safariren Fitxategia menuan, aukeratu «Gehitu Dock-ean».
+Instalatu Jinglera gailu honetan: bere ikonoa izango du, bere leihoan irekiko da eta konexiorik gabe funtzionatuko du.
+Instalatu
+Jingleraren bertsio berri bat dago.
+Geroago
+Berreskuratu kopia bat
+Zerbaitek huts egiten badu atzera egiteko balio dute, aplikazioa itxi ondoren ere, desegin ezin denean. Aukeratu bat eta sakatu «Berreskuratu»: zure panelak eta Liburutegia orduan zeuden bezala geratzen dira, eta orain duzuna aurrez beste kopia gisa gordetzen da.
+Kopia-fitxategi batetik (.zip)
+«Gorde kopia bat fitxategi batean» aukerarekin gorde zenuena, ordenagailu honetan edo beste batean.
+Ireki fitxategia…
+Gailu honetako kopia automatikoak
+Aplikazioak bere kabuz gordetzen du bat aldaketa bakoitzetik segundo batzuetara eta zure antolaketa ordeztu aurretik. Azken 20ak gordetzen dira (30 egun baino zaharragoak bere kabuz ezabatzen dira); ia ez dute lekurik hartzen, audioak bikoizten ez dituztelako.
+Berreskuratu
+Berreskuratu kopia hau
+Zure panelak eta Liburutegia kopia honetan zeuden bezala geratzen dira. Orain duzuna aurrez beste kopia gisa gordetzen da, eta desegin ere egin dezakezu.
+Itzuli zure panelak aldaketa baten aurretik zeuden bezala: aplikazioak gailu honetan bere kabuz gordetzen dituen kopietatik edo kopia-fitxategi batetik.
+Berreskuratu…
+Gorde kopia bat fitxategi batean
+Ezer jotzen ez bada, Esc teklak pantaila osotik ateratzen du. Pantaila osoan Chrome edo Edgerekin, Esc labur sakatzeak audioa gelditzen du, eta sakatuta edukitzeak pantaila osotik ateratzen du.
+Gailu honek bidali gabeko aldaketak dituenean eta, bitartean, gordetako antolaketa ere aldatu denean gertatzen da (adibidez, beste gailu batetik). Bidali gabeko aldaketarik ez badago, berriena ekartzen da beti.
+Erabili beti gordetakoa
+Erabili beti gailu honetakoa
+Instalatu Jinglera gailu honetan
+Bere ikonoarekin, bere leihoan eta konexiorik gabe. Bere kabuz eguneratzen da.
+Aplikazioak aldaketa bakoitzaren ondoren gailu honetan bere kabuz gordetzen dituen kopiak, edo kopia-fitxategi bat (.zip)
+Lagundu Jinglerari
+Jinglera doakoa da eta publizitaterik gabea. Erabilgarria bazaizu, kafe bat gonbida diezadakezu Ko-fin: mantentzen eta hobetzen jarraitzen laguntzen du.
+Lagundu Ko-fin ♥
+Doako soinu-efektuak
+Jinglerarentzat sortutako 20 efektu, erabilera librekoak (jabari publikoa, CC0), emititzeko ere bai. Panel berri batean gehitzen dira.
+Zer da Jinglera
+Pribatutasuna
+Zerbitzu-baldintzak
+Doako paketeko soinu-efektuak: Jinglerarentzat sortuak eta jabari publikora emanak (CC0).
+Hasi doako soinu-efektuekin
+Erabilera libreko 20 efektu (txaloak, danborrada, txistua, ordu-seinalea…) erabiltzeko prest dagoen panel batean.
+Ez dago lekurik gailu honetan audio hauek gordetzeko: {1} hartzen dute eta {2} daude libre.
+Audio oso handiak
+{1} fitxategik 150 MB baino gehiago hartzen dute (adibidez «{2}», {3}). Kargatzen denbora beharko dute eta memoria asko hartuko dute jotzean. Gehitu hala ere?
+Gehitu
+Gailu honek ez du leku gehiago audio gehiagorentzat. Askatu lekua edo kendu erabiltzen ez dituzun audioak.
+Erakutsi beste {1}

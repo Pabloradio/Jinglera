@@ -817,3 +817,72 @@ No, lascia così
 Crea un pannello per sottocartella
 {1} pannelli creati dalle sottocartelle
 Modifiche ricevute da {1}
+Scegli la cartella in cui mettere Jinglera
+Cambia posizione…
+Posizione della cartella Jinglera
+Tutto ciò che riguarda l'app (pannelli, impostazioni, Libreria e audio) sta in quella cartella. Puoi spostarla in un'altra cartella del tuo Drive: si sposta con tutto il contenuto e continua a funzionare su tutti i tuoi dispositivi.
+Sposta in Il mio Drive
+Vedi in Drive ↗
+Ora si trova in: Il mio Drive › {1}
+Spostamento della cartella Jinglera…
+Cartella spostata in Il mio Drive › {1}
+Impossibile spostare la cartella: {1}
+Quella è la cartella Jinglera stessa: scegli la cartella in cui vuoi metterla.
+Fai sempre lo stesso (si può cambiare in Impostazioni → Dati e Drive)
+Annulla: {1} (Ctrl+Z)
+Ripeti: {1} (Ctrl+Y)
+Effetti gratis…
+20 effetti sonori di uso libero, in un nuovo pannello
+Tocca un pannello per mettere o togliere l'audio. Per selezionarne diversi, tieni premuto un audio (o usa Ctrl o Maiusc quando fai clic).
+Recupera un backup…
+Hai già gli effetti nel pannello «{1}».
+Download degli effetti sonori…
+Impossibile scaricare gli effetti: {1}
+{1} effetti sonori aggiunti al pannello «{2}». Sono di uso libero, anche in onda.
+Jinglera ti è utile? È gratis e senza pubblicità. Se vuoi, puoi sostenerla offrendomi un caffè.
+Sostieni ♥
+Non ora
+Jinglera è installata: ha la sua icona e si apre nella sua finestra.
+Per installare Jinglera su questo dispositivo: tocca il pulsante Condividi (il quadrato con la freccia verso l'alto) e scegli «Aggiungi alla schermata Home».
+Per installare Jinglera su questo Mac: nel menu File di Safari, scegli «Aggiungi al Dock».
+Installa Jinglera su questo dispositivo: avrà la sua icona, si aprirà nella sua finestra e funzionerà offline.
+Installa
+È disponibile una nuova versione di Jinglera.
+Più tardi
+Recupera un backup
+Servono a tornare indietro se qualcosa va storto, anche dopo aver chiuso l'app, quando non si può più annullare. Scegline uno e premi «Recupera»: i tuoi pannelli e la Libreria tornano com'erano allora, e quello che hai ora viene prima salvato come un altro backup.
+Da un file di backup (.zip)
+Quello che hai salvato con «Salva un backup in un file», su questo computer o su un altro.
+Apri file…
+Backup automatici di questo dispositivo
+L'app ne salva uno da sola pochi secondi dopo ogni modifica e prima di sostituire la tua disposizione. Si conservano gli ultimi 20 (quelli più vecchi di 30 giorni si cancellano da soli); non occupano quasi nulla perché non duplicano gli audio.
+Recupera
+Recupera questo backup
+I tuoi pannelli e la Libreria tornano com'erano in questo backup. Quello che hai ora viene prima salvato come un altro backup, e puoi anche annullare.
+Torna a com'erano i tuoi pannelli prima di una modifica: dai backup che l'app salva da sola su questo dispositivo o da un file di backup.
+Recupera…
+Salva un backup in un file
+Se non suona nulla, Esc esce dallo schermo intero. A schermo intero con Chrome o Edge, una pressione breve di Esc ferma l'audio e tenerlo premuto esce dallo schermo intero.
+Succede quando questo dispositivo ha modifiche non inviate e, nel frattempo, anche la disposizione salvata è cambiata (per esempio da un altro dispositivo). Se non ci sono modifiche non inviate, si prende sempre la più recente.
+Usa sempre quella salvata
+Usa sempre quella di questo dispositivo
+Installa Jinglera su questo dispositivo
+Con la sua icona, nella sua finestra e funzionante offline. Si aggiorna da sola.
+Backup che l'app salva da sola su questo dispositivo dopo ogni modifica, o un file di backup (.zip)
+Sostieni Jinglera
+Jinglera è gratis e senza pubblicità. Se ti è utile, puoi offrirmi un caffè su Ko-fi: aiuta a mantenerla e a continuare a migliorarla.
+Sostieni su Ko-fi ♥
+Effetti sonori gratis
+20 effetti creati per Jinglera, di uso libero (pubblico dominio, CC0), anche in onda. Vengono aggiunti in un nuovo pannello.
+Cos'è Jinglera
+Privacy
+Termini di servizio
+Effetti sonori del pacchetto gratuito: creati per Jinglera e dedicati al pubblico dominio (CC0).
+Inizia con effetti sonori gratis
+20 effetti di uso libero (applausi, rullo di tamburo, fischietto, segnale orario…) in un pannello pronto all'uso.
+Non c'è spazio su questo dispositivo per questi audio: occupano {1} e restano liberi {2}.
+Audio molto grandi
+{1} file superano i 150 MB (per esempio «{2}», {3}). Ci metteranno a caricarsi e occuperanno molta memoria quando suonano. Aggiungerli comunque?
+Aggiungili
+Questo dispositivo ha esaurito lo spazio per altri audio. Libera spazio o togli gli audio che non usi.
+Mostra altri {1}

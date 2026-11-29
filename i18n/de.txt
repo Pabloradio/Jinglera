@@ -817,3 +817,72 @@ Nein, so lassen
 Ein Panel pro Unterordner erstellen
 {1} Panel(s) aus den Unterordnern erstellt
 Änderungen aus {1} geholt
+Wähle den Ordner für Jinglera
+Ort ändern…
+Ort des Jinglera-Ordners
+Alles der App (Panels, Einstellungen, Bibliothek und Audios) liegt in diesem Ordner. Du kannst ihn in einen anderen Ordner deines Drive verschieben: Er wird mit allem Inhalt verschoben und funktioniert weiter auf all deinen Geräten.
+Nach „Meine Ablage“ verschieben
+In Drive ansehen ↗
+Jetzt in: Meine Ablage › {1}
+Jinglera-Ordner wird verschoben…
+Ordner verschoben nach Meine Ablage › {1}
+Der Ordner konnte nicht verschoben werden: {1}
+Das ist der Jinglera-Ordner selbst: Wähle den Ordner, in den er soll.
+Immer so verfahren (änderbar unter Einstellungen → Daten & Drive)
+Rückgängig: {1} (Strg+Z)
+Wiederholen: {1} (Strg+Y)
+Gratis-Effekte…
+20 frei nutzbare Soundeffekte in einem neuen Panel
+Tippe auf ein Panel, um das Audio hinzuzufügen oder zu entfernen. Für mehrere halte ein Audio gedrückt (oder nutze Strg oder Umschalt beim Klicken).
+Sicherung wiederherstellen…
+Du hast die Effekte schon im Panel «{1}».
+Soundeffekte werden heruntergeladen…
+Die Effekte konnten nicht heruntergeladen werden: {1}
+{1} Soundeffekte zum Panel «{2}» hinzugefügt. Sie sind frei nutzbar, auch auf Sendung.
+Ist Jinglera nützlich für dich? Es ist kostenlos und werbefrei. Wenn du möchtest, kannst du es mit einem Kaffee unterstützen.
+Unterstützen ♥
+Jetzt nicht
+Jinglera ist installiert: mit eigenem Symbol und in einem eigenen Fenster.
+So installierst du Jinglera auf diesem Gerät: Tippe auf Teilen (das Quadrat mit dem Pfeil nach oben) und wähle „Zum Home-Bildschirm“.
+So installierst du Jinglera auf diesem Mac: Wähle in Safari im Menü „Ablage“ „Zum Dock hinzufügen“.
+Installiere Jinglera auf diesem Gerät: mit eigenem Symbol, in einem eigenen Fenster und auch offline.
+Installieren
+Eine neue Version von Jinglera ist verfügbar.
+Später
+Sicherung wiederherstellen
+Damit kannst du zurückgehen, wenn etwas schiefläuft, auch nachdem die App geschlossen wurde und Rückgängig nicht mehr geht. Wähle eine aus und tippe auf „Wiederherstellen“: Deine Panels und die Bibliothek kehren zum damaligen Stand zurück, und der aktuelle Stand wird vorher als weitere Sicherung gespeichert.
+Aus einer Sicherungsdatei (.zip)
+Die du mit „Sicherung in einer Datei speichern“ gespeichert hast, auf diesem oder einem anderen Computer.
+Datei öffnen…
+Automatische Sicherungen auf diesem Gerät
+Die App speichert einige Sekunden nach jeder Änderung und vor dem Ersetzen deiner Anordnung selbst eine. Die letzten 20 bleiben erhalten (ältere als 30 Tage werden automatisch gelöscht); sie belegen kaum Platz, weil sie die Audios nicht doppelt speichern.
+Wiederherstellen
+Diese Sicherung wiederherstellen
+Deine Panels und die Bibliothek kehren zum Stand dieser Sicherung zurück. Der aktuelle Stand wird vorher als weitere Sicherung gespeichert, und du kannst es auch rückgängig machen.
+Stelle deine Panels wie vor einer Änderung wieder her: aus den Sicherungen, die die App auf diesem Gerät selbst anlegt, oder aus einer Sicherungsdatei.
+Wiederherstellen…
+Sicherung in einer Datei speichern
+Wenn nichts spielt, beendet Esc den Vollbildmodus. Im Vollbild mit Chrome oder Edge stoppt ein kurzer Druck auf Esc das Audio, gedrückt halten beendet den Vollbildmodus.
+Das passiert, wenn dieses Gerät ungesendete Änderungen hat und sich in der Zwischenzeit auch die gespeicherte Anordnung geändert hat (z. B. auf einem anderen Gerät). Ohne ungesendete Änderungen wird immer die neueste geholt.
+Immer die gespeicherte verwenden
+Immer die dieses Geräts verwenden
+Jinglera auf diesem Gerät installieren
+Mit eigenem Symbol, im eigenen Fenster und auch offline. Aktualisiert sich selbst.
+Sicherungen, die die App nach jeder Änderung auf diesem Gerät anlegt, oder eine Sicherungsdatei (.zip)
+Unterstütze Jinglera
+Jinglera ist kostenlos und werbefrei. Wenn es dir nützt, kannst du mir auf Ko-fi einen Kaffee spendieren: Das hilft, es zu pflegen und weiter zu verbessern.
+Auf Ko-fi unterstützen ♥
+Kostenlose Soundeffekte
+20 für Jinglera erstellte Effekte, frei nutzbar (gemeinfrei, CC0), auch auf Sendung. Sie werden in einem neuen Panel hinzugefügt.
+Was ist Jinglera
+Datenschutz
+Nutzungsbedingungen
+Soundeffekte des Gratis-Pakets: für Jinglera erstellt und gemeinfrei gestellt (CC0).
+Mit kostenlosen Soundeffekten beginnen
+20 frei nutzbare Effekte (Applaus, Trommelwirbel, Lotusflöte, Zeitzeichen…) in einem fertigen Panel.
+Auf diesem Gerät ist nicht genug Platz für diese Audios: Sie belegen {1}, frei sind {2}.
+Sehr große Audios
+{1} Datei(en) sind größer als 150 MB (z. B. «{2}», {3}). Sie laden langsam und belegen beim Abspielen viel Speicher. Trotzdem hinzufügen?
+Hinzufügen
+Auf diesem Gerät ist kein Platz mehr für weitere Audios. Gib Speicher frei oder entferne Audios, die du nicht nutzt.
+{1} weitere anzeigen

@@ -817,3 +817,72 @@ Não, deixar assim
 Criar um painel por subpasta
 {1} painel(éis) criado(s) a partir das subpastas
 Alterações trazidas de {1}
+Escolha a pasta onde colocar o Jinglera
+Mudar de local…
+Local da pasta Jinglera
+Tudo do app (painéis, ajustes, Biblioteca e áudios) fica dentro dessa pasta. Você pode movê-la para outra pasta do seu Drive: ela vai com tudo dentro e continua funcionando em todos os seus dispositivos.
+Mover para Meu Drive
+Ver no Drive ↗
+Agora está em: Meu Drive › {1}
+Movendo a pasta Jinglera…
+Pasta movida para Meu Drive › {1}
+Não foi possível mover a pasta: {1}
+Essa é a própria pasta Jinglera: escolha a pasta onde quer colocá-la.
+Fazer sempre o mesmo (pode ser alterado em Configurações → Dados e Drive)
+Desfazer: {1} (Ctrl+Z)
+Refazer: {1} (Ctrl+Y)
+Efeitos grátis…
+20 efeitos sonoros de uso livre, em um painel novo
+Toque em um painel para colocar ou tirar o áudio. Para selecionar vários, mantenha um áudio pressionado (ou use Ctrl ou Shift ao clicar).
+Recuperar uma cópia…
+Você já tem os efeitos no painel «{1}».
+Baixando os efeitos sonoros…
+Não foi possível baixar os efeitos: {1}
+{1} efeitos sonoros adicionados ao painel «{2}». São de uso livre, inclusive para transmitir.
+O Jinglera está sendo útil para você? É grátis e sem anúncios. Se quiser, pode apoiá-lo me pagando um café.
+Apoiar ♥
+Agora não
+O Jinglera está instalado: tem seu próprio ícone e abre em sua própria janela.
+Para instalar o Jinglera neste dispositivo: toque no botão Compartilhar (o quadrado com a seta para cima) e escolha «Adicionar à Tela de Início».
+Para instalar o Jinglera neste Mac: no menu Arquivo do Safari, escolha «Adicionar ao Dock».
+Instale o Jinglera neste dispositivo: ele terá seu ícone, abrirá em sua própria janela e funcionará sem conexão.
+Instalar
+Há uma versão nova do Jinglera.
+Mais tarde
+Recuperar uma cópia
+Servem para voltar atrás se algo der errado, mesmo depois de fechar o app, quando já não dá para desfazer. Escolha uma e toque em «Recuperar»: seus painéis e a Biblioteca voltam a ficar como estavam, e o que você tem agora é guardado antes como outra cópia.
+De um arquivo de cópia (.zip)
+O que você guardou com «Guardar uma cópia em um arquivo», neste computador ou em outro.
+Abrir arquivo…
+Cópias automáticas deste dispositivo
+O app guarda uma sozinho alguns segundos depois de cada alteração e antes de substituir sua disposição. Ficam as 20 últimas (as de mais de 30 dias são apagadas sozinhas); quase não ocupam espaço porque não duplicam os áudios.
+Recuperar
+Recuperar esta cópia
+Seus painéis e a Biblioteca voltam a ficar como estavam nesta cópia. O que você tem agora é guardado antes como outra cópia, e você também pode desfazer.
+Volte a como estavam seus painéis antes de uma alteração: das cópias que o app guarda sozinho neste dispositivo ou de um arquivo de cópia.
+Recuperar…
+Guardar uma cópia em um arquivo
+Se nada estiver tocando, Esc sai da tela cheia. Em tela cheia no Chrome ou no Edge, um toque curto em Esc para o áudio e mantê-lo pressionado sai da tela cheia.
+Acontece quando este dispositivo tem alterações não enviadas e, enquanto isso, a disposição guardada também mudou (por exemplo, em outro dispositivo). Se não houver alterações pendentes, sempre se traz a mais recente.
+Usar sempre a guardada
+Usar sempre a deste dispositivo
+Instalar o Jinglera neste dispositivo
+Com seu ícone, em sua própria janela e funcionando sem conexão. Atualiza-se sozinho.
+Cópias que o app guarda sozinho neste dispositivo depois de cada alteração, ou um arquivo de cópia (.zip)
+Apoie o Jinglera
+O Jinglera é grátis e sem anúncios. Se ele for útil para você, pode me pagar um café no Ko-fi: isso ajuda a mantê-lo e a continuar melhorando.
+Apoiar no Ko-fi ♥
+Efeitos sonoros grátis
+20 efeitos criados para o Jinglera, de uso livre (domínio público, CC0), inclusive para transmitir. São adicionados em um painel novo.
+O que é o Jinglera
+Privacidade
+Termos de serviço
+Efeitos sonoros do pacote gratuito: criados para o Jinglera e dedicados ao domínio público (CC0).
+Começar com efeitos sonoros grátis
+20 efeitos de uso livre (aplausos, rufar de tambor, apito, sinal horário…) em um painel pronto para usar.
+Não há espaço neste dispositivo para guardar estes áudios: ocupam {1} e restam {2} livres.
+Áudios muito grandes
+{1} arquivo(s) ocupam mais de 150 MB (por exemplo «{2}», {3}). Vão demorar para carregar e ocupar muita memória ao tocar. Adicionar mesmo assim?
+Adicioná-los
+Este dispositivo ficou sem espaço para mais áudios. Libere espaço ou remova áudios que não usa.
+Mostrar mais {1}

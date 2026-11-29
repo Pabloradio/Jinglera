@@ -817,3 +817,72 @@ No, leave it as is
 Create a panel per subfolder
 {1} panel(s) created from the subfolders
 Changes fetched from {1}
+Choose the folder to put Jinglera in
+Change location…
+Location of the Jinglera folder
+Everything in the app (panels, settings, Library and audio) goes inside that folder. You can move it to another folder of your Drive: it moves with everything inside and keeps working on all your devices.
+Move to My Drive
+Open in Drive ↗
+It is now in: My Drive › {1}
+Moving the Jinglera folder…
+Folder moved to My Drive › {1}
+Couldn't move the folder: {1}
+That is the Jinglera folder itself: choose the folder where you want to put it.
+Always do the same (can be changed in Settings → Data & Drive)
+Undo: {1} (Ctrl+Z)
+Redo: {1} (Ctrl+Y)
+Free effects…
+20 free-to-use sound effects, in a new panel
+Tap a panel to add or remove the audio. To select several, press and hold an audio (or use Ctrl or Shift when clicking).
+Recover a backup…
+You already have the effects on the «{1}» panel.
+Downloading the sound effects…
+Couldn't download the effects: {1}
+{1} sound effects added to the «{2}» panel. They are free to use, on air too.
+Is Jinglera useful to you? It's free and ad-free. If you like, you can support it by buying me a coffee.
+Support ♥
+Not now
+Jinglera is installed: it has its own icon and opens in its own window.
+To install Jinglera on this device: tap the Share button (the square with the upward arrow) and choose «Add to Home Screen».
+To install Jinglera on this Mac: in Safari's File menu, choose «Add to Dock».
+Install Jinglera on this device: it will have its own icon, open in its own window and work offline.
+Install
+A new version of Jinglera is available.
+Later
+Recover a backup
+They let you go back if something goes wrong, even after closing the app, when undo is no longer possible. Choose one and press «Recover»: your panels and the Library return to how they were then, and what you have now is saved first as another backup.
+From a backup file (.zip)
+The one you saved with «Save a backup to a file», on this computer or another.
+Open file…
+Automatic backups on this device
+The app saves one by itself a few seconds after each change and before replacing your layout. The last 20 are kept (those older than 30 days are deleted automatically); they take up almost no space because they don't duplicate the audio.
+Recover
+Recover this backup
+Your panels and the Library return to how they were in this backup. What you have now is saved first as another backup, and you can also undo it.
+Go back to how your panels were before a change: from the backups the app saves by itself on this device or from a backup file.
+Recover…
+Save a backup to a file
+If nothing is playing, Esc leaves full screen. In full screen with Chrome or Edge, a short press of Esc stops the audio and holding it leaves full screen.
+This happens when this device has unsent changes and, meanwhile, the saved layout has also changed (for example, from another device). If there are no unsent changes, the most recent one is always fetched.
+Always use the saved one
+Always use this device's
+Install Jinglera on this device
+With its own icon, in its own window and working offline. It updates itself.
+Backups the app saves by itself on this device after each change, or a backup file (.zip)
+Support Jinglera
+Jinglera is free and ad-free. If you find it useful, you can buy me a coffee on Ko-fi: it helps keep it running and improving.
+Support on Ko-fi ♥
+Free sound effects
+20 effects made for Jinglera, free to use (public domain, CC0), on air too. They are added in a new panel.
+What is Jinglera
+Privacy
+Terms of Service
+Free sound-effects pack: made for Jinglera and dedicated to the public domain (CC0).
+Start with free sound effects
+20 free-to-use effects (applause, drum roll, slide whistle, time pips…) in a ready-to-use panel.
+There isn't enough room on this device for these audio files: they take {1} and {2} is free.
+Very large audio files
+{1} file(s) are larger than 150 MB (for example «{2}», {3}). They will take a while to load and use a lot of memory when playing. Add them anyway?
+Add them
+This device has run out of room for more audio. Free up space or remove audio you don't use.
+Show {1} more

@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Jinglera",
+  "short_name": "Jinglera",
+  "description": "Botonera de jingles para radio: paneles de botones, latencia mínima y tus audios sincronizados con tu Google Drive.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1014",
+  "theme_color": "#e8590c",
+  "categories": ["music", "productivity"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "screenshots": [
+    { "src": "assets/captura.png", "sizes": "1280x760", "type": "image/png", "form_factor": "wide", "label": "Jinglera en un ordenador" },
+    { "src": "assets/captura-movil.png", "sizes": "824x1720", "type": "image/png", "form_factor": "narrow", "label": "Jinglera en un móvil" }
+  ]
+}

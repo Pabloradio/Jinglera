@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Jinglera</title><link rel="icon" type="image/svg+xml" href="assets/logo.svg"><link rel="icon" type="image/png" sizes="120x120" href="assets/logo-120.png"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#e8590c"><style id="jg-style">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Jinglera</title><link rel="icon" type="image/svg+xml" href="assets/logo.svg"><link rel="icon" type="image/png" sizes="120x120" href="assets/logo-120.png"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#e8590c"><link rel="manifest" href="manifest.webmanifest"><style id="jg-style">
 /* Layout: one-screen console. Top bar · horizontal page track of tile grids · bottom transport bar. */
 :root{
   --bg:#eef0f3; --panel:#ffffff; --panel2:#e3e6eb; --line:#cfd4dc; --fg:#14171c; --muted:#5d6572;
@@ -592,7 +592,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.18.1";
+const APP_VERSION = "0.19.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -634,7 +634,7 @@ const DEFAULT_SETTINGS = {
   keepAlive:true,
   confirmDelete:true
 };
-const DEVICE_DEFAULTS = { gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false };
+const DEVICE_DEFAULTS = { installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -3232,6 +3232,51 @@ document.addEventListener("keydown", e=>{
   for(const p of order){ const t=p.tiles.find(t=>t.hotkey && t.hotkey.toLowerCase()===k); if(t){ Audio_.unlock(); Audio_.play(t); e.preventDefault(); return; } }
 });
 
+/* ------------------------- installable app (PWA) ------------------------- */
+/* Only on the published web: the browser offers «Install»; a service worker (sw.js) keeps the app offline
+   and fetches new versions in the background. Switching to a new version never happens while audio plays. */
+const PWA_OK = !IN_FRAME && "serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost");
+const isStandalone = () => { try{ return matchMedia("(display-mode: standalone)").matches || navigator.standalone===true; }catch(e){ return false; } };
+let installPrompt=null, installOffered=false, updating=false;
+/* Waits until nothing plays, no dialog is open and no other notice is shown */
+function whenQuiet(fn){
+  const w=()=>{ const slot=document.getElementById("bannerslot");
+    if(!S || Audio_.anyPlaying() || document.querySelector(".scrim") || (slot && slot.firstChild)) return setTimeout(w, 5000);
+    fn(); };
+  w();
+}
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installPrompt=e; maybeOfferInstall(); });
+window.addEventListener("appinstalled", ()=>{ installPrompt=null; toast(tr("Jinglera está instalada: la tienes con su icono y se abre en su propia ventana.")); });
+function maybeOfferInstall(){
+  if(!installPrompt || installOffered || isStandalone() || isAllEmpty() || (DEV.installAskAt && Date.now()-DEV.installAskAt < 30*86400000)) return;
+  installOffered=true;
+  whenQuiet(()=>{ if(!installPrompt) return;
+    UI.banner(esc(tr("Instala Jinglera en este dispositivo: tendrá su icono, se abrirá en su propia ventana y funcionará sin conexión.")),
+      [[tr("Instalar"), installApp, true], [tr("Ahora no"), ()=>{ DEV.installAskAt=Date.now(); persistDev(); UI.banner(null); }]]); });
+}
+async function installApp(){
+  UI.banner(null); if(!installPrompt) return;
+  installPrompt.prompt();
+  let r=null; try{ r=await installPrompt.userChoice; }catch(e){}
+  installPrompt=null;
+  if(!r || r.outcome!=="accepted"){ DEV.installAskAt=Date.now(); persistDev(); }
+}
+function offerUpdate(reg){
+  whenQuiet(()=>UI.banner(esc(tr("Hay una versión nueva de Jinglera.")), [
+    [tr("Actualizar"), async()=>{ UI.banner(null); updating=true; try{ if(dirty) await saveRemote(); }catch(e){} if(reg.waiting) reg.waiting.postMessage("skipWaiting"); else location.reload(); }, true],
+    [tr("Más tarde"), ()=>UI.banner(null)]]));
+}
+if(PWA_OK){
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(updating) location.reload(); });
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      if(reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg);
+      reg.addEventListener("updatefound", ()=>{ const w=reg.installing; if(w) w.addEventListener("statechange", ()=>{ if(w.state==="installed" && navigator.serviceWorker.controller) offerUpdate(reg); }); });
+      setInterval(()=>reg.update().catch(()=>{}), 3600000);   // also checks every hour while open
+    }).catch(e=>console.warn("service worker", e));
+  });
+}
+
 /* ------------------------------ fullscreen --------------------------- */
 async function toggleFS(){
   try{
@@ -3651,6 +3696,7 @@ function settingsSheet(tab="rep"){
         <div class="grp"><h3>Copias para usar sin Claude</h3>
         <div class="row"><span class="lb">Copia completa (.zip)<span class="hint">Tus paneles, la Fonoteca y todos los audios, más la app. Sirve de copia de seguridad (ábrela con «Abrir una copia») y para usar la app sin conexión: descomprime y abre Jinglera.html.</span></span><div class="ctl"><button class="btn pri" id="s-zip">Descargar .zip</button></div></div>
         <div class="row"><span class="lb">Un solo archivo con todo<span class="hint">Jinglera-con-audios.html: doble clic y suena sin conexión desde el primer momento. Si eliges su carpeta, se sincroniza después con ella y trae solo lo nuevo</span></span><div class="ctl"><button class="btn" id="s-bundle">Descargar</button></div></div>
+        ${installPrompt && !isStandalone() ? `<div class="row"><span class="lb">Instalar Jinglera en este dispositivo<span class="hint">Con su icono, en su propia ventana y funcionando sin conexión. Se actualiza sola.</span></span><div class="ctl"><button class="btn pri" id="s-install">Instalar</button></div></div>` : ""}
         <div class="row"><span class="lb">Solo la app<span class="hint">Jinglera.html sin audios ni datos tuyos: puedes dársela a cualquiera</span></span><div class="ctl"><button class="btn" id="s-app">Descargar</button></div></div>
         ${HAS_FSA && !(HAS_CLAUDE&&IN_FRAME) ? `<div class="row"><span class="lb">Sacar los jingles a una carpeta<span class="hint">Crea una subcarpeta por panel con sus audios, más jinglera.json y Jinglera.html, y pasa a trabajar con esa carpeta</span></span><div class="ctl"><button class="btn" id="s-extract">Elegir carpeta…</button></div></div>
         <div class="row"><span class="lb">Meter los jingles en un archivo HTML<span class="hint">Guarda la app con todos los audios dentro. «Actualizar» reescribe ese mismo archivo con la disposición y los audios actuales</span></span><div class="ctl"><button class="btn" id="s-bfile">Guardar como…</button><button class="btn" id="s-bupd">Actualizar</button></div></div>` : ""}
@@ -3744,6 +3790,7 @@ function settingsSheet(tab="rep"){
         $("#s-ign",sh).textContent = S.ignored.length ? S.ignored.length+" archivo(s) quitados del panel que Drive no dejó borrar" : "Ninguno";
         $("#s-unign",sh).disabled = !S.ignored.length;
         $("#s-unign",sh).onclick=()=>{ S.ignored=[]; touch(); close(); if(provider&&provider.scan) syncNow({toast:true}); };
+        const si=$("#s-install",sh); if(si) si.onclick=()=>{ close(); installApp(); };
         $("#s-zip",sh).onclick=exportZip; $("#s-bundle",sh).onclick=exportBundle; $("#s-app",sh).onclick=exportApp;
         const sx=$("#s-extract",sh); if(sx) sx.onclick=()=>{ close(); extractToFolder(); };
         const bf=$("#s-bfile",sh); if(bf) bf.onclick=()=>saveBundleToFile(false);
@@ -3936,6 +3983,7 @@ async function addAudioFiles(dest, files){
   const page = dest==="lib" ? null : dest;
   const wasEmpty = !!page && !page.tiles.length;
   const added = (dest==="lib" ? await addToLibrary(audio) : await addFiles(page, audio)) || [];
+  setTimeout(maybeOfferInstall, 3000);
   const subs=[...new Set(added.map(x=>x.sub).filter(Boolean))];
   if(!subs.length) return;
   const ok = await confirmDlg(subs.length===1 ? tr("¿Crear el panel «{1}»?", subs[0]) : tr("¿Crear {1} paneles?", subs.length),
@@ -4031,6 +4079,7 @@ async function boot(){
   await connectSource(false);
   if(IDB.stuck){ UI.banner(esc(tr("Este navegador no deja usar la memoria de la app. Cierra las demás pestañas o ventanas de Jinglera y vuelve a cargar.")), [["Volver a cargar", ()=>location.reload(), true]]); return; }
   if(needModeChoice()) modeSheet(); else maybeWelcome();
+  setTimeout(maybeOfferInstall, 4000);
 }
 window.addEventListener("beforeunload", e=>{ if(dirty && provider && provider.writePanel){ e.preventDefault(); e.returnValue=""; } });
 document.addEventListener("visibilitychange", ()=>{

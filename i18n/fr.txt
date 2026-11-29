@@ -707,3 +707,113 @@ Ajouter à ce panneau
 Depuis cet appareil…
 Un dossier de cet appareil…
 Depuis Google Drive…
+Lecture des dossiers Google Drive…
+Je n'ai trouvé aucun son dans «{1}». S'il y en a, Google ne laisse pas l'application regarder dans les dossiers : ouvrez-le, sélectionnez ses sons et appuyez sur «Sélectionner».
+Connecté à Google Drive
+Compte : {1}. Vos panneaux, réglages et sons sont enregistrés dans Mon Drive › {2} et restent à jour sur tous les appareils où vous vous connectez.
+Connecté à Google Drive ({1}) : vos jingles y sont enregistrés.
+Voir le dossier dans Drive ↗
+Compris
+Reconnecté à Google Drive
+Sélecteur Google Drive
+Sur mobile, vous pouvez aussi choisir des fichiers Drive avec «Ajouter depuis cet appareil» : le sélecteur du téléphone inclut Google Drive.
+Vous allez voir le sélecteur de fichiers Google Drive. Google le sert depuis docs.google.com : la première fois, le navigateur peut vous demander d'autoriser ses cookies. Appuyez sur «Autoriser les cookies» puis sur «Autoriser». Cela sert seulement au sélecteur à savoir quel compte Google vous utilisez ; l'application ne voit rien d'autre.{1}
+Continuer
+Retirer «{1}» de «{2}»
+«{1}» retiré de «{2}» ; il reste dans d'autres panneaux
+«{1}» retiré de «{2}» ; il reste dans la Bibliothèque
+{1} son(s) ajouté(s) à la Bibliothèque
+Supprimer le son
+Cochez les panneaux où vous voulez ce son : il se place dans le premier emplacement libre. Le retirer d'un panneau ne le supprime pas.
+Cochez un panneau pour y ajouter les sons sélectionnés, ou décochez-le pour les retirer. Retirer d'un panneau ne supprime rien.
+Sélectionner
+Ajouter…
+Panneaux…
+Supprimer {1} son(s)
+Ils sont retirés de la Bibliothèque et de tous les panneaux. Vous pouvez annuler.
+{1} son(s) supprimé(s)
+Touchez «Panneaux» pour choisir où se trouve chaque son. Maintenez un son appuyé pour en sélectionner plusieurs.
+La Bibliothèque est vide. Tous vos sons sont ici, et chacun peut figurer dans autant de panneaux que vous voulez.
+1 panneau
+{1} panneaux
+{1} sons
+{1} sélectionné(s)
+Choisir dans quels panneaux il figure
+Ses {1} jingle(s) ne sont pas supprimés : ils restent dans la Bibliothèque et dans les autres panneaux où ils figurent.
+Le panneau est vide.
+Ajouter
+Retirer du panneau
+Vos jingles : où ils sont enregistrés, ajout et sauvegardes
+Bibliothèque : tous vos sons
+Ajouter des jingles au panneau affiché
+Ajouter depuis cet appareil…
+Ajouter depuis Google Drive…
+Supprimer le son…
+Il est retiré de la Bibliothèque et de ses {1} touches dans les panneaux. Vous pouvez annuler.
+Il est retiré de la Bibliothèque et du panneau. Vous pouvez annuler.
+Google Drive (non connecté)
+Tout s'enregistre automatiquement dans Mon Drive › {1} et reste à jour sur tous les appareils où vous vous connectez.
+Vos jingles sont lus depuis cet appareil. Connectez-vous pour enregistrer et récupérer les modifications.
+Google Drive (via Claude)
+Tout s'enregistre automatiquement dans Mon Drive › {1} avec le Google Drive connecté à votre compte Claude.
+Dossier «{1}»
+Tout s'enregistre automatiquement dans ce dossier de cet ordinateur : un sous-dossier par panneau et jinglera.json avec la disposition.
+Uniquement sur cet appareil
+C'est enregistré dans ce navigateur. Connectez Google Drive pour l'avoir aussi sur vos autres appareils et ne pas le perdre si le navigateur est effacé.
+C'est enregistré dans ce navigateur. Utilisez les sauvegardes pour ne pas le perdre si le navigateur est effacé.
+Un dossier de cet ordinateur
+Cet appareil uniquement
+Des sons ou des dossiers de cet appareil ou de Google Drive. Pour les ajouter sans panneau, passez par la Bibliothèque.
+Des sons ou des dossiers de cet appareil. Pour les ajouter sans panneau, passez par la Bibliothèque.
+Si quelque chose ne correspond pas entre appareils
+En général inutile : l'application enregistre chaque modification et récupère les nouveautés à l'ouverture et quand vous y revenez.
+Vérifier maintenant
+Vérifier
+Garder ce qui est enregistré là-bas
+Remplace le contenu de cet appareil (une copie est enregistrée avant)
+Recharger
+Garder le contenu de cet appareil
+L'enregistre là-bas par-dessus ce qui s'y trouve
+Envoyer là-bas
+Vos jingles
+Où ils sont enregistrés
+En changeant, vos panneaux et sons sont emmenés au nouvel endroit et rien n'est supprimé de l'ancien. Une copie est enregistrée avant.
+Ajouter des jingles
+Au panneau affiché
+Automatiques
+L'application enregistre une copie toute seule quelques secondes après chaque modification, avec ses sons, sur cet appareil.
+Dans un fichier
+Un .zip avec vos panneaux, la Bibliothèque et tous les sons, à garder où vous voulez ou à emporter sur un autre ordinateur.
+Enregistrer…
+Ouvrir…
+Changer de dossier…
+C'est maintenant enregistré uniquement sur cet appareil. Ce qu'il y avait dans {1} y est toujours.
+Vos jingles…
+(bouton en bas à gauche) : tous vos sons. Chacun peut figurer dans autant de panneaux que vous voulez : touchez «Panneaux» à côté du son et cochez où vous le voulez ; maintenez un son appuyé pour en sélectionner plusieurs. Retirer un jingle d'un panneau (en le faisant glisser vers le haut ou depuis ses réglages) ne le supprime jamais : il reste dans la Bibliothèque. Pour le supprimer complètement, «Supprimer» dans la Bibliothèque ou dans les réglages de la touche.
+(«Vos jingles») : où ils sont enregistrés, ajout de jingles et sauvegardes. Tout s'enregistre automatiquement ; l'application enregistre aussi une copie quelques secondes après chaque modification.
+Dossier connecté
+«{1}» : vos panneaux et sons sont enregistrés dans ce dossier, un sous-dossier par panneau, plus jinglera.json avec la disposition et les réglages.
+Bienvenue dans Jinglera
+Où enregistrer vos jingles ?
+Dans votre Google Drive
+Recommandé. Vos panneaux, réglages et sons, à jour sur tous vos appareils.
+Sans compte. Vous pouvez passer à Google Drive quand vous voulez depuis «Vos jingles».
+…ou un dossier entier de cet appareil
+Ajouter depuis Google Drive
+Des sons ou des dossiers de votre Drive.
+Ajouter depuis cet appareil
+Des sons de cet ordinateur ou de ce téléphone.
+Commencez par ajouter vos jingles
+Ils iront dans la Bibliothèque.
+Ils iront dans les emplacements libres de «{1}».
+Si vous choisissez un dossier avec des sous-dossiers, je vous proposerai ensuite un panneau pour chacun.
+Créer le panneau «{1}» ?
+Créer {1} panneaux ?
+Les sons sont déjà dans {1}. Ils venaient de sous-dossiers ({2}) : voulez-vous un panneau avec les sons de chacun ?
+la Bibliothèque
+Créer le panneau
+Créer {1} panneaux
+Non, laisser ainsi
+Créer un panneau par sous-dossier
+{1} panneau(x) créé(s) à partir des sous-dossiers
+Modifications récupérées depuis {1}

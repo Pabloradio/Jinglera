@@ -707,3 +707,113 @@ Gehitu panel honetara
 Gailu honetatik…
 Gailu honetako karpeta bat…
 Google Drivetik…
+Google Driveko karpetak irakurtzen…
+Ez dut audiorik ikusi «{1}» barruan. Baldin badaude, Googlek ez dio aplikazioari karpeten barrura begiratzen uzten: sartu karpetan, hautatu audioak eta sakatu «Hautatu».
+Google Drivera konektatuta
+Kontua: {1}. Zure panelak, ezarpenak eta audioak Nire unitatea › {2} karpetan gordetzen dira eta konektatzen zaren gailu guztietan eguneratuta daude.
+Google Drivera konektatuta ({1}): zure jingleak bertan gordetzen dira.
+Ikusi karpeta Driven ↗
+Ulertuta
+Google Drivera berriro konektatuta
+Google Driveko hautatzailea
+Mugikorrean Driveko fitxategiak «Gehitu gailu honetatik» aukerarekin ere hauta ditzakezu: telefonoaren hautatzaileak Google Drive barne hartzen du.
+Google Driveko fitxategi-hautatzailea ikusiko duzu. Googlek docs.google.com-etik zerbitzatzen du; horregatik, lehen aldian nabigatzaileak bere cookieak baimentzeko eska diezazuke: sakatu «Baimendu cookieak» eta gero «Baimendu». Hautatzaileak zein Google kontu erabiltzen duzun jakiteko baino ez da; aplikazioak ez du beste ezer ikusten.{1}
+Jarraitu
+Kendu «{1}» «{2}»(e)tik
+«{1}» «{2}»(e)tik kenduta; beste panel batzuetan jarraitzen du
+«{1}» «{2}»(e)tik kenduta; Liburutegian jarraitzen du
+{1} audio Liburutegira gehituta
+Ezabatu audioa
+Markatu audio hau zein paneletan nahi duzun: lehen hutsune librean jartzen da. Panel batetik kentzeak ez du ezabatzen.
+Markatu panel bat hautatutako audioak bertan gehitzeko, edo kendu marka haiek kentzeko. Panel batetik kentzeak ez du ezer ezabatzen.
+Hautatu
+Gehitu…
+Panelak…
+Ezabatu {1} audio
+Liburutegitik eta panel guztietatik kentzen dira. Desegin dezakezu.
+{1} audio ezabatuta
+Ukitu «Panelak» audio bakoitza non dagoen aukeratzeko. Eutsi audio bat sakatuta hainbat hautatzeko.
+Liburutegia hutsik dago. Hemen daude zure audio guztiak, eta bakoitza nahi dituzun paneletan egon daiteke.
+Panel bat
+{1} panel
+{1} audio
+{1} hautatuta
+Aukeratu zein paneletan dagoen
+Bere {1} jingleak ez dira ezabatzen: Liburutegian eta dauden beste paneletan jarraitzen dute.
+Panela hutsik dago.
+Gehitu
+Kendu paneletik
+Zure jingleak: non gordetzen diren, gehitzea eta babeskopiak
+Liburutegia: zure audio guztiak
+Gehitu jingleak ikusten ari zaren panelera
+Gehitu gailu honetatik…
+Gehitu Google Drivetik…
+Ezabatu audioa…
+Liburutegitik eta paneletako bere {1} laukietatik kentzen da. Desegin dezakezu.
+Liburutegitik eta paneletik kentzen da. Desegin dezakezu.
+Google Drive (konektatu gabe)
+Bere kabuz gordetzen da Nire unitatea › {1} karpetan, eta konektatzen zaren gailu guztietan eguneratuta dago.
+Zure jingleak gailu honetatik jotzen dira. Konektatu aldaketak gordetzeko eta ekartzeko.
+Google Drive (Claude bidez)
+Bere kabuz gordetzen da Nire unitatea › {1} karpetan, zure Claude kontura konektatutako Google Drivearekin.
+«{1}» karpeta
+Bere kabuz gordetzen da ordenagailu honetako karpeta horretan: azpikarpeta bat panel bakoitzeko eta jinglera.json antolaketarekin.
+Gailu honetan bakarrik
+Nabigatzaile honetan gordetzen da. Konektatu Google Drive zure beste gailuetan ere izateko eta nabigatzailea ezabatzen bada ez galtzeko.
+Nabigatzaile honetan gordetzen da. Erabili babeskopiak nabigatzailea ezabatzen bada ez galtzeko.
+Ordenagailu honetako karpeta bat
+Gailu hau bakarrik
+Gailu honetako edo Google Driveko audioak edo karpetak. Panelik gabe gehitzeko, egin Liburutegitik.
+Gailu honetako audioak edo karpetak. Panelik gabe gehitzeko, egin Liburutegitik.
+Gailuen artean zerbait bat ez badator
+Normalean ez da behar: aplikazioak aldaketa bakoitza gordetzen du eta berria ekartzen du irekitzean eta itzultzean.
+Egiaztatu orain
+Egiaztatu
+Han gordetakoa mantendu
+Gailu honetakoa ordezten du (lehenago kopia bat gordetzen da)
+Berriz kargatu
+Gailu honetakoa mantendu
+Han dagoenaren gainean gordetzen du
+Bidali hara
+Zure jingleak
+Non gordetzen diren
+Aldatzean, zure panelak eta audioak leku berrira eramaten dira eta aurrekotik ez da ezer ezabatzen. Lehenago kopia bat gordetzen da.
+Gehitu jingleak
+Ikusten ari zaren panelera
+Automatikoak
+Aplikazioak bere kabuz kopia bat gordetzen du aldaketa bakoitzetik segundo batzuetara, audioekin, gailu honetan.
+Fitxategi batean
+Zure panelak, Liburutegia eta audio guztiak dituen .zip bat, nahi duzun lekuan gordetzeko edo beste ordenagailu batera eramateko.
+Gorde…
+Ireki…
+Aldatu karpeta…
+Orain gailu honetan bakarrik gordetzen da. {1}(e)n zegoena bertan dago oraindik.
+Zure jingleak…
+(beheko ezkerreko botoia): zure audio guztiak. Bakoitza nahi dituzun paneletan egon daiteke: ukitu «Panelak» audioaren ondoan eta markatu non nahi duzun; eutsi audio bat sakatuta hainbat hautatzeko. Jingle bat paneletik kentzeak (gora arrastatuz edo bere ezarpenetatik) ez du inoiz ezabatzen: Liburutegian jarraitzen du. Guztiz ezabatzeko, «Ezabatu» Liburutegian edo laukiaren ezarpenetan.
+(«Zure jingleak»): non gordetzen diren, jingleak gehitzea eta babeskopiak. Dena bere kabuz gordetzen da; aplikazioak kopia bat ere gordetzen du aldaketa bakoitzetik segundo batzuetara.
+Karpeta konektatuta
+«{1}»: zure panelak eta audioak karpeta honetan gordetzen dira, azpikarpeta bat panel bakoitzeko, eta jinglera.json antolaketarekin eta ezarpenekin.
+Ongi etorri Jinglerara
+Non gordeko ditugu zure jingleak?
+Zure Google Driven
+Gomendatua. Zure panelak, ezarpenak eta audioak, eguneratuta zure gailu guztietan.
+Konturik gabe. Nahi duzunean pasa zaitezke Google Drivera «Zure jingleak» atalean.
+…edo gailu honetako karpeta oso bat
+Gehitu Google Drivetik
+Zure Driveko audioak edo karpetak.
+Gehitu gailu honetatik
+Ordenagailu edo mugikor honetako audioak.
+Hasi zure jingleak gehitzen
+Liburutegira joango dira.
+«{1}»(e)ko hutsune libreetara joango dira.
+Azpikarpetak dituen karpeta bat aukeratzen baduzu, gero panel bat proposatuko dizut bakoitzeko.
+«{1}» panela sortu?
+{1} panel sortu?
+Audioak dagoeneko {1}(e)n daude. Azpikarpetetatik zetozen ({2}): panel bat nahi duzu bakoitzeko audioekin?
+Liburutegia
+Sortu panela
+Sortu {1} panel
+Ez, utzi horrela
+Sortu panel bat azpikarpeta bakoitzeko
+{1} panel sortuta azpikarpetetatik abiatuta
+{1}(e)tik ekarritako aldaketak

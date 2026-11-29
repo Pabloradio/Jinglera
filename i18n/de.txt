@@ -707,3 +707,113 @@ Zu diesem Panel hinzufügen
 Von diesem Gerät…
 Ein Ordner auf diesem Gerät…
 Aus Google Drive…
+Google-Drive-Ordner werden gelesen…
+In «{1}» habe ich keine Audios gefunden. Falls doch welche drin sind: Google lässt die App nicht in Ordner schauen. Öffne den Ordner, wähle die Audios aus und tippe auf «Auswählen».
+Mit Google Drive verbunden
+Konto: {1}. Deine Panels, Einstellungen und Audios werden in Meine Ablage › {2} gespeichert und auf allen verbundenen Geräten aktuell gehalten.
+Mit Google Drive verbunden ({1}): Deine Jingles werden dort gespeichert.
+Ordner in Drive ansehen ↗
+Verstanden
+Wieder mit Google Drive verbunden
+Google-Drive-Auswahl
+Auf dem Handy kannst du Drive-Dateien auch mit «Von diesem Gerät hinzufügen» wählen: Die Dateiauswahl des Telefons enthält Google Drive.
+Gleich siehst du die Dateiauswahl von Google Drive. Google liefert sie über docs.google.com aus, daher kann der Browser beim ersten Mal fragen, ob er dessen Cookies zulassen soll: Tippe auf «Cookies zulassen» und dann auf «Zulassen». Damit weiß die Auswahl nur, welches Google-Konto du nutzt; die App sieht sonst nichts.{1}
+Weiter
+«{1}» aus «{2}» entfernen
+«{1}» aus «{2}» entfernt; es ist noch in anderen Panels
+«{1}» aus «{2}» entfernt; es bleibt in der Bibliothek
+{1} Audio(s) zur Bibliothek hinzugefügt
+Audio löschen
+Hake die Panels an, in denen du dieses Audio haben willst: Es kommt in den ersten freien Platz. Aus einem Panel entfernen löscht es nicht.
+Hake ein Panel an, um die ausgewählten Audios dort hinzuzufügen, oder entferne den Haken, um sie herauszunehmen. Aus einem Panel entfernen löscht nichts.
+Auswählen
+Hinzufügen…
+Panels…
+{1} Audio(s) löschen
+Sie werden aus der Bibliothek und allen Panels entfernt. Du kannst es rückgängig machen.
+{1} Audio(s) gelöscht
+Tippe auf «Panels», um zu wählen, wo jedes Audio ist. Halte ein Audio gedrückt, um mehrere auszuwählen.
+Die Bibliothek ist leer. Hier sind alle deine Audios, und jedes kann in beliebig vielen Panels sein.
+1 Panel
+{1} Panels
+{1} Audios
+{1} ausgewählt
+Wählen, in welchen Panels es ist
+Seine {1} Jingle(s) werden nicht gelöscht: Sie bleiben in der Bibliothek und in den anderen Panels, in denen sie sind.
+Das Panel ist leer.
+Hinzufügen
+Aus dem Panel entfernen
+Deine Jingles: Speicherort, Hinzufügen und Sicherungen
+Bibliothek: alle deine Audios
+Jingles zum angezeigten Panel hinzufügen
+Von diesem Gerät hinzufügen…
+Aus Google Drive hinzufügen…
+Audio löschen…
+Es wird aus der Bibliothek und von seinen {1} Tasten in den Panels entfernt. Du kannst es rückgängig machen.
+Es wird aus der Bibliothek und aus dem Panel entfernt. Du kannst es rückgängig machen.
+Google Drive (nicht verbunden)
+Wird automatisch in Meine Ablage › {1} gespeichert und auf allen verbundenen Geräten aktuell gehalten.
+Deine Jingles spielen von diesem Gerät. Verbinde dich, um Änderungen zu speichern und abzurufen.
+Google Drive (über Claude)
+Wird automatisch in Meine Ablage › {1} gespeichert, mit dem Google Drive, das mit deinem Claude-Konto verbunden ist.
+Ordner «{1}»
+Wird automatisch in diesem Ordner auf diesem Computer gespeichert: ein Unterordner pro Panel und jinglera.json mit der Anordnung.
+Nur auf diesem Gerät
+Wird in diesem Browser gespeichert. Verbinde Google Drive, um es auch auf deinen anderen Geräten zu haben und es nicht zu verlieren, wenn der Browser geleert wird.
+Wird in diesem Browser gespeichert. Nutze Sicherungen, damit nichts verloren geht, wenn der Browser geleert wird.
+Ein Ordner auf diesem Computer
+Nur dieses Gerät
+Audios oder Ordner von diesem Gerät oder aus Google Drive. Um sie ohne Panel hinzuzufügen, mach es über die Bibliothek.
+Audios oder Ordner von diesem Gerät. Um sie ohne Panel hinzuzufügen, mach es über die Bibliothek.
+Wenn zwischen Geräten etwas nicht stimmt
+Normalerweise nicht nötig: Die App speichert jede Änderung und holt Neues beim Öffnen und wenn du zu ihr zurückkehrst.
+Jetzt prüfen
+Prüfen
+Das dort Gespeicherte behalten
+Ersetzt den Stand dieses Geräts (vorher wird eine Kopie gespeichert)
+Neu laden
+Den Stand dieses Geräts behalten
+Speichert es dort über das Vorhandene
+Dorthin senden
+Deine Jingles
+Wo sie gespeichert werden
+Beim Wechseln werden deine Panels und Audios an den neuen Ort gebracht, und am alten wird nichts gelöscht. Vorher wird eine Kopie gespeichert.
+Jingles hinzufügen
+Zum angezeigten Panel
+Automatisch
+Die App speichert einige Sekunden nach jeder Änderung selbst eine Kopie mit den Audios auf diesem Gerät.
+In einer Datei
+Eine .zip mit deinen Panels, der Bibliothek und allen Audios, zum Aufbewahren, wo du willst, oder für einen anderen Computer.
+Speichern…
+Öffnen…
+Ordner wechseln…
+Jetzt wird nur auf diesem Gerät gespeichert. Was in {1} war, ist noch da.
+Deine Jingles…
+(Taste unten links): alle deine Audios. Jedes kann in beliebig vielen Panels sein: Tippe neben dem Audio auf «Panels» und hake an, wo du es willst; halte ein Audio gedrückt, um mehrere auszuwählen. Einen Jingle aus einem Panel zu entfernen (nach oben ziehen oder über seine Einstellungen) löscht ihn nie: Er bleibt in der Bibliothek. Zum endgültigen Löschen «Löschen» in der Bibliothek oder in den Einstellungen der Taste.
+(«Deine Jingles»): Speicherort, Jingles hinzufügen und Sicherungen. Alles speichert sich selbst; die App speichert außerdem einige Sekunden nach jeder Änderung eine Kopie.
+Ordner verbunden
+«{1}»: Deine Panels und Audios werden in diesem Ordner gespeichert, ein Unterordner pro Panel, dazu jinglera.json mit Anordnung und Einstellungen.
+Willkommen bei Jinglera
+Wo sollen wir deine Jingles speichern?
+In deinem Google Drive
+Empfohlen. Deine Panels, Einstellungen und Audios, aktuell auf all deinen Geräten.
+Ohne Konto. Du kannst jederzeit über «Deine Jingles» zu Google Drive wechseln.
+…oder einen ganzen Ordner von diesem Gerät
+Aus Google Drive hinzufügen
+Audios oder Ordner aus deinem Drive.
+Von diesem Gerät hinzufügen
+Audios von diesem Computer oder Handy.
+Füge zuerst deine Jingles hinzu
+Sie kommen in die Bibliothek.
+Sie kommen in die freien Plätze von «{1}».
+Wählst du einen Ordner mit Unterordnern, schlage ich danach für jeden ein Panel vor.
+Das Panel «{1}» erstellen?
+{1} Panels erstellen?
+Die Audios sind schon in {1}. Sie kamen aus Unterordnern ({2}): Möchtest du für jeden ein Panel mit seinen Audios?
+der Bibliothek
+Panel erstellen
+{1} Panels erstellen
+Nein, so lassen
+Ein Panel pro Unterordner erstellen
+{1} Panel(s) aus den Unterordnern erstellt
+Änderungen aus {1} geholt

@@ -707,3 +707,113 @@ Aggiungi a questo pannello
 Da questo dispositivo…
 Una cartella di questo dispositivo…
 Da Google Drive…
+Lettura delle cartelle di Google Drive…
+Non vedo audio dentro «{1}». Se ce ne sono, Google non lascia che l'app guardi dentro le cartelle: aprila, seleziona i suoi audio e premi «Seleziona».
+Collegato a Google Drive
+Account: {1}. I tuoi pannelli, impostazioni e audio vengono salvati in Il mio Drive › {2} e restano aggiornati su tutti i dispositivi dove ti colleghi.
+Collegato a Google Drive ({1}): i tuoi jingle vengono salvati lì.
+Vedi la cartella in Drive ↗
+Capito
+Ricollegato a Google Drive
+Selettore di Google Drive
+Sul telefono puoi anche scegliere file di Drive con «Aggiungi da questo dispositivo»: il selettore del telefono include Google Drive.
+Stai per vedere il selettore di file di Google Drive. Google lo fornisce da docs.google.com, quindi la prima volta il browser può chiederti di consentire i suoi cookie: premi «Consenti cookie» e poi «Consenti». Serve solo al selettore per sapere quale account Google usi; l'app non vede nient'altro.{1}
+Continua
+Togli «{1}» da «{2}»
+«{1}» tolto da «{2}»; resta in altri pannelli
+«{1}» tolto da «{2}»; resta nella Libreria
+{1} audio aggiunti alla Libreria
+Elimina l'audio
+Spunta i pannelli dove vuoi questo audio: va nel primo spazio libero. Toglierlo da un pannello non lo cancella.
+Spunta un pannello per aggiungervi gli audio selezionati o togli la spunta per toglierli. Togliere da un pannello non cancella nulla.
+Seleziona
+Aggiungi…
+Pannelli…
+Elimina {1} audio
+Vengono tolti dalla Libreria e da tutti i pannelli. Puoi annullare.
+{1} audio eliminati
+Tocca «Pannelli» per scegliere dove sta ogni audio. Tieni premuto un audio per selezionarne diversi.
+La Libreria è vuota. Qui ci sono tutti i tuoi audio, e ognuno può stare nei pannelli che vuoi.
+1 pannello
+{1} pannelli
+{1} audio
+{1} selezionati
+Scegli in quali pannelli sta
+I suoi {1} jingle non vengono cancellati: restano nella Libreria e negli altri pannelli dove si trovano.
+Il pannello è vuoto.
+Aggiungi
+Togli dal pannello
+I tuoi jingle: dove sono salvati, aggiunta e backup
+Libreria: tutti i tuoi audio
+Aggiungi jingle al pannello che stai guardando
+Aggiungi da questo dispositivo…
+Aggiungi da Google Drive…
+Elimina l'audio…
+Viene tolto dalla Libreria e dai suoi {1} tasti nei pannelli. Puoi annullare.
+Viene tolto dalla Libreria e dal pannello. Puoi annullare.
+Google Drive (non collegato)
+Si salva da solo in Il mio Drive › {1} e resta aggiornato su tutti i dispositivi dove ti colleghi.
+I tuoi jingle suonano da questo dispositivo. Collegati per salvare e ricevere le modifiche.
+Google Drive (tramite Claude)
+Si salva da solo in Il mio Drive › {1} con il Google Drive collegato al tuo account Claude.
+Cartella «{1}»
+Si salva da solo in quella cartella di questo computer: una sottocartella per pannello e jinglera.json con la disposizione.
+Solo su questo dispositivo
+Si salva in questo browser. Collega Google Drive per averlo anche sugli altri dispositivi e non perderlo se il browser viene cancellato.
+Si salva in questo browser. Usa i backup per non perderlo se il browser viene cancellato.
+Una cartella di questo computer
+Solo questo dispositivo
+Audio o cartelle da questo dispositivo o da Google Drive. Per aggiungerli senza pannello, fallo dalla Libreria.
+Audio o cartelle da questo dispositivo. Per aggiungerli senza pannello, fallo dalla Libreria.
+Se qualcosa non torna tra i dispositivi
+Di solito non serve: l'app salva ogni modifica e porta le novità quando si apre e quando ci torni.
+Controlla ora
+Controlla
+Tieni quello salvato lì
+Sostituisce quello di questo dispositivo (prima viene salvata una copia)
+Ricarica
+Tieni quello di questo dispositivo
+Lo salva lì sopra quello che c'è
+Invia lì
+I tuoi jingle
+Dove vengono salvati
+Cambiandolo, i tuoi pannelli e audio vengono portati nel nuovo posto e non si cancella nulla dal precedente. Prima viene salvata una copia.
+Aggiungi jingle
+Al pannello che stai guardando
+Automatici
+L'app salva da sola una copia pochi secondi dopo ogni modifica, con i suoi audio, su questo dispositivo.
+In un file
+Uno .zip con i tuoi pannelli, la Libreria e tutti gli audio, da salvare dove vuoi o portare su un altro computer.
+Salva…
+Apri…
+Cambia cartella…
+Ora si salva solo su questo dispositivo. Quello che c'era in {1} è ancora lì.
+I tuoi jingle…
+(pulsante in basso a sinistra): tutti i tuoi audio. Ognuno può stare nei pannelli che vuoi: tocca «Pannelli» accanto all'audio e spunta dove lo vuoi; tieni premuto un audio per selezionarne diversi. Togliere un jingle da un pannello (trascinandolo in alto o dalle sue impostazioni) non lo cancella mai: resta nella Libreria. Per cancellarlo del tutto, «Elimina» nella Libreria o nelle impostazioni del tasto.
+(«I tuoi jingle»): dove sono salvati, aggiunta di jingle e backup. Tutto si salva da solo; l'app salva anche una copia pochi secondi dopo ogni modifica.
+Cartella collegata
+«{1}»: i tuoi pannelli e audio vengono salvati in questa cartella, una sottocartella per pannello, più jinglera.json con la disposizione e le impostazioni.
+Benvenuto in Jinglera
+Dove salviamo i tuoi jingle?
+Nel tuo Google Drive
+Consigliato. I tuoi pannelli, impostazioni e audio, aggiornati su tutti i tuoi dispositivi.
+Senza account. Puoi passare a Google Drive quando vuoi da «I tuoi jingle».
+…o un'intera cartella di questo dispositivo
+Aggiungi da Google Drive
+Audio o cartelle del tuo Drive.
+Aggiungi da questo dispositivo
+Audio di questo computer o telefono.
+Inizia aggiungendo i tuoi jingle
+Andranno nella Libreria.
+Andranno negli spazi liberi di «{1}».
+Se scegli una cartella con sottocartelle, poi ti propongo un pannello per ognuna.
+Creare il pannello «{1}»?
+Creare {1} pannelli?
+Gli audio sono già in {1}. Venivano da sottocartelle ({2}): vuoi un pannello con gli audio di ognuna?
+la Libreria
+Crea il pannello
+Crea {1} pannelli
+No, lascia così
+Crea un pannello per sottocartella
+{1} pannelli creati dalle sottocartelle
+Modifiche ricevute da {1}

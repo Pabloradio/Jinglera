@@ -707,3 +707,113 @@ Adicionar a este painel
 Deste dispositivo…
 Uma pasta deste dispositivo…
 Do Google Drive…
+Lendo pastas do Google Drive…
+Não consegui ver áudios dentro de «{1}». Se houver, o Google não deixa o app olhar dentro das pastas: entre nela, selecione os áudios e toque em «Selecionar».
+Conectado ao Google Drive
+Conta: {1}. Seus painéis, ajustes e áudios são guardados em Meu Drive › {2} e ficam atualizados em todos os dispositivos onde você conectar.
+Conectado ao Google Drive ({1}): suas vinhetas são guardadas lá.
+Ver a pasta no Drive ↗
+Entendi
+Conectado de novo ao Google Drive
+Seletor do Google Drive
+No celular você também pode escolher arquivos do Drive com «Adicionar deste dispositivo»: o seletor do telefone inclui o Google Drive.
+Você vai ver o seletor de arquivos do Google Drive. O Google o serve a partir de docs.google.com, por isso na primeira vez o navegador pode pedir que você permita os cookies dele: toque em «Permitir cookies» e depois em «Permitir». Serve apenas para o seletor saber qual conta do Google você usa; o app não vê mais nada.{1}
+Continuar
+Remover «{1}» de «{2}»
+«{1}» removido de «{2}»; continua em outros painéis
+«{1}» removido de «{2}»; continua na Biblioteca
+{1} áudio(s) adicionados à Biblioteca
+Excluir o áudio
+Marque os painéis onde quer este áudio: ele vai para o primeiro espaço livre. Removê-lo de um painel não o apaga.
+Marque um painel para adicionar ali os áudios selecionados ou desmarque para removê-los. Remover de um painel não apaga nada.
+Selecionar
+Adicionar…
+Painéis…
+Excluir {1} áudio(s)
+São removidos da Biblioteca e de todos os painéis. Você pode desfazer.
+{1} áudio(s) excluídos
+Toque em «Painéis» para escolher onde fica cada áudio. Mantenha pressionado um áudio para selecionar vários.
+A Biblioteca está vazia. Aqui ficam todos os seus áudios, e cada um pode estar nos painéis que você quiser.
+1 painel
+{1} painéis
+{1} áudios
+{1} selecionado(s)
+Escolher em quais painéis está
+As {1} vinheta(s) dele não são apagadas: continuam na Biblioteca e nos outros painéis onde estiverem.
+O painel está vazio.
+Adicionar
+Remover do painel
+Suas vinhetas: onde são guardadas, adicionar e cópias de segurança
+Biblioteca: todos os seus áudios
+Adicionar vinhetas ao painel que você está vendo
+Adicionar deste dispositivo…
+Adicionar do Google Drive…
+Excluir o áudio…
+É removido da Biblioteca e dos seus {1} botões nos painéis. Você pode desfazer.
+É removido da Biblioteca e do painel. Você pode desfazer.
+Google Drive (sem conexão)
+Fica guardado automaticamente em Meu Drive › {1} e atualizado em todos os dispositivos onde você conectar.
+Suas vinhetas tocam a partir deste dispositivo. Conecte para guardar e trazer as alterações.
+Google Drive (pelo Claude)
+Fica guardado automaticamente em Meu Drive › {1} com o Google Drive conectado à sua conta do Claude.
+Pasta «{1}»
+Fica guardado automaticamente nessa pasta deste computador: uma subpasta por painel e jinglera.json com a disposição.
+Só neste dispositivo
+Fica guardado neste navegador. Conecte o Google Drive para tê-lo também nos seus outros dispositivos e não perdê-lo se o navegador for limpo.
+Fica guardado neste navegador. Use as cópias de segurança para não perdê-lo se o navegador for limpo.
+Uma pasta deste computador
+Só este dispositivo
+Áudios ou pastas deste dispositivo ou do Google Drive. Para adicioná-los sem painel, faça isso pela Biblioteca.
+Áudios ou pastas deste dispositivo. Para adicioná-los sem painel, faça isso pela Biblioteca.
+Se algo não bater entre dispositivos
+Normalmente não é preciso: o app guarda cada alteração e traz as novidades ao abrir e ao voltar a ele.
+Verificar agora
+Verificar
+Ficar com o que está guardado lá
+Substitui o que está neste dispositivo (antes é guardada uma cópia)
+Recarregar
+Ficar com o deste dispositivo
+Guarda lá por cima do que houver
+Enviar para lá
+Suas vinhetas
+Onde são guardadas
+Ao mudar, seus painéis e áudios são levados para o novo lugar e nada é apagado do anterior. Antes é guardada uma cópia.
+Adicionar vinhetas
+Ao painel que você está vendo
+Automáticas
+O app guarda uma cópia sozinho alguns segundos depois de cada alteração, com os áudios, neste dispositivo.
+Em um arquivo
+Um .zip com seus painéis, a Biblioteca e todos os áudios, para guardar onde quiser ou levar para outro computador.
+Guardar…
+Abrir…
+Trocar de pasta…
+Agora fica guardado só neste dispositivo. O que havia em {1} continua lá.
+Suas vinhetas…
+(botão inferior esquerdo): todos os seus áudios. Cada um pode estar nos painéis que quiser: toque em «Painéis» ao lado do áudio e marque onde o quer; mantenha pressionado um áudio para selecionar vários. Remover uma vinheta de um painel (arrastando-a para cima ou pelos ajustes dela) nunca a apaga: continua na Biblioteca. Para apagá-la de vez, use «Excluir» na Biblioteca ou nos ajustes do botão.
+(«Suas vinhetas»): onde são guardadas, adicionar vinhetas e cópias de segurança. Tudo é guardado automaticamente; o app também guarda uma cópia alguns segundos depois de cada alteração.
+Pasta conectada
+«{1}»: seus painéis e áudios são guardados nesta pasta, uma subpasta por painel, mais jinglera.json com a disposição e os ajustes.
+Bem-vindo ao Jinglera
+Onde guardamos suas vinhetas?
+No seu Google Drive
+Recomendado. Seus painéis, ajustes e áudios, atualizados em todos os seus dispositivos.
+Sem conta. Você pode passar para o Google Drive quando quiser em «Suas vinhetas».
+…ou uma pasta inteira deste dispositivo
+Adicionar do Google Drive
+Áudios ou pastas do seu Drive.
+Adicionar deste dispositivo
+Áudios deste computador ou celular.
+Comece adicionando suas vinhetas
+Irão para a Biblioteca.
+Irão para os espaços livres de «{1}».
+Se escolher uma pasta com subpastas, depois proponho um painel para cada uma.
+Criar o painel «{1}»?
+Criar {1} painéis?
+Os áudios já estão em {1}. Vinham de subpastas ({2}): quer um painel com os áudios de cada uma?
+a Biblioteca
+Criar o painel
+Criar {1} painéis
+Não, deixar assim
+Criar um painel por subpasta
+{1} painel(éis) criado(s) a partir das subpastas
+Alterações trazidas de {1}

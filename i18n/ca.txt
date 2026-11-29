@@ -707,3 +707,113 @@ Afegeix a aquest panell
 D'aquest dispositiu…
 Una carpeta d'aquest dispositiu…
 De Google Drive…
+Llegint carpetes de Google Drive…
+No he pogut veure àudios dins de «{1}». Si en té, Google no deixa que l'aplicació miri dins de les carpetes: entra-hi, selecciona'n els àudios i prem «Selecciona».
+Connectat a Google Drive
+Compte: {1}. Els teus panells, ajustos i àudios es desen a La meva unitat › {2} i es mantenen al dia a tots els dispositius on et connectis.
+Connectat a Google Drive ({1}): els teus jingles es desen allà.
+Mostra la carpeta a Drive ↗
+Entesos
+Connectat de nou a Google Drive
+Selector de Google Drive
+Al mòbil també pots triar fitxers de Drive amb «Afegeix des d'aquest dispositiu»: el selector del telèfon inclou Google Drive.
+Veuràs el selector de fitxers de Google Drive. Google el serveix des de docs.google.com, per això la primera vegada el navegador et pot demanar que permetis les seves galetes: prem «Permet les galetes» i després «Permet». Només serveix perquè el selector sàpiga quin compte de Google fas servir; l'aplicació no veu res més.{1}
+Continua
+Treu «{1}» de «{2}»
+«{1}» tret de «{2}»; continua en altres panells
+«{1}» tret de «{2}»; continua a la Biblioteca
+{1} àudio(s) afegits a la Biblioteca
+Elimina l'àudio
+Marca els panells on vols aquest àudio: es col·loca al primer buit lliure. Treure'l d'un panell no l'esborra.
+Marca un panell per afegir-hi els àudios seleccionats o desmarca'l per treure'ls. Treure d'un panell no esborra res.
+Selecciona
+Afegeix…
+Panells…
+Elimina {1} àudio(s)
+Es treuen de la Biblioteca i de tots els panells. Pots desfer-ho.
+{1} àudio(s) eliminats
+Toca «Panells» per triar on és cada àudio. Mantén premut un àudio per seleccionar-ne diversos.
+La Biblioteca és buida. Aquí hi ha tots els teus àudios, i cadascun pot ser als panells que vulguis.
+1 panell
+{1} panells
+{1} àudios
+{1} seleccionat(s)
+Tria a quins panells és
+Els seus {1} jingle(s) no s'esborren: continuen a la Biblioteca i als altres panells on siguin.
+El panell és buit.
+Afegeix
+Treu del panell
+Els teus jingles: on es desen, afegir i còpies de seguretat
+Biblioteca: tots els teus àudios
+Afegeix jingles al panell que estàs veient
+Afegeix des d'aquest dispositiu…
+Afegeix des de Google Drive…
+Elimina l'àudio…
+Es treu de la Biblioteca i de les seves {1} caselles als panells. Pots desfer-ho.
+Es treu de la Biblioteca i del panell. Pots desfer-ho.
+Google Drive (sense connectar)
+Es desa sol a La meva unitat › {1} i es manté al dia a tots els dispositius on et connectis.
+Els teus jingles sonen des d'aquest dispositiu. Connecta't per desar i portar els canvis.
+Google Drive (des de Claude)
+Es desa sol a La meva unitat › {1} amb el Google Drive connectat al teu compte de Claude.
+Carpeta «{1}»
+Es desa sol en aquesta carpeta d'aquest ordinador: una subcarpeta per panell i jinglera.json amb la disposició.
+Només en aquest dispositiu
+Es desa en aquest navegador. Connecta Google Drive per tenir-ho també als altres dispositius i no perdre-ho si s'esborra el navegador.
+Es desa en aquest navegador. Fes servir les còpies de seguretat per no perdre-ho si s'esborra el navegador.
+Una carpeta d'aquest ordinador
+Només aquest dispositiu
+Àudios o carpetes d'aquest dispositiu o de Google Drive. Per afegir-los sense panell, fes-ho des de la Biblioteca.
+Àudios o carpetes d'aquest dispositiu. Per afegir-los sense panell, fes-ho des de la Biblioteca.
+Si alguna cosa no quadra entre dispositius
+Normalment no cal: l'aplicació desa cada canvi i porta les novetats en obrir-se i en tornar-hi.
+Comprova ara
+Comprova
+Quedar-me amb el que hi ha desat allà
+Substitueix el d'aquest dispositiu (abans es desa una còpia)
+Recarrega
+Quedar-me amb el d'aquest dispositiu
+Ho desa allà a sobre del que hi hagi
+Envia-ho allà
+Els teus jingles
+On es desen
+En canviar-ho, els teus panells i àudios es porten al lloc nou i no s'esborra res de l'anterior. Abans es desa una còpia.
+Afegeix jingles
+Al panell que estàs veient
+Automàtiques
+L'aplicació desa sola una còpia uns segons després de cada canvi, amb els àudios, en aquest dispositiu.
+En un fitxer
+Un .zip amb els teus panells, la Biblioteca i tots els àudios, per desar-lo on vulguis o portar-lo a un altre equip.
+Desa…
+Obre…
+Canvia de carpeta…
+Ara es desa només en aquest dispositiu. El que hi havia a {1} continua allà.
+Els teus jingles…
+(botó de baix a l'esquerra): tots els teus àudios. Cadascun pot ser als panells que vulguis: toca «Panells» al costat de l'àudio i marca on el vols; mantén premut un àudio per seleccionar-ne diversos. Treure un jingle d'un panell (arrossegant-lo amunt o des dels seus ajustos) no l'esborra mai: continua a la Biblioteca. Per esborrar-lo del tot, «Elimina» a la Biblioteca o als ajustos de la casella.
+(«Els teus jingles»): on es desen, afegir jingles i còpies de seguretat. Tot es desa sol; l'aplicació també desa una còpia uns segons després de cada canvi.
+Carpeta connectada
+«{1}»: els teus panells i àudios es desen en aquesta carpeta, una subcarpeta per panell, més jinglera.json amb la disposició i els ajustos.
+Benvingut a Jinglera
+On desem els teus jingles?
+Al teu Google Drive
+Recomanat. Els teus panells, ajustos i àudios, al dia a tots els teus dispositius.
+Sense compte. Pots passar-te a Google Drive quan vulguis des de «Els teus jingles».
+…o una carpeta sencera d'aquest dispositiu
+Afegeix des de Google Drive
+Àudios o carpetes del teu Drive.
+Afegeix des d'aquest dispositiu
+Àudios d'aquest ordinador o mòbil.
+Comença afegint els teus jingles
+Aniran a la Biblioteca.
+Aniran als buits lliures de «{1}».
+Si tries una carpeta amb subcarpetes, després et proposo un panell per a cadascuna.
+Vols crear el panell «{1}»?
+Vols crear {1} panells?
+Els àudios ja són a {1}. Venien de subcarpetes ({2}): vols un panell amb els àudios de cadascuna?
+la Biblioteca
+Crea el panell
+Crea {1} panells
+No, deixa-ho així
+Crea un panell per subcarpeta
+{1} panell(s) creats a partir de les subcarpetes
+Canvis portats de {1}

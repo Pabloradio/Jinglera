@@ -707,3 +707,113 @@ Add to this panel
 From this device…
 A folder on this device…
 From Google Drive…
+Reading Google Drive folders…
+I couldn't see any audio inside «{1}». If it has some, Google doesn't let the app look inside folders: open the folder, select its audio files and press «Select».
+Connected to Google Drive
+Account: {1}. Your panels, settings and audio are saved in My Drive › {2} and kept up to date on every device where you connect.
+Connected to Google Drive ({1}): your jingles are saved there.
+Open the folder in Drive ↗
+Got it
+Reconnected to Google Drive
+Google Drive picker
+On your phone you can also pick Drive files with «Add from this device»: the phone's picker includes Google Drive.
+You're about to see the Google Drive file picker. Google serves it from docs.google.com, so the first time your browser may ask you to allow its cookies: press «Allow cookies» and then «Allow». It only lets the picker know which Google account you use; the app sees nothing else.{1}
+Continue
+Remove «{1}» from «{2}»
+«{1}» removed from «{2}»; it's still on other panels
+«{1}» removed from «{2}»; it's still in the Library
+{1} audio file(s) added to the Library
+Delete the audio
+Tick the panels where you want this audio: it goes into the first free slot. Removing it from a panel doesn't delete it.
+Tick a panel to add the selected audio there, or untick it to remove them. Removing from a panel deletes nothing.
+Select
+Add…
+Panels…
+Delete {1} audio file(s)
+They're removed from the Library and from every panel. You can undo it.
+{1} audio file(s) deleted
+Tap «Panels» to choose where each audio is. Press and hold an audio to select several.
+The Library is empty. All your audio lives here, and each one can be on as many panels as you like.
+1 panel
+{1} panels
+{1} audio files
+{1} selected
+Choose which panels it's on
+Its {1} jingle(s) aren't deleted: they stay in the Library and on any other panels they're on.
+The panel is empty.
+Add
+Remove from panel
+Your jingles: where they're saved, adding and backups
+Library: all your audio
+Add jingles to the panel you're viewing
+Add from this device…
+Add from Google Drive…
+Delete the audio…
+It's removed from the Library and from its {1} pads on the panels. You can undo it.
+It's removed from the Library and from the panel. You can undo it.
+Google Drive (not connected)
+It saves itself in My Drive › {1} and stays up to date on every device where you connect.
+Your jingles play from this device. Connect to save and fetch changes.
+Google Drive (through Claude)
+It saves itself in My Drive › {1} with the Google Drive connected to your Claude account.
+Folder «{1}»
+It saves itself in that folder on this computer: one subfolder per panel and jinglera.json with the layout.
+Only on this device
+It's saved in this browser. Connect Google Drive to have it on your other devices too and not lose it if the browser is cleared.
+It's saved in this browser. Use backups so you don't lose it if the browser is cleared.
+A folder on this computer
+This device only
+Audio or folders from this device or from Google Drive. To add them without a panel, do it from the Library.
+Audio or folders from this device. To add them without a panel, do it from the Library.
+If something doesn't match between devices
+Usually not needed: the app saves every change and fetches what's new when it opens and when you return to it.
+Check now
+Check
+Keep what's saved there
+Replaces what's on this device (a copy is saved first)
+Reload
+Keep what's on this device
+Saves it there over whatever is there
+Send it there
+Your jingles
+Where they're saved
+When you change it, your panels and audio are taken to the new place and nothing is deleted from the old one. A copy is saved first.
+Add jingles
+To the panel you're viewing
+Automatic
+The app saves a copy by itself a few seconds after each change, with its audio, on this device.
+In a file
+A .zip with your panels, the Library and all the audio, to keep wherever you want or take to another computer.
+Save…
+Open…
+Change folder…
+It's now saved only on this device. What was in {1} is still there.
+Your jingles…
+(bottom-left button): all your audio. Each one can be on as many panels as you like: tap «Panels» next to the audio and tick where you want it; press and hold an audio to select several. Removing a jingle from a panel (dragging it to the top or from its settings) never deletes it: it stays in the Library. To delete it completely, use «Delete» in the Library or in the pad settings.
+(«Your jingles»): where they're saved, adding jingles and backups. Everything saves itself; the app also saves a copy a few seconds after each change.
+Folder connected
+«{1}»: your panels and audio are saved in this folder, one subfolder per panel, plus jinglera.json with the layout and settings.
+Welcome to Jinglera
+Where should we save your jingles?
+In your Google Drive
+Recommended. Your panels, settings and audio, up to date on all your devices.
+No account. You can switch to Google Drive whenever you like from «Your jingles».
+…or a whole folder from this device
+Add from Google Drive
+Audio or folders from your Drive.
+Add from this device
+Audio from this computer or phone.
+Start by adding your jingles
+They'll go to the Library.
+They'll go into the free slots of «{1}».
+If you choose a folder with subfolders, I'll then suggest a panel for each one.
+Create the panel «{1}»?
+Create {1} panels?
+The audio files are already in {1}. They came from subfolders ({2}): do you want a panel with the audio from each one?
+the Library
+Create the panel
+Create {1} panels
+No, leave it as is
+Create a panel per subfolder
+{1} panel(s) created from the subfolders
+Changes fetched from {1}

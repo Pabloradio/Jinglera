@@ -707,3 +707,113 @@ Engadir a este panel
 Deste dispositivo…
 Un cartafol deste dispositivo…
 De Google Drive…
+Lendo cartafoles de Google Drive…
+Non puiden ver audios dentro de «{1}». Se os ten, Google non deixa que a aplicación mire dentro dos cartafoles: entra nel, selecciona os seus audios e preme «Seleccionar».
+Conectado a Google Drive
+Conta: {1}. Os teus paneis, axustes e audios gárdanse en A miña unidade › {2} e mantéñense ao día en todos os dispositivos onde conectes.
+Conectado a Google Drive ({1}): as túas cuñas gárdanse alí.
+Ver o cartafol en Drive ↗
+Entendido
+Conectado de novo a Google Drive
+Selector de Google Drive
+No móbil tamén podes escoller ficheiros de Drive con «Engadir desde este dispositivo»: o selector do teléfono inclúe Google Drive.
+Vas ver o selector de ficheiros de Google Drive. Google sérveo desde docs.google.com, por iso a primeira vez o navegador pode pedirche que permitas as súas cookies: preme «Permitir cookies» e logo «Permitir». Só serve para que o selector saiba que conta de Google usas; a aplicación non ve nada máis.{1}
+Continuar
+Quitar «{1}» de «{2}»
+«{1}» quitado de «{2}»; segue noutros paneis
+«{1}» quitado de «{2}»; segue na Biblioteca
+{1} audio(s) engadidos á Biblioteca
+Eliminar o audio
+Marca os paneis onde queres este audio: colócase no primeiro oco libre. Quitalo dun panel non o borra.
+Marca un panel para engadir alí os audios seleccionados ou desmárcao para quitalos. Quitar dun panel non borra nada.
+Seleccionar
+Engadir…
+Paneis…
+Eliminar {1} audio(s)
+Quítanse da Biblioteca e de todos os paneis. Podes desfacelo.
+{1} audio(s) eliminados
+Toca «Paneis» para escoller onde está cada audio. Mantén premido un audio para seleccionar varios.
+A Biblioteca está baleira. Aquí están todos os teus audios, e cada un pode estar nos paneis que queiras.
+1 panel
+{1} paneis
+{1} audios
+{1} seleccionado(s)
+Escoller en que paneis está
+As súas {1} cuña(s) non se borran: seguen na Biblioteca e nos demais paneis onde estean.
+O panel está baleiro.
+Engadir
+Quitar do panel
+As túas cuñas: onde se gardan, engadir e copias de seguranza
+Biblioteca: todos os teus audios
+Engadir cuñas ao panel que estás vendo
+Engadir desde este dispositivo…
+Engadir desde Google Drive…
+Eliminar o audio…
+Quítase da Biblioteca e das súas {1} caselas nos paneis. Podes desfacelo.
+Quítase da Biblioteca e do panel. Podes desfacelo.
+Google Drive (sen conectar)
+Gárdase só en A miña unidade › {1} e mantense ao día en todos os dispositivos onde conectes.
+As túas cuñas soan desde este dispositivo. Conecta para gardar e traer os cambios.
+Google Drive (desde Claude)
+Gárdase só en A miña unidade › {1} co Google Drive conectado á túa conta de Claude.
+Cartafol «{1}»
+Gárdase só nese cartafol deste ordenador: un subcartafol por panel e jinglera.json coa disposición.
+Só neste dispositivo
+Gárdase neste navegador. Conecta Google Drive para telo tamén nos teus outros dispositivos e non perdelo se se borra o navegador.
+Gárdase neste navegador. Usa as copias de seguranza para non perdelo se se borra o navegador.
+Un cartafol deste ordenador
+Só este dispositivo
+Audios ou cartafoles deste dispositivo ou de Google Drive. Para engadilos sen panel, faino desde a Biblioteca.
+Audios ou cartafoles deste dispositivo. Para engadilos sen panel, faino desde a Biblioteca.
+Se algo non cadra entre dispositivos
+Normalmente non fai falla: a aplicación garda cada cambio e trae o novo ao abrirse e ao volver a ela.
+Comprobar agora
+Comprobar
+Quedar co gardado alí
+Substitúe o deste dispositivo (antes gárdase unha copia)
+Recargar
+Quedar co deste dispositivo
+Gárdao alí enriba do que haxa
+Enviar alí
+As túas cuñas
+Onde se gardan
+Ao cambialo, os teus paneis e audios lévanse ao novo sitio e non se borra nada do anterior. Antes gárdase unha copia.
+Engadir cuñas
+Ao panel que estás vendo
+Automáticas
+A aplicación garda soa unha copia uns segundos despois de cada cambio, cos seus audios, neste dispositivo.
+Nun ficheiro
+Un .zip cos teus paneis, a Biblioteca e todos os audios, para gardalo onde queiras ou levalo a outro equipo.
+Gardar…
+Abrir…
+Cambiar de cartafol…
+Agora gárdase só neste dispositivo. O que había en {1} segue alí.
+As túas cuñas…
+(botón de abaixo á esquerda): todos os teus audios. Cada un pode estar nos paneis que queiras: toca «Paneis» xunto ao audio e marca onde o queres; mantén premido un audio para seleccionar varios. Quitar unha cuña dun panel (arrastrándoa arriba ou desde os seus axustes) nunca a borra: segue na Biblioteca. Para borrala de todo, «Eliminar» na Biblioteca ou nos axustes da casela.
+(«As túas cuñas»): onde se gardan, engadir cuñas e copias de seguranza. Todo se garda só; a aplicación tamén garda unha copia uns segundos despois de cada cambio.
+Cartafol conectado
+«{1}»: os teus paneis e audios gárdanse neste cartafol, un subcartafol por panel, máis jinglera.json coa disposición e os axustes.
+Benvido a Jinglera
+Onde gardamos as túas cuñas?
+No teu Google Drive
+Recomendado. Os teus paneis, axustes e audios, ao día en todos os teus dispositivos.
+Sen conta. Podes pasarte a Google Drive cando queiras desde «As túas cuñas».
+…ou un cartafol enteiro deste dispositivo
+Engadir desde Google Drive
+Audios ou cartafoles do teu Drive.
+Engadir desde este dispositivo
+Audios deste ordenador ou móbil.
+Comeza engadindo as túas cuñas
+Irán á Biblioteca.
+Irán aos ocos libres de «{1}».
+Se escolles un cartafol con subcartafoles, despois propóñoche un panel por cada un.
+Crear o panel «{1}»?
+Crear {1} paneis?
+Os audios xa están en {1}. Viñan de subcartafoles ({2}): queres un panel cos audios de cada un?
+a Biblioteca
+Crear o panel
+Crear {1} paneis
+Non, deixalo así
+Crear un panel por subcartafol
+{1} panel(es) creados a partir dos subcartafoles
+Cambios traídos de {1}

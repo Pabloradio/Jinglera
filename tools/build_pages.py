@@ -58,7 +58,7 @@ li{margin:4px 0}
 footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18px}"""
 
 # Spanish pages only: redirect to the visitor's language unless they chose one
-REDIRECT = """<script>try{var s=localStorage.getItem("jg-pagelang");var L=["en","pt","fr","it","de","ca","gl","eu"];
+REDIRECT = """<script>try{var s=localStorage.getItem("jg-pagelang");var L=["en","pt","fr","it","de","ca","gl","eu","pl"];
 var l=s||((navigator.languages&&navigator.languages[0])||navigator.language||"es").toLowerCase().slice(0,2);
 if(l!=="es"){if(L.indexOf(l)<0)l="en";location.replace(l+"/"+location.pathname.split("/").pop()+location.hash);}}catch(e){}</script>"""
 REMEMBER = """<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[hreflang]");if(a)try{localStorage.setItem("jg-pagelang",a.getAttribute("hreflang"))}catch(_){}});</script>"""

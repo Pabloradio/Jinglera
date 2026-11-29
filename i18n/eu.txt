@@ -893,3 +893,11 @@ Kopia hau ez dago jada gailu honetan.
 Kopia handiegia da hemen irekitzeko.
 Kopiak fitxategi gehiegi ditu.
 Ezin izan dira {1} audio deskargatu. Hurrengo sinkronizazioan berriro saiatuko da.
+Ez dago WAV, AIFF edo FLAC audiorik
+WAV, AIFF edo FLAC formatuko {1} audiok {2} hartzen dute; MP3an {3} inguru hartuko dute. Antenan ia berdin entzuten dira. Lauki bakoitzak bere ezarpenak mantentzen ditu; jatorrizkoak Google Driveko zakarrontzira doaz (30 egunez berreskuragarriak).
+MP3ra bihurtzen: {1}/{2}…
+{1} audio MP3ra bihurtuta
+{1} errorearekin
+WAV, AIFF edo FLAC formatuko zure {1} audiok {2} hartzen dute gailu honetan. MP3an {3} inguru hartuko lukete eta antenan ia berdin entzungo lirateke. Horrela lekua geratzen da zure audio guztiak deskargatuta eta prest izateko, konexiorik gabe ere.
+Bihurtu MP3ra
+Bihurtu MP3ra hautatutako WAV, AIFF edo FLAC audioak

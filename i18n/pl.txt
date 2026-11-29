@@ -1,0 +1,903 @@
+W tej przeglądarce
+Panel {1}
+{1} dżingli z „{2}” nie mieści się w {3} polach
+Rozmiar „{1}”
+Rozmiar wszystkich paneli
+Wszystkie panele mają teraz {1} × {2}
+Fonoteka
+Panel
+folder
+local copy
+Zapisywanie…
+Nie udało się zapisać: {1}
+Nie udało się zapisać w {1}
+nieznany błąd
+„{1}” jest już gotowy: dotknij ponownie
+„{1}” wciąż się pobiera
+Brak wczytanego dźwięku dla „{1}”
+Dźwięk uruchamia się przy pierwszym dotknięciu.
++ wyjście {1} ms
+Opóźnienie przeglądarki: {1} ms{2} · {3} Hz
+Ta przeglądarka nie pozwala wybrać wyjścia
+Google Drive · {1}
+01 Panel 1
+Łącznik nie zwrócił zawartości ({1})
+Nie udało się odczytać jinglera.json z Drive: {1}
+Panel nie ma folderu na Drive
+Plik {1} MB: wgraj go bezpośrednio do folderu „{2}” na Drive i naciśnij Synchronizuj
+No connection to the script (no internet, or the address isn't the web app's?)
+The script returned error {1}
+Unexpected answer from the script: check that access is “Anyone” and that the address ends in /exec
+script error
+jinglera.json in Drive isn't valid
+Connect to Google Drive without Claude
+Open
+with your Google account and click
+New project
+Delete whatever appears and paste the code below. Your key is already on the first line.
+Save (floppy disk icon) and give it a name, for example “Jinglera”.
+Click
+Deploy → New deployment
+Web app
+Me
+Anyone
+Deploy
+and allow access to Drive. Google will warn that the app isn't verified because it's yours: go to
+Advanced → Go to Jinglera
+Copy the
+Web app URL
+(it ends in /exec), paste it in Settings → Data & Drive and press
+Połącz
+The script can only read and write inside the Jinglera folder and requires the key on every request. If you ever change it, use “Manage deployments → Edit → New version” to keep the same URL.
+Download as a file
+Zamknij
+Copy code
+Code copied
+Code selected: press Ctrl+C
+Folder · {1}
+jinglera.json w folderze jest nieprawidłowy
+Są dwie wersje układu
+Wersja zapisana w {1} jest z {2}. Wersja na tym urządzeniu jest z {3}. Której chcesz użyć?
+Użyj tej z {1}
+Użyj tej z tego urządzenia
+Pobieranie z {1}…
+Wysyłanie do {1}…
+Synchronizacja…
+Masz niewysłane zmiany
+Układ na tym urządzeniu ma zmiany, które nie dotarły do {1} (z {2}). Wersja w {3} jest z {4}. Której chcesz użyć? Druga zostanie zachowana jako kopia lokalna.
+Przed pobraniem układu z {1}
+Zastąpiony wersją z {1} podczas synchronizacji
+Układ pobrany z {1}
+Układ wysłany do {1}
+Synced
+Brak połączenia z {1}
+your Google Drive (folder {1})
+the folder “{1}”
+Copy jingles
+This browser has {1} jingle(s) that may not be in {2}. Copy them there? Those that already exist with the same name won't be duplicated.
+Copy
+No, thanks
+Copying {1}/{2}…
+Couldn't copy “{1}”: {2}
+Połącz Google Drive w claude.ai → Ustawienia → Łączniki
+Połącz ponownie Google Drive w claude.ai → Ustawienia → Łączniki
+Brak Twojej zgody na użycie Google Drive · dotknij, aby spróbować ponownie
+Twoja organizacja blokuje to narzędzie Drive
+Wybierz, którego połączenia z Google Drive użyć
+Drive teraz nie odpowiada · dotknij, aby spróbować ponownie
+Brak uprawnień do folderu · dotknij, aby połączyć ponownie
+Nie można znaleźć folderu · dotknij, aby go wybrać
+Błąd synchronizacji: {1}
+Pobieranie dźwięków {1}{2}/{3}…
+{1} audio file(s) couldn't be downloaded. Press Sync to retry.
+Nie znaleziono plików audio
+Dodaj „{1}”
+Dodaj {1} plików audio
+„{1}” dodano tutaj, ale nie udało się go skopiować do {2}: {3}
+Zastąp dźwięk
+Drugi plik trafi do wolnego miejsca.
+Pozostałe pliki ({1}) trafią do wolnych miejsc.
+Zastąpić „{1}” plikiem „{2}”? Kolor i ustawienia pola zostaną zachowane.{3}
+Zastąp
+Zostaw obecny
+Zmień dźwięk „{1}”
+Nie udało się skopiować nowego dźwięku: {1}
+Remove “{1}”
+It's removed from the panel and the file goes to the Google Drive trash. If Drive doesn't allow it (files uploaded outside Jinglera), the file stays in Drive but the app will hide it.
+The file will be moved to the folder's trash (_papelera).
+It will be deleted from this browser.
+Usuń
+Anuluj
+Usunięto „{1}”
+Cofnij
+Undo: {1} (Ctrl+Z). Press and hold to redo
+Press and hold to redo
+Nic do cofnięcia
+Nie ma nic do cofnięcia
+Cofnięto: {1}
+Ponów
+Nie ma nic do ponowienia
+Ponowiono: {1}
+Keep “{1}” in the Library
+“{1}” kept in the Library
+Dodaj „{1}” do „{2}”
+„{1}” dodano do „{2}”
+Usuń „{1}”
+Usunięto „{1}”
+Dodaj „{1}” do Fonoteki
+Dodaj {1} plików audio do Fonoteki
+„{1}” jest w Fonotece tej przeglądarki, ale nie udało się go skopiować do {2}: {3}
+Dodaj dźwięki…
+Gotowe
+Szukaj…
+“To panel” puts it in the first empty gap of “{1}”.
+The Library is empty. When you remove a jingle from a panel you can keep it here instead of deleting it. You can also add audio files directly.
+Żaden dźwięk nie pasuje do wyszukiwania.
+To panel
+Usuń
+Odsłuchaj
+Przenieś „{1}”
+Nowy panel „{1}”
+Nie udało się utworzyć folderu: {1}
+Zmień nazwę „{1}”
+Usuń panel „{1}”
+the folder (_papelera)
+The folder will go to the trash of {1}.
+They will be deleted from this browser.
+It has {1} jingle(s).{2}
+Usuń panel
+Usunięto panel „{1}”
+brakuje kodera MP3
+błąd kodera
+Konwersja „{1}” do MP3…
+There are no jingles in WAV, AIFF or FLAC
+Konwertuj do MP3 {1} kb/s
+Konwertuj
+Converting to MP3: {1}{2}{3} of {4}…
+dźwięk nie jest pobrany
+{1} jingle(s) converted to MP3{2}
+Plik gotowy: {1}
+Nie udało się pobrać: {1}
+Przygotowywanie kopii…
+1. Rozpakuj ten folder, gdzie chcesz (na przykład w Dokumentach).
+2. Otwórz Jinglera.html w Edge lub Chrome (dwuklik).
+3. Naciśnij „Otwórz folder Jinglera” i wybierz TEN folder (ten z jinglera.json).
+Każdy podfolder to panel. Dźwięki dodasz, kopiując je do podfolderu i naciskając Synchronizuj.
+Jeśli Twoja przeglądarka nie otwiera folderów (Firefox), użyj „Importuj folder”: dźwięki zostaną zapisane w przeglądarce.
+Przygotowywanie kopii: MP3 {1}…
+Przygotowywanie aplikacji z dźwiękami…
+{1} plików audio jeszcze niepobranych.
+Strona internetowa
+Umieszczanie dżingli w „{1}”…
+Zaktualizowano „{1}” ({2} MB){3}
+Nie udało się zapisać kopii z dźwiękami: {1}
+Kopiowanie dżingli do „{1}”…
+{1} bez pobranego dźwięku.
+Skopiowano {1} dżingli do „{2}”. Aplikacja pracuje teraz z tym folderem.{3}
+Nie udało się skopiować dżingli: {1}
+Więcej informacji
+OK
+Zapisz
+· niezapisane
+Przesuń tutaj, aby zmienić panel
+STOP
+To the Library
+Poprzedni panel
+Następny panel
+Sync status
+Sync
+Pełny ekran
+Ustawienia
+Przeciągnij, aby dodać lub usunąć kolumny
+Przeciągnij, aby dodać lub usunąć wiersze
+Przeciągnij, aby zmienić wiersze i kolumny
+Library: audio that isn't on any panel
+Głośność główna
+Zatrzymaj wszystko (Esc)
+Historia
+Cofnij: {1}
+Ponów: {1}
+Nic do ponowienia
+Nazwa panelu
+Nowy panel
+Create
+PĘTLA
+MIKS
+{1} × {2} na tym ekranie
+Rozmiar siatki
+Usuń puste miejsce
+Upuść przy krawędzi, aby utworzyć nowy panel… (albo wróć)
+Usuń puste miejsce
+Przenieś puste miejsce
+Upuść, aby zastąpić
+Upuść, aby wczytać tutaj
+Pełny ekran nie jest tu dozwolony. Naciśnij F11 w przeglądarce albo użyj kopii lokalnej.
+Nie udało się włączyć pełnego ekranu (F11 też działa).
+▶ Odsłuchaj
+Nazwa
+Kolor
+Dźwięk
+Głośność
+Narastanie (ms)
+Wyciszanie przy zatrzymaniu (ms)
+Początek od (s)
+Koniec na (s)
+Pętla
+Zachowanie
+Po dotknięciu, gdy gra
+Jak w Ustawieniach
+Zatrzymaj
+Od początku
+Nic nie rób
+Zagraj ponownie na wierzchu
+Z innymi dżinglami
+„Zawsze miksuj” służy do efektów i podkładów, które nie powinny przerywać ani być przerywane
+Zawsze miksuj
+Klawisz skrótu
+Naciśnij klawisz w polu
+Zmień dźwięk…
+· {1} MB
+Plik: {1} · {2}{3}{4}
+Automatycznie
+Inny kolor
+Klawisz „{1}” usunięto z „{2}”
+Ustawienia „{1}”
+Bez konta: dane są tylko w tej przeglądarce
+Folder „{1}” na tym komputerze
+Google Drive Twojego konta Claude (folder {1})
+Google Drive through your script ({1})
+Odłącz
+Aplikacja przestanie używać: {1}. Twoje pliki na Drive ani w folderze nie zostaną zmienione.
+Usunąć też dane w tej przeglądarce?
+Jeśli zamierzasz używać innego konta, najlepiej usunąć układ i dźwięki zapisane w tej przeglądarce, żeby się nie pomieszały. Jeśli je zachowasz, nadal będą grać offline.
+Usuń
+Zachowaj
+Odłączono. Aby zalogować się innym kontem Google, zmień je w claude.ai → Ustawienia → Łączniki
+Odłączono
+Sync with {1}
+Merge (the newest wins)
+Fetch from {1}: {2} wins
+Send to {1}: this device wins
+Local copies of the layout…
+Local copies of the layout
+They're saved automatically on this device when the app replaces your layout with the one in {1}, when it can't save or when there's no connection. When you restore one, it's sent to {2}.
+Zapisz kopię teraz
+Nie ma jeszcze kopii.
+Przywróć
+{1} · {2} panel(s), {3} jingle(s)
+Restore this copy
+Your current layout will be kept as another copy.
+Przed przywróceniem kopii
+Przywróć kopię
+Kopia przywrócona
+Kopia ręczna
+Open local folder (only in the downloaded copy)
+Open local folder…
+{1}Open Google Drive folder
+To use Drive in the local copy, install the script: Settings → Data & Drive
+{1}Use this browser only
+Sync…
+View the folder in Google Drive ↗
+More data options…
+Mniej
+Więcej
+Wiersze
+Kolumny
+Zastosuj ten rozmiar do wszystkich paneli
+Zmień nazwę
+Zakończ porządkowanie
+Porządkuj pola
+Siatka i więcej opcji…
+Przenieś panel w lewo
+Przenieś panel
+Przenieś panel w prawo
+Usuń panel…
+Porządkowanie.
+Przeciągaj pola, aby je przenieść. Ciągnij pomarańczowe uchwyty lub uszczypnij dwoma palcami, aby zmienić rozmiar. Dotknięcia tutaj nie odtwarzają dźwięku.
+Gotowe
+Siatka tego panelu
+Własny rozmiar
+W przeciwnym razie używa ogólnego ({1}×{2})
+Dodaj dźwięki
+Wybierz jeden lub więcej plików do wolnych miejsc
+Możesz je też przeciągnąć z eksploratora plików na siatkę lub na pole
+Wybierz pliki…
+Kolejność
+Pozycja {1} z {2}
+← Przed
+Po →
+Folder: {1}
+Odtwarzanie
+Ekran
+Dane i Drive
+Panele
+Pomoc
+Przywróć domyślne
+Kiedy pole gra
+„Po dotknięciu” jest najszybsze. „Po puszczeniu” pozwala przesuwać palcem po polach bez ich uruchamiania.
+Po dotknięciu (najmniejsze opóźnienie)
+Po puszczeniu
+Przy „Po dotknięciu”: przerwij dźwięk, gdy przytrzymam, aby przenieść
+Zapobiega odtworzeniu dżingla podczas przestawiania
+To, co już gra…
+Crossfades with the new one
+Urywa się od razu
+Gra dalej (miksują się)
+Crossfade length (ms)
+Działanie
+Każde pole może mieć własne
+Zatrzymaj
+Wyciszanie przycisku STOP (ms)
+Dwukrotne naciśnięcie urywa natychmiast
+Klawisz Esc zatrzymuje wszystko
+Licznik na polu
+Pozostały czas
+Upłynięty czas
+Oba
+Brak
+Ostrzegaj na ostatnie (s)
+Utrzymuj wyjście audio w gotowości
+Zapobiega spóźnieniu lub ucięciu pierwszego dżingla po długiej ciszy
+Uruchamianie
+Gdy startuje inny dżingiel
+Po dotknięciu grającego
+Czas
+Wyjście audio
+Urządzenie
+Domyślne systemowe
+Szukaj
+Układ
+„Dopasuj do miejsca” układa pola tak, by były jak największe na każdym ekranie: im mniej pól, tym większe
+Dopasuj do miejsca
+Stałe wiersze i kolumny
+Odstęp (px)
+Kształt pola
+„Wypełnij” rozciąga pola na cały ekran
+Kwadratowe
+Prostokątne 4:3
+Prostokątne 3:2
+Panoramiczne 16:9
+Pionowe 3:4
+Wypełnij miejsce
+Zaokrąglenie rogów (px)
+Uchwyty do zmiany wierszy i kolumn
+Zawsze widoczne obok siatki. Punkt w rogu zmienia naraz wiersze i kolumny
+Prawy, dolny i w rogu
+Tylko punkt w rogu
+Brak (tylko przy porządkowaniu)
+Zachowanie pustych miejsc
+Co dzieje się z innymi dżinglami, gdy przenosisz, usuwasz lub wstawiasz
+Separatory: zagęszcza do następnego pustego miejsca
+Stałe: każdy dżingiel zostaje na swoim miejscu
+Ciągła lista: przesuwa się cały panel
+Pasek do przesuwania między panelami
+Między siatką a kartami. Przydatny przy „Po dotknięciu”, gdzie przesuwanie po polach by je odtwarzało
+Zawsze
+Tylko przy uruchamianiu „Po dotknięciu”
+Nigdy
+Pokaż „+” na pustych polach
+Długie naciśnięcie, aby przenieść (ms)
+Przytrzymaj, przeciągnij i upuść. Jeśli puścisz bez ruchu, otworzą się ustawienia pola.
+Przesuwaj po polach, aby zmienić panel
+Tylko przy „Po puszczeniu”. Przy „Po dotknięciu” przesuwaj z pustych miejsc lub użyj kart.
+Pytaj o potwierdzenie przy usuwaniu
+Włącz klawisze skrótów
+Motyw
+Jak system
+Ciemny
+Jasny
+Język
+Język aplikacji
+„Automatycznie” używa języka systemu lub przeglądarki. Jeśli nie jest dostępny, używany jest angielski.
+Siatka ogólna
+Gesty
+Wygląd
+Rozmiar tekstu
+Use another Google account
+Inside Claude, the app uses the Google Drive connected to your Claude account. To change account: claude.ai → Settings → Connectors → Google Drive → Disconnect, and connect it again with the other account. With “Permissions of this app” you can remove or restore its access to Drive.
+Uprawnienia tej aplikacji…
+Disconnect the current one, install the script in the other account (“View the script and the steps”, below) and paste its address and key.
+Konwertuj dodawane dźwięki do MP3
+WAV, AIFF i FLAC są konwertowane przed zapisaniem i wysłaniem. MP3, OGG i M4A pozostają bez zmian. 320 kb/s to najwyższa jakość MP3
+Nie konwertuj
+Dźwięki w kopii HTML
+Dotyczy tylko kopii z dźwiękami: Twoje oryginały się nie zmieniają. WAV 9 MB to około 2 MB przy 320 kb/s
+Oryginały, bez konwersji
+Google Drive (inside Claude)
+Google Drive (with script)
+Disk folder
+Jinglera folder
+The browser doesn't let the app open the folder it runs from on its own: you have to choose it once and then it remembers it.
+Wybierz folder…
+Here, inside Claude, Drive works with the connector. This data is for the local copy: it's saved in jinglera.json and inside every copy you download (and in Jinglera/_app in your Drive), so the local copy connects on its own.
+Connect this copy of the app to your Jinglera folder in Google Drive with a small script you install once in your Google account.
+Automatyczne zapisywanie
+Jeśli je wyłączysz, na górze pojawi się przycisk Zapisz
+Odczekaj przed zapisem (ms)
+Łączy kilka kolejnych zmian w jeden zapis
+Jeśli zapisany układ i ten na tym urządzeniu się różnią
+Use the newest
+The cloud or the folder always wins
+This device always wins
+Pytaj mnie
+Jeśli plik audio zniknie ze swojego folderu
+Zostaw pole oznaczone
+Usuń pole
+Dźwięki przygotowane w pamięci
+Bieżący panel i sąsiednie
+Wszystkie panele
+Tylko bieżący panel
+Skopiuj dżingle do folderu
+Tworzy podfolder na każdy panel z jego dźwiękami, a także jinglera.json i Jinglera.html, i przechodzi do pracy z tym folderem
+Umieść dżingle w pliku HTML
+Zapisuje aplikację ze wszystkimi dźwiękami w środku. „Aktualizuj” nadpisuje ten sam plik bieżącym układem i dźwiękami
+Zapisz jako…
+Aktualizuj
+Zapisz aplikację na Drive
+Kopiuje Jinglera.html do Jinglera/_app
+Wyślij na Drive
+Account and connection
+Connected to
+Disconnect…
+Version for sharing
+Jinglera.html without your connection data or your jingles: whoever opens it starts from scratch and connects their own folder or their own Drive. Don't share the other copies: they contain your script's address and key.
+Pobierz
+Format dźwięku
+Konwertuj dżingle, które już masz
+Tworzy wersję MP3 każdego WAV, AIFF lub FLAC (w jakości wybranej wyżej lub 320 kb/s przy „Nie konwertuj”), zapisuje ją obok oryginału, a pole zaczyna jej używać z tymi samymi ustawieniami
+Konwertuj…
+Where it's stored
+Right now
+{1} Sync
+Data source
+This browser only
+Import a folder
+Copies its audio and its jinglera.json into this browser
+Import…
+Google Drive without Claude
+Script address
+(ends in /exec)
+Key
+The same one as on the first line of the script
+View the script and the steps
+Zapisywanie
+Kopie do użytku bez Claude
+Complete folder (.zip)
+The app, jinglera.json and a subfolder per panel with its audio. Unzip it and open Jinglera.html.
+Pobierz .zip
+Jeden plik ze wszystkim
+Jinglera-con-audios.html: double-click and it plays offline from the very first moment. If it can, it then syncs with Drive or with its folder and only brings what's new
+Tylko aplikacja
+Jinglera.html without audio, with your connection data. To give it to someone else use “Version for sharing”
+Kopie i ukryte pliki
+They're saved automatically before replacing your layout and when the connection fails
+View copies…
+Ukryte pliki
+Pokaż ponownie
+Konserwacja
+Usuń dane w tej przeglądarce
+Drive i folder pozostają nietknięte. Po usunięciu wszystko zostanie ponownie wczytane ze źródła.
+Usuń…
++ Nowy panel
+Użycie
+Dotknij
+pola: zagra. Dotknij pustego: wybierz plik audio.
+Puste pola
+: przytrzymaj, aby je przenieść. Działają jak separatory: umieść jedno między dwoma dżinglami, aby zrobić przerwę, albo na górze, aby je usunąć. Co dzieje się z resztą, zależy od Ustawienia → Ekran → Zachowanie pustych miejsc.
+Gdy upuszczasz
+Przytrzymaj
+i przeciągnij: przenieś. Przeciągnij do lewej lub prawej krawędzi, aby przenieść do innego panelu, albo na górę, aby usunąć. Naciśnij i puść bez ruchu: ustawienia pola.
+Dotknij nazwy panelu
+(na górze): zmień ją.
+Przytrzymaj kartę panelu
+(na dole): wiersze i kolumny przyciskami + i −, porządkowanie pól i więcej opcji.
+Pasek przesuwania
+Sync button
+(top): merge, fetch from Drive (Drive wins) or send to Drive (this device wins). Before replacing your layout, a local copy is saved.
+Przesuń
+w lewo lub w prawo: zmiana panelu. Także kartami na dole lub strzałkami klawiatury.
+Przeciągnij pliki
+z eksploratora plików na pole lub na siatkę, aby je dodać.
+zatrzymuje wszystko ·
+zmiana panelu · każde pole może mieć własny klawisz.
+Foldery
+W folderze Jinglera każdy podfolder to panel, a jego nazwa to nazwa panelu (liczba na początku, np. „02 Przerywniki”, ustala początkową kolejność i nie jest pokazywana). Foldery zaczynające się od „_” są pomijane. jinglera.json zapisuje pozycje, kolory i ustawienia.
+Autorzy
+Kodowanie MP3: LAME (lamejs 1.2.1, licencja LGPL-3.0), lame.sourceforge.net. Dołączony jako osobny blok w pliku.
+Bez Claude
+Download the complete folder (.zip) in “Data & Drive”, unzip it and open Jinglera.html with Edge or Chrome. Choose that folder with “Open folder” and the app will work with it.
+Wyjście {1}{2}
+Przeglądarka nie pokazuje tu nazw wyjść
+Nie można tu wyświetlić wyjść audio
+Zmieniono wyjście
+This mode has no external source to sync
+(in use)
+Now: “{1}”{2}
+You haven't chosen one yet
+Change folder…
+The address must be the script's web app address (https://script.google.com/…/exec)
+Saved. The local copy will use it to connect to Drive.
+Paste the script's web app address (https://script.google.com/…/exec)
+Otwórz uprawnienia z menu artefaktu w Claude
+{1} plików usuniętych z panelu, których Drive nie pozwolił skasować
+Nadpisz „{1}”
+Wysyłanie…
+Jinglera.html zapisano na Drive (Jinglera/_app)
+Nie udało się wysłać: {1}
+Usuń dane tej przeglądarki
+Układ i dźwięki zapisane w tej przeglądarce zostaną usunięte. Drive i foldery pozostaną nietknięte.
+Edytuj
+Przywróć ustawienia
+Wszystkie ustawienia ogólne wracają do wartości domyślnych. Panele, dżingle i ich własne ustawienia się nie zmieniają.
+Zmień ustawienia
+W Claude nie można otwierać folderów z dysku. Użyj lokalnej kopii aplikacji.
+Nie udało się otworzyć folderu: {1}
+Bez uprawnień nie mogę odczytać folderu
+W tym folderze nie znaleziono plików audio
+Zaimportowano {1} panel(i)
+Łączenie z Google Drive…
+Spróbuj ponownie
+Używaj tylko tej przeglądarki
+Google Drive nie jest dostępny w tym widoku
+The script address is missing: Settings → Data & Drive
+Dotknij, aby ponownie połączyć folder „{1}”
+Folder
+ponownie potrzebuje Twojej zgody. W międzyczasie grają dźwięki zapisane w tej przeglądarce.
+Połącz ponownie
+Open Jinglera folder…
+Choose where your jingles come from. Each subfolder of the Jinglera folder is a panel.
+Import a folder into this browser…
+Start by adding individual audio files…
+Start with an empty panel
+Którego układu chcesz użyć?
+Ten plik zawiera układ z {1}, ale ta przeglądarka ma nowszy, z {2}. Dźwięki z pliku i tak zostaną wczytane.
+Użyj tego z pliku
+Użyj tego z przeglądarki
+Przed wczytaniem kopii z dźwiękami
+Dżingle wczytane z pliku
+{1} · not saved
+Zastosowano do {1} panel(i); {2} się nie mieści
+W {1} nie ma zapisanego układu; zostaje ten z tego urządzenia
+Moved in the panel. The file stays in its Drive folder (it was uploaded outside Jinglera and Drive doesn't let us move it from here); it doesn't affect how the app works.
+Nazwę zmieniono w aplikacji; nie udało się zmienić nazwy folderu: {1}
+Nie udało się przekonwertować „{1}” do MP3; użyto oryginału ({2})
+{1} jingle(s) in WAV, AIFF or FLAC. Each pad will use its MP3 version with the same settings; the MP3 is stored next to the original{2}. Originals that Drive doesn't let us delete stay hidden. This can't be undone.
+; {1} with errors
+{1} audio file(s) not downloaded yet; sync and export again.
+Przesuń, aby zmienić panel; dotknij z lewej lub prawej, aby przejść do poprzedniego lub następnego
+Each subfolder is a panel; the audio inside, its pads
+: przycisk ↶ na górze lub Ctrl+Z; przytrzymaj go lub Ctrl+Y, aby ponowić. Działa przy przenoszeniu, usuwaniu, dodawaniu, pustych miejscach, rozmiarach, panelach i ustawieniach. Usunięte pliki czekają 12 s, zanim trafią do kosza; potem cofnięcie przywraca pole, a plik można odzyskać z kosza Drive.
+(button at the bottom left): keeps the audio that isn't on any panel. When you drag a pad, two zones appear at the top: “To the Library” keeps it without deleting it; “Delete” sends it to the trash. From the Library you can preview, add to the current panel or delete. In Drive it's the “Biblioteca” subfolder.
+przeciągane pole: na środku innego zamieniają się miejscami (jego ramka się podświetla); między dwoma polami zostaje wstawione i przesuwa resztę w prawo (zobaczysz, jak się rozsuwają, i pomarańczowy pasek).
+: przeciąganie bez długiego naciśnięcia i bez dźwięku. Pomarańczowe uchwyty przy prawej i dolnej krawędzi dodają lub usuwają kolumny i wiersze; uszczypnięcie dwoma palcami powiększa lub zmniejsza pola.
+(nad kartami): przesuń, aby zmienić panel bez dotykania pól; dotknięcie lewej lub prawej trzeciej części przechodzi do poprzedniego lub następnego panelu. Karty też zmieniają panel po dotknięciu.
+With “Open folder” the app reads and saves directly in that folder; it works with the downloaded .zip or with the Google Drive for desktop folder.
+This browser can't open folders; use Edge or Chrome to work directly on a folder.
+Brak pliku
+Zacznij od nowa
+Opróżnij panele
+Wszystkie dżingle trafią do Fonoteki. Pliki pozostaną nietknięte. Można to cofnąć.
+Opróżnij…
+Opróżnij panele i Fonotekę
+Usuwa wszystkie dżingle z paneli i Fonoteki. Pliki wysłane przez aplikację trafiają do kosza; reszta zostaje na miejscu, ukryta. Można to cofnąć.
+Pokazane są dżingle zapisane na tym urządzeniu.
+Start by loading your jingles
+Choose audio files from your device: they'll go to the empty gaps of this panel. If you choose a folder with subfolders, each subfolder becomes a panel. You can also drag them here from your file explorer.
+Choose a folder…
+Add them to the Library…
+Panele są już puste
+{1} dżingli z paneli trafi do Fonoteki.
+Opróżnij
+Panele opróżnione: dżingle są w Fonotece
+Nie ma nic do opróżnienia
+Zostanie usuniętych {1} dżingli. Pliki wysłane przez aplikację trafią do kosza za kilka sekund; reszta zostanie na miejscu, ukryta.
+Usuń wszystko
+Panele i Fonoteka opróżnione
+nie udało się wczytać {1}
+Łączenie z Google…
+Pobieranie z Google Drive {1}/{2}…
+Nie udało się pobrać „{1}” z Google Drive: {2}
+Wczytano {1} plików audio z Google Drive
+Nie można użyć Google Drive: {1}
+Z Google Drive…
+Google account
+It lets you choose audio from your Google Drive. The app only sees the files you choose in Google's picker, never the rest of your Drive.
+Sign in
+Wyloguj się
+Signed in as {1}
+Not signed in
+Signed out
+Load from Google Drive…
+Dotknij ponownie za chwilę.
+Jinglera-con-audios.html: kliknij dwukrotnie, a od razu zagra offline. Jeśli wybierzesz jej folder, później się z nim zsynchronizuje i dociągnie tylko nowości
+Jinglera.html bez dźwięków i bez Twoich danych: możesz ją dać każdemu
+Zmiana paneli
+Otwórz aplikację na pabloradio.github.io/Jinglera: stamtąd możesz wczytywać dźwięki z Google Drive. Aby pracować offline, pobierz cały folder (.zip) w „Dane i Drive”, rozpakuj go i otwórz Jinglera.html w Edge lub Chrome; wybierz ten folder przez „Otwórz folder”, a aplikacja będzie z nim pracować.
+Przeładuj
+Ta przeglądarka nie pozwala aplikacji korzystać z pamięci. Zamknij inne karty lub okna Jinglery i przeładuj.
+Kopia automatyczna
+„{1}” ma już własne panele
+Otworzyć panele zapisane w „{1}” czy przenieść tam panele z tego urządzenia? W obu przypadkach najpierw zapisuje się kopia tego, co masz, i można to cofnąć.
+Otwórz te z „{1}”
+Przenieś moje
+Wczytaj układ z {1}
+Aktualne z {1}
+Kopiowanie Twoich dżingli do {1}: {2}/{3}…
+Skopiowano {1} dżingli do {2}; {3} nie udało się skopiować i nadal grają z tego urządzenia
+Skopiowano {1} dżingli do {2}
+Przywrócono {1} dżingli na ich miejsce
+Wszystkie
+Bez panelu
+Na panelach
+{1} plików audio · {2} bez panelu
+“Add to” puts it in the first free slot of the panel you're viewing (“{1}”).
+The Library is empty. All your audio files appear here, whether they're on a panel or not. When you remove a jingle from a panel, it stays here.
+On “{1}”
+Usuń z „{1}”
+It stays in the Library, with no panel
+Dodaj do „{1}”
+Utworzono „{1}”. Dotknij jego nazwy na górze, aby ją zmienić.
+{1} plików audio nie ma na tym urządzeniu; kopia zawiera resztę.
+To nie jest plik .zip
+Otwieranie kopii…
+Nie udało się otworzyć kopii: {1}
+Otwórz tę kopię
+Twoje panele i Fonoteka zostaną zastąpione tymi z kopii ({1} panel(i), {2} dżingli). Najpierw zapisuje się kopia tego, co masz, i można to cofnąć.
+Otwórz kopię
+Przed otwarciem kopii
+Otwórz kopię
+Otwarto kopię: {1} panel(i), {2} dżingli
+Where it's stored, adding audio and backups
+Check for changes and more options
+Check for changes in {1}
+Reload what's saved in {1}
+Save this device's version to {1}
+Backups…
+Kopie zapasowe
+The app automatically saves a backup of your panels and Library a few seconds after each change, and another before replacing them. They're kept on this device with their audio (the last 40). When you restore one, what you have now is kept as another backup.
+Backup in a file
+A .zip with your panels, the Library and all the audio. Keep it wherever you like (another disk, Drive, a USB stick) and open it here or on another computer to get everything back.
+Zapisz do pliku…
+Otwórz kopię…
+{1} panel(i), {2} dżingli
+missing the audio of {1}
+Add audio to the Library…
+Add a folder to the Library…
+Add from Google Drive to the Library…
+Save a backup to a file…
+Open a backup from a file…
+More {1} options…
+Reconnect the folder
+Where it's stored and more options…
+Wycisza się (nowy startuje od razu)
+Długość wyciszania (ms)
+Tylko przy „Wycisza się”
+A folder on disk
+Choose it once and the app remembers it. Your panels and jingles are copied to it; whatever is inside gets added.
+Zapisuj w
+“A folder on disk”: the app saves your panels there (one subfolder per panel) and copies your jingles. Nothing you already have is lost when you switch.
+Pełna kopia (.zip)
+Twoje panele, Fonoteka i wszystkie dźwięki, a także aplikacja. Służy jako kopia zapasowa (otwórz ją przez „Otwórz kopię”) i do używania aplikacji offline: rozpakuj ją i otwórz Jinglera.html.
+Wskaźnik na górze
+(where it's stored): add audio to the Library and backups. The app automatically saves a backup a few seconds after each change; from there you can go back to any of them, save everything to a .zip file or open one.
+Przed zmianą miejsca zapisu
+From Google Drive
+Sign in and choose audio from your Drive. It goes to this panel.
+You can also drag audio here from your file explorer.
+Choose files
+Audio from this device. It goes into the free slots of this panel.
+Choose a folder
+If it has subfolders, each one becomes a panel with its audio.
+Keep them without placing them yet, and move them to any panels you like later.
+Restore panels, Library and audio from a Jinglera backup file (.zip).
+Check for changes
+Trzeba ponownie połączyć się z Google Drive
+Brak połączenia z Google Drive
+Google Drive nie przyjął wysyłanego pliku
+Twoje dżingle grają z tego urządzenia. Połącz się, aby zapisywać i pobierać zmiany z Google Drive.
+Dotknij, aby połączyć z Google Drive
+Google Drive użytkownika {1} (folder {2})
+Połącz z Google Drive
+Save everything to Google Drive…
+While signed in, your panels, settings and audio are saved in the Jinglera folder of your Drive and show up on every device where you sign in. The app only sees that folder and the files you choose in Google's picker, never the rest of your Drive.
+Wylogowano. Twoje dżingle nadal są na tym urządzeniu i na Twoim Drive.
+Your panels, settings and audio are saved in your Drive and show up on all your devices. You only need to do this once on each one.
+Audio from this device or your Google Drive. It goes into the free slots.
+Add to this panel
+From this device…
+A folder on this device…
+From Google Drive…
+Odczytywanie folderów Google Drive…
+Nie widzę żadnych dźwięków w „{1}”. Jeśli tam są, Google nie pozwala aplikacji zaglądać do folderów: otwórz folder, zaznacz jego pliki audio i naciśnij „Wybierz”.
+Połączono z Google Drive
+Konto: {1}. Twoje panele, ustawienia i dźwięki są zapisywane w Mój dysk › {2} i aktualne na każdym urządzeniu, na którym się połączysz.
+Połączono z Google Drive ({1}): Twoje dżingle są tam zapisywane.
+Otwórz folder na Drive ↗
+Rozumiem
+Ponownie połączono z Google Drive
+Wybór plików Google Drive
+Na telefonie możesz też wybierać pliki z Drive przez „Dodaj z tego urządzenia”: wybór plików w telefonie obejmuje Google Drive.
+Zaraz zobaczysz okno wyboru plików Google Drive. Google udostępnia je z docs.google.com, więc za pierwszym razem przeglądarka może poprosić o zgodę na jego pliki cookie: naciśnij „Zezwalaj na pliki cookie”, a potem „Zezwól”. Służy to tylko temu, by okno wyboru wiedziało, którego konta Google używasz; aplikacja nie widzi nic więcej.{1}
+Dalej
+Usuń „{1}” z „{2}”
+„{1}” usunięto z „{2}”; nadal jest na innych panelach
+„{1}” usunięto z „{2}”; nadal jest w Fonotece
+Dodano {1} plików audio do Fonoteki
+Usuń dźwięk
+Zaznacz panele, na których chcesz ten dźwięk: trafi do pierwszego wolnego miejsca. Usunięcie go z panelu go nie kasuje.
+Zaznacz panel, aby dodać tam wybrane dźwięki, albo odznacz, aby je usunąć. Usunięcie z panelu niczego nie kasuje.
+Zaznacz
+Dodaj…
+Panele…
+Usuń {1} plików audio
+Zostaną usunięte z Fonoteki i ze wszystkich paneli. Można to cofnąć.
+Usunięto {1} plików audio
+Tap «Panels» to choose where each audio is. Press and hold an audio to select several.
+Fonoteka jest pusta. Tutaj są wszystkie Twoje dźwięki, a każdy może być na dowolnej liczbie paneli.
+1 panel
+{1} panels
+{1} dźwięków
+Zaznaczono: {1}
+Choose which panels it's on
+Jego dżingle ({1}) nie zostaną skasowane: zostają w Fonotece i na innych panelach, na których są.
+Panel jest pusty.
+Dodaj
+Usuń z panelu
+Twoje dżingle: gdzie są zapisywane, dodawanie i kopie zapasowe
+Fonoteka: wszystkie Twoje dźwięki
+Dodaj dżingle do oglądanego panelu
+Dodaj z tego urządzenia…
+Dodaj z Google Drive…
+Usuń dźwięk…
+Zostanie usunięty z Fonoteki i z jego {1} pól na panelach. Można to cofnąć.
+Zostanie usunięty z Fonoteki i z panelu. Można to cofnąć.
+Google Drive (niepołączony)
+Zapisuje się samo w Mój dysk › {1} i jest aktualne na każdym urządzeniu, na którym się połączysz.
+Twoje dżingle grają z tego urządzenia. Połącz się, aby zapisywać i pobierać zmiany.
+Google Drive (przez Claude)
+Zapisuje się samo w Mój dysk › {1} z Google Drive połączonym z Twoim kontem Claude.
+Folder „{1}”
+Zapisuje się samo w tym folderze na tym komputerze: podfolder na każdy panel i jinglera.json z układem.
+Tylko na tym urządzeniu
+Zapisywane w tej przeglądarce. Połącz Google Drive, aby mieć to także na innych urządzeniach i nie stracić przy czyszczeniu przeglądarki.
+Zapisywane w tej przeglądarce. Używaj kopii zapasowych, aby nie stracić danych przy czyszczeniu przeglądarki.
+Folder na tym komputerze
+Tylko to urządzenie
+Dźwięki lub foldery z tego urządzenia albo z Google Drive. Aby dodać je bez panelu, zrób to z Fonoteki.
+Dźwięki lub foldery z tego urządzenia. Aby dodać je bez panelu, zrób to z Fonoteki.
+Jeśli coś się nie zgadza między urządzeniami
+Zwykle niepotrzebne: aplikacja zapisuje każdą zmianę i pobiera nowości przy otwieraniu i powrocie do niej.
+Sprawdź teraz
+Sprawdź
+Zostaw to, co tam zapisano
+Zastępuje to, co jest na tym urządzeniu (najpierw zapisuje się kopia)
+Wczytaj ponownie
+Zostaw to, co jest na tym urządzeniu
+Zapisuje to tam, nadpisując to, co tam jest
+Wyślij tam
+Twoje dżingle
+Gdzie są zapisywane
+Po zmianie Twoje panele i dźwięki zostaną przeniesione w nowe miejsce, a ze starego nic nie zostanie usunięte. Najpierw zapisuje się kopia.
+Dodaj dżingle
+Do oglądanego panelu
+Automatic
+The app saves a copy by itself a few seconds after each change, with its audio, on this device.
+In a file
+Plik .zip z Twoimi panelami, Fonoteką i wszystkimi dźwiękami, do przechowania, gdzie chcesz, lub przeniesienia na inny komputer.
+Zapisz…
+Open…
+Zmień folder…
+Teraz zapisuje się tylko na tym urządzeniu. To, co było w {1}, nadal tam jest.
+Twoje dżingle…
+(przycisk w lewym dolnym rogu): wszystkie Twoje dźwięki. Każdy może być na dowolnej liczbie paneli: dotknij paneli obok dźwięku i zaznacz, gdzie go chcesz; przytrzymaj dźwięk, aby zaznaczyć kilka. Usunięcie dżingla z panelu (przeciągnięcie na górę lub z jego ustawień) nigdy go nie kasuje: zostaje w Fonotece. Aby skasować go całkowicie, użyj „Usuń” w Fonotece lub w ustawieniach pola.
+(„Twoje dżingle”): gdzie są zapisywane, dodawanie dżingli i kopie zapasowe. Wszystko zapisuje się samo; aplikacja zapisuje też kopię kilka sekund po każdej zmianie.
+Połączono folder
+„{1}”: Twoje panele i dźwięki są zapisywane w tym folderze, podfolder na każdy panel, plus jinglera.json z układem i ustawieniami.
+Witaj w Jinglerze
+Gdzie zapisywać Twoje dżingle?
+Na Twoim Google Drive
+Zalecane. Twoje panele, ustawienia i dźwięki, aktualne na wszystkich Twoich urządzeniach.
+Bez konta. Na Google Drive możesz przejść w każdej chwili w „Twoje dżingle”.
+…albo cały folder z tego urządzenia
+Dodaj z Google Drive
+Dźwięki lub foldery z Twojego Drive.
+Dodaj z tego urządzenia
+Dźwięki z tego komputera lub telefonu.
+Zacznij od dodania dżingli
+Trafią do Fonoteki.
+Trafią do wolnych miejsc w „{1}”.
+Jeśli wybierzesz folder z podfolderami, zaproponuję potem panel dla każdego z nich.
+Utworzyć panel „{1}”?
+Utworzyć {1} paneli?
+Dźwięki są już w {1}. Pochodziły z podfolderów ({2}): czy chcesz panel z dźwiękami z każdego z nich?
+Fonoteki
+Utwórz panel
+Utwórz {1} paneli
+Nie, zostaw tak
+Utwórz panel na każdy podfolder
+Utworzono {1} panel(i) z podfolderów
+Pobrano zmiany z {1}
+Wybierz folder, w którym umieścić Jinglerę
+Zmień lokalizację…
+Lokalizacja folderu Jinglera
+Wszystko z aplikacji (panele, ustawienia, Fonoteka i dźwięki) jest w tym folderze. Możesz przenieść go do innego folderu na Drive: przeniesie się z całą zawartością i nadal będzie działać na wszystkich Twoich urządzeniach.
+Przenieś do Mój dysk
+Otwórz na Drive ↗
+Teraz jest w: Mój dysk › {1}
+Przenoszenie folderu Jinglera…
+Folder przeniesiono do Mój dysk › {1}
+Nie udało się przenieść folderu: {1}
+To jest sam folder Jinglera: wybierz folder, w którym chcesz go umieścić.
+Zawsze rób to samo (można zmienić w Ustawienia → Dane i Drive)
+Cofnij: {1} (Ctrl+Z)
+Ponów: {1} (Ctrl+Y)
+Darmowe efekty…
+20 efektów dźwiękowych do swobodnego użytku, w nowym panelu
+Dotknij panelu, aby dodać lub usunąć dźwięk. Aby zaznaczyć kilka, przytrzymaj dźwięk (albo kliknij z Ctrl lub Shift).
+Odzyskaj kopię…
+Masz już efekty na panelu „{1}”.
+Pobieranie efektów dźwiękowych…
+Nie udało się pobrać efektów: {1}
+Dodano {1} efektów dźwiękowych do panelu „{2}”. Można ich swobodnie używać, także na antenie.
+Czy Jinglera Ci się przydaje? Jest darmowa i bez reklam. Jeśli chcesz, możesz ją wesprzeć, stawiając mi kawę.
+Wesprzyj ♥
+Nie teraz
+Jinglera jest zainstalowana: ma własną ikonę i otwiera się we własnym oknie.
+Aby zainstalować Jinglerę na tym urządzeniu: dotknij przycisku Udostępnij (kwadrat ze strzałką w górę) i wybierz „Do ekranu początkowego”.
+Aby zainstalować Jinglerę na tym Macu: w menu Plik w Safari wybierz „Dodaj do Docka”.
+Zainstaluj Jinglerę na tym urządzeniu: będzie mieć własną ikonę, otworzy się we własnym oknie i zadziała offline.
+Zainstaluj
+Dostępna jest nowa wersja Jinglery.
+Później
+Odzyskaj kopię
+Pozwalają cofnąć się, gdy coś pójdzie nie tak, nawet po zamknięciu aplikacji, kiedy nie da się już cofnąć zmian. Wybierz jedną i naciśnij „Odzyskaj”: Twoje panele i Fonoteka wrócą do ówczesnego stanu, a to, co masz teraz, najpierw zapisze się jako kolejna kopia.
+Z pliku kopii (.zip)
+Ten, który zapisałeś przez „Zapisz kopię do pliku”, na tym komputerze lub innym.
+Otwórz plik…
+Automatyczne kopie na tym urządzeniu
+Aplikacja zapisuje kopię sama kilka sekund po każdej zmianie i przed zastąpieniem układu. Zostaje 20 ostatnich (starsze niż 30 dni kasują się same); prawie nie zajmują miejsca, bo nie powielają dźwięków.
+Odzyskaj
+Odzyskaj tę kopię
+Twoje panele i Fonoteka wrócą do stanu z tej kopii. To, co masz teraz, najpierw zapisze się jako kolejna kopia, a do tego można to cofnąć.
+Wróć do stanu paneli sprzed zmiany: z kopii, które aplikacja sama zapisuje na tym urządzeniu, albo z pliku kopii.
+Odzyskaj…
+Zapisz kopię do pliku
+Jeśli nic nie gra, Esc wychodzi z pełnego ekranu. Na pełnym ekranie w Chrome lub Edge krótkie naciśnięcie Esc zatrzymuje dźwięk, a przytrzymanie wychodzi z pełnego ekranu.
+Dzieje się tak, gdy to urządzenie ma niewysłane zmiany, a w międzyczasie zmienił się też zapisany układ (np. na innym urządzeniu). Jeśli nie ma niewysłanych zmian, zawsze pobierany jest najnowszy.
+Zawsze używaj zapisanego
+Zawsze używaj tego z tego urządzenia
+Zainstaluj Jinglerę na tym urządzeniu
+Z własną ikoną, we własnym oknie i działająca offline. Aktualizuje się sama.
+Kopie, które aplikacja sama zapisuje na tym urządzeniu po każdej zmianie, albo plik kopii (.zip)
+Wesprzyj Jinglerę
+Jinglera jest darmowa i bez reklam. Jeśli Ci się przydaje, możesz postawić mi kawę na Ko-fi: to pomaga ją utrzymywać i ulepszać.
+Wesprzyj na Ko-fi ♥
+Darmowe efekty dźwiękowe
+20 efektów stworzonych dla Jinglery, do swobodnego użytku (domena publiczna, CC0), także na antenie. Dodawane są w nowym panelu.
+Czym jest Jinglera
+Prywatność
+Warunki korzystania
+Darmowy pakiet efektów: stworzony dla Jinglery i przekazany do domeny publicznej (CC0).
+Zacznij od darmowych efektów dźwiękowych
+20 efektów do swobodnego użytku (oklaski, werbel, gwizdek, sygnał czasu…) w gotowym panelu.
+Na tym urządzeniu brakuje miejsca na te dźwięki: zajmują {1}, a wolne jest {2}.
+Bardzo duże pliki audio
+{1} plików ma ponad 150 MB (np. „{2}”, {3}). Będą się długo wczytywać i zajmą dużo pamięci przy odtwarzaniu. Dodać mimo to?
+Dodaj je
+Na tym urządzeniu skończyło się miejsce na kolejne dźwięki. Zwolnij miejsce lub usuń nieużywane dźwięki.
+Pokaż {1} więcej
+Plik .zip jest uszkodzony.
+Panel „{1}” jest pełny ({2} pól).
+Panel „{1}” jest pełny ({2} pól): {3} plików audio trafiło do Fonoteki.
+Tej kopii nie ma już na tym urządzeniu.
+Kopia jest za duża, aby otworzyć ją tutaj.
+Kopia zawiera zbyt wiele plików.
+Nie udało się pobrać {1} plików audio. Spróbujemy ponownie przy następnej synchronizacji.
+Brak dźwięków w WAV, AIFF ani FLAC
+{1} plików audio w WAV, AIFF lub FLAC zajmuje {2}; w MP3 zajmą około {3}. Na antenie brzmią praktycznie tak samo. Każde pole zachowuje swoje ustawienia; oryginały trafiają do kosza Google Drive (można je odzyskać przez 30 dni).
+Konwersja do MP3: {1} z {2}…
+Przekonwertowano {1} plików audio do MP3
+{1} z błędem
+Twoje {1} plików audio w WAV, AIFF lub FLAC zajmuje {2} na tym urządzeniu. W MP3 zajęłyby około {3} i na antenie brzmiałyby praktycznie tak samo. Zostanie miejsce, by mieć wszystkie dźwięki pobrane i gotowe, także offline.
+Konwertuj do MP3
+Konwertuj do MP3 zaznaczone dźwięki w WAV, AIFF lub FLAC

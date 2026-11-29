@@ -893,3 +893,11 @@ Cette sauvegarde n'est plus sur cet appareil.
 La sauvegarde est trop volumineuse pour être ouverte ici.
 La sauvegarde contient trop de fichiers.
 {1} son(s) n'ont pas pu être téléchargés. Nouvel essai à la prochaine synchronisation.
+Aucun son en WAV, AIFF ou FLAC
+{1} son(s) en WAV, AIFF ou FLAC occupent {2} ; en MP3 ils occuperont environ {3}. À l'antenne, ils sonnent pratiquement pareil. Chaque touche garde ses réglages ; les originaux vont dans la corbeille de Google Drive (récupérables pendant 30 jours).
+Conversion en MP3 : {1} sur {2}…
+{1} son(s) convertis en MP3
+{1} en erreur
+Vos {1} son(s) en WAV, AIFF ou FLAC occupent {2} sur cet appareil. En MP3, ils occuperaient environ {3} et sonneraient pratiquement pareil à l'antenne. Cela laisse de la place pour garder tous vos sons téléchargés et prêts, même hors ligne.
+Convertir en MP3
+Convertir en MP3 les sons sélectionnés en WAV, AIFF ou FLAC

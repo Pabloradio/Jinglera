@@ -37,7 +37,7 @@ When UI texts change:
 ```
 node i18n/extract.js src/Jinglera.artifact.html /tmp/all.json   # lists every visible text (needs acorn + acorn-walk)
 # add the new texts to i18n/keys.json and their translations to each i18n/<lang>.txt
-python3 i18n/check.py en pt fr it de ca gl eu    # validates line counts and {n} placeholders
+python3 i18n/check.py en pt fr it de ca gl eu pl   # validates line counts and {n} placeholders
 python3 tools/merge_i18n.py                      # inserts them into src/
 python3 tools/build.py
 ```
@@ -76,7 +76,7 @@ python3 tools/build.py
 
 ## Languages
 
-Spanish (source), English, Portuguese, French, Italian, German, Catalan (also used for Valencian), Galician and Basque. The app follows the system language and falls back to English; it can be changed in Settings → Display → Language. Translations have not yet been reviewed by native speakers.
+Spanish (source), English, Portuguese, French, Italian, German, Polish, Catalan (also used for Valencian), Galician and Basque. The app follows the system language and falls back to English; it can be changed in Settings → Display → Language. Translations have not yet been reviewed by native speakers.
 
 ## Credits
 

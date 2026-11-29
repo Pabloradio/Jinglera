@@ -893,3 +893,11 @@ This backup is no longer on this device.
 The backup is too large to open here.
 The backup has too many files.
 {1} audio file(s) couldn't be downloaded. It will be retried at the next sync.
+There's no audio in WAV, AIFF or FLAC
+{1} audio file(s) in WAV, AIFF or FLAC take {2}; in MP3 they'll take about {3}. On air they sound practically the same. Each pad keeps its settings; the originals go to the Google Drive trash (recoverable for 30 days).
+Converting to MP3: {1} of {2}…
+{1} audio file(s) converted to MP3
+{1} with errors
+Your {1} audio file(s) in WAV, AIFF or FLAC take {2} on this device. In MP3 they would take about {3} and sound practically the same on air. That leaves room to keep all your audio downloaded and ready, offline too.
+Convert to MP3
+Convert the selected WAV, AIFF or FLAC audio to MP3

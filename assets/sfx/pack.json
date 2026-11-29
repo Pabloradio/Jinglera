@@ -11,7 +11,8 @@
   "de": "Effekte",
   "ca": "Efectes",
   "gl": "Efectos",
-  "eu": "Efektuak"
+  "eu": "Efektuak",
+  "pl": "Efekty"
  },
  "items": [
   {
@@ -27,7 +28,8 @@
     "de": "Lotusflöte hoch",
     "ca": "Xiulet que puja",
     "gl": "Asubío que sobe",
-    "eu": "Txistu igotzailea"
+    "eu": "Txistu igotzailea",
+    "pl": "Gwizdek w górę"
    }
   },
   {
@@ -43,7 +45,8 @@
     "de": "Lotusflöte runter",
     "ca": "Xiulet que baixa",
     "gl": "Asubío que baixa",
-    "eu": "Txistu jaisten"
+    "eu": "Txistu jaisten",
+    "pl": "Gwizdek w dół"
    }
   },
   {
@@ -59,7 +62,8 @@
     "de": "Ba-dum-tss",
     "ca": "Ba-dum-tss",
     "gl": "Ba-dum-tss",
-    "eu": "Ba-dum-tss"
+    "eu": "Ba-dum-tss",
+    "pl": "Ba-dum-tss"
    }
   },
   {
@@ -75,7 +79,8 @@
     "de": "Trommelwirbel",
     "ca": "Redoble",
     "gl": "Redobre",
-    "eu": "Danborrada"
+    "eu": "Danborrada",
+    "pl": "Werbel"
    }
   },
   {
@@ -91,7 +96,8 @@
     "de": "Applaus",
     "ca": "Aplaudiments",
     "gl": "Aplausos",
-    "eu": "Txaloak"
+    "eu": "Txaloak",
+    "pl": "Oklaski"
    }
   },
   {
@@ -107,7 +113,8 @@
     "de": "Richtige Antwort",
     "ca": "Encert",
     "gl": "Acerto",
-    "eu": "Erantzun zuzena"
+    "eu": "Erantzun zuzena",
+    "pl": "Dobra odpowiedź"
    }
   },
   {
@@ -123,7 +130,8 @@
     "de": "Falsche Antwort",
     "ca": "Error",
     "gl": "Erro",
-    "eu": "Erantzun okerra"
+    "eu": "Erantzun okerra",
+    "pl": "Zła odpowiedź"
    }
   },
   {
@@ -139,7 +147,8 @@
     "de": "Ding",
     "ca": "Ding",
     "gl": "Ding",
-    "eu": "Ding"
+    "eu": "Ding",
+    "pl": "Ding"
    }
   },
   {
@@ -155,7 +164,8 @@
     "de": "Wusch",
     "ca": "Zas",
     "gl": "Zas",
-    "eu": "Zast"
+    "eu": "Zast",
+    "pl": "Świst"
    }
   },
   {
@@ -171,7 +181,8 @@
     "de": "Riser",
     "ca": "Pujada",
     "gl": "Subida",
-    "eu": "Igoera"
+    "eu": "Igoera",
+    "pl": "Narastanie"
    }
   },
   {
@@ -187,7 +198,8 @@
     "de": "Einschlag",
     "ca": "Cop",
     "gl": "Golpe",
-    "eu": "Kolpea"
+    "eu": "Kolpea",
+    "pl": "Uderzenie"
    }
   },
   {
@@ -203,7 +215,8 @@
     "de": "Boing",
     "ca": "Boing",
     "gl": "Boing",
-    "eu": "Boing"
+    "eu": "Boing",
+    "pl": "Boing"
    }
   },
   {
@@ -219,7 +232,8 @@
     "de": "Ticktack",
     "ca": "Tic-tac",
     "gl": "Tictac",
-    "eu": "Tik-tak"
+    "eu": "Tik-tak",
+    "pl": "Tik-tak"
    }
   },
   {
@@ -235,7 +249,8 @@
     "de": "Zeitzeichen",
     "ca": "Senyal horari",
     "gl": "Sinal horario",
-    "eu": "Ordu-seinalea"
+    "eu": "Ordu-seinalea",
+    "pl": "Sygnał czasu"
    }
   },
   {
@@ -251,7 +266,8 @@
     "de": "Laser",
     "ca": "Làser",
     "gl": "Láser",
-    "eu": "Laserra"
+    "eu": "Laserra",
+    "pl": "Laser"
    }
   },
   {
@@ -267,7 +283,8 @@
     "de": "Plopp",
     "ca": "Pop",
     "gl": "Pop",
-    "eu": "Pop"
+    "eu": "Pop",
+    "pl": "Pop"
    }
   },
   {
@@ -283,7 +300,8 @@
     "de": "Herzschlag",
     "ca": "Batec",
     "gl": "Latexo",
-    "eu": "Taupada"
+    "eu": "Taupada",
+    "pl": "Bicie serca"
    }
   },
   {
@@ -299,7 +317,8 @@
     "de": "Drama",
     "ca": "Drama",
     "gl": "Drama",
-    "eu": "Drama"
+    "eu": "Drama",
+    "pl": "Dramat"
    }
   },
   {
@@ -315,7 +334,8 @@
     "de": "Fanfare",
     "ca": "Fanfara",
     "gl": "Fanfarra",
-    "eu": "Fanfarrea"
+    "eu": "Fanfarrea",
+    "pl": "Fanfara"
    }
   },
   {
@@ -331,7 +351,8 @@
     "de": "Drucklufthupe",
     "ca": "Botzina",
     "gl": "Bucina",
-    "eu": "Turuta"
+    "eu": "Turuta",
+    "pl": "Trąbka"
    }
   }
  ]

@@ -893,3 +893,11 @@ Questo backup non è più su questo dispositivo.
 Il backup è troppo grande per aprirlo qui.
 Il backup contiene troppi file.
 {1} audio non sono stati scaricati. Si riproverà alla prossima sincronizzazione.
+Non ci sono audio in WAV, AIFF o FLAC
+{1} audio in WAV, AIFF o FLAC occupano {2}; in MP3 occuperanno circa {3}. In onda suonano praticamente uguali. Ogni tasto mantiene le sue impostazioni; gli originali vanno nel cestino di Google Drive (recuperabili per 30 giorni).
+Conversione in MP3: {1} di {2}…
+{1} audio convertiti in MP3
+{1} con errore
+I tuoi {1} audio in WAV, AIFF o FLAC occupano {2} su questo dispositivo. In MP3 occuperebbero circa {3} e in onda suonerebbero praticamente uguali. Così resta spazio per avere tutti i tuoi audio scaricati e pronti, anche offline.
+Converti in MP3
+Converti in MP3 gli audio selezionati in WAV, AIFF o FLAC

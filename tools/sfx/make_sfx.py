@@ -215,7 +215,8 @@ EFFECTS = [
     ("fanfare", fanfare, "#2b8a3e", ["Fanfarria", "Fanfare", "Fanfarra", "Fanfare", "Fanfara", "Fanfare", "Fanfara", "Fanfarra", "Fanfarrea"]),
     ("air-horn", airhorn, "#d9480f", ["Bocina", "Air horn", "Buzina", "Corne de brume", "Trombetta", "Drucklufthupe", "Botzina", "Bucina", "Turuta"]),
 ]
-LANGS = ["es", "en", "pt", "fr", "it", "de", "ca", "gl", "eu"]
+LANGS = ["es", "en", "pt", "fr", "it", "de", "ca", "gl", "eu", "pl"]
+PL = {"slide-whistle-up": "Gwizdek w górę", "slide-whistle-down": "Gwizdek w dół", "rimshot": "Ba-dum-tss", "drum-roll": "Werbel", "applause": "Oklaski", "correct": "Dobra odpowiedź", "wrong": "Zła odpowiedź", "ding": "Ding", "whoosh": "Świst", "riser": "Narastanie", "impact": "Uderzenie", "boing": "Boing", "tick-tock": "Tik-tak", "time-pips": "Sygnał czasu", "laser": "Laser", "pop": "Pop", "heartbeat": "Bicie serca", "drama": "Dramat", "fanfare": "Fanfara", "air-horn": "Trąbka"}
 
 def trim(x, floor_db=-55):
     x = norm(x); idx = np.nonzero(np.abs(x) > 10 ** (floor_db / 20))[0]
@@ -238,8 +239,8 @@ os.makedirs(OUT, exist_ok=True)
 items = []
 for id_, fn, colour, names in EFFECTS:
     write_mp3(fn(), os.path.join(OUT, id_ + ".mp3"))
-    items.append({"id": id_, "file": id_ + ".mp3", "color": colour, "names": dict(zip(LANGS, names))})
+    items.append({"id": id_, "file": id_ + ".mp3", "color": colour, "names": dict(zip(LANGS, names + [PL[id_]]))})
 pack = {"id": "jinglera-sfx-1", "version": 1, "license": "CC0 1.0 (public domain dedication) — original sounds synthesized for Jinglera",
-        "names": dict(zip(LANGS, ["Efectos", "Sound effects", "Efeitos", "Effets", "Effetti", "Effekte", "Efectes", "Efectos", "Efektuak"])), "items": items}
+        "names": dict(zip(LANGS, ["Efectos", "Sound effects", "Efeitos", "Effets", "Effetti", "Effekte", "Efectes", "Efectos", "Efektuak", "Efekty"])), "items": items}
 json.dump(pack, open(os.path.join(OUT, "pack.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(len(items), "effects →", OUT)

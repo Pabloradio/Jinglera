@@ -893,3 +893,11 @@ Aquesta còpia ja no és en aquest dispositiu.
 La còpia és massa gran per obrir-la aquí.
 La còpia té massa fitxers.
 {1} àudio(s) no s'han pogut baixar. Es tornarà a provar a la propera sincronització.
+No hi ha àudios en WAV, AIFF ni FLAC
+{1} àudio(s) en WAV, AIFF o FLAC ocupen {2}; en MP3 ocuparan uns {3}. En antena sonen pràcticament igual. Cada casella manté els seus ajustos; els originals van a la paperera de Google Drive (recuperables durant 30 dies).
+Convertint a MP3: {1} de {2}…
+{1} àudio(s) convertits a MP3
+{1} amb error
+Els teus {1} àudio(s) en WAV, AIFF o FLAC ocupen {2} en aquest dispositiu. En MP3 n'ocuparien uns {3} i en antena sonarien pràcticament igual. Així queda lloc per tenir tots els àudios baixats i a punt, també sense connexió.
+Converteix a MP3
+Converteix a MP3 els seleccionats que siguin WAV, AIFF o FLAC

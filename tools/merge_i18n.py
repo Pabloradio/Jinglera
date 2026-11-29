@@ -1,14 +1,14 @@
 """Inserts the translations from i18n/<lang>.txt (one line per text, in the order of i18n/keys.json)
 into src/Jinglera.artifact.html.
 
-Usage:  python3 i18n/check.py en pt fr it de ca gl eu   # checks line count and {n} placeholders
+Usage:  python3 i18n/check.py en pt fr it de ca gl eu pl  # checks line count and {n} placeholders
         python3 tools/merge_i18n.py
         python3 tools/build.py
 """
 import json, os, re
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = os.path.join(root, 'i18n')
-ORDER = ["en", "pt", "fr", "it", "de", "ca", "gl", "eu"]
+ORDER = ["en", "pt", "fr", "it", "de", "ca", "gl", "eu", "pl"]
 keys = json.load(open(os.path.join(src, 'keys.json'), encoding='utf-8'))
 cols = {}
 for l in ORDER:

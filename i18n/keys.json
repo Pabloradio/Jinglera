@@ -893,5 +893,13 @@
 "Esta copia ya no está en este dispositivo.",
 "La copia es demasiado grande para abrirla aquí.",
 "La copia tiene demasiados archivos.",
-"{1} audio(s) no se pudieron descargar. Se volverá a intentar en la próxima sincronización."
+"{1} audio(s) no se pudieron descargar. Se volverá a intentar en la próxima sincronización.",
+"No hay audios en WAV, AIFF ni FLAC",
+"{1} audio(s) en WAV, AIFF o FLAC ocupan {2}; en MP3 ocuparán unos {3}. En antena suenan prácticamente igual. Cada casilla sigue con sus ajustes; los originales van a la papelera de Google Drive (se pueden recuperar durante 30 días).",
+"Convirtiendo a MP3: {1} de {2}…",
+"{1} audio(s) convertidos a MP3",
+"{1} con error",
+"Tus {1} audio(s) en WAV, AIFF o FLAC ocupan {2} en este dispositivo. En MP3 ocuparían unos {3} y en antena sonarían prácticamente igual. Así queda sitio para tener todos tus audios descargados y listos, también sin conexión.",
+"Convertir a MP3",
+"Convertir a MP3 los seleccionados que estén en WAV, AIFF o FLAC"
 ]

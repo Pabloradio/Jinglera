@@ -893,3 +893,11 @@ Esta cópia já não está neste dispositivo.
 A cópia é grande demais para abrir aqui.
 A cópia tem arquivos demais.
 {1} áudio(s) não puderam ser baixados. Será tentado de novo na próxima sincronização.
+Não há áudios em WAV, AIFF ou FLAC
+{1} áudio(s) em WAV, AIFF ou FLAC ocupam {2}; em MP3 ocuparão cerca de {3}. No ar soam praticamente igual. Cada botão mantém seus ajustes; os originais vão para a lixeira do Google Drive (recuperáveis por 30 dias).
+Convertendo para MP3: {1} de {2}…
+{1} áudio(s) convertidos para MP3
+{1} com erro
+Seus {1} áudio(s) em WAV, AIFF ou FLAC ocupam {2} neste dispositivo. Em MP3 ocupariam cerca de {3} e no ar soariam praticamente igual. Assim sobra espaço para manter todos os seus áudios baixados e prontos, inclusive sem conexão.
+Converter para MP3
+Converter para MP3 os selecionados em WAV, AIFF ou FLAC

@@ -893,3 +893,11 @@ Esta copia xa non está neste dispositivo.
 A copia é demasiado grande para abrila aquí.
 A copia ten demasiados ficheiros.
 {1} audio(s) non se puideron descargar. Volverase tentar na próxima sincronización.
+Non hai audios en WAV, AIFF nin FLAC
+{1} audio(s) en WAV, AIFF ou FLAC ocupan {2}; en MP3 ocuparán uns {3}. En antena soan practicamente igual. Cada casela mantén os seus axustes; os orixinais van á papeleira de Google Drive (recuperables durante 30 días).
+Convertendo a MP3: {1} de {2}…
+{1} audio(s) convertidos a MP3
+{1} con erro
+Os teus {1} audio(s) en WAV, AIFF ou FLAC ocupan {2} neste dispositivo. En MP3 ocuparían uns {3} e en antena soarían practicamente igual. Así queda sitio para ter todos os teus audios descargados e listos, tamén sen conexión.
+Converter a MP3
+Converter a MP3 os seleccionados que estean en WAV, AIFF ou FLAC

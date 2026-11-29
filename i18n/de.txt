@@ -893,3 +893,11 @@ Diese Sicherung ist nicht mehr auf diesem Gerät.
 Die Sicherung ist zu groß, um sie hier zu öffnen.
 Die Sicherung enthält zu viele Dateien.
 {1} Audio(s) konnten nicht heruntergeladen werden. Beim nächsten Abgleich wird es erneut versucht.
+Keine Audios in WAV, AIFF oder FLAC
+{1} Audio(s) in WAV, AIFF oder FLAC belegen {2}; als MP3 etwa {3}. Auf Sendung klingen sie praktisch gleich. Jede Taste behält ihre Einstellungen; die Originale kommen in den Google-Drive-Papierkorb (30 Tage wiederherstellbar).
+Umwandlung in MP3: {1} von {2}…
+{1} Audio(s) in MP3 umgewandelt
+{1} mit Fehler
+Deine {1} Audio(s) in WAV, AIFF oder FLAC belegen {2} auf diesem Gerät. Als MP3 wären es etwa {3}, und auf Sendung klängen sie praktisch gleich. So bleibt Platz, um alle Audios heruntergeladen und bereit zu haben, auch offline.
+In MP3 umwandeln
+Ausgewählte WAV-, AIFF- oder FLAC-Audios in MP3 umwandeln

@@ -901,3 +901,5 @@ Convertint a MP3: {1} de {2}…
 Els teus {1} àudio(s) en WAV, AIFF o FLAC ocupen {2} en aquest dispositiu. En MP3 n'ocuparien uns {3} i en antena sonarien pràcticament igual. Així queda lloc per tenir tots els àudios baixats i a punt, també sense connexió.
 Converteix a MP3
 Converteix a MP3 els seleccionats que siguin WAV, AIFF o FLAC
+«{1}» dura {2}{3}. Jinglera està pensada per a jingles, falques i fons: sonarà, però per a programes sencers potser et convé un altre reproductor. El vols afegir igualment?
+ (i {1} més)

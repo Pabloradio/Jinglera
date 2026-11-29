@@ -901,3 +901,5 @@ Przekonwertowano {1} plików audio do MP3
 Twoje {1} plików audio w WAV, AIFF lub FLAC zajmuje {2} na tym urządzeniu. W MP3 zajęłyby około {3} i na antenie brzmiałyby praktycznie tak samo. Zostanie miejsce, by mieć wszystkie dźwięki pobrane i gotowe, także offline.
 Konwertuj do MP3
 Konwertuj do MP3 zaznaczone dźwięki w WAV, AIFF lub FLAC
+„{1}” trwa {2}{3}. Jinglera jest stworzona do dżingli, spotów i podkładów: zagra, ale do całych audycji lepszy może być inny odtwarzacz. Dodać mimo to?
+ (i {1} więcej)

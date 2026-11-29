@@ -901,3 +901,5 @@ MP3ra bihurtzen: {1}/{2}…
 WAV, AIFF edo FLAC formatuko zure {1} audiok {2} hartzen dute gailu honetan. MP3an {3} inguru hartuko lukete eta antenan ia berdin entzungo lirateke. Horrela lekua geratzen da zure audio guztiak deskargatuta eta prest izateko, konexiorik gabe ere.
 Bihurtu MP3ra
 Bihurtu MP3ra hautatutako WAV, AIFF edo FLAC audioak
+«{1}» {2}{3} irauten du. Jinglera jingle, iragarki eta hondoetarako pentsatuta dago: joko du, baina saio osoetarako beste erreproduzitzaile bat komeni zaizu agian. Gehitu hala ere?
+ (eta beste {1})

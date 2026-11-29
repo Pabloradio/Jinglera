@@ -901,3 +901,5 @@ Conversione in MP3: {1} di {2}…
 I tuoi {1} audio in WAV, AIFF o FLAC occupano {2} su questo dispositivo. In MP3 occuperebbero circa {3} e in onda suonerebbero praticamente uguali. Così resta spazio per avere tutti i tuoi audio scaricati e pronti, anche offline.
 Converti in MP3
 Converti in MP3 gli audio selezionati in WAV, AIFF o FLAC
+«{1}» dura {2}{3}. Jinglera è pensata per jingle, spot e basi: suonerà, ma per programmi interi forse ti conviene un altro lettore. Aggiungerlo comunque?
+ (e altri {1})

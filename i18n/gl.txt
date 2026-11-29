@@ -901,3 +901,5 @@ Convertendo a MP3: {1} de {2}…
 Os teus {1} audio(s) en WAV, AIFF ou FLAC ocupan {2} neste dispositivo. En MP3 ocuparían uns {3} e en antena soarían practicamente igual. Así queda sitio para ter todos os teus audios descargados e listos, tamén sen conexión.
 Converter a MP3
 Converter a MP3 os seleccionados que estean en WAV, AIFF ou FLAC
+«{1}» dura {2}{3}. Jinglera está pensada para cuñas e fondos: soará, pero para programas enteiros quizais che conveña outro reprodutor. Engadilo igualmente?
+ (e {1} máis)

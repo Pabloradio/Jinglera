@@ -58,6 +58,7 @@ python3 tools/build.py
 
 - Panels: only the current panel and two on each side are built in the page; the rest are built when reached.
 - Pads per panel: at most 20 × 20 = 400. When a panel is full, further audio goes to the library.
+- Audio longer than 5 minutes is played streamed from the stored file (a media element routed into the same mixer), so memory stays constant whatever its length; adding audio over 15 minutes shows a notice.
 - Decoded audio lives in memory within a budget (≈256 MB on phones, up to 768 MB on computers); the least recently used is dropped.
 - At most 32 sounds at once. Undo history: up to 60 steps and ≈40 MB.
 - Automatic backups: 20, one IndexedDB entry each (index in `backups-idx`), older than 30 days removed.

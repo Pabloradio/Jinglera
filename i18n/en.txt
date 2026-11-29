@@ -901,3 +901,5 @@ Converting to MP3: {1} of {2}…
 Your {1} audio file(s) in WAV, AIFF or FLAC take {2} on this device. In MP3 they would take about {3} and sound practically the same on air. That leaves room to keep all your audio downloaded and ready, offline too.
 Convert to MP3
 Convert the selected WAV, AIFF or FLAC audio to MP3
+«{1}» lasts {2}{3}. Jinglera is designed for jingles, spots and beds: it will play, but for whole programmes another player may suit you better. Add it anyway?
+ (and {1} more)

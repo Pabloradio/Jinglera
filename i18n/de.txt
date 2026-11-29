@@ -901,3 +901,5 @@ Umwandlung in MP3: {1} von {2}…
 Deine {1} Audio(s) in WAV, AIFF oder FLAC belegen {2} auf diesem Gerät. Als MP3 wären es etwa {3}, und auf Sendung klängen sie praktisch gleich. So bleibt Platz, um alle Audios heruntergeladen und bereit zu haben, auch offline.
 In MP3 umwandeln
 Ausgewählte WAV-, AIFF- oder FLAC-Audios in MP3 umwandeln
+«{1}» dauert {2}{3}. Jinglera ist für Jingles, Spots und Betten gedacht: Es wird abgespielt, aber für ganze Sendungen eignet sich vielleicht ein anderer Player besser. Trotzdem hinzufügen?
+ (und {1} weitere)

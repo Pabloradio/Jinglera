@@ -901,5 +901,7 @@
 "{1} con error",
 "Tus {1} audio(s) en WAV, AIFF o FLAC ocupan {2} en este dispositivo. En MP3 ocuparían unos {3} y en antena sonarían prácticamente igual. Así queda sitio para tener todos tus audios descargados y listos, también sin conexión.",
 "Convertir a MP3",
-"Convertir a MP3 los seleccionados que estén en WAV, AIFF o FLAC"
+"Convertir a MP3 los seleccionados que estén en WAV, AIFF o FLAC",
+"«{1}» dura {2}{3}. Jinglera está pensada para jingles, cuñas y camas: sonará, pero para programas enteros quizá te convenga otro reproductor. ¿Añadirlo igualmente?",
+" (y {1} más)"
 ]

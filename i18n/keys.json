@@ -886,5 +886,12 @@
 "{1} archivo(s) ocupan más de 150 MB (por ejemplo «{2}», {3}). Tardarán en cargarse y ocuparán mucha memoria al sonar. ¿Añadirlos igualmente?",
 "Añadirlos",
 "Este dispositivo se ha quedado sin espacio para más audios. Libera espacio o quita audios que no uses.",
-"Mostrar {1} más"
+"Mostrar {1} más",
+"El archivo .zip está dañado.",
+"El panel «{1}» está lleno ({2} casillas).",
+"El panel «{1}» está lleno ({2} casillas): {3} audio(s) han ido a la Fonoteca.",
+"Esta copia ya no está en este dispositivo.",
+"La copia es demasiado grande para abrirla aquí.",
+"La copia tiene demasiados archivos.",
+"{1} audio(s) no se pudieron descargar. Se volverá a intentar en la próxima sincronización."
 ]

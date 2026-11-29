@@ -886,3 +886,10 @@ Sons très volumineux
 Les ajouter
 Cet appareil n'a plus de place pour d'autres sons. Libérez de l'espace ou retirez les sons que vous n'utilisez pas.
 Afficher {1} de plus
+Le fichier .zip est endommagé.
+Le panneau «{1}» est plein ({2} touches).
+Le panneau «{1}» est plein ({2} touches) : {3} son(s) sont allés dans la Bibliothèque.
+Cette sauvegarde n'est plus sur cet appareil.
+La sauvegarde est trop volumineuse pour être ouverte ici.
+La sauvegarde contient trop de fichiers.
+{1} son(s) n'ont pas pu être téléchargés. Nouvel essai à la prochaine synchronisation.

@@ -886,3 +886,10 @@ Audio molto grandi
 Aggiungili
 Questo dispositivo ha esaurito lo spazio per altri audio. Libera spazio o togli gli audio che non usi.
 Mostra altri {1}
+Il file .zip è danneggiato.
+Il pannello «{1}» è pieno ({2} tasti).
+Il pannello «{1}» è pieno ({2} tasti): {3} audio sono andati nella Libreria.
+Questo backup non è più su questo dispositivo.
+Il backup è troppo grande per aprirlo qui.
+Il backup contiene troppi file.
+{1} audio non sono stati scaricati. Si riproverà alla prossima sincronizzazione.

@@ -886,3 +886,10 @@ Não há espaço neste dispositivo para guardar estes áudios: ocupam {1} e rest
 Adicioná-los
 Este dispositivo ficou sem espaço para mais áudios. Libere espaço ou remova áudios que não usa.
 Mostrar mais {1}
+O arquivo .zip está danificado.
+O painel «{1}» está cheio ({2} botões).
+O painel «{1}» está cheio ({2} botões): {3} áudio(s) foram para a Biblioteca.
+Esta cópia já não está neste dispositivo.
+A cópia é grande demais para abrir aqui.
+A cópia tem arquivos demais.
+{1} áudio(s) não puderam ser baixados. Será tentado de novo na próxima sincronização.

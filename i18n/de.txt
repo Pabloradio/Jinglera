@@ -886,3 +886,10 @@ Sehr große Audios
 Hinzufügen
 Auf diesem Gerät ist kein Platz mehr für weitere Audios. Gib Speicher frei oder entferne Audios, die du nicht nutzt.
 {1} weitere anzeigen
+Die .zip-Datei ist beschädigt.
+Das Panel «{1}» ist voll ({2} Tasten).
+Das Panel «{1}» ist voll ({2} Tasten): {3} Audio(s) sind in die Bibliothek gegangen.
+Diese Sicherung ist nicht mehr auf diesem Gerät.
+Die Sicherung ist zu groß, um sie hier zu öffnen.
+Die Sicherung enthält zu viele Dateien.
+{1} Audio(s) konnten nicht heruntergeladen werden. Beim nächsten Abgleich wird es erneut versucht.

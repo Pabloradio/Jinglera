@@ -886,3 +886,10 @@ Audio oso handiak
 Gehitu
 Gailu honek ez du leku gehiago audio gehiagorentzat. Askatu lekua edo kendu erabiltzen ez dituzun audioak.
 Erakutsi beste {1}
+.zip fitxategia hondatuta dago.
+«{1}» panela beteta dago ({2} lauki).
+«{1}» panela beteta dago ({2} lauki): {3} audio Liburutegira joan dira.
+Kopia hau ez dago jada gailu honetan.
+Kopia handiegia da hemen irekitzeko.
+Kopiak fitxategi gehiegi ditu.
+Ezin izan dira {1} audio deskargatu. Hurrengo sinkronizazioan berriro saiatuko da.

@@ -11,8 +11,28 @@ ver = re.search(r'APP_VERSION = "([^"]+)"', js).group(1)
 m = re.search(r'<script id="jg-lame" type="text/plain">(.*?)</script>', s, re.S)
 lame = ('<!-- MP3 encoder: LAME (lamejs 1.2.1, LGPL-3.0) · lame.sourceforge.net · github.com/zhuker/lamejs -->'
         '<script id="jg-lame" type="text/plain">' + m.group(1) + '</script>') if m else ''
+# Content Security Policy for the web build: the page may only talk to itself and to Google (sign-in, Drive, picker).
+# This limits where data could be sent if anything ever injected code. Inline code is needed by the single-file app.
+G = "https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com"
+CSP = "; ".join([
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com " + G,
+    "worker-src 'self' blob:",
+    "connect-src 'self' https://pabloradio.github.io " + G,
+    "frame-src https://accounts.google.com https://docs.google.com https://drive.google.com " + G,
+    "img-src 'self' data: blob: " + G,
+    "media-src 'self' blob: data:",
+    "style-src 'self' 'unsafe-inline' " + G,
+    "font-src 'self' data: " + G,
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'none'",
+])
 out = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+       '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">'
+       '<meta name="referrer" content="strict-origin-when-cross-origin">'
        '<title>Jinglera</title>'
        '<link rel="icon" type="image/svg+xml" href="assets/logo.svg"><link rel="icon" type="image/png" sizes="120x120" href="assets/logo-120.png">'
        '<link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#e8590c">'

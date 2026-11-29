@@ -886,3 +886,10 @@ Audios moi grandes
 Engadilos
 Este dispositivo quedou sen espazo para máis audios. Libera espazo ou quita audios que non uses.
 Amosar {1} máis
+O ficheiro .zip está danado.
+O panel «{1}» está cheo ({2} caselas).
+O panel «{1}» está cheo ({2} caselas): {3} audio(s) foron á Biblioteca.
+Esta copia xa non está neste dispositivo.
+A copia é demasiado grande para abrila aquí.
+A copia ten demasiados ficheiros.
+{1} audio(s) non se puideron descargar. Volverase tentar na próxima sincronización.

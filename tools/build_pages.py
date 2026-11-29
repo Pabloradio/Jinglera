@@ -8,7 +8,8 @@ their version (English for unsupported languages), unless they picked a language
 Usage:  python3 tools/build_pages.py
 """
 import os, html
-from pages_content import LANGS, NAMES, GHL, GHUB, C, SUPPORT
+from pages_content import LANGS, NAMES, GHL, GHUB, C, SUPPORT, EXTRA, SUM_NOTE
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = {"about": "acerca.html", "priv": "privacidad.html", "terms": "condiciones.html"}
@@ -136,19 +137,21 @@ def privacy(lang):
     c = C[lang]; f = lambda t: fill(t, lang)
     ul = lambda items: "<ul>%s</ul>" % "".join("<li>%s</li>" % f(x) for x in items)
     body = legal_head(lang, "priv", c["p_title"]) + (
-        '<div class="box"><h2>%s</h2><p>%s</p></div>\n' % (c["p_sum_h"], f(c["p_sum"])) +
+        '<div class="box"><h2>%s</h2><p>%s %s</p></div>\n' % (c["p_sum_h"], f(c["p_sum"]), SUM_NOTE[lang]) +
         "<h2>%s</h2>%s\n" % (c["p1_h"], ul(c["p1"])) +
-        "<h2>%s</h2><p>%s</p>\n<h3>%s</h3><p>%s</p>\n" % (c["p2_h"], f(c["p2"]), c["pc_h"], f(c["pc"])) +
+        "<h2>%s</h2><p>%s</p><p>%s</p>\n<h3>%s</h3><p>%s</p>\n" % (c["p2_h"], f(c["p2"]), f(EXTRA[lang]["offline"]), c["pc_h"], f(c["pc"])) +
         "<h2>%s</h2><p>%s</p>\n" % (c["p3_h"], f(c["p3"])) +
-        "<h2>%s</h2>%s\n" % (c["p4_h"], ul(c["p4"])) +
+        "<h2>%s</h2>%s\n" % (c["p4_h"], ul(c["p4"] + [EXTRA[lang]["g_only"], EXTRA[lang]["kofi"]])) +
         "<h2>%s</h2><p>%s</p>\n" % (c["p5_h"], f(c["p5"])) +
-        "<h2>%s</h2>%s\n" % (c["p6_h"], ul(c["p6"])) +
+        "<h2>%s</h2>%s\n<h3>%s</h3><p>%s</p>\n" % (c["p6_h"], ul(c["p6"]), EXTRA[lang]["rights_h"], f(EXTRA[lang]["rights"])) +
         "".join("<h2>%s</h2><p>%s</p>\n" % (c[k + "_h"], f(c[k])) for k in ("p7", "p8", "p9")))
     return page(lang, "priv", "Jinglera · " + c["p_title"], body)
 
 def terms(lang):
     c = C[lang]
-    body = legal_head(lang, "terms", c["t_title"]) + "".join("<h2>%s</h2><p>%s</p>\n" % (h, fill(t, lang)) for h, t in c["t"])
+    items = list(c["t"]); items.insert(6, (EXTRA[lang]["don_h"], EXTRA[lang]["don"]))
+    items = [("%d. %s" % (i + 1, re.sub(r"^\d+\.\s*", "", h)), t) for i, (h, t) in enumerate(items)]   # renumber
+    body = legal_head(lang, "terms", c["t_title"]) + "".join("<h2>%s</h2><p>%s</p>\n" % (h, fill(t, lang)) for h, t in items)
     return page(lang, "terms", "Jinglera · " + c["t_title"], body)
 
 for lang in LANGS:

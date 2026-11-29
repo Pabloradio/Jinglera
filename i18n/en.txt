@@ -886,3 +886,10 @@ Very large audio files
 Add them
 This device has run out of room for more audio. Free up space or remove audio you don't use.
 Show {1} more
+The .zip file is damaged.
+The «{1}» panel is full ({2} pads).
+The «{1}» panel is full ({2} pads): {3} audio file(s) went to the Library.
+This backup is no longer on this device.
+The backup is too large to open here.
+The backup has too many files.
+{1} audio file(s) couldn't be downloaded. It will be retried at the next sync.

@@ -54,6 +54,26 @@ python3 tools/build.py
 - In Drive everything lives inside one `Jinglera` folder (marked with `appProperties`, so it is found even if the user moves it): one subfolder per panel, a library subfolder (named once in the user's language, e.g. «Fonoteca», «Library»; found by its id afterwards) and `jinglera.json` with the layout and settings.
 - The layout decides where each jingle is; folders only provide files. Several tiles (on different panels) can point to the same file.
 
+## Limits and robustness
+
+- Panels: only the current panel and two on each side are built in the page; the rest are built when reached.
+- Pads per panel: at most 20 × 20 = 400. When a panel is full, further audio goes to the library.
+- Decoded audio lives in memory within a budget (≈256 MB on phones, up to 768 MB on computers); the least recently used is dropped.
+- At most 32 sounds at once. Undo history: up to 60 steps and ≈40 MB.
+- Automatic backups: 20, one IndexedDB entry each (index in `backups-idx`), older than 30 days removed.
+- Before adding audio the app checks free storage and confirms files over 150 MB; if the disk fills up it stops cleanly.
+- On mobile data or «data saver», only nearby panels are downloaded on a new device.
+
+## Security and privacy
+
+- No server: data stays in the browser (IndexedDB) and in the user's own Google Drive (`drive.file` scope only).
+- Google's scripts are loaded only for users who choose Google Drive (or reach for a Google option).
+- Web build ships a Content-Security-Policy (`tools/build.py`) limiting connections to the site itself and Google.
+- Everything read from Drive, folders or backup files is validated (`normalizeState`): types, lengths, colours, numeric ranges.
+- Backup `.zip` files are read lazily with limits (entries, sizes, decompression ratio) to resist malformed or malicious archives.
+- «Delete this browser's data» also ends the stored Google session.
+- The Google API key in the code is public by design: it must be restricted in Google Cloud to the site's origin and to the Picker API.
+
 ## Languages
 
 Spanish (source), English, Portuguese, French, Italian, German, Catalan (also used for Valencian), Galician and Basque. The app follows the system language and falls back to English; it can be changed in Settings → Display → Language. Translations have not yet been reviewed by native speakers.

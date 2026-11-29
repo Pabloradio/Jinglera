@@ -886,3 +886,10 @@ No hi ha espai en aquest dispositiu per desar aquests àudios: ocupen {1} i en q
 Afegeix-los
 Aquest dispositiu s'ha quedat sense espai per a més àudios. Allibera espai o treu àudios que no facis servir.
 Mostra'n {1} més
+El fitxer .zip està malmès.
+El panell «{1}» és ple ({2} caselles).
+El panell «{1}» és ple ({2} caselles): {3} àudio(s) han anat a la Biblioteca.
+Aquesta còpia ja no és en aquest dispositiu.
+La còpia és massa gran per obrir-la aquí.
+La còpia té massa fitxers.
+{1} àudio(s) no s'han pogut baixar. Es tornarà a provar a la propera sincronització.

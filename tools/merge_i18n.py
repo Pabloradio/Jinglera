@@ -1,9 +1,9 @@
-"""Inserta las traducciones de i18n/<idioma>.txt (una línea por texto, en el orden de i18n/keys.json)
-dentro de src/Jinglera.artifact.html.
+"""Inserts the translations from i18n/<lang>.txt (one line per text, in the order of i18n/keys.json)
+into src/Jinglera.artifact.html.
 
-Uso:  python3 i18n/check.py en pt fr it de ca gl eu   # valida número de líneas y marcadores {n}
-      python3 tools/merge_i18n.py
-      python3 tools/build.py
+Usage:  python3 i18n/check.py en pt fr it de ca gl eu   # checks line count and {n} placeholders
+        python3 tools/merge_i18n.py
+        python3 tools/build.py
 """
 import json, os, re
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,4 +25,4 @@ s = open(p, encoding='utf-8').read()
 s, n = re.subn(r'/\*I18N-START\*/.*?/\*I18N-END\*/', lambda m: '/*I18N-START*/' + js + '/*I18N-END*/', s, flags=re.S)
 assert n == 1
 open(p, 'w', encoding='utf-8').write(s)
-print('idiomas:', ', '.join(cols), '·', len(keys), 'textos')
+print('languages:', ', '.join(cols), '·', len(keys), 'texts')

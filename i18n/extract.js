@@ -1,4 +1,5 @@
-// Extrae los textos visibles en español del código de Jinglera (literales, concatenaciones y plantillas)
+// Extracts the visible Spanish texts from the Jinglera code (literals, concatenations and templates).
+// Usage: node i18n/extract.js src/Jinglera.artifact.html out.json   (needs acorn and acorn-walk)
 const fs = require('fs');
 const acorn = require('acorn');
 const walk = require('acorn-walk');
@@ -13,13 +14,13 @@ const looksHuman = t => {
   if (!/[A-Za-zÁÉÍÓÚáéíóúñÑ]{2,}/.test(core)) return false;
   if (/^(https?:|audio\/|text\/|application\/|image\/)/.test(core)) return false;
   if (/[{}=]|=>|\bfunction\b|\$\(|^[#.\[]|^[a-z]+[A-Z]\w*$/.test(core) || (/;/.test(core) && !/\s\S+\s/.test(core))) return false;
-  if (/^[a-z0-9_:-]+$/.test(core) && !/[áéíóúñ]/.test(core)) return false;   // identificadores
+  if (/^[a-z0-9_:-]+$/.test(core) && !/[áéíóúñ]/.test(core)) return false;   // identifiers
   if (/^[A-Z0-9_]+$/.test(core) && core.length < 4) return false;
   if (/^(Segoe|Roboto|Consolas|Georgia|ui-monospace|system-ui|Arial|Inter)/.test(core)) return false;
   return /\s/.test(core) || /[áéíóúñ¿¡«»…ÁÉÍÓÚÑ]/.test(core) || /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+[.:…]?$/.test(core) || /^[A-ZÁÉÍÓÚÑ]{4,}$/.test(core);
 };
 function addSegments(text, where) {
-  // divide por etiquetas HTML y por placeholders que ocupan un segmento entero; numera {n}
+  // splits on HTML tags and on placeholders that fill a whole segment; numbers them {n}
   const attrs = [...text.matchAll(/\b(?:title|placeholder|aria-label|data-info)="([^"]*)"/g)].map(m => m[1]);
   const pieces = text.replace(/<[^>]*>/g, '\u0002').split('\u0002').concat(attrs);
   for (let piece of pieces) {
@@ -57,7 +58,7 @@ walk.fullAncestor(ast, (node, state, ancestors) => {
     addSegments(node.value, node.start);
   }
 });
-// textos estáticos del HTML fuera del script (no hay, la app se pinta desde JS)
+// static HTML texts outside the script (none: the app is rendered from JS)
 const keys = [...out.keys()];
 fs.writeFileSync(process.argv[3], JSON.stringify(keys, null, 1));
-console.log(keys.length, 'textos');
+console.log(keys.length, 'texts');

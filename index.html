@@ -252,6 +252,7 @@ body.arranging .tile[data-id]:nth-child(2n){animation-delay:.14s}
 .welcome{max-width:560px;margin:auto;display:flex;flex-direction:column;gap:12px;text-align:left;padding:18px;pointer-events:auto}
 .welcome h1{font-family:var(--font-d);margin:0;font-size:26px}
 .welcome p{margin:0;color:var(--muted);line-height:1.5}
+.note a,.grp a{color:var(--accent)}
 .welcome .acts{display:flex;flex-direction:column;gap:8px}
 .wcard{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;cursor:pointer}
 .wcard:hover{border-color:var(--accent)}
@@ -585,7 +586,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Funciona como artefacto de Claude (con Google Drive vía conector)
    y como archivo local (carpeta del disco o almacenamiento del navegador).
    ===================================================================== */
-const APP_VERSION = "0.17.0";
+const APP_VERSION = "0.17.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -3634,6 +3635,7 @@ function settingsSheet(tab="rep"){
         <h3>Carpetas</h3>
         <div>Dentro de la carpeta Jinglera, cada subcarpeta es un panel y su nombre es el del panel (un número delante, como «02 Cortinillas», fija el orden inicial y no se muestra). Las carpetas que empiezan por «_» se ignoran. jinglera.json guarda posiciones, colores y ajustes.</div>
         <h3>Créditos</h3>
+        <div><a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></div>
         <div>Codificación MP3: LAME (lamejs 1.2.1, licencia LGPL-3.0), lame.sourceforge.net. Va como bloque independiente dentro del archivo.</div>
         <h3>Sin Claude</h3>
         <div>Abre la app en pabloradio.github.io/Jinglera: desde ahí puedes cargar audios de tu Google Drive. Para trabajar sin conexión, descarga la carpeta completa (.zip) en «Datos y Drive», descomprímela y abre Jinglera.html con Edge o Chrome; elige esa carpeta con «Abrir carpeta» y la app trabajará con ella.</div>
@@ -3833,7 +3835,7 @@ function modeSheet(){
     sh.id="modesheet";
     sh.innerHTML=`<div class="sh-h"><h2>Bienvenido a Jinglera</h2></div><div class="sh-b"><p class="note" style="font-size:14px;margin:0">¿Dónde guardamos tus jingles?</p>
       <button class="wcard pri" id="md-cloud"><i>${ICON.wdrive}</i><b>En tu Google Drive</b><span>Recomendado. Tus paneles, ajustes y audios, al día en todos tus dispositivos.</span></button>
-      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button></div>`;
+      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button><p class="note legal" style="margin:0;font-size:12px"><a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
     $("#md-cloud",sh).onclick=async()=>{ close(); DEV.mode="cloud"; persistDev();
       const ok=await connectGoogle();
       if(!ok || !GD.signedIn){ DEV.mode=""; persistDev(); return modeSheet(); }

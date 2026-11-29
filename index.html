@@ -573,7 +573,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Funciona como artefacto de Claude (con Google Drive vía conector)
    y como archivo local (carpeta del disco o almacenamiento del navegador).
    ===================================================================== */
-const APP_VERSION = "0.14.1";
+const APP_VERSION = "0.15.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -581,7 +581,7 @@ const COLORS = ["#c92a2a","#d9480f","#e67700","#5c940d","#2b8a3e","#087f5b","#0b
 
 const DEFAULT_SETTINGS = {
   trigger:"down",          // "down" = suena al tocar (mínima latencia), "up" = al levantar el dedo
-  others:"cut",            // al lanzar otro: "crossfade" (fundido de salida) | "cut" | "mix"
+  others:"crossfade",      // al lanzar otro: "crossfade" (fundido de salida) | "cut" | "mix"
   crossfadeMs:300,
   retap:"stop",            // al tocar uno que suena: "stop" | "restart" | "ignore" | "overlap"
   stopFadeMs:150,
@@ -598,7 +598,7 @@ const DEFAULT_SETTINGS = {
   fontScale:1,
   theme:"auto",            // "auto" | "dark" | "light"
   showEmptyPlus:true,
-  showHandles:"all",       // tiradores de filas/columnas: "all" | "corner" | "none"
+  showHandles:"corner",    // tiradores de filas/columnas: "all" | "corner" | "none"
   gapMode:"separators",    // huecos: "separators" | "fixed" | "list"
   mp3Mode:"off",           // convertir a MP3 lo que se añade: "off" | "256" | "320"
   bundleMp3:"320",         // audios dentro de la copia HTML: "off" | "256" | "320"
@@ -644,7 +644,8 @@ const GDRIVE_OK = !IN_FRAME && (location.protocol==="https:" || location.hostnam
 const GD = (() => {
   let token=null, expires=0, tokenClient=null, email="", ready=null;
   try{ const k=JSON.parse(localStorage.getItem("jinglera-gtok")||"null"); if(k && k.e>Date.now()+60000){ token=k.t; expires=k.e; } }catch(e){}
-  const keepTok = () => { try{ localStorage.setItem("jinglera-gtok", JSON.stringify({ t:token, e:expires })); }catch(e){} };
+  let expT=0; const armExp = () => { clearTimeout(expT); if(token) expT=setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); }, Math.max(1000, expires-30000-Date.now())); };
+  const keepTok = () => { armExp(); try{ localStorage.setItem("jinglera-gtok", JSON.stringify({ t:token, e:expires })); }catch(e){} };
   const loadScript = src => new Promise((res,rej)=>{ if(document.querySelector('script[src="'+src+'"]')) return res(); const sc=document.createElement("script"); sc.src=src; sc.async=true; sc.onload=res; sc.onerror=()=>rej(new Error("no se pudo cargar "+src)); document.head.appendChild(sc); });
   function prepare(){
     if(!GDRIVE_OK) return Promise.reject(new Error("unavailable"));
@@ -712,7 +713,7 @@ const GD = (() => {
   }
   function signOut(){
     try{ if(token && window.google && window.google.accounts) window.google.accounts.oauth2.revoke(token, ()=>{}); }catch(e){}
-    token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
+    clearTimeout(expT); token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
     try{ localStorage.removeItem("jinglera-gtok"); }catch(e){}
   }
   async function whoAmI(){
@@ -720,7 +721,8 @@ const GD = (() => {
     try{ const u=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{ headers:{ Authorization:"Bearer "+token } }); if(u.ok){ email=(await u.json()).email||""; DEV.gEmail=email; persistDev(); } }catch(e){}
     return email;
   }
-  function expire(){ token=null; expires=0; try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
+  function expire(){ clearTimeout(expT); const was=!!token; token=null; expires=0; if(was) setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); },0); try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
+  setTimeout(armExp,0);
   return { prepare, signIn, chooseAudio, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
 /* Google Drive desde la web: la app solo ve su propia carpeta Jinglera y los archivos que eliges en el selector */
@@ -850,6 +852,10 @@ async function connectGoogle(){
   if(provider && provider.web){ UI.banner(null); await syncNow(); if(status.state==="ok") toast(tr("Conectado de nuevo a Google Drive")); }
   else await ensureCloud(true);
   return true;
+}
+function onGoogleExpired(){
+  if(!(provider && provider.web) || GD.signedIn) return;
+  setStatus("err", tr("Toca para conectar con Google Drive")); googleBanner();
 }
 function googleBanner(){
   UI.banner(esc(tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios de Google Drive.")), [[tr("Conectar"), ()=>connectGoogle(), true]]);
@@ -1080,6 +1086,7 @@ function normalizeState(s){
   delete s.settings.scriptUrl; delete s.settings.scriptKey;
   // 0.12: los valores por defecto pasan a «Al tocar» y «Se corta en seco»; quien tenía los antiguos sin tocar recibe los nuevos
   if(!(s.settings.rev>=2)){ if(s.settings.trigger==="up") s.settings.trigger="down"; if(s.settings.others==="crossfade") s.settings.others="cut"; s.settings.rev=2; }
+  if(!(s.settings.rev>=3)){ if(s.settings.others==="cut") s.settings.others="crossfade"; if(s.settings.showHandles==="all") s.settings.showHandles="corner"; s.settings.trigger="down"; s.settings.rev=3; }
   s.pages = (s.pages||[]).map(p => Object.assign(newPage(p.name||pageLabel(p.folder||"Panel")), p, { tiles:(p.tiles||[]).map(t=>newTile(t)) }));
   if(!s.pages.length) s.pages.push(newPage(tr("Panel {1}",1),"01 "+tr("Panel {1}",1)));
   s.ignored = Array.isArray(s.ignored) ? s.ignored : [];

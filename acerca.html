@@ -9,18 +9,36 @@
 <link rel="icon" type="image/png" href="assets/logo-120.png">
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <meta name="theme-color" content="#e8590c">
+<link rel="alternate" hreflang="es" href="https://pabloradio.github.io/Jinglera/acerca.html"><link rel="alternate" hreflang="en" href="https://pabloradio.github.io/Jinglera/en/acerca.html"><link rel="alternate" hreflang="pt" href="https://pabloradio.github.io/Jinglera/pt/acerca.html"><link rel="alternate" hreflang="fr" href="https://pabloradio.github.io/Jinglera/fr/acerca.html"><link rel="alternate" hreflang="it" href="https://pabloradio.github.io/Jinglera/it/acerca.html"><link rel="alternate" hreflang="de" href="https://pabloradio.github.io/Jinglera/de/acerca.html"><link rel="alternate" hreflang="ca" href="https://pabloradio.github.io/Jinglera/ca/acerca.html"><link rel="alternate" hreflang="gl" href="https://pabloradio.github.io/Jinglera/gl/acerca.html"><link rel="alternate" hreflang="eu" href="https://pabloradio.github.io/Jinglera/eu/acerca.html"><link rel="alternate" hreflang="x-default" href="https://pabloradio.github.io/Jinglera/acerca.html">
 <style>
 :root{--bg:#f6f7f9;--fg:#14171c;--muted:#5d6572;--line:#dfe3e9;--accent:#e8590c;--card:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1014;--fg:#e8ecf1;--muted:#8b95a3;--line:#2a323d;--accent:#ff7a2f;--card:#161b22}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1040px;margin:0 auto;padding:28px 16px 64px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+main.wide{max-width:1040px;font-size:17px}
 a{color:var(--accent)}
-.hero{display:grid;grid-template-columns:1fr;gap:20px;align-items:center;padding:12px 0 8px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;font-size:14px}
+.top .home{display:flex;align-items:center;gap:8px;color:var(--fg);text-decoration:none;font-weight:700}
+.top .home img{width:28px;height:28px;border-radius:7px}
+.langs{display:flex;flex-wrap:wrap;gap:4px 10px}
+.langs a{color:var(--muted);text-decoration:none}
+.langs a[aria-current]{color:var(--fg);font-weight:700}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+header img{width:48px;height:48px;border-radius:12px}
+h1{font-size:26px;margin:0;line-height:1.2}
+h2{font-size:19px;margin:32px 0 6px}
+h3{font-size:16px;margin:18px 0 4px}
+.meta{color:var(--muted);font-size:14px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--muted)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-top:18px}
+nav.links{font-size:14px;margin:10px 0 0}
+li{margin:4px 0}
 .brand{display:flex;align-items:center;gap:14px}
 .brand img{width:64px;height:64px;border-radius:16px}
 .brand b{font-size:30px;letter-spacing:.01em}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:14px 0 10px}
+.wide h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:14px 0 10px}
+.wide h2{font-size:24px;margin:44px 0 14px}
 .lead{font-size:19px;color:var(--muted);margin:0 0 22px;max-width:640px}
 .cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;font-size:18px}
 .cta:hover{filter:brightness(1.06)}
@@ -29,76 +47,26 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:14px 0 10px}
 .shots img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);display:block}
 .shots .phone{display:none}
 @media (min-width:820px){.shots{grid-template-columns:3.2fr 1fr}.shots .phone{display:block}}
-h2{font-size:24px;margin:44px 0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .card b{display:block;font-size:17px;margin-bottom:4px}
 .card span{color:var(--muted);font-size:15px}
-ol{padding-left:22px} li{margin:6px 0}
 footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18px}
-hr{border:0;border-top:1px solid var(--line);margin:56px 0 0}
 </style>
-<script>/* Navegadores en otro idioma: se abre directamente la versión en inglés */try{var l=(navigator.languages&&navigator.languages[0]||navigator.language||"es").toLowerCase();if(!location.hash&&!/^(es|ca|gl|eu)\b/.test(l))location.replace("#en");}catch(e){}</script>
+<script>try{var s=localStorage.getItem("jg-pagelang");var L=["en","pt","fr","it","de","ca","gl","eu"];
+var l=s||((navigator.languages&&navigator.languages[0])||navigator.language||"es").toLowerCase().slice(0,2);
+if(l!=="es"){if(L.indexOf(l)<0)l="en";location.replace(l+"/"+location.pathname.split("/").pop()+location.hash);}}catch(e){}</script>
 </head>
 <body>
-<main>
-<section class="hero">
-  <div>
-    <div class="brand"><img src="assets/logo-120.png" alt="Logotipo de Jinglera"><b>Jinglera</b></div>
-    <h1>La botonera de jingles para tu programa de radio</h1>
-    <p class="lead">Lanza sintonías, cortinillas, ráfagas y efectos con un toque desde el ordenador, la tableta o el móvil. Sin instalar nada, gratis, y con tus jingles sincronizados en tu propio Google Drive.</p>
-    <a class="cta" href="./">Abrir Jinglera →</a>
-    <div class="sub">Funciona en Chrome, Edge, Safari y Firefox. <a href="#en">English</a></div>
-  </div>
-</section>
-
-<div class="shots">
-  <img src="assets/captura.png" width="1280" height="760" alt="Jinglera en un ordenador: un panel con botones de colores para lanzar jingles">
-  <img class="phone" src="assets/captura-movil.png" width="412" height="860" alt="Jinglera en un móvil">
-</div>
-
-<h2>Qué hace</h2>
-<div class="grid">
-  <div class="card"><b>Suena al instante</b><span>Cada botón dispara su audio en cuanto lo tocas, con cuenta atrás, aviso de final y fundidos configurables.</span></div>
-  <div class="card"><b>Paneles para cada programa</b><span>Organiza tus jingles en paneles y cambia de uno a otro deslizando. Un mismo audio puede estar en varios paneles.</span></div>
-  <div class="card"><b>Biblioteca</b><span>Todos tus audios en un sitio: búscalos, pruébalos y decide en qué paneles va cada uno con un toque.</span></div>
-  <div class="card"><b>En todos tus dispositivos</b><span>Conecta tu Google Drive y tus paneles, ajustes y audios aparecen al día en el ordenador del estudio y en tu móvil.</span></div>
-  <div class="card"><b>Sin perder nada</b><span>Deshacer y rehacer, copias de seguridad automáticas y copia completa en un archivo .zip.</span></div>
-  <div class="card"><b>Pensada para el directo</b><span>Pantalla completa, atajos de teclado y botón de parar todo. Los audios se guardan también en el dispositivo, así que siguen sonando aunque se caiga la conexión.</span></div>
-</div>
-
-<h2>Tus datos, en tu Drive</h2>
-<p>Jinglera no tiene servidores propios: funciona en tu navegador. Si conectas Google Drive, guarda todo en una carpeta «Jinglera» de tu propio Drive y solo puede ver esa carpeta y los archivos que tú eliges. El desarrollador no recibe tus datos. Los detalles están en la <a href="privacidad.html">política de privacidad</a>.</p>
-
-<h2>Cómo empezar</h2>
-<ol>
-  <li>Abre <a href="./">pabloradio.github.io/Jinglera</a>.</li>
-  <li>Elige guardar en tu Google Drive (recomendado) o solo en ese dispositivo.</li>
-  <li>Añade tus audios o una carpeta entera: si tiene subcarpetas, Jinglera te propone un panel por cada una.</li>
-</ol>
-
-<hr>
-<section id="en" lang="en">
-<h2>Jinglera in English</h2>
-<p><b>Jinglera is a jingle cart wall for radio that runs in your browser.</b> Fire idents, beds, sweepers and sound effects with one tap from a computer, tablet or phone — no installation, free of charge, with your jingles synced to your own Google Drive.</p>
-<ul>
-  <li><b>Instant playback</b> with countdown, end warning and configurable fades.</li>
-  <li><b>Panels</b> for each show; the same audio can be on several panels.</li>
-  <li><b>Library</b> with all your audio: search, preview and choose its panels with one tap.</li>
-  <li><b>All your devices</b>: connect Google Drive and your panels, settings and audio stay up to date everywhere.</li>
-  <li><b>Never lose work</b>: undo and redo, automatic backups and full .zip backups.</li>
-</ul>
-<p><b>Your data stays in your Drive.</b> Jinglera has no servers of its own. When you connect Google Drive it stores everything in a “Jinglera” folder in your own Drive and can only see that folder and the files you pick. The developer never receives your data. See the <a href="privacidad.html#en">Privacy Policy</a>.</p>
-<p><a class="cta" href="./">Open Jinglera →</a></p>
-</section>
-
-<footer>
-  <span>Jinglera</span>
-  <a href="./">Abrir la app</a>
-  <a href="privacidad.html">Privacidad</a>
-  <a href="condiciones.html">Condiciones del servicio</a>
-  <a href="https://github.com/Pabloradio/Jinglera/issues">Contacto</a>
-</footer>
+<main class="wide">
+<div class="top"><span></span><nav class="langs" aria-label="Idioma"><a href="acerca.html" hreflang="es" lang="es" aria-current="page">Español</a><a href="en/acerca.html" hreflang="en" lang="en">English</a><a href="pt/acerca.html" hreflang="pt" lang="pt">Português</a><a href="fr/acerca.html" hreflang="fr" lang="fr">Français</a><a href="it/acerca.html" hreflang="it" lang="it">Italiano</a><a href="de/acerca.html" hreflang="de" lang="de">Deutsch</a><a href="ca/acerca.html" hreflang="ca" lang="ca">Català</a><a href="gl/acerca.html" hreflang="gl" lang="gl">Galego</a><a href="eu/acerca.html" hreflang="eu" lang="eu">Euskara</a></nav></div>
+<section><div class="brand"><img src="assets/logo-120.png" alt="Logotipo de Jinglera"><b>Jinglera</b></div><h1>La botonera de jingles para tu programa de radio</h1><p class="lead">Lanza sintonías, cortinillas, ráfagas y efectos con un toque desde el ordenador, la tableta o el móvil. Sin instalar nada, gratis, y con tus jingles sincronizados en tu propio Google Drive.</p><a class="cta" href="./">Abrir Jinglera →</a><div class="sub">Funciona en Chrome, Edge, Safari y Firefox.</div></section>
+<div class="shots"><img src="assets/captura.png" width="1280" height="760" alt="Jinglera en un ordenador: un panel con botones de colores para lanzar jingles"><img class="phone" src="assets/captura-movil.png" width="412" height="860" alt="Jinglera en un móvil"></div>
+<h2>Qué hace</h2><div class="grid"><div class="card"><b>Suena al instante</b><span>Cada botón dispara su audio en cuanto lo tocas, con cuenta atrás, aviso de final y fundidos configurables.</span></div><div class="card"><b>Paneles para cada programa</b><span>Organiza tus jingles en paneles y cambia de uno a otro deslizando. Un mismo audio puede estar en varios paneles.</span></div><div class="card"><b>Biblioteca</b><span>Todos tus audios en un sitio: búscalos, pruébalos y decide en qué paneles va cada uno con un toque.</span></div><div class="card"><b>En todos tus dispositivos</b><span>Conecta tu Google Drive y tus paneles, ajustes y audios aparecen al día en el ordenador del estudio y en tu móvil.</span></div><div class="card"><b>Sin perder nada</b><span>Deshacer y rehacer, copias de seguridad automáticas y copia completa en un archivo .zip.</span></div><div class="card"><b>Pensada para el directo</b><span>Pantalla completa, atajos de teclado y botón de parar todo. Los audios se guardan también en el dispositivo, así que siguen sonando aunque se caiga la conexión.</span></div></div>
+<h2>Tus datos, en tu Drive</h2><p>Jinglera no tiene servidores propios: funciona en tu navegador. Si conectas Google Drive, guarda todo en una carpeta «Jinglera» de tu propio Drive y solo puede ver esa carpeta y los archivos que tú eliges. El desarrollador no recibe tus datos. Los detalles están en la <a href='privacidad.html'>política de privacidad</a>.</p>
+<h2>Cómo empezar</h2><ol><li>Abre <a href='./'>pabloradio.github.io/Jinglera</a>.</li><li>Elige guardar en tu Google Drive (recomendado) o solo en ese dispositivo.</li><li>Añade tus audios o una carpeta entera: si tiene subcarpetas, Jinglera te propone un panel por cada una.</li></ol>
+<footer><span>Jinglera</span><a href="./">Abrir Jinglera</a><a href="privacidad.html">Privacidad</a><a href="condiciones.html">Condiciones del servicio</a><a href="https://github.com/Pabloradio/Jinglera/issues">Contacto</a></footer>
 </main>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[hreflang]");if(a)try{localStorage.setItem("jg-pagelang",a.getAttribute("hreflang"))}catch(_){}});</script>
 </body>
 </html>

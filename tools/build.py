@@ -13,7 +13,10 @@ lame = ('<!-- Codificador MP3: LAME (lamejs 1.2.1, LGPL-3.0) · lame.sourceforge
         '<script id="jg-lame" type="text/plain">' + m.group(1) + '</script>') if m else ''
 out = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-       '<title>Jinglera</title><style id="jg-style">' + css + '</style></head><body><div id="app"></div>'
+       '<title>Jinglera</title>'
+       '<link rel="icon" type="image/svg+xml" href="assets/logo.svg"><link rel="icon" type="image/png" sizes="120x120" href="assets/logo-120.png">'
+       '<link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#e8590c">'
+       '<style id="jg-style">' + css + '</style></head><body><div id="app"></div>'
        + lame + '<script id="jg-script">' + js + '</script></body></html>')
 open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(out)
 print('index.html', ver, len(out), 'bytes')

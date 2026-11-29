@@ -586,7 +586,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Funciona como artefacto de Claude (con Google Drive vía conector)
    y como archivo local (carpeta del disco o almacenamiento del navegador).
    ===================================================================== */
-const APP_VERSION = "0.17.1";
+const APP_VERSION = "0.17.2";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -2066,7 +2066,7 @@ function panelsDlg(keys, after){
   }, "small");
 }
 function librarySheet(){
-  let q="", filt="all", selMode=false; const sel=new Set();
+  let q="", filt="all", selMode=false; const sel=new Set(), order=new Map(), sticky=new Set();
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2>Biblioteca</h2><span class="note" id="lib-n"></span></div>
       <div class="sh-b">
@@ -2093,9 +2093,12 @@ function librarySheet(){
       }
     };
     const draw=()=>{
+      // orden alfabético y fijo mientras la Biblioteca está abierta: marcar un panel no mueve ni oculta el audio
       const all=audioGroups();
+      if(all.some(g=>!order.has(g.k))){ const byName=[...all].sort((a,b)=>(a.t.name||a.t.file||"").localeCompare(b.t.name||b.t.file||"", LANG, { numeric:true, sensitivity:"base" })); order.clear(); byName.forEach((g,i)=>order.set(g.k,i)); }   // solo se reordena al llegar audios nuevos
+      all.sort((a,b)=>order.get(a.k)-order.get(b.k));
       for(const k of [...sel]) if(!all.some(g=>g.k===k)) sel.delete(k);
-      const items=all.filter(g=>(filt==="all" || (filt==="free")===!g.pages.length) && (!q || ((g.t.name||"")+" "+(g.t.file||"")).toLowerCase().includes(q)));
+      const items=all.filter(g=>(filt==="all" || sticky.has(g.k) || (filt==="free")===!g.pages.length) && (!q || ((g.t.name||"")+" "+(g.t.file||"")).toLowerCase().includes(q)));
       $("#lib-n",sh).textContent = tr("{1} audio(s) · {2} sin panel", all.length, all.filter(g=>!g.pages.length).length);
       $("#lib-sel",sh).hidden = selMode;
       list.innerHTML="";
@@ -2111,7 +2114,7 @@ function librarySheet(){
         const pans=r.querySelector(".lib-pans");
         S.pages.forEach(p=>{ const on=g.pages.includes(p); const c=document.createElement("button"); c.className="pchip"+(on?" on":""); c.dataset.a="pc"; c.setAttribute("data-notr",""); c.textContent=p.name;
           c.title = on ? tr("Quitar de «{1}»", p.name) : tr("Añadir a «{1}»", p.name); c.setAttribute("aria-pressed", on?"true":"false");
-          c.onclick=()=>{ checkpoint((on?"Quitar de «":"Añadir a «")+p.name+"»");
+          c.onclick=()=>{ sticky.add(g.k); checkpoint((on?"Quitar de «":"Añadir a «")+p.name+"»");
             if(on) removeAudioFromPage(g.k, p); else placeInPanel(g.t, p);
             touch(); render(); preloadAround(); draw(); };
           pans.appendChild(c); });
@@ -2129,7 +2132,7 @@ function librarySheet(){
       }
       drawFoot();
     };
-    $("#lib-f",sh).onchange=e=>{ filt=e.target.value; draw(); };
+    $("#lib-f",sh).onchange=e=>{ filt=e.target.value; sticky.clear(); draw(); };
     $("#lib-q",sh).oninput=e=>{ q=e.target.value.trim().toLowerCase(); draw(); };
     $("#lib-sel",sh).onclick=()=>{ selMode=true; draw(); };
     $("#lib-add",sh).onclick=()=>addSheet("lib", { after:draw });
@@ -3635,7 +3638,7 @@ function settingsSheet(tab="rep"){
         <h3>Carpetas</h3>
         <div>Dentro de la carpeta Jinglera, cada subcarpeta es un panel y su nombre es el del panel (un número delante, como «02 Cortinillas», fija el orden inicial y no se muestra). Las carpetas que empiezan por «_» se ignoran. jinglera.json guarda posiciones, colores y ajustes.</div>
         <h3>Créditos</h3>
-        <div><a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></div>
+        <div><a href="https://pabloradio.github.io/Jinglera/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></div>
         <div>Codificación MP3: LAME (lamejs 1.2.1, licencia LGPL-3.0), lame.sourceforge.net. Va como bloque independiente dentro del archivo.</div>
         <h3>Sin Claude</h3>
         <div>Abre la app en pabloradio.github.io/Jinglera: desde ahí puedes cargar audios de tu Google Drive. Para trabajar sin conexión, descarga la carpeta completa (.zip) en «Datos y Drive», descomprímela y abre Jinglera.html con Edge o Chrome; elige esa carpeta con «Abrir carpeta» y la app trabajará con ella.</div>
@@ -3835,7 +3838,7 @@ function modeSheet(){
     sh.id="modesheet";
     sh.innerHTML=`<div class="sh-h"><h2>Bienvenido a Jinglera</h2></div><div class="sh-b"><p class="note" style="font-size:14px;margin:0">¿Dónde guardamos tus jingles?</p>
       <button class="wcard pri" id="md-cloud"><i>${ICON.wdrive}</i><b>En tu Google Drive</b><span>Recomendado. Tus paneles, ajustes y audios, al día en todos tus dispositivos.</span></button>
-      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button><p class="note legal" style="margin:0;font-size:12px"><a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
+      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button><p class="note legal" style="margin:0;font-size:12px"><a href="https://pabloradio.github.io/Jinglera/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
     $("#md-cloud",sh).onclick=async()=>{ close(); DEV.mode="cloud"; persistDev();
       const ok=await connectGoogle();
       if(!ok || !GD.signedIn){ DEV.mode=""; persistDev(); return modeSheet(); }

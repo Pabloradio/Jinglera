@@ -544,3 +544,16 @@ C["eu"] = dict(
      ("10. Lege aplikagarria","Baldintza hauek Espainiako legeriak arautzen ditu, zure bizilekuko herrialdeko kontsumitzaileen babeserako araudiak aitortzen dizkizun eskubideei kalterik egin gabe."),
      ("11. Harremanetarako","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
 )
+
+# Support section on the about page (Ko-fi)
+SUPPORT = {
+  "es": ("Apoya Jinglera", "Jinglera es gratis y sin publicidad. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantenerla y a seguir mejorándola.", "Apoyar en Ko-fi ♥"),
+  "en": ("Support Jinglera", "Jinglera is free and ad-free. If you find it useful, you can buy me a coffee on Ko-fi: it helps keep it running and improving.", "Support on Ko-fi ♥"),
+  "pt": ("Apoie o Jinglera", "O Jinglera é grátis e sem anúncios. Se ele for útil para você, pode me pagar um café no Ko-fi: isso ajuda a mantê-lo e a continuar melhorando.", "Apoiar no Ko-fi ♥"),
+  "fr": ("Soutenez Jinglera", "Jinglera est gratuit et sans publicité. S'il vous est utile, vous pouvez m'offrir un café sur Ko-fi : cela aide à le maintenir et à l'améliorer.", "Soutenir sur Ko-fi ♥"),
+  "it": ("Sostieni Jinglera", "Jinglera è gratis e senza pubblicità. Se ti è utile, puoi offrirmi un caffè su Ko-fi: aiuta a mantenerla e a continuare a migliorarla.", "Sostieni su Ko-fi ♥"),
+  "de": ("Unterstütze Jinglera", "Jinglera ist kostenlos und werbefrei. Wenn es dir nützt, kannst du mir auf Ko-fi einen Kaffee spendieren: Das hilft, es zu pflegen und weiter zu verbessern.", "Auf Ko-fi unterstützen ♥"),
+  "ca": ("Dona suport a Jinglera", "Jinglera és gratuïta i sense publicitat. Si et resulta útil, pots convidar-me a un cafè a Ko-fi: ajuda a mantenir-la i a continuar millorant-la.", "Dona suport a Ko-fi ♥"),
+  "gl": ("Apoia Jinglera", "Jinglera é de balde e sen publicidade. Se che resulta útil, podes convidarme a un café en Ko-fi: axuda a mantela e a seguir mellorándoa.", "Apoiar en Ko-fi ♥"),
+  "eu": ("Lagundu Jinglerari", "Jinglera doakoa da eta publizitaterik gabea. Erabilgarria bazaizu, kafe bat gonbida diezadakezu Ko-fin: mantentzen eta hobetzen jarraitzen laguntzen du.", "Lagundu Ko-fin ♥"),
+}

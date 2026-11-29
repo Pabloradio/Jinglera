@@ -8,7 +8,7 @@ their version (English for unsupported languages), unless they picked a language
 Usage:  python3 tools/build_pages.py
 """
 import os, html
-from pages_content import LANGS, NAMES, GHL, GHUB, C
+from pages_content import LANGS, NAMES, GHL, GHUB, C, SUPPORT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = {"about": "acerca.html", "priv": "privacidad.html", "terms": "condiciones.html"}
@@ -124,7 +124,9 @@ def about(lang):
             '<div class="shots"><img src="{up}assets/captura.png" width="1280" height="760" alt="{s1}">'
             '<img class="phone" src="{up}assets/captura-movil.png" width="412" height="860" alt="{s2}"></div>\n'
             '<h2>{what}</h2><div class="grid">{cards}</div>\n<h2>{dh}</h2><p>{data}</p>\n<h2>{sh}</h2><ol>{steps}</ol>\n'
-            '<footer><span>Jinglera</span><a href="{app}">{open}</a><a href="{priv}">{np}</a><a href="{terms}">{nt}</a><a href="https://github.com/Pabloradio/Jinglera/issues">{nc}</a></footer>').format(
+            '<h2>{suph}</h2><p>{supp}</p><a class="cta" href="https://ko-fi.com/jinglera" rel="noopener">{supb}</a>\n'
+            '<footer><span>Jinglera</span><a href="{app}">{open}</a><a href="{priv}">{np}</a><a href="{terms}">{nt}</a><a href="https://github.com/Pabloradio/Jinglera/issues">{nc}</a><a href="https://ko-fi.com/jinglera" rel="noopener">Ko-fi ♥</a></footer>').format(
+        suph=SUPPORT[lang][0], supp=SUPPORT[lang][1], supb=SUPPORT[lang][2],
         up=up, logo=c["a_logo"], h1=c["a_h1"], lead=c["a_lead"], app=up + "./" if up else "./", cta=c["a_cta"], sub=c["a_sub"],
         s1=html.escape(c["a_shot1"]), s2=html.escape(c["a_shot2"]), what=c["a_what"], cards=cards, dh=c["a_data_h"], data=f(c["a_data"]),
         sh=c["a_start_h"], steps=steps, open=c["nav_open"], priv=FILES["priv"], np=c["nav_priv"], terms=FILES["terms"], nt=c["nav_terms"], nc=c["nav_contact"])

@@ -21,6 +21,7 @@ It is a single web page with no external dependencies. It works in any modern br
 | `tools/history/` | One-off migration scripts used for past versions (kept for reference, comments in Spanish; not meant to be run again). |
 | `acerca.html`, `privacidad.html`, `condiciones.html` | About page, privacy policy and terms (Spanish). Other languages live in `en/`, `pt/`, `fr/`, `it/`, `de/`, `ca/`, `gl/`, `eu/`. The Spanish pages send visitors whose browser uses another language to their version. |
 | `assets/` | Logo (SVG and PNG) and screenshots. |
+| `assets/sfx/` | Free sound-effects pack (`pack.json` + MP3s): original sounds synthesized by `tools/sfx/make_sfx.py`, released under CC0. |
 | `raiz-pabloradio.github.io/` | Copy of the files served from the domain root (repository `Pabloradio/pabloradio.github.io`). |
 | `PENDIENTES.md` | Project to-do list (in Spanish). |
 
@@ -58,5 +59,8 @@ python3 tools/build.py
 Spanish (source), English, Portuguese, French, Italian, German, Catalan (also used for Valencian), Galician and Basque. The app follows the system language and falls back to English; it can be changed in Settings → Display → Language. Translations have not yet been reviewed by native speakers.
 
 ## Credits
+
+Sound-effects pack: original sounds synthesized for Jinglera (`tools/sfx/make_sfx.py`), dedicated to the public domain (CC0 1.0).
+
 
 MP3 encoding with LAME ([lamejs](https://github.com/zhuker/lamejs) 1.2.1, LGPL-3.0, [lame.sourceforge.net](https://lame.sourceforge.net)), included unmodified as a separate block inside the HTML.

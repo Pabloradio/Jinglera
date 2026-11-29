@@ -1,0 +1,338 @@
+{
+ "id": "jinglera-sfx-1",
+ "version": 1,
+ "license": "CC0 1.0 (public domain dedication) — original sounds synthesized for Jinglera",
+ "names": {
+  "es": "Efectos",
+  "en": "Sound effects",
+  "pt": "Efeitos",
+  "fr": "Effets",
+  "it": "Effetti",
+  "de": "Effekte",
+  "ca": "Efectes",
+  "gl": "Efectos",
+  "eu": "Efektuak"
+ },
+ "items": [
+  {
+   "id": "slide-whistle-up",
+   "file": "slide-whistle-up.mp3",
+   "color": "#e67700",
+   "names": {
+    "es": "Silbato que sube",
+    "en": "Slide whistle up",
+    "pt": "Apito subindo",
+    "fr": "Sifflet qui monte",
+    "it": "Fischietto che sale",
+    "de": "Lotusflöte hoch",
+    "ca": "Xiulet que puja",
+    "gl": "Asubío que sobe",
+    "eu": "Txistu igotzailea"
+   }
+  },
+  {
+   "id": "slide-whistle-down",
+   "file": "slide-whistle-down.mp3",
+   "color": "#d9480f",
+   "names": {
+    "es": "Silbato que baja",
+    "en": "Slide whistle down",
+    "pt": "Apito descendo",
+    "fr": "Sifflet qui descend",
+    "it": "Fischietto che scende",
+    "de": "Lotusflöte runter",
+    "ca": "Xiulet que baixa",
+    "gl": "Asubío que baixa",
+    "eu": "Txistu jaisten"
+   }
+  },
+  {
+   "id": "rimshot",
+   "file": "rimshot.mp3",
+   "color": "#5f3dc4",
+   "names": {
+    "es": "Ba-dum-tss",
+    "en": "Rimshot",
+    "pt": "Ba-dum-tss",
+    "fr": "Ba-dum-tss",
+    "it": "Ba-dum-tss",
+    "de": "Ba-dum-tss",
+    "ca": "Ba-dum-tss",
+    "gl": "Ba-dum-tss",
+    "eu": "Ba-dum-tss"
+   }
+  },
+  {
+   "id": "drum-roll",
+   "file": "drum-roll.mp3",
+   "color": "#364fc7",
+   "names": {
+    "es": "Redoble",
+    "en": "Drum roll",
+    "pt": "Rufar de tambor",
+    "fr": "Roulement de tambour",
+    "it": "Rullo di tamburo",
+    "de": "Trommelwirbel",
+    "ca": "Redoble",
+    "gl": "Redobre",
+    "eu": "Danborrada"
+   }
+  },
+  {
+   "id": "applause",
+   "file": "applause.mp3",
+   "color": "#2b8a3e",
+   "names": {
+    "es": "Aplausos",
+    "en": "Applause",
+    "pt": "Aplausos",
+    "fr": "Applaudissements",
+    "it": "Applausi",
+    "de": "Applaus",
+    "ca": "Aplaudiments",
+    "gl": "Aplausos",
+    "eu": "Txaloak"
+   }
+  },
+  {
+   "id": "correct",
+   "file": "correct.mp3",
+   "color": "#087f5b",
+   "names": {
+    "es": "Acierto",
+    "en": "Correct answer",
+    "pt": "Resposta certa",
+    "fr": "Bonne réponse",
+    "it": "Risposta giusta",
+    "de": "Richtige Antwort",
+    "ca": "Encert",
+    "gl": "Acerto",
+    "eu": "Erantzun zuzena"
+   }
+  },
+  {
+   "id": "wrong",
+   "file": "wrong.mp3",
+   "color": "#c92a2a",
+   "names": {
+    "es": "Error",
+    "en": "Wrong answer",
+    "pt": "Resposta errada",
+    "fr": "Mauvaise réponse",
+    "it": "Risposta sbagliata",
+    "de": "Falsche Antwort",
+    "ca": "Error",
+    "gl": "Erro",
+    "eu": "Erantzun okerra"
+   }
+  },
+  {
+   "id": "ding",
+   "file": "ding.mp3",
+   "color": "#0b7285",
+   "names": {
+    "es": "Ding",
+    "en": "Ding",
+    "pt": "Ding",
+    "fr": "Ding",
+    "it": "Ding",
+    "de": "Ding",
+    "ca": "Ding",
+    "gl": "Ding",
+    "eu": "Ding"
+   }
+  },
+  {
+   "id": "whoosh",
+   "file": "whoosh.mp3",
+   "color": "#1864ab",
+   "names": {
+    "es": "Zas",
+    "en": "Whoosh",
+    "pt": "Zás",
+    "fr": "Whoosh",
+    "it": "Whoosh",
+    "de": "Wusch",
+    "ca": "Zas",
+    "gl": "Zas",
+    "eu": "Zast"
+   }
+  },
+  {
+   "id": "riser",
+   "file": "riser.mp3",
+   "color": "#a61e4d",
+   "names": {
+    "es": "Subida",
+    "en": "Riser",
+    "pt": "Subida",
+    "fr": "Montée",
+    "it": "Salita",
+    "de": "Riser",
+    "ca": "Pujada",
+    "gl": "Subida",
+    "eu": "Igoera"
+   }
+  },
+  {
+   "id": "impact",
+   "file": "impact.mp3",
+   "color": "#212529",
+   "names": {
+    "es": "Golpe",
+    "en": "Impact",
+    "pt": "Impacto",
+    "fr": "Impact",
+    "it": "Impatto",
+    "de": "Einschlag",
+    "ca": "Cop",
+    "gl": "Golpe",
+    "eu": "Kolpea"
+   }
+  },
+  {
+   "id": "boing",
+   "file": "boing.mp3",
+   "color": "#e67700",
+   "names": {
+    "es": "Boing",
+    "en": "Boing",
+    "pt": "Boing",
+    "fr": "Boing",
+    "it": "Boing",
+    "de": "Boing",
+    "ca": "Boing",
+    "gl": "Boing",
+    "eu": "Boing"
+   }
+  },
+  {
+   "id": "tick-tock",
+   "file": "tick-tock.mp3",
+   "color": "#495057",
+   "names": {
+    "es": "Tictac",
+    "en": "Tick-tock",
+    "pt": "Tique-taque",
+    "fr": "Tic-tac",
+    "it": "Tic-tac",
+    "de": "Ticktack",
+    "ca": "Tic-tac",
+    "gl": "Tictac",
+    "eu": "Tik-tak"
+   }
+  },
+  {
+   "id": "time-pips",
+   "file": "time-pips.mp3",
+   "color": "#495057",
+   "names": {
+    "es": "Señal horaria",
+    "en": "Time signal pips",
+    "pt": "Sinal horário",
+    "fr": "Top horaire",
+    "it": "Segnale orario",
+    "de": "Zeitzeichen",
+    "ca": "Senyal horari",
+    "gl": "Sinal horario",
+    "eu": "Ordu-seinalea"
+   }
+  },
+  {
+   "id": "laser",
+   "file": "laser.mp3",
+   "color": "#5f3dc4",
+   "names": {
+    "es": "Láser",
+    "en": "Laser",
+    "pt": "Laser",
+    "fr": "Laser",
+    "it": "Laser",
+    "de": "Laser",
+    "ca": "Làser",
+    "gl": "Láser",
+    "eu": "Laserra"
+   }
+  },
+  {
+   "id": "pop",
+   "file": "pop.mp3",
+   "color": "#0b7285",
+   "names": {
+    "es": "Pop",
+    "en": "Pop",
+    "pt": "Pop",
+    "fr": "Pop",
+    "it": "Pop",
+    "de": "Plopp",
+    "ca": "Pop",
+    "gl": "Pop",
+    "eu": "Pop"
+   }
+  },
+  {
+   "id": "heartbeat",
+   "file": "heartbeat.mp3",
+   "color": "#c92a2a",
+   "names": {
+    "es": "Latido",
+    "en": "Heartbeat",
+    "pt": "Batimento",
+    "fr": "Battement de cœur",
+    "it": "Battito",
+    "de": "Herzschlag",
+    "ca": "Batec",
+    "gl": "Latexo",
+    "eu": "Taupada"
+   }
+  },
+  {
+   "id": "drama",
+   "file": "drama.mp3",
+   "color": "#212529",
+   "names": {
+    "es": "Drama",
+    "en": "Drama sting",
+    "pt": "Drama",
+    "fr": "Drame",
+    "it": "Dramma",
+    "de": "Drama",
+    "ca": "Drama",
+    "gl": "Drama",
+    "eu": "Drama"
+   }
+  },
+  {
+   "id": "fanfare",
+   "file": "fanfare.mp3",
+   "color": "#2b8a3e",
+   "names": {
+    "es": "Fanfarria",
+    "en": "Fanfare",
+    "pt": "Fanfarra",
+    "fr": "Fanfare",
+    "it": "Fanfara",
+    "de": "Fanfare",
+    "ca": "Fanfara",
+    "gl": "Fanfarra",
+    "eu": "Fanfarrea"
+   }
+  },
+  {
+   "id": "air-horn",
+   "file": "air-horn.mp3",
+   "color": "#d9480f",
+   "names": {
+    "es": "Bocina",
+    "en": "Air horn",
+    "pt": "Buzina",
+    "fr": "Corne de brume",
+    "it": "Trombetta",
+    "de": "Drucklufthupe",
+    "ca": "Botzina",
+    "gl": "Bucina",
+    "eu": "Turuta"
+   }
+  }
+ ]
+}

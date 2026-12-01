@@ -914,10 +914,10 @@ Touchez le jingle qui attend (par exemple, la voix a cappella), puis l'autre
 Lance deux jingles exactement en même temps, par exemple un tapis et une voix a cappella.
 Touchez «À l'unisson»
 Touchez le premier jingle
-, en général la voix a cappella : il ne sonne pas, il attend avec un cadenas.
+, en général la voix a cappella : il ne sonne pas, il attend, marqué d'une icône de lien.
 Touchez le second
 , en général le tapis : les deux démarrent en même temps.
-Si la voix a cappella a «Baisser les autres pendant qu'elle joue» (ducking) activé, le tapis passe en dessous pendant que la voix parle. Pour annuler : touchez de nouveau «À l'unisson», le cadenas, STOP ou Échap.
+Si la voix a cappella a «Baisser les autres pendant qu'elle joue» (ducking) activé, le tapis passe en dessous pendant que la voix parle. Pour annuler : touchez de nouveau «À l'unisson», le jingle lié, STOP ou Échap.
 Installer Jinglera
 Ensemble «{1}» chargé : {2} panneau(x)
 Tous les panneaux sont affichés ({1})
@@ -966,14 +966,14 @@ J'active «Baisser les autres pendant qu'elle joue» (ducking) ? Ainsi, si elle 
 Activer le ducking
 Non
 Ducking activé pour {1} son(s)
-Règle le volume de ce son au niveau choisi dans les Réglages ({1} LUFS), sans dépasser −1 dB en crête. Le fichier n'est pas modifié : c'est un gain qui s'ajoute au volume ci-dessus, appliqué à toutes les touches de ce son.
+Règle le volume de ce son au niveau choisi dans les Réglages ({1} LUFS), sans dépasser −1 dB en crête, sur toutes les touches de ce son. Dans les Réglages, vous choisissez si c'est fait à la lecture (un gain, fichier intact) ou en créant un fichier normalisé.
 «Premier coup» cherche où entre le rythme, pour sauter une cymbale montante ou un balayage d'ouverture. Essayez avec ▶ : s'il se trompe, tapez la seconde exacte ou revenez à 0.
 Premier coup
 Baisser les autres pendant qu'elle joue (ducking)
 Pour les voix et a cappella : si un autre son passe déjà, elle ne le coupe pas ; elle joue par-dessus et le baisse ({1} dB, réglable dans les Réglages) jusqu'à la fin.
 Fixer sur cette touche
 Elle ne bouge pas quand d'autres jingles se décalent en déplaçant, retirant ou insérant des touches. Vous pouvez toujours la déplacer en la faisant glisser.
-Il attend avec un cadenas : le prochain jingle que vous touchez démarre en même temps
+Il reste lié, en attente : le prochain jingle que vous touchez démarre en même temps
 Les sons de plus de 5 minutes ne peuvent pas être normalisés.
 Normalisé : {1}
 Pour les sons de plus de 5 minutes, tapez la seconde vous-même.
@@ -997,7 +997,7 @@ Bouton du bas : touchez «À l'unisson», puis le jingle qui attend (par exemple
 Voir le guide
 Normalisation
 Tous les sons
-Analyse chaque son et enregistre son gain dans la touche : les fichiers ne sont pas modifiés. C'est annulable.
+Analyse chaque son et le normalise de la façon choisie ci-dessus.
 Tout normaliser…
 Numéroter les touches
 Affiche le numéro de chaque touche dans son coin
@@ -1008,7 +1008,7 @@ Chaque DJ ou émission peut avoir son propre groupe de panneaux. Quand un ensemb
 Ensembles…
 Choisissez des panneaux et téléchargez un fichier .zip avec eux et leurs sons. La personne qui le reçoit l'ouvre dans son Jinglera avec «Importer des panneaux» et ils s'ajoutent sans toucher aux siens.
 Importer des panneaux…
-(bouton du bas) : touchez-le, touchez le jingle qui doit attendre (par exemple, la voix a cappella ; un cadenas apparaît), puis l'autre (le tapis) : ils démarrent exactement en même temps. Si la voix a cappella a le ducking, le tapis passe en dessous.
+(bouton du bas) : touchez-le, touchez le jingle qui doit attendre (par exemple, la voix a cappella ; une icône de lien apparaît), puis l'autre (le tapis) : ils démarrent exactement en même temps. Si la voix a cappella a le ducking, le tapis passe en dessous.
  : dans les réglages d'une touche, «Baisser les autres pendant qu'elle joue» fait que ce jingle ne coupe pas ce qui passe mais le baisse pendant qu'on l'entend. Idéal pour les voix et a cappella.
 Fixer une touche
 (dans ses réglages) : elle ne bouge pas quand d'autres jingles se décalent.
@@ -1019,3 +1019,14 @@ Chaque son est analysé et son volume réglé à {1} LUFS. Les fichiers ne chang
 {1} jingle(s)
 Sons très longs
 Effets
+Ne plus demander (modifiable dans Réglages → Lecture)
+Détecter les voix a cappella à l'ajout
+Si le nom d'un son contient «acapella», «capella», «acap» ou «cap», il est proposé d'activer le ducking.
+Méthode de normalisation
+«À la lecture» enregistre un gain dans la touche : le fichier ne change pas et c'est annulable. «En créant un fichier normalisé» produit une copie déjà normalisée (WAV si l'original est en WAV, AIFF ou FLAC ; MP3 sinon), les touches l'utilisent et l'original va dans la corbeille de Google Drive (30 jours) ; Annuler ne le défait pas.
+À la lecture (le fichier ne change pas)
+En créant un fichier normalisé
+Une copie de chaque son normalisée à {1} LUFS est créée et les touches l'utilisent. Les originaux sont remplacés (dans Google Drive, ils vont dans la corbeille pendant 30 jours). Annuler ne peut pas le défaire.
+Fichier à {1} LUFS
+Normaliser le fichier
+{1} non analysé(s) (absents de cet appareil ou de plus de 5 minutes)

@@ -914,10 +914,10 @@ Tap the jingle that waits (for example, the a cappella) and then the other one
 Fires two jingles at exactly the same time, for example a bed and an a cappella.
 Tap «In unison»
 Tap the first jingle
-, usually the a cappella: it does not play, it waits with a padlock.
+, usually the a cappella: it does not play, it waits, marked with a link icon.
 Tap the second one
 , usually the bed: both start at the same time.
-If the a cappella has «Lower the others while it plays» (ducking) turned on, the bed plays underneath while the voice speaks. To cancel: tap «In unison» again, the padlock, STOP or Esc.
+If the a cappella has «Lower the others while it plays» (ducking) turned on, the bed plays underneath while the voice speaks. To cancel: tap «In unison» again, the linked jingle, STOP or Esc.
 Install Jinglera
 Set «{1}» loaded: {2} panel(s)
 All panels are shown ({1})
@@ -966,14 +966,14 @@ Shall I turn on «Lower the others while it plays» (ducking)? Then, if it plays
 Turn on ducking
 No
 Ducking turned on for {1} audio file(s)
-Sets this audio's volume to the level chosen in Settings ({1} LUFS), without peaks going over −1 dB. The file is not changed: it is a gain added to the volume above, and it applies to every pad with this audio.
+Sets this audio's volume to the level chosen in Settings ({1} LUFS), without peaks going over −1 dB, on every pad with this audio. In Settings you choose whether it is done on playback (a gain, the file untouched) or by creating a normalized file.
 «First hit» finds where the beat comes in, to skip a rising cymbal or an opening sweep. Try it with ▶: if it misses, type the exact second or go back to 0.
 First hit
 Lower the others while it plays (ducking)
 For a cappellas and voices: if another audio is already playing, it does not cut it; it plays over it and lowers it ({1} dB, changed in Settings) until it ends.
 Pin to this pad
 It does not move when other jingles shift as pads are moved, removed or inserted. You can still move it by dragging it.
-It waits with a padlock: the next jingle you tap starts at the same time
+It stays linked, waiting: the next jingle you tap starts at the same time
 Audio longer than 5 minutes cannot be normalized.
 Normalized: {1}
 For audio longer than 5 minutes, type the second yourself.
@@ -997,7 +997,7 @@ Button at the bottom: tap «In unison», then the jingle that waits (for example
 See the guide
 Normalization
 All audio
-Analyses each audio and stores its gain in the pad: the files are not changed. It can be undone.
+Analyses each audio and normalizes it the way chosen above.
 Normalize all…
 Number the pads
 Shows each pad's number in its corner
@@ -1008,7 +1008,7 @@ Each DJ or programme can have its own group of panels. When a set is loaded, thi
 Sets…
 Choose panels and download a .zip file with them and their audio. Whoever receives it opens it in their Jinglera with «Import panels» and they are added without touching theirs.
 Import panels…
-(button at the bottom): tap it, tap the jingle that should wait (for example, the a cappella; it gets a padlock) and then the other one (the bed): they start at exactly the same time. If the a cappella has ducking, the bed plays underneath.
+(button at the bottom): tap it, tap the jingle that should wait (for example, the a cappella; it gets a link icon) and then the other one (the bed): they start at exactly the same time. If the a cappella has ducking, the bed plays underneath.
 : in a pad's settings, «Lower the others while it plays» makes that jingle not cut what is playing but lower it while it is heard. Ideal for a cappellas and voices.
 Pinning a pad
 (in its settings): it does not move when other jingles shift.
@@ -1019,3 +1019,14 @@ Each audio is analysed and its volume set to {1} LUFS. The files do not change, 
 {1} jingle(s)
 Very long audio
 Effects
+Don't ask again (can be changed in Settings → Playback)
+Detect a cappellas when adding audio
+If an audio's name contains «acapella», «capella», «acap» or «cap», you are offered to turn on ducking for it.
+How to normalize
+«On playback» stores a gain in the pad: the file does not change and it can be undone. «By creating a normalized file» makes an already normalized copy (WAV if the original is WAV, AIFF or FLAC; MP3 otherwise), the pads switch to it and the original goes to the Google Drive trash (30 days); Undo cannot reverse that.
+On playback (the file does not change)
+By creating a normalized file
+A copy of each audio normalized to {1} LUFS is created and the pads switch to it. The originals are replaced (in Google Drive they go to the trash for 30 days). Undo cannot reverse this.
+File at {1} LUFS
+Normalize the file
+{1} not analysed (not on this device or longer than 5 minutes)

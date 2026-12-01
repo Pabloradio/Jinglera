@@ -914,10 +914,10 @@ Toca el jingle que es queda esperant (per exemple, l'acapella) i després l'altr
 Llança dos jingles exactament alhora, per exemple un fons i una acapella.
 Toca «A l'uníson»
 Toca el primer jingle
-, normalment l'acapella: no sona, es queda esperant amb un cadenat.
+, normalment l'acapella: no sona, es queda esperant, marcada amb una icona d'enllaç.
 Toca el segon
 , normalment el fons: comencen tots dos alhora.
-Si l'acapella té activat «Abaixa el volum dels altres mentre sona» (ducking), el fons sona per sota mentre parla la veu. Per cancel·lar: toca un altre cop «A l'uníson», el cadenat, ATURA o Esc.
+Si l'acapella té activat «Abaixa el volum dels altres mentre sona» (ducking), el fons sona per sota mentre parla la veu. Per cancel·lar: toca un altre cop «A l'uníson», el jingle enllaçat, ATURA o Esc.
 Instal·la Jinglera
 Conjunt «{1}» carregat: {2} panell(s)
 Es mostren tots els panells ({1})
@@ -966,14 +966,14 @@ Activo «Abaixa el volum dels altres mentre sona» (ducking)? Així, si sona men
 Activa el ducking
 No
 Ducking activat en {1} àudio(s)
-Ajusta el volum d'aquest àudio al nivell triat a Configuració ({1} LUFS), sense passar de −1 dB als pics. No modifica el fitxer: és un guany que se suma al volum de dalt i s'aplica a totes les caselles d'aquest àudio.
+Ajusta el volum d'aquest àudio al nivell triat a Configuració ({1} LUFS), sense passar de −1 dB als pics, a totes les caselles d'aquest àudio. A Configuració tries si es fa en reproduir (un guany, sense tocar el fitxer) o creant un fitxer normalitzat.
 «Primer cop» busca on entra el ritme, per saltar-se un plat creixent o un escombratge inicial. Prova-ho amb ▶: si no l'encerta, escriu el segon exacte o torna a 0.
 Primer cop
 Abaixa el volum dels altres mentre sona (ducking)
 Per a acapelles i veus: si ja sona un altre àudio, no el talla, sinó que sona a sobre i l'abaixa ({1} dB, es canvia a Configuració) fins que acaba.
 Fixa en aquesta casella
 No es mou quan altres jingles es desplacen en moure, treure o inserir caselles. Tu sí que el pots moure arrossegant-lo.
-Es queda esperant amb un cadenat: el següent jingle que toquis comença alhora
+Es queda enllaçat, esperant: el següent jingle que toquis comença alhora
 Els àudios de més de 5 minuts no es poden normalitzar.
 Normalitzat: {1}
 En àudios de més de 5 minuts, escriu el segon a mà.
@@ -997,7 +997,7 @@ Botó de baix: toca «A l'uníson», després el jingle que espera (per exemple,
 Mostra la guia
 Normalització
 Tots els àudios
-Analitza cada àudio i en desa el guany a la casella: els fitxers no es modifiquen. Es pot desfer.
+Analitza cada àudio i el normalitza de la manera triada a dalt.
 Normalitza'ls tots…
 Numera les caselles
 Mostra el número de cada casella a la cantonada
@@ -1008,7 +1008,7 @@ Cada DJ o programa pot tenir el seu propi grup de panells. En carregar un conjun
 Conjunts…
 Tria panells i descarrega un fitxer .zip amb ells i els seus àudios. Qui el rebi l'obre al seu Jinglera amb «Importa panells» i s'hi afegeixen sense tocar els seus.
 Importa panells…
-(botó de baix): toca'l, toca el jingle que ha d'esperar (per exemple, l'acapella; s'hi marca un cadenat) i després l'altre (el fons): comencen exactament alhora. Si l'acapella té ducking, el fons sona per sota.
+(botó de baix): toca'l, toca el jingle que ha d'esperar (per exemple, l'acapella; s'hi marca una icona d'enllaç) i després l'altre (el fons): comencen exactament alhora. Si l'acapella té ducking, el fons sona per sota.
 : als ajustos d'una casella, «Abaixa el volum dels altres mentre sona» fa que aquest jingle no talli el que sona, sinó que ho abaixi mentre se sent. Ideal per a acapelles i veus.
 Fixar una casella
 (als seus ajustos): no es mou quan altres jingles es desplacen.
@@ -1019,3 +1019,14 @@ S'analitza cada àudio i se n'ajusta el volum a {1} LUFS. Els fitxers no canvien
 {1} jingle(s)
 Àudios molt llargs
 Efectes
+No ho tornis a preguntar (es pot canviar a Configuració → Reproducció)
+Detecta acapelles en afegir àudios
+Si el nom d'un àudio conté «acapella», «capella», «acap» o «cap», s'ofereix activar-hi el ducking.
+Com normalitzar
+«En reproduir» desa un guany a la casella: el fitxer no canvia i es pot desfer. «Creant un fitxer normalitzat» genera una còpia ja normalitzada (WAV si l'original és WAV, AIFF o FLAC; MP3 si no), les caselles passen a fer-la servir i l'original va a la paperera de Google Drive (30 dies); això no es desfà amb Desfés.
+En reproduir (el fitxer no canvia)
+Creant un fitxer normalitzat
+Es crea una còpia de cada àudio normalitzada a {1} LUFS i les caselles passen a fer-la servir. Els originals se substitueixen (a Google Drive van a la paperera durant 30 dies). Això no es pot desfer amb Desfés.
+Fitxer a {1} LUFS
+Normalitza el fitxer
+{1} sense analitzar (no són en aquest dispositiu o duren més de 5 minuts)

@@ -914,10 +914,10 @@ Toque a vinheta que fica esperando (por exemplo, a a cappella) e depois a outra
 Lança duas vinhetas exatamente ao mesmo tempo, por exemplo uma trilha (cama) e uma a cappella.
 Toque em «Em uníssono»
 Toque a primeira vinheta
-, normalmente a a cappella: não toca, fica esperando com um cadeado.
+, normalmente a a cappella: não toca, fica esperando, marcada com um ícone de ligação.
 Toque a segunda
 , normalmente a trilha: as duas começam ao mesmo tempo.
-Se a a cappella tiver ativado «Baixar o volume das outras enquanto toca» (ducking), a trilha toca por baixo enquanto a voz fala. Para cancelar: toque de novo em «Em uníssono», no cadeado, em PARAR ou Esc.
+Se a a cappella tiver ativado «Baixar o volume das outras enquanto toca» (ducking), a trilha toca por baixo enquanto a voz fala. Para cancelar: toque de novo em «Em uníssono», na vinheta ligada, em PARAR ou Esc.
 Instalar o Jinglera
 Conjunto «{1}» carregado: {2} painel(is)
 Mostrando todos os painéis ({1})
@@ -966,14 +966,14 @@ Ativo «Baixar o volume das outras enquanto toca» (ducking)? Assim, se tocar en
 Ativar ducking
 Não
 Ducking ativado em {1} áudio(s)
-Ajusta o volume deste áudio ao nível escolhido nas Configurações ({1} LUFS), sem passar de −1 dB nos picos. Não altera o arquivo: é um ganho que se soma ao volume acima e vale para todos os botões deste áudio.
+Ajusta o volume deste áudio ao nível escolhido nas Configurações ({1} LUFS), sem passar de −1 dB nos picos, em todos os botões deste áudio. Nas Configurações você escolhe se é feito ao tocar (um ganho, sem mexer no arquivo) ou criando um arquivo normalizado.
 «Primeiro golpe» procura onde entra o ritmo, para pular um prato crescente ou uma varredura inicial. Teste com ▶: se não acertar, escreva o segundo exato ou volte a 0.
 Primeiro golpe
 Baixar o volume das outras enquanto toca (ducking)
 Para a cappellas e vozes: se outro áudio já estiver tocando, não o corta; toca por cima e baixa-o ({1} dB, ajustável nas Configurações) até terminar.
 Fixar neste botão
 Não se move quando outras vinhetas se deslocam ao mover, remover ou inserir botões. Você ainda pode movê-lo arrastando.
-Fica esperando com um cadeado: a próxima vinheta que tocar começa ao mesmo tempo
+Fica ligada, esperando: a próxima vinheta que tocar começa ao mesmo tempo
 Áudios com mais de 5 minutos não podem ser normalizados.
 Normalizado: {1}
 Em áudios com mais de 5 minutos, escreva o segundo à mão.
@@ -997,7 +997,7 @@ Botão de baixo: toque em «Em uníssono», depois na vinheta que espera (por ex
 Ver o guia
 Normalização
 Todos os áudios
-Analisa cada áudio e guarda o ganho no botão: os arquivos não são alterados. É possível desfazer.
+Analisa cada áudio e normaliza-o da forma escolhida acima.
 Normalizar todos…
 Numerar os botões
 Mostra o número de cada botão no canto
@@ -1008,7 +1008,7 @@ Cada DJ ou programa pode ter o seu próprio grupo de painéis. Ao carregar um co
 Conjuntos…
 Escolha painéis e baixe um arquivo .zip com eles e os seus áudios. Quem o receber abre-o no seu Jinglera com «Importar painéis» e eles são adicionados sem mexer nos seus.
 Importar painéis…
-(botão de baixo): toque nele, toque na vinheta que deve esperar (por exemplo, a a cappella; ganha um cadeado) e depois na outra (a trilha): começam exatamente ao mesmo tempo. Se a a cappella tiver ducking, a trilha toca por baixo.
+(botão de baixo): toque nele, toque na vinheta que deve esperar (por exemplo, a a cappella; ganha um ícone de ligação) e depois na outra (a trilha): começam exatamente ao mesmo tempo. Se a a cappella tiver ducking, a trilha toca por baixo.
 : nos ajustes de um botão, «Baixar o volume das outras enquanto toca» faz com que essa vinheta não corte o que está tocando, mas o abaixe enquanto se ouve. Ideal para a cappellas e vozes.
 Fixar um botão
 (nos ajustes dele): não se move quando outras vinhetas se deslocam.
@@ -1019,3 +1019,14 @@ Cada áudio é analisado e o seu volume é ajustado a {1} LUFS. Os arquivos não
 {1} vinheta(s)
 Áudios muito longos
 Efeitos
+Não perguntar de novo (pode mudar em Configurações → Reprodução)
+Detetar a cappellas ao adicionar áudios
+Se o nome de um áudio contiver «acapella», «capella», «acap» ou «cap», é oferecido ativar o ducking.
+Como normalizar
+«Ao tocar» guarda um ganho no botão: o arquivo não muda e é possível desfazer. «Criando um arquivo normalizado» gera uma cópia já normalizada (WAV se o original for WAV, AIFF ou FLAC; MP3 se não), os botões passam a usá-la e o original vai para a lixeira do Google Drive (30 dias); isso não se desfaz com Desfazer.
+Ao tocar (o arquivo não muda)
+Criando um arquivo normalizado
+É criada uma cópia de cada áudio normalizada a {1} LUFS e os botões passam a usá-la. Os originais são substituídos (no Google Drive vão para a lixeira por 30 dias). Isto não se desfaz com Desfazer.
+Arquivo a {1} LUFS
+Normalizar o arquivo
+{1} sem analisar (não estão neste dispositivo ou duram mais de 5 minutos)

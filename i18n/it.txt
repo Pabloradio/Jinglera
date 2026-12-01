@@ -914,10 +914,10 @@ Tocca il jingle che resta in attesa (per esempio, l'a cappella) e poi l'altro
 Lancia due jingle esattamente insieme, per esempio una base e una a cappella.
 Tocca «All'unisono»
 Tocca il primo jingle
-, di solito l'a cappella: non suona, resta in attesa con un lucchetto.
+, di solito l'a cappella: non suona, resta in attesa, segnata con un'icona di collegamento.
 Tocca il secondo
 , di solito la base: partono entrambi insieme.
-Se l'a cappella ha attivo «Abbassa gli altri mentre suona» (ducking), la base suona sotto mentre parla la voce. Per annullare: tocca di nuovo «All'unisono», il lucchetto, STOP o Esc.
+Se l'a cappella ha attivo «Abbassa gli altri mentre suona» (ducking), la base suona sotto mentre parla la voce. Per annullare: tocca di nuovo «All'unisono», il jingle collegato, STOP o Esc.
 Installa Jinglera
 Set «{1}» caricato: {2} pannello/i
 Sono mostrati tutti i pannelli ({1})
@@ -966,14 +966,14 @@ Attivo «Abbassa gli altri mentre suona» (ducking)? Così, se suona mentre suon
 Attiva il ducking
 No
 Ducking attivato su {1} audio
-Porta il volume di questo audio al livello scelto nelle Impostazioni ({1} LUFS), senza superare −1 dB nei picchi. Non modifica il file: è un guadagno che si somma al volume sopra e vale per tutti i tasti di questo audio.
+Porta il volume di questo audio al livello scelto nelle Impostazioni ({1} LUFS), senza superare −1 dB nei picchi, in tutti i tasti di questo audio. Nelle Impostazioni scegli se farlo in riproduzione (un guadagno, senza toccare il file) o creando un file normalizzato.
 «Primo colpo» cerca dove entra il ritmo, per saltare un piatto in crescendo o uno sweep iniziale. Provalo con ▶: se sbaglia, scrivi il secondo esatto o torna a 0.
 Primo colpo
 Abbassa gli altri mentre suona (ducking)
 Per a cappella e voci: se suona già un altro audio, non lo interrompe; suona sopra e lo abbassa ({1} dB, si cambia nelle Impostazioni) finché non finisce.
 Fissa in questo tasto
 Non si sposta quando altri jingle scorrono spostando, togliendo o inserendo tasti. Tu puoi comunque spostarlo trascinandolo.
-Resta in attesa con un lucchetto: il prossimo jingle che tocchi parte insieme
+Resta collegato, in attesa: il prossimo jingle che tocchi parte insieme
 Gli audio di oltre 5 minuti non si possono normalizzare.
 Normalizzato: {1}
 Negli audio di oltre 5 minuti, scrivi il secondo a mano.
@@ -997,7 +997,7 @@ Pulsante in basso: tocca «All'unisono», poi il jingle che aspetta (per esempio
 Vedi la guida
 Normalizzazione
 Tutti gli audio
-Analizza ogni audio e salva il suo guadagno nel tasto: i file non vengono modificati. Si può annullare.
+Analizza ogni audio e lo normalizza nel modo scelto sopra.
 Normalizza tutti…
 Numera i tasti
 Mostra il numero di ogni tasto nell'angolo
@@ -1008,7 +1008,7 @@ Ogni DJ o programma può avere il proprio gruppo di pannelli. Caricando un set, 
 Set…
 Scegli i pannelli e scarica un file .zip con loro e i loro audio. Chi lo riceve lo apre nel suo Jinglera con «Importa pannelli» e si aggiungono senza toccare i suoi.
 Importa pannelli…
-(pulsante in basso): toccalo, tocca il jingle che deve aspettare (per esempio, l'a cappella; compare un lucchetto) e poi l'altro (la base): partono esattamente insieme. Se l'a cappella ha il ducking, la base suona sotto.
+(pulsante in basso): toccalo, tocca il jingle che deve aspettare (per esempio, l'a cappella; compare un'icona di collegamento) e poi l'altro (la base): partono esattamente insieme. Se l'a cappella ha il ducking, la base suona sotto.
 : nelle impostazioni di un tasto, «Abbassa gli altri mentre suona» fa sì che quel jingle non interrompa ciò che suona, ma lo abbassi mentre si sente. Ideale per a cappella e voci.
 Fissare un tasto
 (nelle sue impostazioni): non si sposta quando altri jingle scorrono.
@@ -1019,3 +1019,14 @@ Ogni audio viene analizzato e il suo volume portato a {1} LUFS. I file non cambi
 {1} jingle
 Audio molto lunghi
 Effetti
+Non chiederlo più (si può cambiare in Impostazioni → Riproduzione)
+Rileva le a cappella quando aggiungi audio
+Se il nome di un audio contiene «acapella», «capella», «acap» o «cap», viene proposto di attivare il ducking.
+Come normalizzare
+«In riproduzione» salva un guadagno nel tasto: il file non cambia e si può annullare. «Creando un file normalizzato» genera una copia già normalizzata (WAV se l'originale è WAV, AIFF o FLAC; altrimenti MP3), i tasti passano a usarla e l'originale va nel cestino di Google Drive (30 giorni); Annulla non lo ripristina.
+In riproduzione (il file non cambia)
+Creando un file normalizzato
+Viene creata una copia di ogni audio normalizzata a {1} LUFS e i tasti passano a usarla. Gli originali vengono sostituiti (in Google Drive vanno nel cestino per 30 giorni). Annulla non può ripristinarli.
+File a {1} LUFS
+Normalizza il file
+{1} non analizzati (non sono su questo dispositivo o durano più di 5 minuti)

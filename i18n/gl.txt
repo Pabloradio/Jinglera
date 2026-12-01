@@ -914,10 +914,10 @@ Toca a cuña que queda agardando (por exemplo, a a cappella) e despois a outra
 Lanza dúas cuñas exactamente á vez, por exemplo un fondo e unha a cappella.
 Toca «Ao unísono»
 Toca a primeira cuña
-, normalmente a a cappella: non soa, queda agardando cun cadeado.
+, normalmente a a cappella: non soa, queda agardando, marcada cunha icona de ligazón.
 Toca a segunda
 , normalmente o fondo: comezan as dúas á vez.
-Se a a cappella ten activado «Baixar o volume das demais mentres soa» (ducking), o fondo soa por debaixo mentres fala a voz. Para cancelar: toca outra vez «Ao unísono», o cadeado, PARAR ou Esc.
+Se a a cappella ten activado «Baixar o volume das demais mentres soa» (ducking), o fondo soa por debaixo mentres fala a voz. Para cancelar: toca outra vez «Ao unísono», a cuña enlazada, PARAR ou Esc.
 Instalar Jinglera
 Conxunto «{1}» cargado: {2} panel(es)
 Móstranse todos os paneis ({1})
@@ -966,14 +966,14 @@ Activo «Baixar o volume das demais mentres soa» (ducking)? Así, se soa mentre
 Activar ducking
 Non
 Ducking activado en {1} audio(s)
-Axusta o volume deste audio ao nivel escollido en Axustes ({1} LUFS), sen pasar de −1 dB nos picos. Non modifica o ficheiro: é unha ganancia que se suma ao volume de arriba e aplícase a todas as caselas deste audio.
+Axusta o volume deste audio ao nivel escollido en Axustes ({1} LUFS), sen pasar de −1 dB nos picos, en todas as caselas deste audio. En Axustes escolles se se fai ao reproducir (unha ganancia, sen tocar o ficheiro) ou creando un ficheiro normalizado.
 «Primeiro golpe» busca onde entra o ritmo, para saltar un prato crecente ou un varrido inicial. Próbao con ▶: se non acerta, escribe o segundo exacto ou volve a 0.
 Primeiro golpe
 Baixar o volume das demais mentres soa (ducking)
 Para a cappellas e voces: se xa soa outro audio, non o corta, senón que soa por riba e báixao ({1} dB, cámbiase en Axustes) ata que remata.
 Fixar nesta casela
 Non se move cando outras cuñas se desprazan ao mover, quitar ou inserir caselas. Ti si podes movela arrastrándoa.
-Queda agardando cun cadeado: a seguinte cuña que toques comeza á vez
+Queda enlazada, agardando: a seguinte cuña que toques comeza á vez
 Os audios de máis de 5 minutos non se poden normalizar.
 Normalizado: {1}
 En audios de máis de 5 minutos, escribe o segundo a man.
@@ -997,7 +997,7 @@ Botón de abaixo: toca «Ao unísono», logo a cuña que agarda (por exemplo, a 
 Ver a guía
 Normalización
 Todos os audios
-Analiza cada audio e garda a súa ganancia na casela: os ficheiros non se modifican. Pódese desfacer.
+Analiza cada audio e normalízao da forma escollida arriba.
 Normalizar todos…
 Numerar as caselas
 Mostra o número de cada casela na súa esquina
@@ -1008,7 +1008,7 @@ Cada DJ ou programa pode ter o seu propio grupo de paneis. Ao cargar un conxunto
 Conxuntos…
 Escolle paneis e descarga un ficheiro .zip con eles e os seus audios. Quen o reciba ábreo no seu Jinglera con «Importar paneis» e engádense sen tocar os seus.
 Importar paneis…
-(botón de abaixo): tócao, toca a cuña que debe agardar (por exemplo, a a cappella; márcase cun cadeado) e logo a outra (o fondo): comezan exactamente á vez. Se a a cappella ten ducking, o fondo soa por debaixo.
+(botón de abaixo): tócao, toca a cuña que debe agardar (por exemplo, a a cappella; márcase cunha icona de ligazón) e logo a outra (o fondo): comezan exactamente á vez. Se a a cappella ten ducking, o fondo soa por debaixo.
 : nos axustes dunha casela, «Baixar o volume das demais mentres soa» fai que esa cuña non corte o que soa, senón que o baixe mentres se oe. Ideal para a cappellas e voces.
 Fixar unha casela
 (nos seus axustes): non se move cando outras cuñas se desprazan.
@@ -1019,3 +1019,14 @@ Analízase cada audio e axústase o seu volume a {1} LUFS. Os ficheiros non camb
 {1} cuña(s)
 Audios moi longos
 Efectos
+Non volver preguntalo (pódese cambiar en Axustes → Reprodución)
+Detectar a cappellas ao engadir audios
+Se o nome dun audio contén «acapella», «capella», «acap» ou «cap», ofrécese activarlle o ducking.
+Como normalizar
+«Ao reproducir» garda unha ganancia na casela: o ficheiro non cambia e pódese desfacer. «Creando un ficheiro normalizado» xera unha copia xa normalizada (WAV se o orixinal é WAV, AIFF ou FLAC; MP3 se non), as caselas pasan a usala e o orixinal vai á papeleira de Google Drive (30 días); iso non se desfai con Desfacer.
+Ao reproducir (o ficheiro non cambia)
+Creando un ficheiro normalizado
+Créase unha copia de cada audio normalizada a {1} LUFS e as caselas pasan a usala. Os orixinais substitúense (en Google Drive van á papeleira durante 30 días). Isto non se pode desfacer con Desfacer.
+Ficheiro a {1} LUFS
+Normalizar o ficheiro
+{1} sen analizar (non están neste dispositivo ou duran máis de 5 minutos)

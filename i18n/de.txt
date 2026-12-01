@@ -914,10 +914,10 @@ Tippe den Jingle an, der wartet (zum Beispiel die A-cappella), und dann den ande
 Startet zwei Jingles genau im selben Moment, zum Beispiel ein Bett und eine A-cappella.
 Tippe auf «Gleichzeitig»
 Tippe den ersten Jingle an
-, meist die A-cappella: Er spielt nicht, sondern wartet mit einem Schloss.
+, meist die A-cappella: Er spielt nicht, sondern wartet, markiert mit einem Verknüpfungssymbol.
 Tippe den zweiten an
 , meist das Bett: Beide starten gleichzeitig.
-Wenn bei der A-cappella «Die anderen absenken, solange er spielt» (Ducking) aktiv ist, läuft das Bett leiser darunter, während die Stimme spricht. Zum Abbrechen: erneut «Gleichzeitig», das Schloss, STOPP oder Esc antippen.
+Wenn bei der A-cappella «Die anderen absenken, solange er spielt» (Ducking) aktiv ist, läuft das Bett leiser darunter, während die Stimme spricht. Zum Abbrechen: erneut «Gleichzeitig», den verknüpften Jingle, STOPP oder Esc antippen.
 Jinglera installieren
 Set «{1}» geladen: {2} Panel(s)
 Alle Panels werden angezeigt ({1})
@@ -966,14 +966,14 @@ Soll ich «Die anderen absenken, solange er spielt» (Ducking) aktivieren? Dann 
 Ducking aktivieren
 Nein
 Ducking für {1} Audio(s) aktiviert
-Bringt die Lautstärke dieses Audios auf den in den Einstellungen gewählten Pegel ({1} LUFS), ohne dass Spitzen −1 dB überschreiten. Die Datei bleibt unverändert: Es ist eine Verstärkung zusätzlich zur Lautstärke oben und gilt für alle Tasten mit diesem Audio.
+Bringt die Lautstärke dieses Audios auf den in den Einstellungen gewählten Pegel ({1} LUFS), ohne dass Spitzen −1 dB überschreiten, auf allen Tasten mit diesem Audio. In den Einstellungen wählst du, ob das beim Abspielen geschieht (eine Verstärkung, Datei unverändert) oder durch eine normalisierte Datei.
 «Erster Schlag» sucht, wo der Rhythmus einsetzt, um ein ansteigendes Becken oder einen Sweep am Anfang zu überspringen. Probier es mit ▶: Wenn es danebenliegt, gib die genaue Sekunde ein oder setze auf 0 zurück.
 Erster Schlag
 Die anderen absenken, solange er spielt (Ducking)
 Für A-cappellas und Stimmen: Läuft schon ein anderes Audio, wird es nicht abgebrochen; dieser Jingle spielt darüber und senkt es ab ({1} dB, in den Einstellungen änderbar), bis er endet.
 An dieser Taste fixieren
 Sie bewegt sich nicht, wenn andere Jingles beim Verschieben, Entfernen oder Einfügen von Tasten nachrücken. Du kannst sie weiterhin durch Ziehen verschieben.
-Er wartet mit einem Schloss: Der nächste Jingle, den du antippst, startet gleichzeitig
+Er bleibt verknüpft und wartet: Der nächste Jingle, den du antippst, startet gleichzeitig
 Audios über 5 Minuten können nicht normalisiert werden.
 Normalisiert: {1}
 Bei Audios über 5 Minuten gib die Sekunde selbst ein.
@@ -997,7 +997,7 @@ Taste unten: Tippe auf «Gleichzeitig», dann auf den wartenden Jingle (zum Beis
 Anleitung ansehen
 Normalisierung
 Alle Audios
-Analysiert jedes Audio und speichert seine Verstärkung in der Taste: Die Dateien bleiben unverändert. Lässt sich rückgängig machen.
+Analysiert jedes Audio und normalisiert es auf die oben gewählte Weise.
 Alle normalisieren…
 Tasten nummerieren
 Zeigt die Nummer jeder Taste in ihrer Ecke
@@ -1008,7 +1008,7 @@ Jeder DJ und jede Sendung kann eine eigene Gruppe von Panels haben. Wird ein Set
 Sets…
 Wähle Panels aus und lade eine .zip-Datei mit ihnen und ihren Audios herunter. Wer sie bekommt, öffnet sie in seinem Jinglera mit «Panels importieren», und sie werden hinzugefügt, ohne seine anzurühren.
 Panels importieren…
-(Taste unten): Tippe darauf, dann auf den Jingle, der warten soll (zum Beispiel die A-cappella; er bekommt ein Schloss), und dann auf den anderen (das Bett): Sie starten genau gleichzeitig. Hat die A-cappella Ducking, läuft das Bett leiser darunter.
+(Taste unten): Tippe darauf, dann auf den Jingle, der warten soll (zum Beispiel die A-cappella; er bekommt ein Verknüpfungssymbol), und dann auf den anderen (das Bett): Sie starten genau gleichzeitig. Hat die A-cappella Ducking, läuft das Bett leiser darunter.
 : In den Einstellungen einer Taste sorgt «Die anderen absenken, solange er spielt» dafür, dass dieser Jingle Laufendes nicht abbricht, sondern absenkt, solange er zu hören ist. Ideal für A-cappellas und Stimmen.
 Eine Taste fixieren
 (in ihren Einstellungen): Sie bewegt sich nicht, wenn andere Jingles nachrücken.
@@ -1019,3 +1019,14 @@ Jedes Audio wird analysiert und seine Lautstärke auf {1} LUFS gebracht. Die Dat
 {1} Jingle(s)
 Sehr lange Audios
 Effekte
+Nicht mehr fragen (änderbar unter Einstellungen → Wiedergabe)
+A-cappellas beim Hinzufügen erkennen
+Enthält der Name eines Audios «acapella», «capella», «acap» oder «cap», wird angeboten, Ducking zu aktivieren.
+Art der Normalisierung
+«Beim Abspielen» speichert eine Verstärkung in der Taste: Die Datei bleibt gleich, und es lässt sich rückgängig machen. «Normalisierte Datei erstellen» erzeugt eine bereits normalisierte Kopie (WAV, wenn das Original WAV, AIFF oder FLAC ist; sonst MP3), die Tasten verwenden sie, und das Original kommt in den Google-Drive-Papierkorb (30 Tage); Rückgängig macht das nicht ungeschehen.
+Beim Abspielen (Datei bleibt gleich)
+Normalisierte Datei erstellen
+Von jedem Audio wird eine auf {1} LUFS normalisierte Kopie erstellt, und die Tasten verwenden sie. Die Originale werden ersetzt (in Google Drive kommen sie für 30 Tage in den Papierkorb). Rückgängig kann das nicht ungeschehen machen.
+Datei auf {1} LUFS
+Datei normalisieren
+{1} nicht analysiert (nicht auf diesem Gerät oder länger als 5 Minuten)

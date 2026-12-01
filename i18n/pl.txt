@@ -914,10 +914,10 @@ Dotknij dżingla, który ma czekać (np. a cappella), a potem drugiego
 Uruchamia dwa dżingle dokładnie w tej samej chwili, np. podkład i a cappella.
 Dotknij „Jednocześnie”
 Dotknij pierwszego dżingla
-, zwykle a cappella: nie gra, czeka z kłódką.
+, zwykle a cappella: nie gra, czeka oznaczona ikoną łącza.
 Dotknij drugiego
 , zwykle podkład: oba startują jednocześnie.
-Jeśli a cappella ma włączone „Ściszaj inne, gdy gra” (ducking), podkład gra ciszej pod spodem, gdy mówi głos. Aby anulować: dotknij ponownie „Jednocześnie”, kłódki, STOP lub Esc.
+Jeśli a cappella ma włączone „Ściszaj inne, gdy gra” (ducking), podkład gra ciszej pod spodem, gdy mówi głos. Aby anulować: dotknij ponownie „Jednocześnie”, połączonego dżingla, STOP lub Esc.
 Zainstaluj Jinglerę
 Zestaw „{1}” wczytany: paneli: {2}
 Pokazano wszystkie panele ({1})
@@ -966,14 +966,14 @@ Włączyć „Ściszaj inne, gdy gra” (ducking)? Wtedy, jeśli zagra, gdy gra 
 Włącz ducking
 Nie
 Włączono ducking dla dźwięków: {1}
-Ustawia głośność tego dźwięku na poziom wybrany w Ustawieniach ({1} LUFS), bez przekraczania −1 dB w szczytach. Plik się nie zmienia: to wzmocnienie dodawane do głośności powyżej, stosowane do wszystkich pól z tym dźwiękiem.
+Ustawia głośność tego dźwięku na poziom wybrany w Ustawieniach ({1} LUFS), bez przekraczania −1 dB w szczytach, we wszystkich polach z tym dźwiękiem. W Ustawieniach wybierasz, czy robić to przy odtwarzaniu (wzmocnienie, plik bez zmian), czy tworząc znormalizowany plik.
 „Pierwsze uderzenie” szuka miejsca, w którym wchodzi rytm, aby pominąć narastający talerz lub początkowy sweep. Sprawdź przyciskiem ▶: jeśli nie trafi, wpisz dokładną sekundę albo wróć do 0.
 Pierwsze uderzenie
 Ściszaj inne, gdy gra (ducking)
 Do nagrań a cappella i głosów: jeśli gra już inny dźwięk, nie przerywa go, tylko gra na nim i go ścisza ({1} dB, zmienisz w Ustawieniach) aż do końca.
 Przypnij do tego pola
 Nie przesuwa się, gdy inne dżingle przesuwają się przy przenoszeniu, usuwaniu lub wstawianiu pól. Ty nadal możesz go przenieść, przeciągając.
-Czeka z kłódką: następny dotknięty dżingiel startuje w tej samej chwili
+Zostaje połączony i czeka: następny dotknięty dżingiel startuje w tej samej chwili
 Dźwięków dłuższych niż 5 minut nie można normalizować.
 Znormalizowano: {1}
 W dźwiękach dłuższych niż 5 minut wpisz sekundę ręcznie.
@@ -997,7 +997,7 @@ Przycisk na dole: dotknij „Jednocześnie”, potem dżingla, który czeka (np.
 Zobacz przewodnik
 Normalizacja
 Wszystkie dźwięki
-Analizuje każdy dźwięk i zapisuje jego wzmocnienie w polu: pliki się nie zmieniają. Można to cofnąć.
+Analizuje każdy dźwięk i normalizuje go w sposób wybrany powyżej.
 Normalizuj wszystkie…
 Numeruj pola
 Pokazuje numer każdego pola w jego rogu
@@ -1008,7 +1008,7 @@ Każdy DJ lub audycja może mieć własną grupę paneli. Po wczytaniu zestawu t
 Zestawy…
 Wybierz panele i pobierz plik .zip z nimi i ich dźwiękami. Odbiorca otwiera go w swojej Jinglerze przez „Importuj panele” i zostaną dodane bez naruszania jego paneli.
 Importuj panele…
-(przycisk na dole): dotknij go, dotknij dżingla, który ma czekać (np. a cappella; pojawi się kłódka), a potem drugiego (podkład): startują dokładnie w tej samej chwili. Jeśli a cappella ma ducking, podkład gra ciszej pod spodem.
+(przycisk na dole): dotknij go, dotknij dżingla, który ma czekać (np. a cappella; pojawi się ikona łącza), a potem drugiego (podkład): startują dokładnie w tej samej chwili. Jeśli a cappella ma ducking, podkład gra ciszej pod spodem.
 : w ustawieniach pola opcja „Ściszaj inne, gdy gra” sprawia, że ten dżingiel nie przerywa tego, co gra, tylko to ścisza, gdy go słychać. Idealne do a cappella i głosów.
 Przypinanie pola
 (w jego ustawieniach): nie przesuwa się, gdy inne dżingle się przesuwają.
@@ -1019,3 +1019,14 @@ Paneli: {1}
 Dżingli: {1}
 Bardzo długie dźwięki
 Efekty
+Nie pytaj ponownie (można zmienić w Ustawienia → Odtwarzanie)
+Wykrywaj nagrania a cappella przy dodawaniu
+Jeśli nazwa dźwięku zawiera „acapella”, „capella”, „acap” lub „cap”, pojawi się propozycja włączenia duckingu.
+Sposób normalizacji
+„Przy odtwarzaniu” zapisuje wzmocnienie w polu: plik się nie zmienia i można to cofnąć. „Tworząc znormalizowany plik” robi już znormalizowaną kopię (WAV, jeśli oryginał to WAV, AIFF lub FLAC; w przeciwnym razie MP3), pola zaczynają jej używać, a oryginał trafia do kosza Google Drive (30 dni); tego nie cofnie Cofnij.
+Przy odtwarzaniu (plik się nie zmienia)
+Tworząc znormalizowany plik
+Powstanie kopia każdego dźwięku znormalizowana do {1} LUFS, a pola zaczną jej używać. Oryginały zostaną zastąpione (w Google Drive trafią do kosza na 30 dni). Tego nie da się cofnąć przyciskiem Cofnij.
+Plik na {1} LUFS
+Normalizuj plik
+Nieprzeanalizowane: {1} (nie ma ich na tym urządzeniu lub trwają ponad 5 minut)

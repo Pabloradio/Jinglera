@@ -914,10 +914,10 @@ Ukitu zain geratzen den jinglea (adibidez, a cappella) eta gero bestea
 Bi jingle abiarazten ditu une berean, adibidez hondo bat eta a cappella bat.
 Ukitu «Batera»
 Ukitu lehen jinglea
-, normalean a cappella: ez du jotzen, giltzarrapo batekin zain geratzen da.
+, normalean a cappella: ez du jotzen, zain geratzen da, esteka-ikono batekin markatuta.
 Ukitu bigarrena
 , normalean hondoa: biak aldi berean hasten dira.
-A cappellak «Jotzen duen bitartean besteen bolumena jaitsi» (ducking) aktibatuta badu, hondoa azpitik entzuten da ahotsak hitz egiten duen bitartean. Bertan behera uzteko: ukitu berriro «Batera», giltzarrapoa, GELDITU edo Esc.
+A cappellak «Jotzen duen bitartean besteen bolumena jaitsi» (ducking) aktibatuta badu, hondoa azpitik entzuten da ahotsak hitz egiten duen bitartean. Bertan behera uzteko: ukitu berriro «Batera», lotutako jinglea, GELDITU edo Esc.
 Instalatu Jinglera
 «{1}» multzoa kargatuta: {2} panel
 Panel guztiak erakusten dira ({1})
@@ -966,14 +966,14 @@ Izenengatik, {1} a cappellak dirudite.
 Aktibatu ducking-a
 Ez
 Ducking-a aktibatuta {1} audiotan
-Audio honen bolumena Ezarpenetan aukeratutako mailara egokitzen du ({1} LUFS), gailurretan −1 dB gainditu gabe. Ez du fitxategia aldatzen: goiko bolumenari gehitzen zaion irabazia da, eta audio honen lauki guztietan aplikatzen da.
+Audio honen bolumena Ezarpenetan aukeratutako mailara egokitzen du ({1} LUFS), gailurretan −1 dB gainditu gabe, audio honen lauki guztietan. Ezarpenetan aukeratzen duzu erreproduzitzean egiten den (irabazi bat, fitxategia ukitu gabe) edo fitxategi normalizatu bat sortuz.
 «Lehen kolpea» erritmoa non sartzen den bilatzen du, hasierako zimbal gorakorra edo eskaneatzea saltatzeko. Probatu ▶ botoiarekin: asmatzen ez badu, idatzi segundo zehatza edo itzuli 0ra.
 Lehen kolpea
 Jotzen duen bitartean besteen bolumena jaitsi (ducking)
 A cappella eta ahotsetarako: beste audio bat jotzen ari bada, ez du mozten; gainetik jotzen du eta jaitsi egiten du ({1} dB, Ezarpenetan aldatzen da) amaitu arte.
 Finkatu lauki honetan
 Ez da mugitzen beste jingle batzuk laukiak mugitzean, kentzean edo txertatzean lekuz aldatzen direnean. Zuk mugi dezakezu arrastatuz.
-Giltzarrapo batekin zain geratzen da: ukitzen duzun hurrengo jinglea aldi berean hasten da
+Lotuta geratzen da, zain: ukitzen duzun hurrengo jinglea aldi berean hasten da
 5 minutu baino gehiagoko audioak ezin dira normalizatu.
 Normalizatuta: {1}
 5 minutu baino gehiagoko audioetan, idatzi segundoa eskuz.
@@ -997,7 +997,7 @@ Beheko botoia: ukitu «Batera», gero zain dagoen jinglea (adibidez, a cappella)
 Ikusi gida
 Normalizazioa
 Audio guztiak
-Audio bakoitza aztertzen du eta bere irabazia laukian gordetzen du: fitxategiak ez dira aldatzen. Desegin daiteke.
+Audio bakoitza aztertzen du eta goian aukeratutako moduan normalizatzen du.
 Normalizatu guztiak…
 Laukiak zenbakitu
 Lauki bakoitzaren zenbakia bere izkinan erakusten du
@@ -1008,7 +1008,7 @@ DJ edo saio bakoitzak bere panel taldea izan dezake. Multzo bat kargatzean, gail
 Multzoak…
 Aukeratu panelak eta deskargatu haiekin eta haien audioekin .zip fitxategi bat. Jasotzen duenak bere Jingleran irekitzen du «Inportatu panelak» erabiliz, eta bereak ukitu gabe gehitzen zaizkio.
 Inportatu panelak…
-(beheko botoia): ukitu, ukitu zain egon behar duen jinglea (adibidez, a cappella; giltzarrapo batekin markatzen da) eta gero bestea (hondoa): une berean hasten dira. A cappellak ducking-a badu, hondoa azpitik entzuten da.
+(beheko botoia): ukitu, ukitu zain egon behar duen jinglea (adibidez, a cappella; esteka-ikono batekin markatzen da) eta gero bestea (hondoa): une berean hasten dira. A cappellak ducking-a badu, hondoa azpitik entzuten da.
 : lauki baten ezarpenetan, «Jotzen duen bitartean besteen bolumena jaitsi» aukerak jingle horrek jotzen ari dena ez moztea eragiten du, entzuten den bitartean jaistea baizik. Ezin hobea a cappella eta ahotsetarako.
 Lauki bat finkatu
 (bere ezarpenetan): ez da mugitzen beste jingle batzuk lekuz aldatzen direnean.
@@ -1019,3 +1019,14 @@ Audio bakoitza aztertzen da eta bere bolumena {1} LUFS-era egokitzen da. Fitxate
 {1} jingle
 Audio oso luzeak
 Efektuak
+Ez galdetu berriro (Ezarpenak → Erreprodukzioa atalean alda daiteke)
+Hauteman a cappellak audioak gehitzean
+Audio baten izenak «acapella», «capella», «acap» edo «cap» badu, ducking-a aktibatzea eskaintzen da.
+Nola normalizatu
+«Erreproduzitzean» irabazi bat gordetzen du laukian: fitxategia ez da aldatzen eta desegin daiteke. «Fitxategi normalizatu bat sortuz» kopia normalizatu bat sortzen du (WAV jatorrizkoa WAV, AIFF edo FLAC bada; bestela MP3), laukiek hura erabiltzen dute eta jatorrizkoa Google Driveko zakarrontzira doa (30 egun); hori ezin da Desegin erabiliz desegin.
+Erreproduzitzean (fitxategia ez da aldatzen)
+Fitxategi normalizatu bat sortuz
+Audio bakoitzaren kopia bat sortzen da {1} LUFS-era normalizatuta, eta laukiek hura erabiltzen dute. Jatorrizkoak ordezkatzen dira (Google Driven zakarrontzira doaz 30 egunez). Hau ezin da Desegin erabiliz desegin.
+Fitxategia {1} LUFS-era
+Normalizatu fitxategia
+{1} aztertu gabe (ez daude gailu honetan edo 5 minutu baino gehiago irauten dute)

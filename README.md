@@ -54,7 +54,7 @@ python3 tools/build.py
 - In Drive everything lives inside one `Jinglera` folder (marked with `appProperties`, so it is found even if the user moves it): one subfolder per panel, a library subfolder (named once in the user's language, e.g. «Fonoteca», «Library»; found by its id afterwards) and `jinglera.json` with the layout and settings.
 - The layout decides where each jingle is; folders only provide files. Several tiles (on different panels) can point to the same file.
 - Panel sets (`sets` in `jinglera.json`: name + panel ids) are shared; which set a device shows is a per-device choice (`DEV.activeSet`). Hidden panels stay in `pages`, so sync, the Library and backups are unaffected; the UI works on `PV()`, the visible panels.
-- Per tile, `pinned` keeps it in place when the gap engine shifts others, `duck` lowers the other voices while it plays, and `norm` is a non-destructive loudness gain (ITU BS.1770 measurement, peaks kept under −1 dBFS).
+- Per tile, `pinned` keeps it in place when the gap engine shifts others, `duck` lowers the other voices while it plays, and `norm` is a non-destructive loudness gain (ITU BS.1770 measurement, peaks kept under −1 dBFS). With «Normalize» set to file mode, a normalized copy (WAV for lossless originals, MP3 otherwise) replaces the file instead, and `nf` records the target it was normalized to.
 
 ## Limits and robustness
 

@@ -1,7 +1,7 @@
 # Content of the public pages (about, privacy, terms) in every language.
 # Placeholders: {APP} app, {ABOUT} about page, {PRIV} privacy page, {TERMS} terms page,
 # {GPRIV} Google privacy policy, {GTERMS} Google terms, {GHPRIV} GitHub privacy statement,
-# {UDP} Google API Services User Data Policy, {PERM} Google account permissions, {ISSUES} contact, {LAME} lamejs, {LGPL} LGPL-3.0.
+# {UDP} Google API Services User Data Policy, {PERM} Google account permissions, {MAIL} contact email, {LAME} lamejs, {LGPL} LGPL-3.0.
 # Each value is HTML (links use single-quoted attributes).
 
 LANGS = ["es", "en", "pt", "fr", "it", "de", "ca", "gl", "eu"]
@@ -12,7 +12,7 @@ GHUB = {"es": "es", "pt": "pt", "fr": "fr", "de": "de"}   # GitHub docs language
 C = {}
 
 C["es"] = dict(
-  updated="Última actualización: 29 de noviembre de 2026",
+  updated="Última actualización: 1 de diciembre de 2026",
   nav_open="Abrir Jinglera", nav_about="Qué es Jinglera", nav_priv="Privacidad", nav_terms="Condiciones del servicio", nav_contact="Contacto", lang_label="Idioma",
   note="",
   # about
@@ -57,7 +57,7 @@ C["es"] = dict(
   p6=["Desconectar Google Drive: «Tus jingles» → «Cerrar sesión».","Retirar el acceso de Jinglera a tu cuenta: <a href='{PERM}'>myaccount.google.com/permissions</a>.","Borrar tus datos de Drive: elimina la carpeta «Jinglera» de tu Google Drive.","Borrar tus datos del dispositivo: Ajustes → Datos y Drive → «Borrar datos de este navegador»."],
   p7_h="7. Conservación", p7="Tus datos permanecen en tu Google Drive y en tu navegador mientras tú los mantengas. El desarrollador no conserva ninguna copia.",
   p8_h="8. Cambios en esta política", p8="Si esta política cambia, la nueva versión se publicará en esta misma página con su fecha de actualización.",
-  p9_h="9. Contacto", p9="Para cualquier duda sobre privacidad, escribe en <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Contacto", p9="Para cualquier duda sobre privacidad, escribe a <a href='mailto:{MAIL}'>{MAIL}</a>.",
   # terms
   t_title="Condiciones del servicio",
   t=[("1. Aceptación","Al usar Jinglera (<a href='{APP}'>pabloradio.github.io/Jinglera</a>) aceptas estas condiciones. Si no estás de acuerdo, no uses la app."),
@@ -70,11 +70,11 @@ C["es"] = dict(
      ("8. Sin garantías y limitación de responsabilidad","En la medida en que lo permita la ley, Jinglera se ofrece sin garantías de ningún tipo, y su desarrollador no será responsable de daños derivados del uso o de la imposibilidad de uso de la app, incluidas interrupciones durante una emisión o la pérdida de datos."),
      ("9. Cambios en estas condiciones","Estas condiciones pueden actualizarse. La nueva versión se publicará en esta página con su fecha; seguir usando la app después supone aceptarla."),
      ("10. Ley aplicable","Estas condiciones se rigen por la legislación española, sin perjuicio de los derechos que te reconozca la normativa de protección de los consumidores de tu país de residencia."),
-     ("11. Contacto","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Contacto","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 
 C["en"] = dict(
-  updated="Last updated: November 29, 2026",
+  updated="Last updated: December 1, 2026",
   nav_open="Open Jinglera", nav_about="What is Jinglera", nav_priv="Privacy", nav_terms="Terms of Service", nav_contact="Contact", lang_label="Language",
   note="This is a translation. If it differs from the <a href='{ES}'>Spanish version</a>, the Spanish version prevails.",
   a_title="Jinglera · Jingle cart wall for radio",
@@ -117,7 +117,7 @@ C["en"] = dict(
   p6=["Disconnect Google Drive: “Your jingles” → “Sign out”.","Remove Jinglera's access to your account: <a href='{PERM}'>myaccount.google.com/permissions</a>.","Delete your Drive data: delete the “Jinglera” folder from your Google Drive.","Delete your device data: Settings → Data &amp; Drive → “Delete this browser's data”."],
   p7_h="7. Retention", p7="Your data stays in your Google Drive and your browser for as long as you keep it there. The developer keeps no copy.",
   p8_h="8. Changes to this policy", p8="If this policy changes, the new version will be published on this page with its update date.",
-  p9_h="9. Contact", p9="For any privacy question, write at <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Contact", p9="For any privacy question, write to <a href='mailto:{MAIL}'>{MAIL}</a>.",
   t_title="Terms of Service",
   t=[("1. Acceptance","By using Jinglera (<a href='{APP}'>pabloradio.github.io/Jinglera</a>) you agree to these terms. If you do not agree, do not use the app."),
      ("2. The service","Jinglera is a free web app for organising and firing jingles and other audio from panels of pads. It runs in your browser and, if you choose, stores your data in your own Google Drive account. It is provided “as is” and may change, improve or become unavailable at any time without notice."),
@@ -129,11 +129,11 @@ C["en"] = dict(
      ("8. No warranty and limitation of liability","To the extent permitted by law, Jinglera is provided without warranties of any kind, and its developer will not be liable for damages arising from the use of, or inability to use, the app, including interruptions during a broadcast or data loss."),
      ("9. Changes to these terms","These terms may be updated. The new version will be published on this page with its date; continuing to use the app means you accept it."),
      ("10. Governing law","These terms are governed by Spanish law, without prejudice to any consumer-protection rights you have in your country of residence."),
-     ("11. Contact","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Contact","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 
 C["pt"] = dict(
-  updated="Última atualização: 29 de novembro de 2026",
+  updated="Última atualização: 1 de dezembro de 2026",
   nav_open="Abrir o Jinglera", nav_about="O que é o Jinglera", nav_priv="Privacidade", nav_terms="Termos de serviço", nav_contact="Contato", lang_label="Idioma",
   note="Esta é uma tradução. Se divergir da <a href='{ES}'>versão em espanhol</a>, prevalece a versão em espanhol.",
   a_title="Jinglera · Botoneira de vinhetas para rádio",
@@ -176,7 +176,7 @@ C["pt"] = dict(
   p6=["Desconectar o Google Drive: “Suas vinhetas” → “Sair”.","Remover o acesso do Jinglera à sua conta: <a href='{PERM}'>myaccount.google.com/permissions</a>.","Apagar seus dados do Drive: exclua a pasta “Jinglera” do seu Google Drive.","Apagar seus dados do dispositivo: Configurações → Dados e Drive → “Apagar dados deste navegador”."],
   p7_h="7. Conservação", p7="Seus dados ficam no seu Google Drive e no seu navegador enquanto você os mantiver. O desenvolvedor não guarda nenhuma cópia.",
   p8_h="8. Alterações nesta política", p8="Se esta política mudar, a nova versão será publicada nesta mesma página com a data de atualização.",
-  p9_h="9. Contato", p9="Para qualquer dúvida sobre privacidade, escreva em <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Contato", p9="Para qualquer dúvida sobre privacidade, escreva para <a href='mailto:{MAIL}'>{MAIL}</a>.",
   t_title="Termos de serviço",
   t=[("1. Aceitação","Ao usar o Jinglera (<a href='{APP}'>pabloradio.github.io/Jinglera</a>) você aceita estes termos. Se não concordar, não use o app."),
      ("2. O serviço","O Jinglera é um app web gratuito para organizar e disparar vinhetas e outros áudios a partir de painéis de botões. Funciona no seu navegador e, se você quiser, guarda seus dados na sua própria conta do Google Drive. É oferecido “como está” e pode mudar, melhorar ou deixar de estar disponível a qualquer momento, sem aviso prévio."),
@@ -188,11 +188,11 @@ C["pt"] = dict(
      ("8. Sem garantias e limitação de responsabilidade","Na medida permitida por lei, o Jinglera é oferecido sem garantias de nenhum tipo, e seu desenvolvedor não será responsável por danos decorrentes do uso ou da impossibilidade de uso do app, incluindo interrupções durante uma transmissão ou perda de dados."),
      ("9. Alterações nestes termos","Estes termos podem ser atualizados. A nova versão será publicada nesta página com a data; continuar usando o app depois significa aceitá-la."),
      ("10. Lei aplicável","Estes termos são regidos pela legislação espanhola, sem prejuízo dos direitos que a legislação de proteção ao consumidor do seu país de residência lhe garanta."),
-     ("11. Contato","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Contato","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 
 C["fr"] = dict(
-  updated="Dernière mise à jour : 29 novembre 2026",
+  updated="Dernière mise à jour : 1er décembre 2026",
   nav_open="Ouvrir Jinglera", nav_about="Qu'est-ce que Jinglera", nav_priv="Confidentialité", nav_terms="Conditions d'utilisation", nav_contact="Contact", lang_label="Langue",
   note="Ceci est une traduction. En cas de divergence avec la <a href='{ES}'>version espagnole</a>, la version espagnole prévaut.",
   a_title="Jinglera · Cartouchière de jingles pour la radio",
@@ -235,7 +235,7 @@ C["fr"] = dict(
   p6=["Déconnecter Google Drive : « Vos jingles » → « Se déconnecter ».","Retirer l'accès de Jinglera à votre compte : <a href='{PERM}'>myaccount.google.com/permissions</a>.","Supprimer vos données Drive : supprimez le dossier « Jinglera » de votre Google Drive.","Supprimer vos données de l'appareil : Réglages → Données et Drive → « Supprimer les données de ce navigateur »."],
   p7_h="7. Conservation", p7="Vos données restent dans votre Google Drive et dans votre navigateur aussi longtemps que vous les y gardez. Le développeur n'en conserve aucune copie.",
   p8_h="8. Modifications de cette politique", p8="Si cette politique change, la nouvelle version sera publiée sur cette page avec sa date de mise à jour.",
-  p9_h="9. Contact", p9="Pour toute question sur la confidentialité, écrivez sur <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Contact", p9="Pour toute question sur la confidentialité, écrivez à <a href='mailto:{MAIL}'>{MAIL}</a>.",
   t_title="Conditions d'utilisation",
   t=[("1. Acceptation","En utilisant Jinglera (<a href='{APP}'>pabloradio.github.io/Jinglera</a>), vous acceptez ces conditions. Si vous n'êtes pas d'accord, n'utilisez pas l'application."),
      ("2. Le service","Jinglera est une application web gratuite pour organiser et lancer des jingles et d'autres sons depuis des panneaux de touches. Elle fonctionne dans votre navigateur et, si vous le souhaitez, enregistre vos données dans votre propre compte Google Drive. Elle est fournie « en l'état » et peut changer, s'améliorer ou cesser d'être disponible à tout moment, sans préavis."),
@@ -247,11 +247,11 @@ C["fr"] = dict(
      ("8. Absence de garantie et limitation de responsabilité","Dans la mesure permise par la loi, Jinglera est fourni sans garantie d'aucune sorte, et son développeur ne pourra être tenu responsable des dommages résultant de l'utilisation ou de l'impossibilité d'utiliser l'application, y compris les interruptions pendant une diffusion ou la perte de données."),
      ("9. Modifications de ces conditions","Ces conditions peuvent être mises à jour. La nouvelle version sera publiée sur cette page avec sa date ; continuer à utiliser l'application vaut acceptation."),
      ("10. Droit applicable","Ces conditions sont régies par le droit espagnol, sans préjudice des droits que vous accorde la réglementation de protection des consommateurs de votre pays de résidence."),
-     ("11. Contact","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Contact","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 
 C["it"] = dict(
-  updated="Ultimo aggiornamento: 29 novembre 2026",
+  updated="Ultimo aggiornamento: 1º dicembre 2026",
   nav_open="Apri Jinglera", nav_about="Cos'è Jinglera", nav_priv="Privacy", nav_terms="Termini di servizio", nav_contact="Contatti", lang_label="Lingua",
   note="Questa è una traduzione. In caso di discrepanza con la <a href='{ES}'>versione spagnola</a>, prevale la versione spagnola.",
   a_title="Jinglera · Pulsantiera di jingle per la radio",
@@ -294,7 +294,7 @@ C["it"] = dict(
   p6=["Scollegare Google Drive: «I tuoi jingle» → «Esci».","Revocare l'accesso di Jinglera al tuo account: <a href='{PERM}'>myaccount.google.com/permissions</a>.","Cancellare i tuoi dati da Drive: elimina la cartella «Jinglera» dal tuo Google Drive.","Cancellare i dati dal dispositivo: Impostazioni → Dati e Drive → «Cancella i dati di questo browser»."],
   p7_h="7. Conservazione", p7="I tuoi dati restano nel tuo Google Drive e nel tuo browser finché li conservi. Lo sviluppatore non ne tiene alcuna copia.",
   p8_h="8. Modifiche a questa informativa", p8="Se questa informativa cambia, la nuova versione sarà pubblicata in questa pagina con la data di aggiornamento.",
-  p9_h="9. Contatti", p9="Per qualsiasi domanda sulla privacy, scrivi su <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Contatti", p9="Per qualsiasi domanda sulla privacy, scrivi a <a href='mailto:{MAIL}'>{MAIL}</a>.",
   t_title="Termini di servizio",
   t=[("1. Accettazione","Usando Jinglera (<a href='{APP}'>pabloradio.github.io/Jinglera</a>) accetti questi termini. Se non sei d'accordo, non usare l'app."),
      ("2. Il servizio","Jinglera è un'app web gratuita per organizzare e lanciare jingle e altri audio da pannelli di tasti. Funziona nel tuo browser e, se lo scegli, salva i tuoi dati nel tuo account Google Drive. È fornita «così com'è» e può cambiare, migliorare o non essere più disponibile in qualsiasi momento, senza preavviso."),
@@ -306,11 +306,11 @@ C["it"] = dict(
      ("8. Nessuna garanzia e limitazione di responsabilità","Nei limiti consentiti dalla legge, Jinglera è fornita senza garanzie di alcun tipo e il suo sviluppatore non sarà responsabile di danni derivanti dall'uso o dall'impossibilità di usare l'app, comprese interruzioni durante una trasmissione o perdita di dati."),
      ("9. Modifiche a questi termini","Questi termini possono essere aggiornati. La nuova versione sarà pubblicata in questa pagina con la sua data; continuare a usare l'app significa accettarla."),
      ("10. Legge applicabile","Questi termini sono regolati dalla legge spagnola, fatti salvi i diritti riconosciuti dalla normativa sulla tutela dei consumatori del tuo paese di residenza."),
-     ("11. Contatti","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Contatti","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 
 C["de"] = dict(
-  updated="Zuletzt aktualisiert: 29. November 2026",
+  updated="Zuletzt aktualisiert: 1. Dezember 2026",
   nav_open="Jinglera öffnen", nav_about="Was ist Jinglera", nav_priv="Datenschutz", nav_terms="Nutzungsbedingungen", nav_contact="Kontakt", lang_label="Sprache",
   note="Dies ist eine Übersetzung. Bei Abweichungen von der <a href='{ES}'>spanischen Fassung</a> gilt die spanische Fassung.",
   a_title="Jinglera · Jingle-Player für das Radio",
@@ -353,7 +353,7 @@ C["de"] = dict(
   p6=["Google Drive trennen: „Deine Jingles“ → „Abmelden“.","Jinglera den Zugriff auf dein Konto entziehen: <a href='{PERM}'>myaccount.google.com/permissions</a>.","Deine Daten in Drive löschen: Lösche den Ordner „Jinglera“ in deinem Google Drive.","Daten auf dem Gerät löschen: Einstellungen → Daten &amp; Drive → „Daten dieses Browsers löschen“."],
   p7_h="7. Speicherdauer", p7="Deine Daten bleiben in deinem Google Drive und deinem Browser, solange du sie dort behältst. Der Entwickler bewahrt keine Kopie auf.",
   p8_h="8. Änderungen dieser Erklärung", p8="Ändert sich diese Erklärung, wird die neue Fassung mit ihrem Datum auf dieser Seite veröffentlicht.",
-  p9_h="9. Kontakt", p9="Bei Fragen zum Datenschutz schreib unter <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Kontakt", p9="Bei Fragen zum Datenschutz schreib an <a href='mailto:{MAIL}'>{MAIL}</a>.",
   t_title="Nutzungsbedingungen",
   t=[("1. Zustimmung","Mit der Nutzung von Jinglera (<a href='{APP}'>pabloradio.github.io/Jinglera</a>) stimmst du diesen Bedingungen zu. Wenn du nicht einverstanden bist, nutze die App nicht."),
      ("2. Der Dienst","Jinglera ist eine kostenlose Web-App zum Organisieren und Abspielen von Jingles und anderen Audios über Panels mit Tasten. Sie läuft in deinem Browser und speichert deine Daten auf Wunsch in deinem eigenen Google-Drive-Konto. Sie wird „wie besehen“ bereitgestellt und kann sich jederzeit ohne Vorankündigung ändern, verbessert werden oder nicht mehr verfügbar sein."),
@@ -365,11 +365,11 @@ C["de"] = dict(
      ("8. Keine Gewährleistung und Haftungsbeschränkung","Soweit gesetzlich zulässig, wird Jinglera ohne jegliche Gewährleistung bereitgestellt, und der Entwickler haftet nicht für Schäden aus der Nutzung oder Nichtnutzbarkeit der App, einschließlich Unterbrechungen während einer Sendung oder Datenverlust."),
      ("9. Änderungen dieser Bedingungen","Diese Bedingungen können aktualisiert werden. Die neue Fassung wird mit Datum auf dieser Seite veröffentlicht; die weitere Nutzung der App gilt als Zustimmung."),
      ("10. Anwendbares Recht","Diese Bedingungen unterliegen spanischem Recht, unbeschadet der Rechte, die dir das Verbraucherschutzrecht deines Wohnsitzlandes gewährt."),
-     ("11. Kontakt","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Kontakt","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 
 C["ca"] = dict(
-  updated="Darrera actualització: 29 de novembre de 2026",
+  updated="Darrera actualització: 1 de desembre de 2026",
   nav_open="Obre Jinglera", nav_about="Què és Jinglera", nav_priv="Privadesa", nav_terms="Condicions del servei", nav_contact="Contacte", lang_label="Idioma",
   note="Aquesta és una traducció. Si difereix de la <a href='{ES}'>versió en castellà</a>, preval la versió en castellà.",
   a_title="Jinglera · Botonera de jingles per a la ràdio",
@@ -412,7 +412,7 @@ C["ca"] = dict(
   p6=["Desconnectar Google Drive: «Els teus jingles» → «Tanca la sessió».","Retirar l'accés de Jinglera al teu compte: <a href='{PERM}'>myaccount.google.com/permissions</a>.","Esborrar les teves dades de Drive: elimina la carpeta «Jinglera» del teu Google Drive.","Esborrar les dades del dispositiu: Configuració → Dades i Drive → «Esborra les dades d'aquest navegador»."],
   p7_h="7. Conservació", p7="Les teves dades es queden al teu Google Drive i al navegador mentre tu les mantinguis. El desenvolupador no en conserva cap còpia.",
   p8_h="8. Canvis en aquesta política", p8="Si aquesta política canvia, la nova versió es publicarà en aquesta mateixa pàgina amb la data d'actualització.",
-  p9_h="9. Contacte", p9="Per a qualsevol dubte sobre privadesa, escriu a <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Contacte", p9="Per a qualsevol dubte sobre privadesa, escriu a <a href='mailto:{MAIL}'>{MAIL}</a>.",
   t_title="Condicions del servei",
   t=[("1. Acceptació","En fer servir Jinglera (<a href='{APP}'>pabloradio.github.io/Jinglera</a>) acceptes aquestes condicions. Si no hi estàs d'acord, no facis servir l'aplicació."),
      ("2. El servei","Jinglera és una aplicació web gratuïta per organitzar i llançar jingles i altres àudios des de panells de botons. Funciona al navegador i, si ho tries, desa les teves dades al teu propi compte de Google Drive. S'ofereix «tal com és» i pot canviar, millorar o deixar d'estar disponible en qualsevol moment, sense avís previ."),
@@ -424,11 +424,11 @@ C["ca"] = dict(
      ("8. Sense garanties i limitació de responsabilitat","En la mesura que ho permeti la llei, Jinglera s'ofereix sense garanties de cap mena, i el seu desenvolupador no serà responsable dels danys derivats de l'ús o de la impossibilitat d'ús de l'aplicació, incloses les interrupcions durant una emissió o la pèrdua de dades."),
      ("9. Canvis en aquestes condicions","Aquestes condicions es poden actualitzar. La nova versió es publicarà en aquesta pàgina amb la data; continuar fent servir l'aplicació implica acceptar-la."),
      ("10. Llei aplicable","Aquestes condicions es regeixen per la legislació espanyola, sense perjudici dels drets que et reconegui la normativa de protecció dels consumidors del teu país de residència."),
-     ("11. Contacte","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Contacte","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 
 C["gl"] = dict(
-  updated="Última actualización: 29 de novembro de 2026",
+  updated="Última actualización: 1 de decembro de 2026",
   nav_open="Abrir Jinglera", nav_about="Que é Jinglera", nav_priv="Privacidade", nav_terms="Condicións do servizo", nav_contact="Contacto", lang_label="Idioma",
   note="Esta é unha tradución. Se difire da <a href='{ES}'>versión en castelán</a>, prevalece a versión en castelán.",
   a_title="Jinglera · Botoeira de cuñas para a radio",
@@ -471,7 +471,7 @@ C["gl"] = dict(
   p6=["Desconectar Google Drive: «As túas cuñas» → «Pechar sesión».","Retirar o acceso de Jinglera á túa conta: <a href='{PERM}'>myaccount.google.com/permissions</a>.","Borrar os teus datos de Drive: elimina o cartafol «Jinglera» do teu Google Drive.","Borrar os datos do dispositivo: Axustes → Datos e Drive → «Borrar datos deste navegador»."],
   p7_h="7. Conservación", p7="Os teus datos permanecen no teu Google Drive e no teu navegador mentres ti os manteñas. O desenvolvedor non conserva ningunha copia.",
   p8_h="8. Cambios nesta política", p8="Se esta política cambia, a nova versión publicarase nesta mesma páxina coa súa data de actualización.",
-  p9_h="9. Contacto", p9="Para calquera dúbida sobre privacidade, escribe en <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Contacto", p9="Para calquera dúbida sobre privacidade, escribe a <a href='mailto:{MAIL}'>{MAIL}</a>.",
   t_title="Condicións do servizo",
   t=[("1. Aceptación","Ao usar Jinglera (<a href='{APP}'>pabloradio.github.io/Jinglera</a>) aceptas estas condicións. Se non estás de acordo, non uses a aplicación."),
      ("2. O servizo","Jinglera é unha aplicación web gratuíta para organizar e lanzar cuñas e outros audios desde paneis de botóns. Funciona no teu navegador e, se o escolles, garda os teus datos na túa propia conta de Google Drive. Ofrécese «tal cal» e pode cambiar, mellorar ou deixar de estar dispoñible en calquera momento, sen aviso previo."),
@@ -483,11 +483,11 @@ C["gl"] = dict(
      ("8. Sen garantías e limitación de responsabilidade","Na medida en que o permita a lei, Jinglera ofrécese sen garantías de ningún tipo, e o seu desenvolvedor non será responsable de danos derivados do uso ou da imposibilidade de uso da aplicación, incluídas interrupcións durante unha emisión ou a perda de datos."),
      ("9. Cambios nestas condicións","Estas condicións poden actualizarse. A nova versión publicarase nesta páxina coa súa data; seguir usando a aplicación despois supón aceptala."),
      ("10. Lei aplicable","Estas condicións réxense pola lexislación española, sen prexuízo dos dereitos que che recoñeza a normativa de protección dos consumidores do teu país de residencia."),
-     ("11. Contacto","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Contacto","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 
 C["eu"] = dict(
-  updated="Azken eguneraketa: 2026ko azaroaren 29a",
+  updated="Azken eguneraketa: 2026ko abenduaren 1a",
   nav_open="Ireki Jinglera", nav_about="Zer da Jinglera", nav_priv="Pribatutasuna", nav_terms="Zerbitzu-baldintzak", nav_contact="Harremanetarako", lang_label="Hizkuntza",
   note="Itzulpen bat da hau. <a href='{ES}'>Gaztelaniazko bertsioarekin</a> bat ez badator, gaztelaniazkoak du lehentasuna.",
   a_title="Jinglera · Irratirako jingle-botoiera",
@@ -530,7 +530,7 @@ C["eu"] = dict(
   p6=["Google Drive deskonektatu: «Zure jingleak» → «Itxi saioa».","Jinglerari zure konturako sarbidea kendu: <a href='{PERM}'>myaccount.google.com/permissions</a>.","Driveko datuak ezabatu: ezabatu «Jinglera» karpeta zure Google Drivetik.","Gailuko datuak ezabatu: Ezarpenak → Datuak eta Drive → «Ezabatu nabigatzaile honetako datuak»."],
   p7_h="7. Gordetzea", p7="Zure datuak zure Google Driven eta nabigatzailean geratzen dira zuk mantentzen dituzun bitartean. Garatzaileak ez du kopiarik gordetzen.",
   p8_h="8. Politika honen aldaketak", p8="Politika hau aldatzen bada, bertsio berria orri honetan argitaratuko da bere eguneratze-datarekin.",
-  p9_h="9. Harremanetarako", p9="Pribatutasunari buruzko edozein zalantzatarako, idatzi hemen: <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Harremanetarako", p9="Pribatutasunari buruzko edozein zalantzatarako, idatzi hona: <a href='mailto:{MAIL}'>{MAIL}</a>.",
   t_title="Zerbitzu-baldintzak",
   t=[("1. Onarpena","Jinglera (<a href='{APP}'>pabloradio.github.io/Jinglera</a>) erabiltzean baldintza hauek onartzen dituzu. Ados ez bazaude, ez erabili aplikazioa."),
      ("2. Zerbitzua","Jinglera jingleak eta beste audio batzuk botoi-paneletatik antolatzeko eta jotzeko doako web-aplikazioa da. Zure nabigatzailean dabil eta, hala aukeratzen baduzu, zure datuak zure Google Drive kontuan gordetzen ditu. «Dagoen bezala» eskaintzen da, eta edozein unetan alda daiteke, hobetu edo erabilgarri egoteari utzi, aurrez abisatu gabe."),
@@ -542,7 +542,7 @@ C["eu"] = dict(
      ("8. Bermerik eza eta erantzukizunaren muga","Legeak uzten duen neurrian, Jinglera inolako bermerik gabe eskaintzen da, eta garatzailea ez da izango aplikazioa erabiltzetik edo erabili ezin izatetik eratorritako kalteen erantzule, emanaldi batean zehar gertatutako etenak edo datu-galerak barne."),
      ("9. Baldintza hauen aldaketak","Baldintza hauek egunera daitezke. Bertsio berria orri honetan argitaratuko da bere datarekin; ondoren aplikazioa erabiltzen jarraitzeak hura onartzea dakar."),
      ("10. Lege aplikagarria","Baldintza hauek Espainiako legeriak arautzen ditu, zure bizilekuko herrialdeko kontsumitzaileen babeserako araudiak aitortzen dizkizun eskubideei kalterik egin gabe."),
-     ("11. Harremanetarako","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Harremanetarako","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 
 # Support section on the about page (Ko-fi)
@@ -648,7 +648,7 @@ SUM_NOTE = {
 # ---------------- Polish (added in 0.23.0) ----------------
 LANGS.append("pl"); NAMES["pl"] = "Polski"; GHL["pl"] = "pl"
 C["pl"] = dict(
-  updated="Ostatnia aktualizacja: 29 listopada 2026",
+  updated="Ostatnia aktualizacja: 1 grudnia 2026",
   nav_open="Otwórz Jinglerę", nav_about="Czym jest Jinglera", nav_priv="Prywatność", nav_terms="Warunki korzystania", nav_contact="Kontakt", lang_label="Język",
   note="To jest tłumaczenie. W razie rozbieżności z <a href='{ES}'>wersją hiszpańską</a> obowiązuje wersja hiszpańska.",
   a_title="Jinglera · Panel dżingli dla radia",
@@ -691,7 +691,7 @@ C["pl"] = dict(
   p6=["Odłącz Google Drive: „Twoje dżingle” → „Wyloguj się”.","Cofnij Jinglerze dostęp do konta: <a href='{PERM}'>myaccount.google.com/permissions</a>.","Usuń dane z Drive: skasuj folder „Jinglera” na swoim Google Drive.","Usuń dane z urządzenia: Ustawienia → Dane i Drive → „Usuń dane tej przeglądarki”."],
   p7_h="7. Okres przechowywania", p7="Twoje dane pozostają na Twoim Google Drive i w przeglądarce tak długo, jak je tam trzymasz. Autor nie przechowuje żadnej kopii.",
   p8_h="8. Zmiany tej polityki", p8="Jeśli ta polityka się zmieni, nowa wersja zostanie opublikowana na tej stronie wraz z datą aktualizacji.",
-  p9_h="9. Kontakt", p9="W sprawach prywatności pisz na <a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>.",
+  p9_h="9. Kontakt", p9="W sprawach prywatności pisz na <a href='mailto:{MAIL}'>{MAIL}</a>.",
   t_title="Warunki korzystania",
   t=[("1. Akceptacja","Korzystając z Jinglery (<a href='{APP}'>pabloradio.github.io/Jinglera</a>), akceptujesz te warunki. Jeśli się z nimi nie zgadzasz, nie korzystaj z aplikacji."),
      ("2. Usługa","Jinglera to darmowa aplikacja internetowa do porządkowania i odpalania dżingli oraz innych dźwięków z paneli przycisków. Działa w Twojej przeglądarce i, jeśli tak wybierzesz, zapisuje dane na Twoim własnym koncie Google Drive. Jest udostępniana „w stanie, w jakim jest” i może się zmieniać, ulepszać lub przestać być dostępna w każdej chwili bez uprzedzenia."),
@@ -703,7 +703,7 @@ C["pl"] = dict(
      ("8. Brak gwarancji i ograniczenie odpowiedzialności","W zakresie dozwolonym przez prawo Jinglera jest udostępniana bez jakichkolwiek gwarancji, a jej autor nie odpowiada za szkody wynikające z korzystania lub niemożności korzystania z aplikacji, w tym za przerwy podczas emisji lub utratę danych."),
      ("9. Zmiany warunków","Te warunki mogą być aktualizowane. Nowa wersja zostanie opublikowana na tej stronie wraz z datą; dalsze korzystanie z aplikacji oznacza jej akceptację."),
      ("10. Prawo właściwe","Te warunki podlegają prawu hiszpańskiemu, bez uszczerbku dla praw przysługujących Ci na mocy przepisów o ochronie konsumentów kraju Twojego zamieszkania."),
-     ("11. Kontakt","<a href='{ISSUES}'>github.com/Pabloradio/Jinglera/issues</a>")],
+     ("11. Kontakt","<a href='mailto:{MAIL}'>{MAIL}</a>")],
 )
 SUPPORT["pl"] = ("Wesprzyj Jinglerę", "Jinglera jest darmowa i bez reklam. Jeśli Ci się przydaje, możesz postawić mi kawę na Ko-fi: to pomaga ją utrzymywać i ulepszać.", "Wesprzyj na Ko-fi ♥")
 SUM_NOTE["pl"] = "Jedynym wyjątkiem są dobrowolne darowizny przez Ko-fi (punkt 4)."

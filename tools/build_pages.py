@@ -79,7 +79,7 @@ def fill(text, lang):
         "{GHPRIV}": "https://docs.github.com/" + gh + "/site-policy/privacy-policies/github-general-privacy-statement",
         "{UDP}": "https://developers.google.com/terms/api-services-user-data-policy",
         "{PERM}": "https://myaccount.google.com/permissions",
-        "{ISSUES}": "https://github.com/Pabloradio/Jinglera/issues",
+        "{MAIL}": "contact@jinglera.com",
         "{LAME}": "https://github.com/zhuker/lamejs",
         "{LGPL}": "https://www.gnu.org/licenses/lgpl-3.0.html",
     }
@@ -126,7 +126,7 @@ def about(lang):
             '<img class="phone" src="{up}assets/captura-movil.png" width="412" height="860" alt="{s2}"></div>\n'
             '<h2>{what}</h2><div class="grid">{cards}</div>\n<h2>{dh}</h2><p>{data}</p>\n<h2>{sh}</h2><ol>{steps}</ol>\n'
             '<h2>{suph}</h2><p>{supp}</p><a class="cta" href="https://ko-fi.com/jinglera" rel="noopener">{supb}</a>\n'
-            '<footer><span>Jinglera</span><a href="{app}">{open}</a><a href="{priv}">{np}</a><a href="{terms}">{nt}</a><a href="https://github.com/Pabloradio/Jinglera/issues">{nc}</a><a href="https://ko-fi.com/jinglera" rel="noopener">Ko-fi ♥</a></footer>').format(
+            '<footer><span>Jinglera</span><a href="{app}">{open}</a><a href="{priv}">{np}</a><a href="{terms}">{nt}</a><a href="mailto:contact@jinglera.com">{nc}</a><a href="https://ko-fi.com/jinglera" rel="noopener">Ko-fi ♥</a></footer>').format(
         suph=SUPPORT[lang][0], supp=SUPPORT[lang][1], supb=SUPPORT[lang][2],
         up=up, logo=c["a_logo"], h1=c["a_h1"], lead=c["a_lead"], app=up + "./" if up else "./", cta=c["a_cta"], sub=c["a_sub"],
         s1=html.escape(c["a_shot1"]), s2=html.escape(c["a_shot2"]), what=c["a_what"], cards=cards, dh=c["a_data_h"], data=f(c["a_data"]),

@@ -607,7 +607,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.25.2";
+const APP_VERSION = "0.25.3";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -1384,13 +1384,14 @@ const Audio_ = (() => {
   }
   function playing(tileId){ return voices.filter(v=>v.tileId===tileId && !v.stopping); }
   const dbGain = db => Math.pow(10, db/20);
-  /* Ducking: while a «ducking» jingle sounds, the others go down to the set level and come back when it ends */
-  function duckOn(){ return voices.some(v=>v.ducker && !v.stopping); }
+  /* Ducking: what was already sounding when a «ducking» jingle starts goes down to the set level and comes back when it ends.
+     A jingle fired afterwards is a deliberate choice and plays at full level (except the bed launched «in unison» with it). */
   function applyDuck(){
     if(!ctx) return;
-    const t=ctx.currentTime, st=set(), on=duckOn();
+    const t=ctx.currentTime, st=set(), live=new Set(voices.filter(v=>v.ducker && !v.stopping).map(v=>v.id));
     for(const v of voices){
       if(!v.dg) continue;
+      let on=false; for(const id of v.duckedBy||[]) if(live.has(id)){ on=true; break; }
       const want = (!v.ducker && on) ? dbGain(st.duckDb) : 1;
       if(v.duckWant===want) continue;
       v.duckWant=want;
@@ -1431,7 +1432,7 @@ const Audio_ = (() => {
       if(mode==="restart"){ mine.forEach(v=>fadeOut(v, 8)); }
     }
     handleOthers(tile, new Set([tile.id]));
-    return start(tile, buf, ctx.currentTime);
+    return !!start(tile, buf, ctx.currentTime);
   }
   /* Several jingles starting at exactly the same moment (a bed and an a cappella «in unison») */
   function playGroup(tiles){
@@ -1442,17 +1443,17 @@ const Audio_ = (() => {
     const ids = new Set(tiles.map(t=>t.id));
     voices.filter(v=>ids.has(v.tileId) && !v.stopping).forEach(v=>fadeOut(v, 8));
     handleOthers(tiles.find(t=>!t.duck) || tiles[0], ids);
-    const when = ctx.currentTime + 0.01;
-    // the ducking ones first: the rest start already lowered
-    tiles.map((t,i)=>[t,bufs[i]]).sort((x,y)=>(y[0].duck?1:0)-(x[0].duck?1:0)).forEach(([t,b])=>start(t, b, when));
+    const when = ctx.currentTime + 0.01, duckIds=[];
+    // the ducking ones first: the rest start already lowered under them
+    tiles.map((t,i)=>[t,bufs[i]]).sort((x,y)=>(y[0].duck?1:0)-(x[0].duck?1:0)).forEach(([t,b])=>{ const v=start(t, b, when, t.duck ? [] : duckIds); if(v && t.duck) duckIds.push(v.id); });
     return true;
   }
-  function start(tile, buf, now){
+  function start(tile, buf, now, duckedBy){
     { const live=voices.filter(v=>!v.stopping); if(live.length>=32) fadeOut(live[0], 30); }
     const src = buf.stream ? null : ctx.createBufferSource(); if(src) src.buffer = buf;
     const g = ctx.createGain(); const vol = (tile.vol ?? 1) * (tile.norm || 1);
     const dg = ctx.createGain();   // ducking stage
-    const ducker = !!tile.duck, w0 = (!ducker && duckOn()) ? dbGain(set().duckDb) : 1;
+    const ducker = !!tile.duck, w0 = (!ducker && duckedBy && duckedBy.length) ? dbGain(set().duckDb) : 1;
     dg.gain.setValueAtTime(w0, now);
     const offset = clamp(tile.trimStart||0, 0, buf.duration);
     const end = tile.trimEnd>0 ? clamp(tile.trimEnd, offset, buf.duration) : buf.duration;
@@ -1462,13 +1463,14 @@ const Audio_ = (() => {
     if(fadeInMs>0){ g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(vol, now+fadeInMs/1000); } else g.gain.setValueAtTime(vol, now);
     g.connect(dg).connect(master);
     let an=null; if(set().pulse){ try{ an=ctx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=0; g.connect(an); }catch(e){ an=null; } }
-    const v = { id:uid(), tileId:tile.id, key:tile.blobKey, src, g, dg, an, ducker, duckWant:w0, start:now, offset, dur, loop:!!tile.loop, stopping:false };
-    if(buf.stream) return playStream(v, tile, buf, now, offset, end);
+    const v = { id:uid(), tileId:tile.id, key:tile.blobKey, src, g, dg, an, ducker, duckWant:w0, duckedBy:new Set(ducker ? [] : duckedBy||[]), start:now, offset, dur, loop:!!tile.loop, stopping:false };
+    if(ducker) for(const o of voices) if(!o.ducker && !o.stopping) o.duckedBy.add(v.id);   // lowers what is already sounding
+    if(buf.stream) return playStream(v, tile, buf, now, offset, end) && v;
     src.connect(g);
     src.onended = () => { const i=voices.indexOf(v); if(i>=0) voices.splice(i,1); try{ dg.disconnect(); if(an) g.disconnect(an); }catch(_){} applyDuck(); UI.onVoices(); };
     if(tile.loop) src.start(now, offset); else src.start(now, offset, dur);
     voices.push(v); applyDuck(); UI.onVoices();
-    return true;
+    return v;
   }
   /* Long audio: a media element reads the stored file while it plays; volume, fades, the mixer and the output are the same */
   function playStream(v, tile, info, now, offset, end){

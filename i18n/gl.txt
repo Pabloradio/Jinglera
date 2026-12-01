@@ -483,10 +483,10 @@ Uso
 Tocar
 unha casela: soa. Tocar unha baleira: escoller un audio.
 Caselas baleiras
-: mantenas premidas para movelas. Serven de separadores: leva unha entre dous jingles para abrir un oco, ou arriba para quitala. O que lle pase ao resto depende de Axustes → Pantalla → Comportamento dos ocos.
+: mantenas premidas para movelas. Serven de separadores: leva unha entre dous jingles para abrir un oco, ou abaixo para quitala. O que lle pase ao resto depende de Axustes → Pantalla → Comportamento dos ocos.
 Ao soltar
 Manter premido
-e arrastrar: mover. Levala ao bordo esquerdo ou dereito para pasala a outro panel, ou arriba para quitala. Manter premido e soltar sen mover: axustes da casela.
+e arrastrar: mover. Levala ao bordo esquerdo ou dereito para pasala a outro panel, ou abaixo para quitala. Manter premido e soltar sen mover: axustes da casela.
 Tocar o nome do panel
 (arriba): cambiarlle o nome.
 Manter premida a lapela dun panel
@@ -789,7 +789,7 @@ Abrir…
 Cambiar de cartafol…
 Agora gárdase só neste dispositivo. O que había en {1} segue alí.
 As túas cuñas…
-(botón de abaixo á esquerda): todos os teus audios. Cada un pode estar nos paneis que queiras: toca «Paneis» xunto ao audio e marca onde o queres; mantén premido un audio para seleccionar varios. Quitar unha cuña dun panel (arrastrándoa arriba ou desde os seus axustes) nunca a borra: segue na Biblioteca. Para borrala de todo, «Eliminar» na Biblioteca ou nos axustes da casela.
+(botón de abaixo á esquerda): todos os teus audios. Cada un pode estar nos paneis que queiras: toca «Paneis» xunto ao audio e marca onde o queres; mantén premido un audio para seleccionar varios. Quitar unha cuña dun panel (arrastrándoa abaixo ou desde os seus axustes) nunca a borra: segue na Biblioteca. Para borrala de todo, «Eliminar» na Biblioteca ou nos axustes da casela.
 («As túas cuñas»): onde se gardan, engadir cuñas e copias de seguranza. Todo se garda só; a aplicación tamén garda unha copia uns segundos despois de cada cambio.
 Cartafol conectado
 «{1}»: os teus paneis e audios gárdanse neste cartafol, un subcartafol por panel, máis jinglera.json coa disposición e os axustes.
@@ -903,3 +903,119 @@ Converter a MP3
 Converter a MP3 os seleccionados que estean en WAV, AIFF ou FLAC
 «{1}» dura {2}{3}. Jinglera está pensada para cuñas e fondos: soará, pero para programas enteiros quizais che conveña outro reprodutor. Engadilo igualmente?
  (e {1} máis)
+Ao unísono
+Ao unísono: dúas cuñas que comezan á vez (por exemplo, un fondo e unha a cappella)
+Conxuntos de paneis
+Fixo nesta casela
+Conectado. Toca para volver á pantalla completa.
+Unísono cancelado
+Toca outra cuña para lanzalas ao unísono
+Toca a cuña que queda agardando (por exemplo, a a cappella) e despois a outra
+Lanza dúas cuñas exactamente á vez, por exemplo un fondo e unha a cappella.
+Toca «Ao unísono»
+Toca a primeira cuña
+, normalmente a a cappella: non soa, queda agardando cun cadeado.
+Toca a segunda
+, normalmente o fondo: comezan as dúas á vez.
+Se a a cappella ten activado «Baixar o volume das demais mentres soa» (ducking), o fondo soa por debaixo mentres fala a voz. Para cancelar: toca outra vez «Ao unísono», o cadeado, PARAR ou Esc.
+Instalar Jinglera
+Conxunto «{1}» cargado: {2} panel(es)
+Móstranse todos os paneis ({1})
+Cada conxunto é un grupo de paneis, por exemplo os dun DJ ou os dun programa. Ao cargalo, este dispositivo mostra só eses paneis; os demais seguen gardados. Un panel pode estar en varios conxuntos.
+Compartir…
++ Novo conxunto
+Eliminar o conxunto «{1}»
+Os seus paneis non se borran: seguen en «Todos os paneis» e nos demais conxuntos onde estean.
+Marca os paneis deste conxunto. Se non marcas ningún, créase un baleiro co nome do conxunto.
+Conxunto «{1}»
+Novo conxunto
+Crear e cargar
+Conxunto {1}
+Conxunto
+Cambiar o conxunto «{1}»
+Novo conxunto «{1}»
+Conxunto «{1}» gardado
+Enviar…
+Compartir paneis
+Marca os paneis que queres compartir. Créase un ficheiro .zip con eles e os seus audios: quen o reciba ábreo en Jinglera con «Importar paneis» (Axustes → Paneis) e engádense sen cambiar os seus.
+Marca polo menos un panel
+Preparando os paneis…
+Paneis de Jinglera para importar.
+Abre Jinglera → Axustes → Paneis → «Importar paneis…» e escolle este .zip. Engádense aos teus paneis sen cambiar nada do que tes.
+{1} audio(s) non están neste dispositivo e non van no ficheiro.
+Este ficheiro non trae paneis con audios
+Importados {1}
+Importar {1} panel(es)
+Engádense {1} panel(es) con {2} cuña(s) aos teus. Non cambia nada do que xa tes e pódese desfacer.
+Importar
+Crear tamén un conxunto con eles e cargalo
+{1} panel(es) importado(s)
+Normalizar
+Normalizar {1} audio(s)
+Normalizando {1}/{2}…
+{1} audio(s) normalizado(s); {2} non se puideron analizar (non están neste dispositivo ou duran máis de 5 minutos)
+{1} audio(s) normalizado(s)
+Ningún audio está normalizado
+Quitar a normalización
+Normalización quitada de {1} casela(s)
+É unha a cappella?
+Son a cappellas?
+Polo seu nome, {1} parece unha a cappella.
+Polos seus nomes, {1} parecen a cappellas.
+Activo «Baixar o volume das demais mentres soa» (ducking)? Así, se soa mentres soa outro audio, non o corta: báixao mentres se oe a voz.
+Activar ducking
+Non
+Ducking activado en {1} audio(s)
+Axusta o volume deste audio ao nivel escollido en Axustes ({1} LUFS), sen pasar de −1 dB nos picos. Non modifica o ficheiro: é unha ganancia que se suma ao volume de arriba e aplícase a todas as caselas deste audio.
+«Primeiro golpe» busca onde entra o ritmo, para saltar un prato crecente ou un varrido inicial. Próbao con ▶: se non acerta, escribe o segundo exacto ou volve a 0.
+Primeiro golpe
+Baixar o volume das demais mentres soa (ducking)
+Para a cappellas e voces: se xa soa outro audio, non o corta, senón que soa por riba e báixao ({1} dB, cámbiase en Axustes) ata que remata.
+Fixar nesta casela
+Non se move cando outras cuñas se desprazan ao mover, quitar ou inserir caselas. Ti si podes movela arrastrándoa.
+Queda agardando cun cadeado: a seguinte cuña que toques comeza á vez
+Os audios de máis de 5 minutos non se poden normalizar.
+Normalizado: {1}
+En audios de máis de 5 minutos, escribe o segundo a man.
+Non atopei un golpe claro ao principio. Escribe o segundo a man.
+Agora comeza en {1} s (antes, {2} s). Próbao con ▶.
+Conxuntos de paneis…
+Compartir paneis…
+Buscar nos axustes…
+Buscar nos axustes
+Ningún axuste coincide coa busca.
+Volume das demais durante o ducking (dB)
+Canto baixan os demais audios mentres soa unha cuña con «Baixar o volume das demais mentres soa» (a cappellas, voces). Actívase nos axustes de cada casela.
+Tempo de baixada (ms)
+Tempo de subida ao rematar (ms)
+Nivel de referencia
+Normalizar iguala o volume percibido dos audios. −16 LUFS soa forte e parello; −23 LUFS é a referencia europea de emisión (EBU R128). Os picos nunca pasan de −1 dB.
+−14 LUFS (moi forte)
+Normalizar os audios ao engadilos
+Ducking e unísono
+Botón de abaixo: toca «Ao unísono», logo a cuña que agarda (por exemplo, a a cappella) e logo a outra (o fondo): comezan exactamente á vez.
+Ver a guía
+Normalización
+Todos os audios
+Analiza cada audio e garda a súa ganancia na casela: os ficheiros non se modifican. Pódese desfacer.
+Normalizar todos…
+Numerar as caselas
+Mostra o número de cada casela na súa esquina
+Mover a casela mentres soa
+A casela latexa co son, como cando se preme, para ver dunha ollada que está soando
+Conxuntos
+Cada DJ ou programa pode ter o seu propio grupo de paneis. Ao cargar un conxunto, este dispositivo mostra só os seus paneis; os demais seguen gardados.
+Conxuntos…
+Escolle paneis e descarga un ficheiro .zip con eles e os seus audios. Quen o reciba ábreo no seu Jinglera con «Importar paneis» e engádense sen tocar os seus.
+Importar paneis…
+(botón de abaixo): tócao, toca a cuña que debe agardar (por exemplo, a a cappella; márcase cun cadeado) e logo a outra (o fondo): comezan exactamente á vez. Se a a cappella ten ducking, o fondo soa por debaixo.
+: nos axustes dunha casela, «Baixar o volume das demais mentres soa» fai que esa cuña non corte o que soa, senón que o baixe mentres se oe. Ideal para a cappellas e voces.
+Fixar unha casela
+(nos seus axustes): non se move cando outras cuñas se desprazan.
+(Axustes → Paneis, ou o botón xunto ás lapelas): cada DJ ou programa cos seus propios paneis. Desde aí tamén podes compartir paneis nun ficheiro .zip e importar os que che pasen.
+A Biblioteca está baleira
+Analízase cada audio e axústase o seu volume a {1} LUFS. Os ficheiros non cambian e pódese desfacer.
+{1} panel(es)
+{1} cuña(s)
+Audios moi longos
+Efectos

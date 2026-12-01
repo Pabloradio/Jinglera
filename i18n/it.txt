@@ -483,10 +483,10 @@ Uso
 Tocca
 un tasto: suona. Tocca uno vuoto: scegli un audio.
 Tasti vuoti
-: tienili premuti per spostarli. Fanno da separatori: portane uno tra due jingle per aprire uno spazio, o in alto per toglierlo. Cosa succede al resto dipende da Impostazioni → Schermo → Comportamento degli spazi.
+: tienili premuti per spostarli. Fanno da separatori: portane uno tra due jingle per aprire uno spazio, o in basso per toglierlo. Cosa succede al resto dipende da Impostazioni → Schermo → Comportamento degli spazi.
 Al rilascio
 Tieni premuto
-e trascina: sposta. Portalo al bordo sinistro o destro per passarlo a un altro pannello, o in alto per toglierlo. Tieni premuto e rilascia senza muovere: impostazioni del tasto.
+e trascina: sposta. Portalo al bordo sinistro o destro per passarlo a un altro pannello, o in basso per toglierlo. Tieni premuto e rilascia senza muovere: impostazioni del tasto.
 Tocca il nome del pannello
 (in alto): rinominarlo.
 Tieni premuta la scheda di un pannello
@@ -789,7 +789,7 @@ Apri…
 Cambia cartella…
 Ora si salva solo su questo dispositivo. Quello che c'era in {1} è ancora lì.
 I tuoi jingle…
-(pulsante in basso a sinistra): tutti i tuoi audio. Ognuno può stare nei pannelli che vuoi: tocca «Pannelli» accanto all'audio e spunta dove lo vuoi; tieni premuto un audio per selezionarne diversi. Togliere un jingle da un pannello (trascinandolo in alto o dalle sue impostazioni) non lo cancella mai: resta nella Libreria. Per cancellarlo del tutto, «Elimina» nella Libreria o nelle impostazioni del tasto.
+(pulsante in basso a sinistra): tutti i tuoi audio. Ognuno può stare nei pannelli che vuoi: tocca «Pannelli» accanto all'audio e spunta dove lo vuoi; tieni premuto un audio per selezionarne diversi. Togliere un jingle da un pannello (trascinandolo in basso o dalle sue impostazioni) non lo cancella mai: resta nella Libreria. Per cancellarlo del tutto, «Elimina» nella Libreria o nelle impostazioni del tasto.
 («I tuoi jingle»): dove sono salvati, aggiunta di jingle e backup. Tutto si salva da solo; l'app salva anche una copia pochi secondi dopo ogni modifica.
 Cartella collegata
 «{1}»: i tuoi pannelli e audio vengono salvati in questa cartella, una sottocartella per pannello, più jinglera.json con la disposizione e le impostazioni.
@@ -903,3 +903,119 @@ Converti in MP3
 Converti in MP3 gli audio selezionati in WAV, AIFF o FLAC
 «{1}» dura {2}{3}. Jinglera è pensata per jingle, spot e basi: suonerà, ma per programmi interi forse ti conviene un altro lettore. Aggiungerlo comunque?
  (e altri {1})
+All'unisono
+All'unisono: due jingle che partono insieme (per esempio, una base e una a cappella)
+Set di pannelli
+Fisso in questo tasto
+Connesso. Tocca per tornare a schermo intero.
+Unisono annullato
+Tocca un altro jingle per lanciarli all'unisono
+Tocca il jingle che resta in attesa (per esempio, l'a cappella) e poi l'altro
+Lancia due jingle esattamente insieme, per esempio una base e una a cappella.
+Tocca «All'unisono»
+Tocca il primo jingle
+, di solito l'a cappella: non suona, resta in attesa con un lucchetto.
+Tocca il secondo
+, di solito la base: partono entrambi insieme.
+Se l'a cappella ha attivo «Abbassa gli altri mentre suona» (ducking), la base suona sotto mentre parla la voce. Per annullare: tocca di nuovo «All'unisono», il lucchetto, STOP o Esc.
+Installa Jinglera
+Set «{1}» caricato: {2} pannello/i
+Sono mostrati tutti i pannelli ({1})
+Ogni set è un gruppo di pannelli, per esempio quelli di un DJ o di un programma. Caricandolo, questo dispositivo mostra solo quei pannelli; gli altri restano salvati. Un pannello può stare in più set.
+Condividi…
++ Nuovo set
+Elimina il set «{1}»
+I suoi pannelli non vengono cancellati: restano in «Tutti i pannelli» e negli altri set in cui si trovano.
+Spunta i pannelli di questo set. Se non ne spunti nessuno, ne viene creato uno vuoto con il nome del set.
+Set «{1}»
+Nuovo set
+Crea e carica
+Set {1}
+Set
+Modifica il set «{1}»
+Nuovo set «{1}»
+Set «{1}» salvato
+Invia…
+Condividi pannelli
+Spunta i pannelli da condividere. Viene creato un file .zip con loro e i loro audio: chi lo riceve lo apre in Jinglera con «Importa pannelli» (Impostazioni → Pannelli) e si aggiungono senza cambiare i suoi.
+Spunta almeno un pannello
+Preparazione dei pannelli…
+Pannelli di Jinglera da importare.
+Apri Jinglera → Impostazioni → Pannelli → «Importa pannelli…» e scegli questo .zip. Si aggiungono ai tuoi pannelli senza cambiare nulla di ciò che hai.
+{1} audio non sono su questo dispositivo e non sono nel file.
+Questo file non contiene pannelli con audio
+Importati {1}
+Importa {1} pannello/i
+Vengono aggiunti {1} pannello/i con {2} jingle ai tuoi. Niente di ciò che hai cambia, e si può annullare.
+Importa
+Crea anche un set con loro e caricalo
+{1} pannello/i importato/i
+Normalizza
+Normalizza {1} audio
+Normalizzazione {1}/{2}…
+{1} audio normalizzati; {2} non si sono potuti analizzare (non sono su questo dispositivo o durano più di 5 minuti)
+{1} audio normalizzati
+Nessun audio è normalizzato
+Togli la normalizzazione
+Normalizzazione tolta da {1} tasto/i
+È un'a cappella?
+Sono a cappella?
+Dal nome, {1} sembra un'a cappella.
+Dai nomi, {1} sembrano a cappella.
+Attivo «Abbassa gli altri mentre suona» (ducking)? Così, se suona mentre suona un altro audio, non lo interrompe: lo abbassa mentre si sente la voce.
+Attiva il ducking
+No
+Ducking attivato su {1} audio
+Porta il volume di questo audio al livello scelto nelle Impostazioni ({1} LUFS), senza superare −1 dB nei picchi. Non modifica il file: è un guadagno che si somma al volume sopra e vale per tutti i tasti di questo audio.
+«Primo colpo» cerca dove entra il ritmo, per saltare un piatto in crescendo o uno sweep iniziale. Provalo con ▶: se sbaglia, scrivi il secondo esatto o torna a 0.
+Primo colpo
+Abbassa gli altri mentre suona (ducking)
+Per a cappella e voci: se suona già un altro audio, non lo interrompe; suona sopra e lo abbassa ({1} dB, si cambia nelle Impostazioni) finché non finisce.
+Fissa in questo tasto
+Non si sposta quando altri jingle scorrono spostando, togliendo o inserendo tasti. Tu puoi comunque spostarlo trascinandolo.
+Resta in attesa con un lucchetto: il prossimo jingle che tocchi parte insieme
+Gli audio di oltre 5 minuti non si possono normalizzare.
+Normalizzato: {1}
+Negli audio di oltre 5 minuti, scrivi il secondo a mano.
+Non ho trovato un colpo chiaro all'inizio. Scrivi il secondo a mano.
+Ora parte a {1} s (prima, {2} s). Provalo con ▶.
+Set di pannelli…
+Condividi pannelli…
+Cerca nelle impostazioni…
+Cerca nelle impostazioni
+Nessuna impostazione corrisponde alla ricerca.
+Volume degli altri durante il ducking (dB)
+Quanto si abbassano gli altri audio mentre suona un jingle con «Abbassa gli altri mentre suona» (a cappella, voci). Si attiva nelle impostazioni di ogni tasto.
+Tempo di discesa (ms)
+Tempo di risalita alla fine (ms)
+Livello di riferimento
+Normalizzare uguaglia il volume percepito degli audio. −16 LUFS suona forte e uniforme; −23 LUFS è il riferimento europeo per la trasmissione (EBU R128). I picchi non superano mai −1 dB.
+−14 LUFS (molto forte)
+Normalizza gli audio quando li aggiungi
+Ducking e unisono
+Pulsante in basso: tocca «All'unisono», poi il jingle che aspetta (per esempio, l'a cappella) e poi l'altro (la base): partono esattamente insieme.
+Vedi la guida
+Normalizzazione
+Tutti gli audio
+Analizza ogni audio e salva il suo guadagno nel tasto: i file non vengono modificati. Si può annullare.
+Normalizza tutti…
+Numera i tasti
+Mostra il numero di ogni tasto nell'angolo
+Muovi il tasto mentre suona
+Il tasto pulsa con il suono, come quando lo premi, per vedere a colpo d'occhio cosa sta suonando
+Set
+Ogni DJ o programma può avere il proprio gruppo di pannelli. Caricando un set, questo dispositivo mostra solo i suoi pannelli; gli altri restano salvati.
+Set…
+Scegli i pannelli e scarica un file .zip con loro e i loro audio. Chi lo riceve lo apre nel suo Jinglera con «Importa pannelli» e si aggiungono senza toccare i suoi.
+Importa pannelli…
+(pulsante in basso): toccalo, tocca il jingle che deve aspettare (per esempio, l'a cappella; compare un lucchetto) e poi l'altro (la base): partono esattamente insieme. Se l'a cappella ha il ducking, la base suona sotto.
+: nelle impostazioni di un tasto, «Abbassa gli altri mentre suona» fa sì che quel jingle non interrompa ciò che suona, ma lo abbassi mentre si sente. Ideale per a cappella e voci.
+Fissare un tasto
+(nelle sue impostazioni): non si sposta quando altri jingle scorrono.
+(Impostazioni → Pannelli, o il pulsante accanto alle schede): ogni DJ o programma con i propri pannelli. Da lì puoi anche condividere pannelli in un file .zip e importare quelli che ti mandano.
+La Libreria è vuota
+Ogni audio viene analizzato e il suo volume portato a {1} LUFS. I file non cambiano e si può annullare.
+{1} pannello/i
+{1} jingle
+Audio molto lunghi
+Effetti

@@ -483,10 +483,10 @@ Utilisation
 Toucher
 une touche : elle joue. Toucher une touche vide : choisir un son.
 Touches vides
- : maintenez-les appuyées pour les déplacer. Elles servent de séparateurs : placez-en une entre deux jingles pour ouvrir un emplacement, ou en haut pour la retirer. Ce qui arrive au reste dépend de Réglages → Écran → Comportement des emplacements vides.
+ : maintenez-les appuyées pour les déplacer. Elles servent de séparateurs : placez-en une entre deux jingles pour ouvrir un emplacement, ou en bas pour la retirer. Ce qui arrive au reste dépend de Réglages → Écran → Comportement des emplacements vides.
 En lâchant
 Maintenir appuyé
-et faire glisser : déplacer. Amenez-la au bord gauche ou droit pour la passer dans un autre panneau, ou en haut pour la retirer. Maintenir et relâcher sans bouger : réglages de la touche.
+et faire glisser : déplacer. Amenez-la au bord gauche ou droit pour la passer dans un autre panneau, ou en bas pour la retirer. Maintenir et relâcher sans bouger : réglages de la touche.
 Toucher le nom du panneau
 (en haut) : le renommer.
 Maintenir appuyé l'onglet d'un panneau
@@ -789,7 +789,7 @@ Ouvrir…
 Changer de dossier…
 C'est maintenant enregistré uniquement sur cet appareil. Ce qu'il y avait dans {1} y est toujours.
 Vos jingles…
-(bouton en bas à gauche) : tous vos sons. Chacun peut figurer dans autant de panneaux que vous voulez : touchez «Panneaux» à côté du son et cochez où vous le voulez ; maintenez un son appuyé pour en sélectionner plusieurs. Retirer un jingle d'un panneau (en le faisant glisser vers le haut ou depuis ses réglages) ne le supprime jamais : il reste dans la Bibliothèque. Pour le supprimer complètement, «Supprimer» dans la Bibliothèque ou dans les réglages de la touche.
+(bouton en bas à gauche) : tous vos sons. Chacun peut figurer dans autant de panneaux que vous voulez : touchez «Panneaux» à côté du son et cochez où vous le voulez ; maintenez un son appuyé pour en sélectionner plusieurs. Retirer un jingle d'un panneau (en le faisant glisser vers le bas ou depuis ses réglages) ne le supprime jamais : il reste dans la Bibliothèque. Pour le supprimer complètement, «Supprimer» dans la Bibliothèque ou dans les réglages de la touche.
 («Vos jingles») : où ils sont enregistrés, ajout de jingles et sauvegardes. Tout s'enregistre automatiquement ; l'application enregistre aussi une copie quelques secondes après chaque modification.
 Dossier connecté
 «{1}» : vos panneaux et sons sont enregistrés dans ce dossier, un sous-dossier par panneau, plus jinglera.json avec la disposition et les réglages.
@@ -903,3 +903,119 @@ Convertir en MP3
 Convertir en MP3 les sons sélectionnés en WAV, AIFF ou FLAC
 «{1}» dure {2}{3}. Jinglera est conçu pour les jingles, spots et tapis : il sera lu, mais pour des émissions entières un autre lecteur vous conviendra peut-être mieux. L'ajouter quand même ?
  (et {1} de plus)
+À l'unisson
+À l'unisson : deux jingles qui démarrent en même temps (par exemple, un tapis et une voix a cappella)
+Ensembles de panneaux
+Fixée sur cette touche
+Connecté. Touchez pour revenir en plein écran.
+Unisson annulé
+Touchez un autre jingle pour les lancer à l'unisson
+Touchez le jingle qui attend (par exemple, la voix a cappella), puis l'autre
+Lance deux jingles exactement en même temps, par exemple un tapis et une voix a cappella.
+Touchez «À l'unisson»
+Touchez le premier jingle
+, en général la voix a cappella : il ne sonne pas, il attend avec un cadenas.
+Touchez le second
+, en général le tapis : les deux démarrent en même temps.
+Si la voix a cappella a «Baisser les autres pendant qu'elle joue» (ducking) activé, le tapis passe en dessous pendant que la voix parle. Pour annuler : touchez de nouveau «À l'unisson», le cadenas, STOP ou Échap.
+Installer Jinglera
+Ensemble «{1}» chargé : {2} panneau(x)
+Tous les panneaux sont affichés ({1})
+Chaque ensemble est un groupe de panneaux, par exemple ceux d'un DJ ou d'une émission. Quand vous le chargez, cet appareil n'affiche que ces panneaux ; les autres restent enregistrés. Un panneau peut appartenir à plusieurs ensembles.
+Partager…
++ Nouvel ensemble
+Supprimer l'ensemble «{1}»
+Ses panneaux ne sont pas supprimés : ils restent dans «Tous les panneaux» et dans les autres ensembles où ils figurent.
+Cochez les panneaux de cet ensemble. Si vous n'en cochez aucun, un panneau vide est créé avec le nom de l'ensemble.
+Ensemble «{1}»
+Nouvel ensemble
+Créer et charger
+Ensemble {1}
+Ensemble
+Modifier l'ensemble «{1}»
+Nouvel ensemble «{1}»
+Ensemble «{1}» enregistré
+Envoyer…
+Partager des panneaux
+Cochez les panneaux à partager. Un fichier .zip est créé avec eux et leurs sons : la personne qui le reçoit l'ouvre dans Jinglera avec «Importer des panneaux» (Réglages → Panneaux) et ils s'ajoutent sans modifier les siens.
+Cochez au moins un panneau
+Préparation des panneaux…
+Panneaux Jinglera à importer.
+Ouvrez Jinglera → Réglages → Panneaux → «Importer des panneaux…» et choisissez ce .zip. Ils s'ajoutent à vos panneaux sans rien changer à ce que vous avez.
+{1} son(s) ne sont pas sur cet appareil et ne sont pas dans le fichier.
+Ce fichier ne contient pas de panneaux avec des sons
+Importés {1}
+Importer {1} panneau(x)
+{1} panneau(x) avec {2} jingle(s) s'ajoutent aux vôtres. Rien de ce que vous avez ne change, et c'est annulable.
+Importer
+Créer aussi un ensemble avec eux et le charger
+{1} panneau(x) importé(s)
+Normaliser
+Normaliser {1} son(s)
+Normalisation {1}/{2}…
+{1} son(s) normalisé(s) ; {2} n'ont pas pu être analysés (absents de cet appareil ou de plus de 5 minutes)
+{1} son(s) normalisé(s)
+Aucun son n'est normalisé
+Retirer la normalisation
+Normalisation retirée de {1} touche(s)
+Est-ce une voix a cappella ?
+Sont-ce des voix a cappella ?
+D'après son nom, {1} semble être une voix a cappella.
+D'après leurs noms, {1} semblent être des voix a cappella.
+J'active «Baisser les autres pendant qu'elle joue» (ducking) ? Ainsi, si elle joue pendant qu'un autre son passe, elle ne le coupe pas : elle le baisse pendant qu'on entend la voix.
+Activer le ducking
+Non
+Ducking activé pour {1} son(s)
+Règle le volume de ce son au niveau choisi dans les Réglages ({1} LUFS), sans dépasser −1 dB en crête. Le fichier n'est pas modifié : c'est un gain qui s'ajoute au volume ci-dessus, appliqué à toutes les touches de ce son.
+«Premier coup» cherche où entre le rythme, pour sauter une cymbale montante ou un balayage d'ouverture. Essayez avec ▶ : s'il se trompe, tapez la seconde exacte ou revenez à 0.
+Premier coup
+Baisser les autres pendant qu'elle joue (ducking)
+Pour les voix et a cappella : si un autre son passe déjà, elle ne le coupe pas ; elle joue par-dessus et le baisse ({1} dB, réglable dans les Réglages) jusqu'à la fin.
+Fixer sur cette touche
+Elle ne bouge pas quand d'autres jingles se décalent en déplaçant, retirant ou insérant des touches. Vous pouvez toujours la déplacer en la faisant glisser.
+Il attend avec un cadenas : le prochain jingle que vous touchez démarre en même temps
+Les sons de plus de 5 minutes ne peuvent pas être normalisés.
+Normalisé : {1}
+Pour les sons de plus de 5 minutes, tapez la seconde vous-même.
+Je n'ai pas trouvé de coup net au début. Tapez la seconde vous-même.
+Il commence maintenant à {1} s (avant, {2} s). Essayez avec ▶.
+Ensembles de panneaux…
+Partager des panneaux…
+Rechercher dans les réglages…
+Rechercher dans les réglages
+Aucun réglage ne correspond à la recherche.
+Volume des autres pendant le ducking (dB)
+De combien baissent les autres sons pendant qu'un jingle avec «Baisser les autres pendant qu'elle joue» passe (a cappella, voix). S'active dans les réglages de chaque touche.
+Temps de descente (ms)
+Temps de remontée à la fin (ms)
+Niveau de référence
+Normaliser égalise le volume perçu des sons. −16 LUFS sonne fort et régulier ; −23 LUFS est la référence européenne de diffusion (EBU R128). Les crêtes ne dépassent jamais −1 dB.
+−14 LUFS (très fort)
+Normaliser les sons à l'ajout
+Ducking et unisson
+Bouton du bas : touchez «À l'unisson», puis le jingle qui attend (par exemple, la voix a cappella), puis l'autre (le tapis) : ils démarrent exactement en même temps.
+Voir le guide
+Normalisation
+Tous les sons
+Analyse chaque son et enregistre son gain dans la touche : les fichiers ne sont pas modifiés. C'est annulable.
+Tout normaliser…
+Numéroter les touches
+Affiche le numéro de chaque touche dans son coin
+Faire bouger la touche pendant qu'elle joue
+La touche bat au rythme du son, comme quand on l'appuie, pour voir d'un coup d'œil ce qui joue
+Ensembles
+Chaque DJ ou émission peut avoir son propre groupe de panneaux. Quand un ensemble est chargé, cet appareil n'affiche que ses panneaux ; les autres restent enregistrés.
+Ensembles…
+Choisissez des panneaux et téléchargez un fichier .zip avec eux et leurs sons. La personne qui le reçoit l'ouvre dans son Jinglera avec «Importer des panneaux» et ils s'ajoutent sans toucher aux siens.
+Importer des panneaux…
+(bouton du bas) : touchez-le, touchez le jingle qui doit attendre (par exemple, la voix a cappella ; un cadenas apparaît), puis l'autre (le tapis) : ils démarrent exactement en même temps. Si la voix a cappella a le ducking, le tapis passe en dessous.
+ : dans les réglages d'une touche, «Baisser les autres pendant qu'elle joue» fait que ce jingle ne coupe pas ce qui passe mais le baisse pendant qu'on l'entend. Idéal pour les voix et a cappella.
+Fixer une touche
+(dans ses réglages) : elle ne bouge pas quand d'autres jingles se décalent.
+(Réglages → Panneaux, ou le bouton à côté des onglets) : chaque DJ ou émission avec ses propres panneaux. De là, vous pouvez aussi partager des panneaux dans un fichier .zip et importer ceux qu'on vous envoie.
+La Bibliothèque est vide
+Chaque son est analysé et son volume réglé à {1} LUFS. Les fichiers ne changent pas, et c'est annulable.
+{1} panneau(x)
+{1} jingle(s)
+Sons très longs
+Effets

@@ -483,10 +483,10 @@ Bedienung
 Tippe
 auf eine Taste: sie spielt. Tippe auf eine leere: Audio auswählen.
 Leere Tasten
-: halte sie gedrückt, um sie zu verschieben. Sie dienen als Trenner: Bring eine zwischen zwei Jingles, um eine Lücke zu öffnen, oder nach oben, um sie zu entfernen. Was mit dem Rest passiert, hängt von Einstellungen → Bildschirm → Verhalten der Lücken ab.
+: halte sie gedrückt, um sie zu verschieben. Sie dienen als Trenner: Bring eine zwischen zwei Jingles, um eine Lücke zu öffnen, oder nach unten, um sie zu entfernen. Was mit dem Rest passiert, hängt von Einstellungen → Bildschirm → Verhalten der Lücken ab.
 Beim Loslassen
 Gedrückt halten
-und ziehen: verschieben. Bring sie an den linken oder rechten Rand, um sie in ein anderes Panel zu legen, oder nach oben, um sie zu entfernen. Gedrückt halten und ohne Bewegung loslassen: Einstellungen der Taste.
+und ziehen: verschieben. Bring sie an den linken oder rechten Rand, um sie in ein anderes Panel zu legen, oder nach unten, um sie zu entfernen. Gedrückt halten und ohne Bewegung loslassen: Einstellungen der Taste.
 Tippe auf den Panel-Namen
 (oben): umbenennen.
 Halte den Reiter eines Panels gedrückt
@@ -789,7 +789,7 @@ Speichern…
 Ordner wechseln…
 Jetzt wird nur auf diesem Gerät gespeichert. Was in {1} war, ist noch da.
 Deine Jingles…
-(Taste unten links): alle deine Audios. Jedes kann in beliebig vielen Panels sein: Tippe neben dem Audio auf «Panels» und hake an, wo du es willst; halte ein Audio gedrückt, um mehrere auszuwählen. Einen Jingle aus einem Panel zu entfernen (nach oben ziehen oder über seine Einstellungen) löscht ihn nie: Er bleibt in der Bibliothek. Zum endgültigen Löschen «Löschen» in der Bibliothek oder in den Einstellungen der Taste.
+(Taste unten links): alle deine Audios. Jedes kann in beliebig vielen Panels sein: Tippe neben dem Audio auf «Panels» und hake an, wo du es willst; halte ein Audio gedrückt, um mehrere auszuwählen. Einen Jingle aus einem Panel zu entfernen (nach unten ziehen oder über seine Einstellungen) löscht ihn nie: Er bleibt in der Bibliothek. Zum endgültigen Löschen «Löschen» in der Bibliothek oder in den Einstellungen der Taste.
 («Deine Jingles»): Speicherort, Jingles hinzufügen und Sicherungen. Alles speichert sich selbst; die App speichert außerdem einige Sekunden nach jeder Änderung eine Kopie.
 Ordner verbunden
 «{1}»: Deine Panels und Audios werden in diesem Ordner gespeichert, ein Unterordner pro Panel, dazu jinglera.json mit Anordnung und Einstellungen.
@@ -903,3 +903,119 @@ In MP3 umwandeln
 Ausgewählte WAV-, AIFF- oder FLAC-Audios in MP3 umwandeln
 «{1}» dauert {2}{3}. Jinglera ist für Jingles, Spots und Betten gedacht: Es wird abgespielt, aber für ganze Sendungen eignet sich vielleicht ein anderer Player besser. Trotzdem hinzufügen?
  (und {1} weitere)
+Gleichzeitig
+Gleichzeitig: zwei Jingles, die im selben Moment starten (zum Beispiel ein Bett und eine A-cappella)
+Panel-Sets
+An dieser Taste fixiert
+Verbunden. Tippe, um zum Vollbild zurückzukehren.
+Gleichzeitig abgebrochen
+Tippe einen anderen Jingle an, um beide gleichzeitig zu starten
+Tippe den Jingle an, der wartet (zum Beispiel die A-cappella), und dann den anderen
+Startet zwei Jingles genau im selben Moment, zum Beispiel ein Bett und eine A-cappella.
+Tippe auf «Gleichzeitig»
+Tippe den ersten Jingle an
+, meist die A-cappella: Er spielt nicht, sondern wartet mit einem Schloss.
+Tippe den zweiten an
+, meist das Bett: Beide starten gleichzeitig.
+Wenn bei der A-cappella «Die anderen absenken, solange er spielt» (Ducking) aktiv ist, läuft das Bett leiser darunter, während die Stimme spricht. Zum Abbrechen: erneut «Gleichzeitig», das Schloss, STOPP oder Esc antippen.
+Jinglera installieren
+Set «{1}» geladen: {2} Panel(s)
+Alle Panels werden angezeigt ({1})
+Jedes Set ist eine Gruppe von Panels, zum Beispiel die eines DJs oder einer Sendung. Beim Laden zeigt dieses Gerät nur diese Panels; die anderen bleiben gespeichert. Ein Panel kann in mehreren Sets sein.
+Teilen…
++ Neues Set
+Set «{1}» löschen
+Seine Panels werden nicht gelöscht: Sie bleiben in «Alle Panels» und in den anderen Sets, in denen sie sind.
+Hake die Panels dieses Sets an. Wenn du keins anhakst, wird ein leeres mit dem Namen des Sets erstellt.
+Set «{1}»
+Neues Set
+Erstellen und laden
+Set {1}
+Set
+Set «{1}» ändern
+Neues Set «{1}»
+Set «{1}» gespeichert
+Senden…
+Panels teilen
+Hake die Panels an, die du teilen willst. Es entsteht eine .zip-Datei mit ihnen und ihren Audios: Wer sie bekommt, öffnet sie in Jinglera mit «Panels importieren» (Einstellungen → Panels), und sie werden hinzugefügt, ohne seine zu ändern.
+Hake mindestens ein Panel an
+Panels werden vorbereitet…
+Jinglera-Panels zum Importieren.
+Öffne Jinglera → Einstellungen → Panels → «Panels importieren…» und wähle diese .zip. Sie werden zu deinen Panels hinzugefügt, ohne etwas zu ändern.
+{1} Audio(s) sind nicht auf diesem Gerät und fehlen in der Datei.
+Diese Datei enthält keine Panels mit Audios
+Importiert {1}
+{1} Panel(s) importieren
+{1} Panel(s) mit {2} Jingle(s) werden zu deinen hinzugefügt. Nichts von dem, was du hast, ändert sich, und es lässt sich rückgängig machen.
+Importieren
+Auch ein Set damit erstellen und laden
+{1} Panel(s) importiert
+Normalisieren
+{1} Audio(s) normalisieren
+Normalisiere {1}/{2}…
+{1} Audio(s) normalisiert; {2} konnten nicht analysiert werden (nicht auf diesem Gerät oder länger als 5 Minuten)
+{1} Audio(s) normalisiert
+Kein Audio ist normalisiert
+Normalisierung entfernen
+Normalisierung von {1} Taste(n) entfernt
+Ist das eine A-cappella?
+Sind das A-cappellas?
+Dem Namen nach scheint {1} eine A-cappella zu sein.
+Den Namen nach scheinen {1} A-cappellas zu sein.
+Soll ich «Die anderen absenken, solange er spielt» (Ducking) aktivieren? Dann bricht er ein anderes laufendes Audio nicht ab, sondern senkt es ab, solange die Stimme zu hören ist.
+Ducking aktivieren
+Nein
+Ducking für {1} Audio(s) aktiviert
+Bringt die Lautstärke dieses Audios auf den in den Einstellungen gewählten Pegel ({1} LUFS), ohne dass Spitzen −1 dB überschreiten. Die Datei bleibt unverändert: Es ist eine Verstärkung zusätzlich zur Lautstärke oben und gilt für alle Tasten mit diesem Audio.
+«Erster Schlag» sucht, wo der Rhythmus einsetzt, um ein ansteigendes Becken oder einen Sweep am Anfang zu überspringen. Probier es mit ▶: Wenn es danebenliegt, gib die genaue Sekunde ein oder setze auf 0 zurück.
+Erster Schlag
+Die anderen absenken, solange er spielt (Ducking)
+Für A-cappellas und Stimmen: Läuft schon ein anderes Audio, wird es nicht abgebrochen; dieser Jingle spielt darüber und senkt es ab ({1} dB, in den Einstellungen änderbar), bis er endet.
+An dieser Taste fixieren
+Sie bewegt sich nicht, wenn andere Jingles beim Verschieben, Entfernen oder Einfügen von Tasten nachrücken. Du kannst sie weiterhin durch Ziehen verschieben.
+Er wartet mit einem Schloss: Der nächste Jingle, den du antippst, startet gleichzeitig
+Audios über 5 Minuten können nicht normalisiert werden.
+Normalisiert: {1}
+Bei Audios über 5 Minuten gib die Sekunde selbst ein.
+Ich habe am Anfang keinen klaren Schlag gefunden. Gib die Sekunde selbst ein.
+Er beginnt jetzt bei {1} s (vorher {2} s). Probier es mit ▶.
+Panel-Sets…
+Panels teilen…
+Einstellungen durchsuchen…
+Einstellungen durchsuchen
+Keine Einstellung passt zur Suche.
+Pegel der anderen beim Ducking (dB)
+Wie stark die anderen Audios absinken, während ein Jingle mit «Die anderen absenken, solange er spielt» läuft (A-cappellas, Stimmen). Wird in den Einstellungen jeder Taste aktiviert.
+Absenkzeit (ms)
+Anstiegszeit am Ende (ms)
+Zielpegel
+Normalisieren gleicht die wahrgenommene Lautstärke der Audios an. −16 LUFS klingt laut und gleichmäßig; −23 LUFS ist der europäische Sendestandard (EBU R128). Spitzen überschreiten nie −1 dB.
+−14 LUFS (sehr laut)
+Audios beim Hinzufügen normalisieren
+Ducking und Gleichzeitig
+Taste unten: Tippe auf «Gleichzeitig», dann auf den wartenden Jingle (zum Beispiel die A-cappella) und dann auf den anderen (das Bett): Sie starten genau im selben Moment.
+Anleitung ansehen
+Normalisierung
+Alle Audios
+Analysiert jedes Audio und speichert seine Verstärkung in der Taste: Die Dateien bleiben unverändert. Lässt sich rückgängig machen.
+Alle normalisieren…
+Tasten nummerieren
+Zeigt die Nummer jeder Taste in ihrer Ecke
+Taste bewegt sich beim Abspielen
+Die Taste pulsiert mit dem Klang, wie beim Drücken, damit du auf einen Blick siehst, was läuft
+Sets
+Jeder DJ und jede Sendung kann eine eigene Gruppe von Panels haben. Wird ein Set geladen, zeigt dieses Gerät nur seine Panels; die anderen bleiben gespeichert.
+Sets…
+Wähle Panels aus und lade eine .zip-Datei mit ihnen und ihren Audios herunter. Wer sie bekommt, öffnet sie in seinem Jinglera mit «Panels importieren», und sie werden hinzugefügt, ohne seine anzurühren.
+Panels importieren…
+(Taste unten): Tippe darauf, dann auf den Jingle, der warten soll (zum Beispiel die A-cappella; er bekommt ein Schloss), und dann auf den anderen (das Bett): Sie starten genau gleichzeitig. Hat die A-cappella Ducking, läuft das Bett leiser darunter.
+: In den Einstellungen einer Taste sorgt «Die anderen absenken, solange er spielt» dafür, dass dieser Jingle Laufendes nicht abbricht, sondern absenkt, solange er zu hören ist. Ideal für A-cappellas und Stimmen.
+Eine Taste fixieren
+(in ihren Einstellungen): Sie bewegt sich nicht, wenn andere Jingles nachrücken.
+(Einstellungen → Panels oder die Taste neben den Reitern): jeder DJ und jede Sendung mit eigenen Panels. Von dort kannst du auch Panels als .zip-Datei teilen und die importieren, die man dir schickt.
+Die Bibliothek ist leer
+Jedes Audio wird analysiert und seine Lautstärke auf {1} LUFS gebracht. Die Dateien ändern sich nicht, und es lässt sich rückgängig machen.
+{1} Panel(s)
+{1} Jingle(s)
+Sehr lange Audios
+Effekte

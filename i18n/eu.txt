@@ -483,10 +483,10 @@ Erabilera
 Ukitu
 lauki bat: jo egiten du. Ukitu huts bat: aukeratu audio bat.
 Lauki hutsak
-: eutsi sakatuta mugitzeko. Bereizle gisa balio dute: eraman bat bi jingleren artera hutsune bat irekitzeko, edo gora kentzeko. Gainerakoarekin gertatzen dena honen araberakoa da: Ezarpenak → Pantaila → Hutsuneen portaera.
+: eutsi sakatuta mugitzeko. Bereizle gisa balio dute: eraman bat bi jingleren artera hutsune bat irekitzeko, edo behera kentzeko. Gainerakoarekin gertatzen dena honen araberakoa da: Ezarpenak → Pantaila → Hutsuneen portaera.
 Askatzean
 Eutsi sakatuta
-eta arrastatu: mugitu. Eraman ezkerreko edo eskuineko ertzera beste panel batera pasatzeko, edo gora kentzeko. Eutsi eta askatu mugitu gabe: laukiaren ezarpenak.
+eta arrastatu: mugitu. Eraman ezkerreko edo eskuineko ertzera beste panel batera pasatzeko, edo behera kentzeko. Eutsi eta askatu mugitu gabe: laukiaren ezarpenak.
 Ukitu panelaren izena
 (goian): aldatu izena.
 Eutsi sakatuta panel baten fitxa
@@ -789,7 +789,7 @@ Ireki…
 Aldatu karpeta…
 Orain gailu honetan bakarrik gordetzen da. {1}(e)n zegoena bertan dago oraindik.
 Zure jingleak…
-(beheko ezkerreko botoia): zure audio guztiak. Bakoitza nahi dituzun paneletan egon daiteke: ukitu «Panelak» audioaren ondoan eta markatu non nahi duzun; eutsi audio bat sakatuta hainbat hautatzeko. Jingle bat paneletik kentzeak (gora arrastatuz edo bere ezarpenetatik) ez du inoiz ezabatzen: Liburutegian jarraitzen du. Guztiz ezabatzeko, «Ezabatu» Liburutegian edo laukiaren ezarpenetan.
+(beheko ezkerreko botoia): zure audio guztiak. Bakoitza nahi dituzun paneletan egon daiteke: ukitu «Panelak» audioaren ondoan eta markatu non nahi duzun; eutsi audio bat sakatuta hainbat hautatzeko. Jingle bat paneletik kentzeak (behera arrastatuz edo bere ezarpenetatik) ez du inoiz ezabatzen: Liburutegian jarraitzen du. Guztiz ezabatzeko, «Ezabatu» Liburutegian edo laukiaren ezarpenetan.
 («Zure jingleak»): non gordetzen diren, jingleak gehitzea eta babeskopiak. Dena bere kabuz gordetzen da; aplikazioak kopia bat ere gordetzen du aldaketa bakoitzetik segundo batzuetara.
 Karpeta konektatuta
 «{1}»: zure panelak eta audioak karpeta honetan gordetzen dira, azpikarpeta bat panel bakoitzeko, eta jinglera.json antolaketarekin eta ezarpenekin.
@@ -903,3 +903,119 @@ Bihurtu MP3ra
 Bihurtu MP3ra hautatutako WAV, AIFF edo FLAC audioak
 «{1}» {2}{3} irauten du. Jinglera jingle, iragarki eta hondoetarako pentsatuta dago: joko du, baina saio osoetarako beste erreproduzitzaile bat komeni zaizu agian. Gehitu hala ere?
  (eta beste {1})
+Batera
+Batera: aldi berean hasten diren bi jingle (adibidez, hondo bat eta a cappella bat)
+Panel multzoak
+Lauki honetan finkatuta
+Konektatuta. Ukitu pantaila osora itzultzeko.
+Batera bertan behera
+Ukitu beste jingle bat biak batera abiarazteko
+Ukitu zain geratzen den jinglea (adibidez, a cappella) eta gero bestea
+Bi jingle abiarazten ditu une berean, adibidez hondo bat eta a cappella bat.
+Ukitu «Batera»
+Ukitu lehen jinglea
+, normalean a cappella: ez du jotzen, giltzarrapo batekin zain geratzen da.
+Ukitu bigarrena
+, normalean hondoa: biak aldi berean hasten dira.
+A cappellak «Jotzen duen bitartean besteen bolumena jaitsi» (ducking) aktibatuta badu, hondoa azpitik entzuten da ahotsak hitz egiten duen bitartean. Bertan behera uzteko: ukitu berriro «Batera», giltzarrapoa, GELDITU edo Esc.
+Instalatu Jinglera
+«{1}» multzoa kargatuta: {2} panel
+Panel guztiak erakusten dira ({1})
+Multzo bakoitza panel talde bat da, adibidez DJ batenak edo saio batenak. Kargatzean, gailu honek panel horiek bakarrik erakusten ditu; besteak gordeta jarraitzen dute. Panel bat hainbat multzotan egon daiteke.
+Partekatu…
++ Multzo berria
+Ezabatu «{1}» multzoa
+Bere panelak ez dira ezabatzen: «Panel guztiak» atalean eta dauden beste multzoetan jarraitzen dute.
+Markatu multzo honetako panelak. Bat ere markatzen ez baduzu, panel huts bat sortzen da multzoaren izenarekin.
+«{1}» multzoa
+Multzo berria
+Sortu eta kargatu
+{1}. multzoa
+Multzoa
+Aldatu «{1}» multzoa
+«{1}» multzo berria
+«{1}» multzoa gordeta
+Bidali…
+Partekatu panelak
+Markatu partekatu nahi dituzun panelak. .zip fitxategi bat sortzen da haiekin eta haien audioekin: jasotzen duenak Jingleran irekitzen du «Inportatu panelak» erabiliz (Ezarpenak → Panelak) eta bereak aldatu gabe gehitzen zaizkio.
+Markatu panel bat gutxienez
+Panelak prestatzen…
+Inportatzeko Jinglera panelak.
+Ireki Jinglera → Ezarpenak → Panelak → «Inportatu panelak…» eta aukeratu .zip hau. Zure paneletara gehitzen dira, duzun ezer aldatu gabe.
+{1} audio ez daude gailu honetan eta ez doaz fitxategian.
+Fitxategi honek ez du audiodun panelik
+Inportatuak {1}
+Inportatu {1} panel
+{1} panel gehitzen dira {2} jinglerekin zureetara. Lehendik duzun ezer ez da aldatzen, eta desegin daiteke.
+Inportatu
+Sortu multzo bat haiekin eta kargatu
+{1} panel inportatuta
+Normalizatu
+Normalizatu {1} audio
+Normalizatzen {1}/{2}…
+{1} audio normalizatuta; {2} ezin izan dira aztertu (ez daude gailu honetan edo 5 minutu baino gehiago irauten dute)
+{1} audio normalizatuta
+Ez dago audio normalizaturik
+Kendu normalizazioa
+Normalizazioa kenduta {1} laukitan
+A cappella bat da?
+A cappellak dira?
+Izenagatik, {1} a cappella bat dirudi.
+Izenengatik, {1} a cappellak dirudite.
+«Jotzen duen bitartean besteen bolumena jaitsi» (ducking) aktibatu? Horrela, beste audio bat jotzen ari den bitartean jotzen badu, ez du mozten: bolumena jaisten dio ahotsa entzuten den bitartean.
+Aktibatu ducking-a
+Ez
+Ducking-a aktibatuta {1} audiotan
+Audio honen bolumena Ezarpenetan aukeratutako mailara egokitzen du ({1} LUFS), gailurretan −1 dB gainditu gabe. Ez du fitxategia aldatzen: goiko bolumenari gehitzen zaion irabazia da, eta audio honen lauki guztietan aplikatzen da.
+«Lehen kolpea» erritmoa non sartzen den bilatzen du, hasierako zimbal gorakorra edo eskaneatzea saltatzeko. Probatu ▶ botoiarekin: asmatzen ez badu, idatzi segundo zehatza edo itzuli 0ra.
+Lehen kolpea
+Jotzen duen bitartean besteen bolumena jaitsi (ducking)
+A cappella eta ahotsetarako: beste audio bat jotzen ari bada, ez du mozten; gainetik jotzen du eta jaitsi egiten du ({1} dB, Ezarpenetan aldatzen da) amaitu arte.
+Finkatu lauki honetan
+Ez da mugitzen beste jingle batzuk laukiak mugitzean, kentzean edo txertatzean lekuz aldatzen direnean. Zuk mugi dezakezu arrastatuz.
+Giltzarrapo batekin zain geratzen da: ukitzen duzun hurrengo jinglea aldi berean hasten da
+5 minutu baino gehiagoko audioak ezin dira normalizatu.
+Normalizatuta: {1}
+5 minutu baino gehiagoko audioetan, idatzi segundoa eskuz.
+Ez dut kolpe argirik aurkitu hasieran. Idatzi segundoa eskuz.
+Orain {1} s-tan hasten da (lehen, {2} s). Probatu ▶ botoiarekin.
+Panel multzoak…
+Partekatu panelak…
+Bilatu ezarpenetan…
+Bilatu ezarpenetan
+Ez dago bilaketarekin bat datorren ezarpenik.
+Besteen bolumena ducking-ean (dB)
+Zenbat jaisten diren beste audioak «Jotzen duen bitartean besteen bolumena jaitsi» duen jingle bat jotzen ari den bitartean (a cappellak, ahotsak). Lauki bakoitzaren ezarpenetan aktibatzen da.
+Jaitsiera-denbora (ms)
+Igoera-denbora amaitzean (ms)
+Erreferentzia-maila
+Normalizatzeak audioen bolumen hautemana berdintzen du. −16 LUFS ozen eta berdin entzuten da; −23 LUFS Europako emisio-erreferentzia da (EBU R128). Gailurrek ez dute inoiz −1 dB gainditzen.
+−14 LUFS (oso ozena)
+Normalizatu audioak gehitzean
+Ducking-a eta batera
+Beheko botoia: ukitu «Batera», gero zain dagoen jinglea (adibidez, a cappella) eta gero bestea (hondoa): une berean hasten dira.
+Ikusi gida
+Normalizazioa
+Audio guztiak
+Audio bakoitza aztertzen du eta bere irabazia laukian gordetzen du: fitxategiak ez dira aldatzen. Desegin daiteke.
+Normalizatu guztiak…
+Laukiak zenbakitu
+Lauki bakoitzaren zenbakia bere izkinan erakusten du
+Laukia mugitu jotzen ari den bitartean
+Laukiak soinuarekin taupadak egiten ditu, sakatzean bezala, zer jotzen ari den begirada batean ikusteko
+Multzoak
+DJ edo saio bakoitzak bere panel taldea izan dezake. Multzo bat kargatzean, gailu honek bere panelak bakarrik erakusten ditu; besteak gordeta jarraitzen dute.
+Multzoak…
+Aukeratu panelak eta deskargatu haiekin eta haien audioekin .zip fitxategi bat. Jasotzen duenak bere Jingleran irekitzen du «Inportatu panelak» erabiliz, eta bereak ukitu gabe gehitzen zaizkio.
+Inportatu panelak…
+(beheko botoia): ukitu, ukitu zain egon behar duen jinglea (adibidez, a cappella; giltzarrapo batekin markatzen da) eta gero bestea (hondoa): une berean hasten dira. A cappellak ducking-a badu, hondoa azpitik entzuten da.
+: lauki baten ezarpenetan, «Jotzen duen bitartean besteen bolumena jaitsi» aukerak jingle horrek jotzen ari dena ez moztea eragiten du, entzuten den bitartean jaistea baizik. Ezin hobea a cappella eta ahotsetarako.
+Lauki bat finkatu
+(bere ezarpenetan): ez da mugitzen beste jingle batzuk lekuz aldatzen direnean.
+(Ezarpenak → Panelak, edo fitxen ondoko botoia): DJ edo saio bakoitza bere panelekin. Handik panelak .zip fitxategi batean partekatu eta bidaltzen dizkizutenak inportatu ditzakezu.
+Liburutegia hutsik dago
+Audio bakoitza aztertzen da eta bere bolumena {1} LUFS-era egokitzen da. Fitxategiak ez dira aldatzen, eta desegin daiteke.
+{1} panel
+{1} jingle
+Audio oso luzeak
+Efektuak

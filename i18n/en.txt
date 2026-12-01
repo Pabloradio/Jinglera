@@ -483,10 +483,10 @@ Use
 Tap
 a pad: it plays. Tap an empty one: choose an audio file.
 Empty pads
-: press and hold to move them. They work as separators: take one between two jingles to open a gap, or to the top to remove it. What happens to the rest depends on Settings → Screen → Gap behavior.
+: press and hold to move them. They work as separators: take one between two jingles to open a gap, or to the bottom to remove it. What happens to the rest depends on Settings → Screen → Gap behavior.
 When you drop
 Press and hold
-and drag: move. Take it to the left or right edge to send it to another panel, or to the top to remove it. Press and release without moving: the pad's settings.
+and drag: move. Take it to the left or right edge to send it to another panel, or to the bottom to remove it. Press and release without moving: the pad's settings.
 Tap the panel name
 (top): rename it.
 Press and hold a panel's tab
@@ -789,7 +789,7 @@ Open…
 Change folder…
 It's now saved only on this device. What was in {1} is still there.
 Your jingles…
-(bottom-left button): all your audio. Each one can be on as many panels as you like: tap «Panels» next to the audio and tick where you want it; press and hold an audio to select several. Removing a jingle from a panel (dragging it to the top or from its settings) never deletes it: it stays in the Library. To delete it completely, use «Delete» in the Library or in the pad settings.
+(bottom-left button): all your audio. Each one can be on as many panels as you like: tap «Panels» next to the audio and tick where you want it; press and hold an audio to select several. Removing a jingle from a panel (dragging it to the bottom or from its settings) never deletes it: it stays in the Library. To delete it completely, use «Delete» in the Library or in the pad settings.
 («Your jingles»): where they're saved, adding jingles and backups. Everything saves itself; the app also saves a copy a few seconds after each change.
 Folder connected
 «{1}»: your panels and audio are saved in this folder, one subfolder per panel, plus jinglera.json with the layout and settings.
@@ -903,3 +903,119 @@ Convert to MP3
 Convert the selected WAV, AIFF or FLAC audio to MP3
 «{1}» lasts {2}{3}. Jinglera is designed for jingles, spots and beds: it will play, but for whole programmes another player may suit you better. Add it anyway?
  (and {1} more)
+In unison
+In unison: two jingles that start at the same time (for example, a bed and an a cappella)
+Panel sets
+Pinned to this pad
+Connected. Tap to go back to full screen.
+In unison cancelled
+Tap another jingle to fire them in unison
+Tap the jingle that waits (for example, the a cappella) and then the other one
+Fires two jingles at exactly the same time, for example a bed and an a cappella.
+Tap «In unison»
+Tap the first jingle
+, usually the a cappella: it does not play, it waits with a padlock.
+Tap the second one
+, usually the bed: both start at the same time.
+If the a cappella has «Lower the others while it plays» (ducking) turned on, the bed plays underneath while the voice speaks. To cancel: tap «In unison» again, the padlock, STOP or Esc.
+Install Jinglera
+Set «{1}» loaded: {2} panel(s)
+All panels are shown ({1})
+Each set is a group of panels, for example a DJ's or a programme's. When you load it, this device shows only those panels; the others stay saved. A panel can be in several sets.
+Share…
++ New set
+Delete the set «{1}»
+Its panels are not deleted: they stay in «All panels» and in any other sets they are in.
+Tick the panels in this set. If you tick none, an empty one is created with the set's name.
+Set «{1}»
+New set
+Create and load
+Set {1}
+Set
+Change the set «{1}»
+New set «{1}»
+Set «{1}» saved
+Send…
+Share panels
+Tick the panels you want to share. A .zip file is created with them and their audio: whoever receives it opens it in Jinglera with «Import panels» (Settings → Panels) and they are added without changing theirs.
+Tick at least one panel
+Preparing the panels…
+Jinglera panels to import.
+Open Jinglera → Settings → Panels → «Import panels…» and choose this .zip. They are added to your panels without changing anything you have.
+{1} audio file(s) are not on this device and are not in the file.
+This file has no panels with audio
+Imported {1}
+Import {1} panel(s)
+{1} panel(s) with {2} jingle(s) are added to yours. Nothing you already have changes, and it can be undone.
+Import
+Also create a set with them and load it
+{1} panel(s) imported
+Normalize
+Normalize {1} audio file(s)
+Normalizing {1}/{2}…
+{1} audio file(s) normalized; {2} could not be analysed (not on this device or longer than 5 minutes)
+{1} audio file(s) normalized
+No audio is normalized
+Remove normalization
+Normalization removed from {1} pad(s)
+Is it an a cappella?
+Are they a cappellas?
+Judging by its name, {1} looks like an a cappella.
+Judging by their names, {1} look like a cappellas.
+Shall I turn on «Lower the others while it plays» (ducking)? Then, if it plays while another audio is playing, it does not cut it: it lowers it while the voice is heard.
+Turn on ducking
+No
+Ducking turned on for {1} audio file(s)
+Sets this audio's volume to the level chosen in Settings ({1} LUFS), without peaks going over −1 dB. The file is not changed: it is a gain added to the volume above, and it applies to every pad with this audio.
+«First hit» finds where the beat comes in, to skip a rising cymbal or an opening sweep. Try it with ▶: if it misses, type the exact second or go back to 0.
+First hit
+Lower the others while it plays (ducking)
+For a cappellas and voices: if another audio is already playing, it does not cut it; it plays over it and lowers it ({1} dB, changed in Settings) until it ends.
+Pin to this pad
+It does not move when other jingles shift as pads are moved, removed or inserted. You can still move it by dragging it.
+It waits with a padlock: the next jingle you tap starts at the same time
+Audio longer than 5 minutes cannot be normalized.
+Normalized: {1}
+For audio longer than 5 minutes, type the second yourself.
+I could not find a clear hit at the start. Type the second yourself.
+It now starts at {1} s (before, {2} s). Try it with ▶.
+Panel sets…
+Share panels…
+Search settings…
+Search settings
+No setting matches your search.
+Level of the others during ducking (dB)
+How much the other audio goes down while a jingle with «Lower the others while it plays» sounds (a cappellas, voices). It is turned on in each pad's settings.
+Fall time (ms)
+Rise time when it ends (ms)
+Target level
+Normalizing evens out how loud the audio sounds. −16 LUFS is loud and even; −23 LUFS is the European broadcast reference (EBU R128). Peaks never go over −1 dB.
+−14 LUFS (very loud)
+Normalize audio when it is added
+Ducking and in unison
+Button at the bottom: tap «In unison», then the jingle that waits (for example, the a cappella) and then the other one (the bed): they start at exactly the same time.
+See the guide
+Normalization
+All audio
+Analyses each audio and stores its gain in the pad: the files are not changed. It can be undone.
+Normalize all…
+Number the pads
+Shows each pad's number in its corner
+Move the pad while it plays
+The pad pulses with the sound, like when it is pressed, so you can see at a glance what is playing
+Sets
+Each DJ or programme can have its own group of panels. When a set is loaded, this device shows only its panels; the rest stay saved.
+Sets…
+Choose panels and download a .zip file with them and their audio. Whoever receives it opens it in their Jinglera with «Import panels» and they are added without touching theirs.
+Import panels…
+(button at the bottom): tap it, tap the jingle that should wait (for example, the a cappella; it gets a padlock) and then the other one (the bed): they start at exactly the same time. If the a cappella has ducking, the bed plays underneath.
+: in a pad's settings, «Lower the others while it plays» makes that jingle not cut what is playing but lower it while it is heard. Ideal for a cappellas and voices.
+Pinning a pad
+(in its settings): it does not move when other jingles shift.
+(Settings → Panels, or the button next to the tabs): each DJ or programme with its own panels. From there you can also share panels in a .zip file and import the ones you are sent.
+The Library is empty
+Each audio is analysed and its volume set to {1} LUFS. The files do not change, and it can be undone.
+{1} panel(s)
+{1} jingle(s)
+Very long audio
+Effects

@@ -483,10 +483,10 @@ Esborra…
 Toca
 una casella: sona. Toca'n una de buida: tria un àudio.
 Caselles buides
-: mantén-les premudes per moure-les. Serveixen de separadors: porta'n una entre dos jingles per obrir un buit, o a dalt per treure-la. El que passi amb la resta depèn de Configuració → Pantalla → Comportament dels buits.
+: mantén-les premudes per moure-les. Serveixen de separadors: porta'n una entre dos jingles per obrir un buit, o a baix per treure-la. El que passi amb la resta depèn de Configuració → Pantalla → Comportament dels buits.
 En deixar anar
 Mantén premut
-i arrossega: mou. Porta-la a la vora esquerra o dreta per passar-la a un altre panell, o a dalt per treure-la. Mantén premut i deixa anar sense moure: configuració de la casella.
+i arrossega: mou. Porta-la a la vora esquerra o dreta per passar-la a un altre panell, o a baix per treure-la. Mantén premut i deixa anar sense moure: configuració de la casella.
 Toca el nom del panell
 (a dalt): canviar-li el nom.
 Mantén premuda la pestanya d'un panell
@@ -789,7 +789,7 @@ Obre…
 Canvia de carpeta…
 Ara es desa només en aquest dispositiu. El que hi havia a {1} continua allà.
 Els teus jingles…
-(botó de baix a l'esquerra): tots els teus àudios. Cadascun pot ser als panells que vulguis: toca «Panells» al costat de l'àudio i marca on el vols; mantén premut un àudio per seleccionar-ne diversos. Treure un jingle d'un panell (arrossegant-lo amunt o des dels seus ajustos) no l'esborra mai: continua a la Biblioteca. Per esborrar-lo del tot, «Elimina» a la Biblioteca o als ajustos de la casella.
+(botó de baix a l'esquerra): tots els teus àudios. Cadascun pot ser als panells que vulguis: toca «Panells» al costat de l'àudio i marca on el vols; mantén premut un àudio per seleccionar-ne diversos. Treure un jingle d'un panell (arrossegant-lo avall o des dels seus ajustos) no l'esborra mai: continua a la Biblioteca. Per esborrar-lo del tot, «Elimina» a la Biblioteca o als ajustos de la casella.
 («Els teus jingles»): on es desen, afegir jingles i còpies de seguretat. Tot es desa sol; l'aplicació també desa una còpia uns segons després de cada canvi.
 Carpeta connectada
 «{1}»: els teus panells i àudios es desen en aquesta carpeta, una subcarpeta per panell, més jinglera.json amb la disposició i els ajustos.
@@ -903,3 +903,119 @@ Converteix a MP3
 Converteix a MP3 els seleccionats que siguin WAV, AIFF o FLAC
 «{1}» dura {2}{3}. Jinglera està pensada per a jingles, falques i fons: sonarà, però per a programes sencers potser et convé un altre reproductor. El vols afegir igualment?
  (i {1} més)
+A l'uníson
+A l'uníson: dos jingles que comencen alhora (per exemple, un fons i una acapella)
+Conjunts de panells
+Fixat en aquesta casella
+Connectat. Toca per tornar a la pantalla completa.
+Uníson cancel·lat
+Toca un altre jingle per llançar-los a l'uníson
+Toca el jingle que es queda esperant (per exemple, l'acapella) i després l'altre
+Llança dos jingles exactament alhora, per exemple un fons i una acapella.
+Toca «A l'uníson»
+Toca el primer jingle
+, normalment l'acapella: no sona, es queda esperant amb un cadenat.
+Toca el segon
+, normalment el fons: comencen tots dos alhora.
+Si l'acapella té activat «Abaixa el volum dels altres mentre sona» (ducking), el fons sona per sota mentre parla la veu. Per cancel·lar: toca un altre cop «A l'uníson», el cadenat, ATURA o Esc.
+Instal·la Jinglera
+Conjunt «{1}» carregat: {2} panell(s)
+Es mostren tots els panells ({1})
+Cada conjunt és un grup de panells, per exemple els d'un DJ o els d'un programa. En carregar-lo, aquest dispositiu només mostra aquests panells; els altres continuen desats. Un panell pot ser a diversos conjunts.
+Comparteix…
++ Conjunt nou
+Elimina el conjunt «{1}»
+Els seus panells no s'esborren: continuen a «Tots els panells» i als altres conjunts on siguin.
+Marca els panells d'aquest conjunt. Si no en marques cap, se'n crea un de buit amb el nom del conjunt.
+Conjunt «{1}»
+Conjunt nou
+Crea i carrega
+Conjunt {1}
+Conjunt
+Canvia el conjunt «{1}»
+Conjunt nou «{1}»
+Conjunt «{1}» desat
+Envia…
+Comparteix panells
+Marca els panells que vols compartir. Es crea un fitxer .zip amb ells i els seus àudios: qui el rebi l'obre a Jinglera amb «Importa panells» (Configuració → Panells) i s'hi afegeixen sense canviar els seus.
+Marca almenys un panell
+S'estan preparant els panells…
+Panells de Jinglera per importar.
+Obre Jinglera → Configuració → Panells → «Importa panells…» i tria aquest .zip. S'afegeixen als teus panells sense canviar res del que tens.
+{1} àudio(s) no són en aquest dispositiu i no van al fitxer.
+Aquest fitxer no porta panells amb àudios
+Importats {1}
+Importa {1} panell(s)
+S'afegeixen {1} panell(s) amb {2} jingle(s) als teus. No canvia res del que ja tens i es pot desfer.
+Importa
+Crea també un conjunt amb ells i carrega'l
+{1} panell(s) importat(s)
+Normalitza
+Normalitza {1} àudio(s)
+S'està normalitzant {1}/{2}…
+{1} àudio(s) normalitzat(s); {2} no s'han pogut analitzar (no són en aquest dispositiu o duren més de 5 minuts)
+{1} àudio(s) normalitzat(s)
+Cap àudio no està normalitzat
+Treu la normalització
+Normalització treta de {1} casella/es
+És una acapella?
+Són acapelles?
+Pel nom, {1} sembla una acapella.
+Pels noms, {1} semblen acapelles.
+Activo «Abaixa el volum dels altres mentre sona» (ducking)? Així, si sona mentre sona un altre àudio, no el talla: l'abaixa mentre se sent la veu.
+Activa el ducking
+No
+Ducking activat en {1} àudio(s)
+Ajusta el volum d'aquest àudio al nivell triat a Configuració ({1} LUFS), sense passar de −1 dB als pics. No modifica el fitxer: és un guany que se suma al volum de dalt i s'aplica a totes les caselles d'aquest àudio.
+«Primer cop» busca on entra el ritme, per saltar-se un plat creixent o un escombratge inicial. Prova-ho amb ▶: si no l'encerta, escriu el segon exacte o torna a 0.
+Primer cop
+Abaixa el volum dels altres mentre sona (ducking)
+Per a acapelles i veus: si ja sona un altre àudio, no el talla, sinó que sona a sobre i l'abaixa ({1} dB, es canvia a Configuració) fins que acaba.
+Fixa en aquesta casella
+No es mou quan altres jingles es desplacen en moure, treure o inserir caselles. Tu sí que el pots moure arrossegant-lo.
+Es queda esperant amb un cadenat: el següent jingle que toquis comença alhora
+Els àudios de més de 5 minuts no es poden normalitzar.
+Normalitzat: {1}
+En àudios de més de 5 minuts, escriu el segon a mà.
+No he trobat un cop clar al principi. Escriu el segon a mà.
+Ara comença a {1} s (abans, {2} s). Prova-ho amb ▶.
+Conjunts de panells…
+Comparteix panells…
+Cerca a la configuració…
+Cerca a la configuració
+Cap opció no coincideix amb la cerca.
+Volum dels altres durant el ducking (dB)
+Quant baixen els altres àudios mentre sona un jingle amb «Abaixa el volum dels altres mentre sona» (acapelles, veus). S'activa als ajustos de cada casella.
+Temps de baixada (ms)
+Temps de pujada en acabar (ms)
+Nivell de referència
+Normalitzar iguala el volum percebut dels àudios. −16 LUFS sona fort i uniforme; −23 LUFS és la referència europea d'emissió (EBU R128). Els pics mai no passen de −1 dB.
+−14 LUFS (molt fort)
+Normalitza els àudios en afegir-los
+Ducking i uníson
+Botó de baix: toca «A l'uníson», després el jingle que espera (per exemple, l'acapella) i després l'altre (el fons): comencen exactament alhora.
+Mostra la guia
+Normalització
+Tots els àudios
+Analitza cada àudio i en desa el guany a la casella: els fitxers no es modifiquen. Es pot desfer.
+Normalitza'ls tots…
+Numera les caselles
+Mostra el número de cada casella a la cantonada
+Mou la casella mentre sona
+La casella batega amb el so, com quan es prem, per veure d'un cop d'ull què sona
+Conjunts
+Cada DJ o programa pot tenir el seu propi grup de panells. En carregar un conjunt, aquest dispositiu només mostra els seus panells; els altres continuen desats.
+Conjunts…
+Tria panells i descarrega un fitxer .zip amb ells i els seus àudios. Qui el rebi l'obre al seu Jinglera amb «Importa panells» i s'hi afegeixen sense tocar els seus.
+Importa panells…
+(botó de baix): toca'l, toca el jingle que ha d'esperar (per exemple, l'acapella; s'hi marca un cadenat) i després l'altre (el fons): comencen exactament alhora. Si l'acapella té ducking, el fons sona per sota.
+: als ajustos d'una casella, «Abaixa el volum dels altres mentre sona» fa que aquest jingle no talli el que sona, sinó que ho abaixi mentre se sent. Ideal per a acapelles i veus.
+Fixar una casella
+(als seus ajustos): no es mou quan altres jingles es desplacen.
+(Configuració → Panells, o el botó al costat de les pestanyes): cada DJ o programa amb els seus propis panells. Des d'allà també pots compartir panells en un fitxer .zip i importar els que et passin.
+La Biblioteca és buida
+S'analitza cada àudio i se n'ajusta el volum a {1} LUFS. Els fitxers no canvien i es pot desfer.
+{1} panell(s)
+{1} jingle(s)
+Àudios molt llargs
+Efectes

@@ -53,6 +53,8 @@ python3 tools/build.py
 - Providers share one interface (`scan`, `fetchFile`, `addFile`, `moveFile`, `trashFile`, `createPage`, `renamePage`, `trashPage`, `writePanel`): Google Drive from the web (Drive REST + Google sign-in, `drive.file` scope), Google Drive inside Claude (MCP connector), a disk folder (File System Access API) and the browser only (IndexedDB).
 - In Drive everything lives inside one `Jinglera` folder (marked with `appProperties`, so it is found even if the user moves it): one subfolder per panel, a library subfolder (named once in the user's language, e.g. «Fonoteca», «Library»; found by its id afterwards) and `jinglera.json` with the layout and settings.
 - The layout decides where each jingle is; folders only provide files. Several tiles (on different panels) can point to the same file.
+- Panel sets (`sets` in `jinglera.json`: name + panel ids) are shared; which set a device shows is a per-device choice (`DEV.activeSet`). Hidden panels stay in `pages`, so sync, the Library and backups are unaffected; the UI works on `PV()`, the visible panels.
+- Per tile, `pinned` keeps it in place when the gap engine shifts others, `duck` lowers the other voices while it plays, and `norm` is a non-destructive loudness gain (ITU BS.1770 measurement, peaks kept under −1 dBFS).
 
 ## Limits and robustness
 
@@ -60,6 +62,7 @@ python3 tools/build.py
 - Pads per panel: at most 20 × 20 = 400. When a panel is full, further audio goes to the library.
 - Audio longer than 5 minutes is played streamed from the stored file (a media element routed into the same mixer), so memory stays constant whatever its length; adding audio over 15 minutes shows a notice.
 - Decoded audio lives in memory within a budget (≈256 MB on phones, up to 768 MB on computers); the least recently used is dropped.
+- «In unison»: a waiting tile and the next one tapped start on the same audio-clock instant (`Audio_.playGroup`).
 - At most 32 sounds at once. Undo history: up to 60 steps and ≈40 MB.
 - Automatic backups: 20, one IndexedDB entry each (index in `backups-idx`), older than 30 days removed.
 - Before adding audio the app checks free storage and confirms files over 150 MB; if the disk fills up it stops cleanly.

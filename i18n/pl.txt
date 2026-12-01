@@ -483,10 +483,10 @@ Użycie
 Dotknij
 pola: zagra. Dotknij pustego: wybierz plik audio.
 Puste pola
-: przytrzymaj, aby je przenieść. Działają jak separatory: umieść jedno między dwoma dżinglami, aby zrobić przerwę, albo na górze, aby je usunąć. Co dzieje się z resztą, zależy od Ustawienia → Ekran → Zachowanie pustych miejsc.
+: przytrzymaj, aby je przenieść. Działają jak separatory: umieść jedno między dwoma dżinglami, aby zrobić przerwę, albo na dole, aby je usunąć. Co dzieje się z resztą, zależy od Ustawienia → Ekran → Zachowanie pustych miejsc.
 Gdy upuszczasz
 Przytrzymaj
-i przeciągnij: przenieś. Przeciągnij do lewej lub prawej krawędzi, aby przenieść do innego panelu, albo na górę, aby usunąć. Naciśnij i puść bez ruchu: ustawienia pola.
+i przeciągnij: przenieś. Przeciągnij do lewej lub prawej krawędzi, aby przenieść do innego panelu, albo na dół, aby usunąć. Naciśnij i puść bez ruchu: ustawienia pola.
 Dotknij nazwy panelu
 (na górze): zmień ją.
 Przytrzymaj kartę panelu
@@ -789,7 +789,7 @@ Open…
 Zmień folder…
 Teraz zapisuje się tylko na tym urządzeniu. To, co było w {1}, nadal tam jest.
 Twoje dżingle…
-(przycisk w lewym dolnym rogu): wszystkie Twoje dźwięki. Każdy może być na dowolnej liczbie paneli: dotknij paneli obok dźwięku i zaznacz, gdzie go chcesz; przytrzymaj dźwięk, aby zaznaczyć kilka. Usunięcie dżingla z panelu (przeciągnięcie na górę lub z jego ustawień) nigdy go nie kasuje: zostaje w Fonotece. Aby skasować go całkowicie, użyj „Usuń” w Fonotece lub w ustawieniach pola.
+(przycisk w lewym dolnym rogu): wszystkie Twoje dźwięki. Każdy może być na dowolnej liczbie paneli: dotknij paneli obok dźwięku i zaznacz, gdzie go chcesz; przytrzymaj dźwięk, aby zaznaczyć kilka. Usunięcie dżingla z panelu (przeciągnięcie na dół lub z jego ustawień) nigdy go nie kasuje: zostaje w Fonotece. Aby skasować go całkowicie, użyj „Usuń” w Fonotece lub w ustawieniach pola.
 („Twoje dżingle”): gdzie są zapisywane, dodawanie dżingli i kopie zapasowe. Wszystko zapisuje się samo; aplikacja zapisuje też kopię kilka sekund po każdej zmianie.
 Połączono folder
 „{1}”: Twoje panele i dźwięki są zapisywane w tym folderze, podfolder na każdy panel, plus jinglera.json z układem i ustawieniami.
@@ -903,3 +903,119 @@ Konwertuj do MP3
 Konwertuj do MP3 zaznaczone dźwięki w WAV, AIFF lub FLAC
 „{1}” trwa {2}{3}. Jinglera jest stworzona do dżingli, spotów i podkładów: zagra, ale do całych audycji lepszy może być inny odtwarzacz. Dodać mimo to?
  (i {1} więcej)
+Jednocześnie
+Jednocześnie: dwa dżingle, które startują w tej samej chwili (np. podkład i a cappella)
+Zestawy paneli
+Przypięty do tego pola
+Połączono. Dotknij, aby wrócić do pełnego ekranu.
+Anulowano jednoczesny start
+Dotknij innego dżingla, aby uruchomić oba jednocześnie
+Dotknij dżingla, który ma czekać (np. a cappella), a potem drugiego
+Uruchamia dwa dżingle dokładnie w tej samej chwili, np. podkład i a cappella.
+Dotknij „Jednocześnie”
+Dotknij pierwszego dżingla
+, zwykle a cappella: nie gra, czeka z kłódką.
+Dotknij drugiego
+, zwykle podkład: oba startują jednocześnie.
+Jeśli a cappella ma włączone „Ściszaj inne, gdy gra” (ducking), podkład gra ciszej pod spodem, gdy mówi głos. Aby anulować: dotknij ponownie „Jednocześnie”, kłódki, STOP lub Esc.
+Zainstaluj Jinglerę
+Zestaw „{1}” wczytany: paneli: {2}
+Pokazano wszystkie panele ({1})
+Każdy zestaw to grupa paneli, np. paneli jednego DJ-a lub jednej audycji. Po wczytaniu to urządzenie pokazuje tylko te panele; pozostałe zostają zapisane. Panel może należeć do kilku zestawów.
+Udostępnij…
++ Nowy zestaw
+Usuń zestaw „{1}”
+Jego panele nie są usuwane: zostają we „Wszystkie panele” i w innych zestawach, w których są.
+Zaznacz panele tego zestawu. Jeśli nie zaznaczysz żadnego, powstanie pusty panel o nazwie zestawu.
+Zestaw „{1}”
+Nowy zestaw
+Utwórz i wczytaj
+Zestaw {1}
+Zestaw
+Zmień zestaw „{1}”
+Nowy zestaw „{1}”
+Zestaw „{1}” zapisany
+Wyślij…
+Udostępnij panele
+Zaznacz panele do udostępnienia. Powstanie plik .zip z nimi i ich dźwiękami: odbiorca otwiera go w Jinglerze przez „Importuj panele” (Ustawienia → Panele) i zostaną dodane bez zmiany jego paneli.
+Zaznacz co najmniej jeden panel
+Przygotowywanie paneli…
+Panele Jinglery do zaimportowania.
+Otwórz Jinglerę → Ustawienia → Panele → „Importuj panele…” i wybierz ten plik .zip. Zostaną dodane do Twoich paneli bez zmiany niczego, co masz.
+Dźwięki ({1}) nie są na tym urządzeniu i nie trafiły do pliku.
+Ten plik nie zawiera paneli z dźwiękami
+Zaimportowane {1}
+Importuj panele ({1})
+Do Twoich zostanie dodanych paneli: {1}, dżingli: {2}. Nic, co już masz, się nie zmienia, i można to cofnąć.
+Importuj
+Utwórz też z nich zestaw i go wczytaj
+Zaimportowano paneli: {1}
+Normalizuj
+Normalizuj dźwięki ({1})
+Normalizowanie {1}/{2}…
+Znormalizowano dźwięki: {1}; nie udało się przeanalizować: {2} (nie ma ich na tym urządzeniu lub trwają ponad 5 minut)
+Znormalizowano dźwięki: {1}
+Żaden dźwięk nie jest znormalizowany
+Usuń normalizację
+Usunięto normalizację z pól: {1}
+Czy to a cappella?
+Czy to nagrania a cappella?
+Sądząc po nazwie, {1} to nagranie a cappella.
+Sądząc po nazwach, {1} to nagrania a cappella.
+Włączyć „Ściszaj inne, gdy gra” (ducking)? Wtedy, jeśli zagra, gdy gra inny dźwięk, nie przerwie go, tylko ściszy go na czas głosu.
+Włącz ducking
+Nie
+Włączono ducking dla dźwięków: {1}
+Ustawia głośność tego dźwięku na poziom wybrany w Ustawieniach ({1} LUFS), bez przekraczania −1 dB w szczytach. Plik się nie zmienia: to wzmocnienie dodawane do głośności powyżej, stosowane do wszystkich pól z tym dźwiękiem.
+„Pierwsze uderzenie” szuka miejsca, w którym wchodzi rytm, aby pominąć narastający talerz lub początkowy sweep. Sprawdź przyciskiem ▶: jeśli nie trafi, wpisz dokładną sekundę albo wróć do 0.
+Pierwsze uderzenie
+Ściszaj inne, gdy gra (ducking)
+Do nagrań a cappella i głosów: jeśli gra już inny dźwięk, nie przerywa go, tylko gra na nim i go ścisza ({1} dB, zmienisz w Ustawieniach) aż do końca.
+Przypnij do tego pola
+Nie przesuwa się, gdy inne dżingle przesuwają się przy przenoszeniu, usuwaniu lub wstawianiu pól. Ty nadal możesz go przenieść, przeciągając.
+Czeka z kłódką: następny dotknięty dżingiel startuje w tej samej chwili
+Dźwięków dłuższych niż 5 minut nie można normalizować.
+Znormalizowano: {1}
+W dźwiękach dłuższych niż 5 minut wpisz sekundę ręcznie.
+Nie znalazłem wyraźnego uderzenia na początku. Wpisz sekundę ręcznie.
+Teraz zaczyna się od {1} s (wcześniej {2} s). Sprawdź przyciskiem ▶.
+Zestawy paneli…
+Udostępnij panele…
+Szukaj w ustawieniach…
+Szukaj w ustawieniach
+Żadne ustawienie nie pasuje do wyszukiwania.
+Głośność innych podczas duckingu (dB)
+O ile ściszają się inne dźwięki, gdy gra dżingiel z opcją „Ściszaj inne, gdy gra” (a cappella, głosy). Włącza się w ustawieniach każdego pola.
+Czas ściszania (ms)
+Czas powrotu po zakończeniu (ms)
+Poziom docelowy
+Normalizacja wyrównuje odczuwalną głośność dźwięków. −16 LUFS brzmi głośno i równo; −23 LUFS to europejski standard emisji (EBU R128). Szczyty nigdy nie przekraczają −1 dB.
+−14 LUFS (bardzo głośno)
+Normalizuj dźwięki przy dodawaniu
+Ducking i jednoczesny start
+Przycisk na dole: dotknij „Jednocześnie”, potem dżingla, który czeka (np. a cappella), a potem drugiego (podkład): startują dokładnie w tej samej chwili.
+Zobacz przewodnik
+Normalizacja
+Wszystkie dźwięki
+Analizuje każdy dźwięk i zapisuje jego wzmocnienie w polu: pliki się nie zmieniają. Można to cofnąć.
+Normalizuj wszystkie…
+Numeruj pola
+Pokazuje numer każdego pola w jego rogu
+Poruszaj polem, gdy gra
+Pole pulsuje w rytm dźwięku, jak przy naciśnięciu, aby od razu było widać, co gra
+Zestawy
+Każdy DJ lub audycja może mieć własną grupę paneli. Po wczytaniu zestawu to urządzenie pokazuje tylko jego panele; pozostałe zostają zapisane.
+Zestawy…
+Wybierz panele i pobierz plik .zip z nimi i ich dźwiękami. Odbiorca otwiera go w swojej Jinglerze przez „Importuj panele” i zostaną dodane bez naruszania jego paneli.
+Importuj panele…
+(przycisk na dole): dotknij go, dotknij dżingla, który ma czekać (np. a cappella; pojawi się kłódka), a potem drugiego (podkład): startują dokładnie w tej samej chwili. Jeśli a cappella ma ducking, podkład gra ciszej pod spodem.
+: w ustawieniach pola opcja „Ściszaj inne, gdy gra” sprawia, że ten dżingiel nie przerywa tego, co gra, tylko to ścisza, gdy go słychać. Idealne do a cappella i głosów.
+Przypinanie pola
+(w jego ustawieniach): nie przesuwa się, gdy inne dżingle się przesuwają.
+(Ustawienia → Panele lub przycisk obok kart): każdy DJ lub audycja z własnymi panelami. Stamtąd możesz też udostępniać panele w pliku .zip i importować te, które ktoś Ci przyśle.
+Fonoteka jest pusta
+Każdy dźwięk zostanie przeanalizowany, a jego głośność ustawiona na {1} LUFS. Pliki się nie zmieniają i można to cofnąć.
+Paneli: {1}
+Dżingli: {1}
+Bardzo długie dźwięki
+Efekty

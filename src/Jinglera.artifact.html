@@ -615,7 +615,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.25.1";
+const APP_VERSION = "0.25.2";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -656,7 +656,7 @@ const DEFAULT_SETTINGS = {
   preload:"adjacent",      // "adjacent" | "all" | "page"
   keepAlive:true,
   confirmDelete:true,
-  tileNumbers:false,       // show each tile's number
+  tileNumbers:true,        // show each tile's number
   pulse:true,              // tiles move with the sound while they play
   duckDb:-12,              // level of the others while a «ducking» jingle plays
   duckAttackMs:120, duckReleaseMs:600,
@@ -1230,6 +1230,7 @@ function normalizeState(s){
   if(!(s.settings.rev>=2)){ if(s.settings.trigger==="up") s.settings.trigger="down"; if(s.settings.others==="crossfade") s.settings.others="cut"; s.settings.rev=2; }
   if(!(s.settings.rev>=3)){ if(s.settings.others==="cut") s.settings.others="crossfade"; if(s.settings.showHandles==="all") s.settings.showHandles="corner"; s.settings.trigger="down"; s.settings.rev=3; }
   if(!(s.settings.rev>=4)){ if(s.settings.swipeZone==="always") s.settings.swipeZone="down"; if(s.settings.conflict==="ask") s.settings.conflict="newest"; s.settings.rev=4; }
+  if(!(s.settings.rev>=5)){ s.settings.tileNumbers=true; s.settings.rev=5; }   // 0.25.2: numbered tiles by default
   // untrusted input (Drive, folders, backup files): keep only sane types and sizes
   const str = (v, n) => typeof v==="string" ? v.slice(0, n) : "";
   const num = (v, lo, hi, d) => (typeof v==="number" && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : d;
@@ -3255,12 +3256,13 @@ const UI = (() => {
         if(big.textContent!==txt) big.textContent=txt;
         d.classList.toggle("warn", !a.loop && st.warnSec>0 && rem<=st.warnSec);
         // moves with the sound: like a press, deeper on the loud moments
-        if(pulse){ const l=Audio_.levelOf(id), p0=d._lv||0; d._lv = l>p0 ? p0+(l-p0)*0.6 : p0*0.86+l*0.14;
-          d.style.transform=`scale(${(1-0.05*d._lv).toFixed(4)})`; d.style.filter=`brightness(${(1+0.18*d._lv).toFixed(3)})`; d._pul=true; }
-        else if(d._pul){ d._pul=false; d._lv=0; d.style.transform=""; d.style.filter=""; }
+        if(pulse){ const l=Audio_.levelOf(id), p0=d._lv||0; d._lv = l>p0 ? p0+(l-p0)*0.75 : p0*0.8+l*0.2; const v=d._lv;
+          d.style.transform=`scale(${(1-0.14*v).toFixed(4)}) rotate(${(((v*997)%2)-1)*1.2*v}deg)`; d.style.filter=`brightness(${(1+0.6*v).toFixed(3)}) saturate(${(1+0.5*v).toFixed(3)})`;
+          d.style.boxShadow=`inset 0 0 ${Math.round(10+50*v)}px ${Math.round(2+14*v)}px rgba(255,255,255,${(0.15+0.55*v).toFixed(2)})`; d._pul=true; }
+        else if(d._pul){ d._pul=false; d._lv=0; d.style.transform=""; d.style.filter=""; d.style.boxShadow=""; }
       } else if(d.classList.contains("playing")){
         d.classList.remove("playing","warn"); d.firstChild.style.transform="scaleX(0)";
-        if(d._pul){ d._pul=false; d._lv=0; d.style.transform=""; d.style.filter=""; }
+        if(d._pul){ d._pul=false; d._lv=0; d.style.transform=""; d.style.filter=""; d.style.boxShadow=""; }
       }
     }
     if(vs.length) raf=requestAnimationFrame(tick); else markTabs();

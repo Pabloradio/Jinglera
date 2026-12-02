@@ -298,6 +298,8 @@ body.arranging .tile[data-id]:nth-child(2n){animation-delay:.14s}
 .welcome p{margin:0;color:var(--muted);line-height:1.5}
 .note a,.grp a{color:var(--accent)}
 .welcome .acts{display:flex;flex-direction:column;gap:8px}
+.ws-new{display:grid;gap:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.ws-new label b{font-size:15px}
 .wcard{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;cursor:pointer}
 .wcard:hover{border-color:var(--accent)}
 .where{display:flex;gap:12px;align-items:flex-start;padding:4px 0 8px}
@@ -638,7 +640,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.27.0";
+const APP_VERSION = "0.27.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -4732,7 +4734,38 @@ async function clearStaleMissing(){
 }
 const isAllEmpty = () => !S.audios.length;
 function maybeWelcome(){ if(isAllEmpty()) showWelcome(); }
-function showWelcome(manual){ if(!manual && needModeChoice()) return modeSheet(); addSheet(PV()[cur], { start:!manual }); }
+function showWelcome(manual){ if(!manual && needModeChoice()) return modeSheet(); if(manual) addSheet(PV()[cur]); else showStartSheet(); }
+/* Welcome, step 1: the show (create one with its name, or open one). Step 2 is adding its jingles (addSheet with start) */
+function showStartSheet(){
+  if(document.getElementById("startsheet")) return;
+  // the show made automatically on a first start (one, empty) is reused instead of leaving an empty «Mi show» behind
+  const placeholder = () => { const x=openShow(); return x && S.shows.length===1 && x.pages.length===1 && !x.pages[0].tiles.length ? x : null; };
+  const others = S.shows.filter(x=>x.pages.some(p=>p.tiles.length));
+  openSheet((sh, close)=>{
+    sh.id="startsheet";
+    sh.innerHTML=`<div class="sh-h"><h2>Bienvenido a Jinglera</h2></div><div class="sh-b">
+      <p class="note" style="font-size:14px;color:var(--fg);margin:0">Un show es tu botonera para un programa o un DJ: sus paneles con sus jingles. Puedes tener varios; tus audios están en la Fonoteca, común a todos.</p>
+      <div class="ws-new"><label for="ws-name"><b>Crea tu show</b></label><input type="text" id="ws-name" maxlength="80" placeholder="Por ejemplo: La mañana"><button class="btn pri" id="ws-create">Crear el show</button></div>
+      ${others.length?'<p class="note" style="margin:4px 0 0">…o abre uno de tus shows:</p><div class="pagelist" id="ws-l"></div>':''}
+      <button class="wcard" id="ws-file"><i>${ICON.wfile}</i><b>Abrir un show que te han pasado</b><span>Un archivo de show o una copia de Jinglera (.zip).</span></button>
+    </div><div class="sh-f"><span style="flex:1"></span><button class="btn" id="ws-x">Ahora no</button></div>`;
+    const inp=$("#ws-name",sh), ph=placeholder();
+    if(ph && ph.name!==tr("Mi show")) inp.value=ph.name;
+    const create=()=>{ const nm=inp.value.trim() || tr("Mi show"); let x=placeholder();
+      if(x){ x.name=nm; x.updatedAt=Date.now(); }
+      else { checkpoint(tr("Nuevo show «{1}»", nm)); x=newShow(nm); S.shows.push(x); }
+      touch(); close(); openShowById(x.id, true); addSheet(PV()[0], { start:true }); };
+    $("#ws-create",sh).onclick=create; inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); create(); } };
+    const l=$("#ws-l",sh);
+    if(l) for(const x of others.slice(0,6)){ const r=document.createElement("div"); r.className="pl-row";
+      r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><button class="btn pri">Abrir</button>';
+      r.querySelector(".t").textContent=x.name; r.querySelector(".s").textContent=tr("{1} panel(es)", x.pages.length);
+      r.querySelector("button").onclick=()=>{ close(); openShowById(x.id); }; l.appendChild(r); }
+    $("#ws-file",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
+    $("#ws-x",sh).onclick=close;
+    if(!matchMedia("(pointer:coarse)").matches) setTimeout(()=>inp.focus(), 50);
+  }, "small");
+}
 const needModeChoice = () => GDRIVE_OK && !DEV.mode;
 function whenIdle(fn){ const w=()=>{ if(document.querySelector(".scrim")) return setTimeout(w, 400); fn(); }; setTimeout(w, 300); }
 /* First time on the web: cloud or only this device? */
@@ -4767,14 +4800,14 @@ function addSheet(dest, opts={}){
       ${GDRIVE_OK?`<button class="wcard" id="ad-gd" data-google><i>${ICON.wdrive}</i><b>Añadir desde Google Drive</b><span>Audios o carpetas de tu Drive.</span></button>`:''}
       ${opts.start?`<button class="wcard" id="ad-sfx"><i>${ICON.wlib}</i><b>Empezar con efectos de sonido gratis</b><span>20 efectos de uso libre (aplausos, redoble, silbato, señal horaria…) en un panel listo para usar.</span></button>`:''}
       <p class="note" id="ad-where" style="margin:0" data-notr></p>
-    </div><div class="sh-f">${opts.start?'<button class="btn" id="ad-copy">Abrir una copia…</button>':''}<span style="flex:1"></span><button class="btn" id="ad-x">Cerrar</button></div>`;
-    $("h2",sh).textContent = opts.start ? "Empieza añadiendo tus jingles" : "Añadir jingles";
+    </div><div class="sh-f">${opts.start?'<button class="btn" id="ad-back">‹ Atrás</button>':''}<span style="flex:1"></span><button class="btn" id="ad-x">${opts.start?'Ahora no':'Cerrar'}</button></div>`;
+    $("h2",sh).textContent = opts.start && openShow() ? tr("Añade jingles a «{1}»", openShow().name) : tr("Añadir jingles");
     $("#ad-where",sh).textContent = (toLib ? tr("Se cargan a la Fonoteca.") : tr("Se cargan a la Fonoteca y ocupan los huecos libres de «{1}».", page.name))+" "+tr("Si eliges una carpeta con subcarpetas, después te propongo un panel por cada una.")+" "+tr("También puedes arrastrar audios desde el ordenador a la Fonoteca o a una casilla.");
     const go = fs => { if(!fs || !fs.length) return; cl(); addAudioFiles(toLib ? "lib" : page, fs).then(()=>opts.after && opts.after()); };
     $("#ad-dev",sh).onclick=()=>pickFiles(true).then(go);
     const dd=$("#ad-dir",sh); if(dd) dd.onclick=()=>pickFolderFiles().then(go);
     const gd=$("#ad-gd",sh); if(gd) gd.onclick=async()=>go(await fromGoogleDrive(cl));
-    const cp=$("#ad-copy",sh); if(cp) cp.onclick=async()=>{ const f=await pickCopyFile(); if(f){ cl(); openCopyFile(f); } };
+    const bk=$("#ad-back",sh); if(bk) bk.onclick=()=>{ cl(); showStartSheet(); };
     $("#ad-x",sh).onclick=cl;
     const sx=$("#ad-sfx",sh); if(sx) sx.onclick=()=>{ cl(); loadSfxPack(); };
   }, "small");

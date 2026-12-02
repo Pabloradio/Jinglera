@@ -124,8 +124,7 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
 .dz.lib.hot{background:var(--accent);color:#fff} .dz.del.hot{background:var(--onair);color:#fff}
 .libbtn{flex:none}
 #unibtn.on,#loopbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-#loopbtn.idle{visibility:hidden}
-@media (max-width:640px){ #loopbtn.idle{display:none} .top{gap:5px} .pagename{gap:0} .pagename .arrow{min-width:24px;padding:0 1px} .pagename .pnum{display:none} .pagename button.pn{padding:6px 4px} }
+@media (max-width:640px){ .top{gap:5px} .pagename{gap:0} .pagename .arrow{min-width:24px;padding:0 1px} .pagename .pnum{display:none} .pagename button.pn{padding:6px 4px} }
 .pagename .arrow{border:0;background:none;min-width:34px;padding:0 6px;flex:none}
 .pagename .arrow:hover{background:var(--panel2)}
 .pagename .pn{min-width:0}
@@ -133,8 +132,6 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
 .tipbtn{position:relative}
 @media (hover:hover){ .tipbtn:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:0;z-index:70;background:var(--fg);color:var(--bg);
   font-size:12.5px;font-weight:600;line-height:1.35;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)} }
-#te-uni{white-space:nowrap;display:inline-flex;align-items:center;gap:6px} #te-uni svg{width:16px;height:16px}
-@media (max-width:640px){#te-uni .lbl{display:none}}
 .guide{margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .lib-tools{display:flex;gap:8px;flex-wrap:wrap}
 .lib-tools input{flex:1 1 200px}
@@ -616,7 +613,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.25.4";
+const APP_VERSION = "0.25.5";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -1257,6 +1254,12 @@ function normalizeState(s){
   s.libraryId = s.libraryId || "";
   // panel sets: [{id, name, pages:[page ids]}]; which one is shown is chosen on each device
   s.sets = (Array.isArray(s.sets)?s.sets:[]).filter(x=>x && typeof x==="object").slice(0, 200).map(x=>({ id:str(x.id,64)||uid(), name:str(x.name,80)||"Conjunto", pages:(Array.isArray(x.pages)?x.pages:[]).filter(i=>typeof i==="string").slice(0,2000).map(i=>i.slice(0,64)) }));
+  if(!(s.settings.rev>=6)){   // 0.25.5: trim and fades go with the audio, not with each tile
+    const K=["trimStart","trimEnd","fadeIn","fadeOut"], groups=new Map();
+    for(const t of s.pages.flatMap(p=>p.tiles).concat(s.library)){ const k=audioKey(t); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(t); }
+    for(const ts of groups.values()){ if(ts.length<2) continue; const src=ts.find(t=>K.some(k=>t[k])); if(src) ts.forEach(t=>K.forEach(k=>{ t[k]=src[k]; })); }
+    s.settings.rev=6;
+  }
   if(s.settings.showHandles===true) s.settings.showHandles="all";
   if(s.settings.showHandles===false) s.settings.showHandles="none";
   return s;
@@ -1474,11 +1477,12 @@ const Audio_ = (() => {
     let an=null; if(set().pulse){ try{ an=ctx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=0; g.connect(an); }catch(e){ an=null; } }
     const v = { id:uid(), tileId:tile.id, key:tile.blobKey, src, g, dg, an, ducker, duckWant:w0, duckedBy:new Set(ducker ? [] : duckedBy||[]), start:now, offset, dur, loop:!!tile.loop, stopping:false };
     if(ducker) for(const o of voices) if(!o.ducker && !o.stopping) o.duckedBy.add(v.id);   // lowers what is already sounding
-    if(buf.stream) return playStream(v, tile, buf, now, offset, end) && v;
+    if(buf.stream){ if(armLoop && !tile.duck){ armLoop=false; v.loop=true; } return playStream(v, tile, buf, now, offset, end) && v; }
     src.connect(g);
     src.onended = () => { const i=voices.indexOf(v); if(i>=0) voices.splice(i,1); try{ dg.disconnect(); if(an) g.disconnect(an); }catch(_){} applyDuck(); UI.onVoices(); };
+    if(armLoop && !tile.duck){ armLoop=false; v.loop=true; src.loop=true; }   // loop pressed beforehand
     src.loopStart=offset; src.loopEnd=end; v.end=end;
-    src.start(now, offset); if(!tile.loop) src.stop(now+dur);   // a later stop() replaces this one (loop on, or fade)
+    src.start(now, offset); if(!v.loop) src.stop(now+dur);   // a later stop() replaces this one (loop on, or fade)
     voices.push(v); applyDuck(); UI.onVoices();
     return v;
   }
@@ -1503,8 +1507,10 @@ const Audio_ = (() => {
   /* The voice the loop button acts on: the latest one started that is still sounding */
   function current(){ let c=null; for(const v of voices) if(!v.stopping && (!c || v.start>=c.start)) c=v; return c; }
   /* Loop on/off for what is playing now (only this playback; the tile's own «loop» setting is not changed) */
+  let armLoop=false;   // pressed with nothing playing: the next jingle fired loops
+  const loopArmed = () => armLoop;
   function toggleLoop(){
-    const v=current(); if(!v) return null;
+    const v=current(); if(!v){ armLoop=!armLoop; return armLoop; }
     const t=ctx.currentTime;
     if(!v.loop){
       v.loop=true;
@@ -1526,7 +1532,7 @@ const Audio_ = (() => {
     return m;
   }
   function stopTile(tileId, ms){ playing(tileId).forEach(v=>fadeOut(v, ms ?? set().stopFadeMs)); }
-  function stopAll(ms){ const live=voices.filter(v=>!v.stopping); if(!live.length){ voices.forEach(v=>fadeOut(v,5)); return; } live.forEach(v=>fadeOut(v, ms)); }
+  function stopAll(ms){ armLoop=false; const live=voices.filter(v=>!v.stopping); if(!live.length){ voices.forEach(v=>fadeOut(v,5)); return; } live.forEach(v=>fadeOut(v, ms)); }
   function setMaster(v){ if(master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.02); }
   function state(){ return voices; }
   function now(){ return ctx ? ctx.currentTime : 0; }
@@ -1535,7 +1541,7 @@ const Audio_ = (() => {
   const anyPlaying = () => voices.some(v=>!v.stopping);
   const full = () => used() >= BUDGET*0.9;
   function setProtect(keys){ protect = new Set(keys); }
-  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
+  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
 })();
 
 function preloadAround(){
@@ -3031,7 +3037,7 @@ const UI = (() => {
       <div id="bannerslot"></div>
       <div class="top">
         <div class="brand"><span class="logo" id="livedot"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="jglg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f76707"/><stop offset="1" stop-color="#d9480f"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#jglg)"/><rect x="96" y="96" width="148" height="148" rx="30" fill="#14171c"/><rect x="268" y="96" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="96" y="268" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="268" y="268" width="148" height="148" rx="30" fill="#fff"/><path d="M150 130 L208 170 L150 210 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></svg></span><span class="bt">JINGLERA</span></div>
-        <button class="ib tipbtn" id="loopbtn" data-tip="Bucle: repite lo que está sonando hasta que lo pares" aria-label="Bucle" aria-pressed="false">${ICON.loop}</button>
+        <button class="ib tipbtn" id="loopbtn" data-tip="Bucle: repite lo que está sonando hasta que lo pares. Si no suena nada, el próximo jingle que lances sonará en bucle" aria-label="Bucle" aria-pressed="false">${ICON.loop}</button>
         <button class="ib tipbtn" id="unibtn" data-tip="Al unísono: dos jingles que empiezan a la vez (por ejemplo, una base y una acapella)" aria-label="Al unísono">${ICON.link}</button>
         <div class="pagename"><button class="ib arrow" id="prevp" aria-label="Panel anterior">${ICON.left}</button><button class="pn" id="pn" data-notr></button><button class="ib arrow" id="nextp" aria-label="Panel siguiente">${ICON.right}</button></div>
         <button class="chip" id="st" title="Tus jingles: dónde se guardan, añadir y copias de seguridad"></button>
@@ -3071,7 +3077,7 @@ const UI = (() => {
     $("#savebtn").onclick=()=>saveRemote();
     $("#st").onclick=()=>{ if(provider && provider.web && !GD.signedIn) connectGoogle(); else dataSheet(); };
     $("#unibtn").onclick=()=>unisonButton();
-    $("#loopbtn").onclick=()=>{ const v=Audio_.toggleLoop(); if(v===null) return; onVoices(); };
+    $("#loopbtn").onclick=()=>{ Audio_.toggleLoop(); onVoices(); };
     $("#instbtn").onclick=()=>installButton();
     updateInstallBtn();
     $("#stopall").addEventListener("pointerdown", e=>{ e.preventDefault(); unisonCancel(true); const live=Audio_.state().some(v=>!v.stopping); Audio_.stopAll(live?set().stopAllFadeMs:5); });
@@ -3258,7 +3264,7 @@ const UI = (() => {
     const live=new Set(Audio_.state().filter(v=>!v.stopping).map(v=>v.tileId));
     PV().forEach((p,i)=>{ const b=tabs.querySelector(`.tab[data-i="${i}"]`); if(b) b.classList.toggle("has-play", p.tiles.some(t=>live.has(t.id))); });
     $("#livedot").classList.toggle("live", live.size>0);
-    const lb=$("#loopbtn"); if(lb){ const v=Audio_.current(); lb.classList.toggle("idle", !v); lb.disabled=!v; lb.classList.toggle("on", !!(v && v.loop)); lb.setAttribute("aria-pressed", v && v.loop ? "true" : "false"); }
+    const lb=$("#loopbtn"); if(lb){ const v=Audio_.current(), on = v ? !!v.loop : Audio_.loopArmed(); lb.classList.toggle("on", on); lb.setAttribute("aria-pressed", on ? "true" : "false"); }
   }
   function onVoices(){ markTabs(); if(!raf) raf=requestAnimationFrame(tick); }
   function tick(){
@@ -4080,7 +4086,7 @@ function tileSheet(id){
   const before=JSON.stringify(t), snap0=snapS();
   openSheet((sh, close)=>{
     sh.innerHTML=`
-      <div class="sh-h"><h2></h2><button class="btn" id="te-uni" title="Se queda enlazado, esperando: el siguiente jingle que toques empieza a la vez">${ICON.link}<span class="lbl">Al unísono</span></button><button class="btn" id="te-play">▶ Probar</button></div>
+      <div class="sh-h"><h2></h2><button class="btn" id="te-play">▶ Probar</button></div>
       <div class="sh-b">
         <div class="grp">
           <div class="row"><label for="te-name">Nombre</label></div>
@@ -4090,12 +4096,14 @@ function tileSheet(id){
         <div class="grp"><h3>Color</h3><div class="swatches" id="te-sw"></div></div>
         <div class="grp"><h3>Sonido</h3>
           <div class="row"><label for="te-vol">Volumen<span class="hint" id="te-volv"></span></label><div class="ctl"><input type="range" id="te-vol" min="0" max="2" step="0.01"></div></div>
+          <div class="row"><label for="te-loop">Repetir en bucle</label><div class="ctl"><input type="checkbox" id="te-loop"></div></div>
+        </div>
+        <div class="grp"><h3>Este audio, en todas sus casillas</h3><div class="note">El recorte (empezar y terminar), los fundidos y la normalización son del audio: si está en varias casillas o paneles, cambian en todas a la vez.</div>
           <div class="row"><label for="te-fi">Fundido de entrada (ms)</label><div class="ctl"><input type="number" id="te-fi" min="0" step="50"></div></div>
           <div class="row"><label for="te-fo">Fundido al parar (ms)<span class="hint">0 = el general (${st.stopFadeMs} ms)</span></label><div class="ctl"><input type="number" id="te-fo" min="0" step="50"></div></div>
           <div class="row"><label for="te-norm">Normalizar<span class="hint">Ajusta el volumen de este audio al nivel elegido en Ajustes (${set().normTarget} LUFS), sin pasar de −1 dB en los picos, en todas las casillas de este audio. En Ajustes eliges si se hace al reproducir (una ganancia, sin tocar el archivo) o creando un archivo normalizado.</span></label><div class="ctl"><span class="note" id="te-normv" data-notr></span><button class="btn" id="te-norm">Normalizar</button><button class="btn" id="te-normx">Quitar</button></div></div>
           <div class="row"><label for="te-ts">Empezar en (s)<span class="hint">«Primer golpe» busca dónde entra el ritmo, para saltarse un platillo creciente o un barrido inicial. Pruébalo con ▶: si no acierta, escribe el segundo exacto o vuelve a 0.</span></label><div class="ctl"><input type="number" id="te-ts" min="0" step="0.01"><button class="btn" id="te-hit">Primer golpe</button></div></div>
           <div class="row"><label for="te-te">Terminar en (s)<span class="hint">0 = hasta el final</span></label><div class="ctl"><input type="number" id="te-te" min="0" step="0.1"></div></div>
-          <div class="row"><label for="te-loop">Repetir en bucle</label><div class="ctl"><input type="checkbox" id="te-loop"></div></div>
         </div>
         <div class="grp"><h3>Comportamiento</h3>
           <div class="row"><label for="te-retap">Al tocarlo mientras suena</label><div class="ctl"><select id="te-retap">
@@ -4126,7 +4134,9 @@ function tileSheet(id){
     const vol=$("#te-vol",sh), volv=$("#te-volv",sh);
     const showVol=()=>{ const v=+vol.value; volv.textContent = v<=0.0001 ? "silencio" : (20*Math.log10(v)>=0?"+":"")+(20*Math.log10(v)).toFixed(1)+" dB"; };
     vol.value=t.vol; showVol(); vol.oninput=()=>{ t.vol=+vol.value; showVol(); };
-    const num=(sel,key)=>{ const i=$(sel,sh); i.value=t[key]||0; i.oninput=()=>{ t[key]=Math.max(0,+i.value||0); if(key==="trimStart"||key==="trimEnd") UI.updateTileMeta(t); }; };
+    // trim and fades belong to the audio: every tile with it gets the same value
+    const setAudio=(key,val)=>{ for(const r of audioRefs(audioKey(t))){ r.t[key]=val; UI.updateTileMeta(r.t); } t[key]=val; UI.updateTileMeta(t); };
+    const num=(sel,key)=>{ const i=$(sel,sh); i.value=t[key]||0; i.oninput=()=>setAudio(key, Math.max(0,+i.value||0)); };
     num("#te-fi","fadeIn"); num("#te-fo","fadeOut"); num("#te-ts","trimStart"); num("#te-te","trimEnd");
     const lp=$("#te-loop",sh); lp.checked=!!t.loop; lp.onchange=()=>{ t.loop=lp.checked; };
     const rt=$("#te-retap",sh); rt.value=t.retap||""; rt.onchange=()=>t.retap=rt.value;
@@ -4144,9 +4154,9 @@ function tileSheet(id){
     $("#te-normx",sh).onclick=()=>{ for(const r of audioRefs(audioKey(t))) r.t.norm=0; t.norm=0; showNorm(); };
     $("#te-hit",sh).onclick=async()=>{ const b=await Audio_.decode(t.blobKey); if(!b){ toast("No hay audio cargado para «"+(t.name||t.file)+"»", true); return; } if(b.stream){ toast(tr("En audios de más de 5 minutos, escribe el segundo a mano."), true); return; }
       const at=firstHitAt(b); if(at==null){ toast(tr("No he encontrado un golpe claro al principio. Escribe el segundo a mano."), true); return; }
-      const ts=$("#te-ts",sh), before=t.trimStart||0; t.trimStart=+at.toFixed(3); ts.value=t.trimStart; UI.updateTileMeta(t);
+      const ts=$("#te-ts",sh), before=t.trimStart||0; setAudio("trimStart", +at.toFixed(3)); ts.value=t.trimStart;
       toast(tr("Empieza ahora en {1} s (antes, {2} s). Pruébalo con ▶.", t.trimStart.toFixed(2), (+before).toFixed(2))); };
-    $("#te-uni",sh).onclick=()=>{ close(); unisonLock(t.id); };
+
     const ky=$("#te-key",sh); ky.value=t.hotkey||"";
     ky.addEventListener("keydown", e=>{ e.preventDefault(); e.stopPropagation(); if(e.key==="Escape"||e.key==="Tab") return; if(e.key.length===1){ t.hotkey=e.key.toLowerCase(); ky.value=t.hotkey;
       for(const pg of S.pages) for(const o of pg.tiles) if(o!==t && o.hotkey===t.hotkey){ o.hotkey=""; toast("La tecla «"+t.hotkey+"» se ha quitado de «"+(o.name||o.file)+"»"); } } });
@@ -4555,7 +4565,7 @@ function settingsSheet(tab="rep"){
         <div><b>Mantener pulsado</b> y arrastrar: mover. Llévala al borde izquierdo o derecho para pasarla a otro panel, o abajo para quitarla. Mantener y soltar sin mover: ajustes de la casilla.</div>
         <div><b>Tocar el nombre del panel</b> (arriba): cambiarle el nombre.</div>
         <div><b>Al unísono</b> (botón del enlace, arriba): tócalo, toca el jingle que debe esperar (por ejemplo, la acapella; se marca con un icono de enlace) y luego el otro (la base): empiezan exactamente a la vez. Si la acapella tiene ducking, la base suena por debajo.</div>
-        <div><b>Bucle</b> (botón de arriba, junto al nombre de la app): aparece mientras suena algo y repite en bucle lo que está sonando; se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
+        <div><b>Bucle</b> (botón de arriba, junto al nombre de la app): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
         <div><b>Ducking</b>: en los ajustes de una casilla, «Bajar el volumen de los demás mientras suena» hace que ese jingle no corte lo que suena, sino que lo baje mientras se oye. Ideal para acapellas y voces.</div>
         <div><b>Fijar una casilla</b> (en sus ajustes): no se mueve cuando otros jingles se desplazan.</div>
         <div><b>Conjuntos de paneles</b> (Ajustes → Paneles, o el botón junto a las pestañas): cada DJ o programa con sus propios paneles. Desde ahí también puedes compartir paneles en un archivo .zip e importar los que te pasen.</div>

@@ -123,7 +123,16 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
 .dz.lib{border-color:var(--accent);color:var(--accent)} .dz.del{border-color:var(--onair);color:var(--onair)}
 .dz.lib.hot{background:var(--accent);color:#fff} .dz.del.hot{background:var(--onair);color:#fff}
 .libbtn{flex:none}
-#unibtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#unibtn.on,#loopbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#loopbtn.idle{visibility:hidden}
+@media (max-width:640px){ #loopbtn.idle{display:none} .top{gap:5px} .pagename{gap:0} .pagename .arrow{min-width:24px;padding:0 1px} .pagename .pnum{display:none} .pagename button.pn{padding:6px 4px} }
+.pagename .arrow{border:0;background:none;min-width:34px;padding:0 6px;flex:none}
+.pagename .arrow:hover{background:var(--panel2)}
+.pagename .pn{min-width:0}
+/* text of icon buttons on hover (devices with a mouse) */
+.tipbtn{position:relative}
+@media (hover:hover){ .tipbtn:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:0;z-index:70;background:var(--fg);color:var(--bg);
+  font-size:12.5px;font-weight:600;line-height:1.35;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)} }
 #te-uni{white-space:nowrap;display:inline-flex;align-items:center;gap:6px} #te-uni svg{width:16px;height:16px}
 @media (max-width:640px){#te-uni .lbl{display:none}}
 .guide{margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px}
@@ -607,7 +616,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.25.3";
+const APP_VERSION = "0.25.4";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -1065,7 +1074,7 @@ function trPiece(sx, depth=0){
 }
 /* For texts that do not go through the screen (default names, files) */
 function tr(es, ...args){ const base = LANG==="es" ? es : (TR.exact.get(es) || es); return base.replace(/\{(\d+)\}/g, (_,n)=>args[n-1]!=null?args[n-1]:""); }
-const TR_ATTRS=["title","placeholder","aria-label","data-info"];
+const TR_ATTRS=["title","placeholder","aria-label","data-info","data-tip"];
 function trSkip(el){ return !!(el && el.closest && el.closest("[data-notr],script,style,textarea")); }
 function trNode(n){
   if(n.nodeType===3){
@@ -1468,7 +1477,8 @@ const Audio_ = (() => {
     if(buf.stream) return playStream(v, tile, buf, now, offset, end) && v;
     src.connect(g);
     src.onended = () => { const i=voices.indexOf(v); if(i>=0) voices.splice(i,1); try{ dg.disconnect(); if(an) g.disconnect(an); }catch(_){} applyDuck(); UI.onVoices(); };
-    if(tile.loop) src.start(now, offset); else src.start(now, offset, dur);
+    src.loopStart=offset; src.loopEnd=end; v.end=end;
+    src.start(now, offset); if(!tile.loop) src.stop(now+dur);   // a later stop() replaces this one (loop on, or fade)
     voices.push(v); applyDuck(); UI.onVoices();
     return v;
   }
@@ -1490,6 +1500,22 @@ const Audio_ = (() => {
     voices.push(v); applyDuck(); UI.onVoices();
     return true;
   }
+  /* The voice the loop button acts on: the latest one started that is still sounding */
+  function current(){ let c=null; for(const v of voices) if(!v.stopping && (!c || v.start>=c.start)) c=v; return c; }
+  /* Loop on/off for what is playing now (only this playback; the tile's own «loop» setting is not changed) */
+  function toggleLoop(){
+    const v=current(); if(!v) return null;
+    const t=ctx.currentTime;
+    if(!v.loop){
+      v.loop=true;
+      if(!v.stream){ v.src.loop=true; v.src.stop(t+1e7); }
+    } else {
+      const el=t-v.start, pos=((el%v.dur)+v.dur)%v.dur;
+      v.loop=false; v.start=t-pos;
+      if(!v.stream){ v.src.loop=false; v.src.stop(t+Math.max(0.01, v.dur-pos)); }
+    }
+    return v.loop;
+  }
   /* Current level (0…1) of what a tile sounds like, for the movement of the tile */
   const lvBuf = new Float32Array(256);
   function levelOf(tileId){
@@ -1509,7 +1535,7 @@ const Audio_ = (() => {
   const anyPlaying = () => voices.some(v=>!v.stopping);
   const full = () => used() >= BUDGET*0.9;
   function setProtect(keys){ protect = new Set(keys); }
-  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
+  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
 })();
 
 function preloadAround(){
@@ -2879,6 +2905,7 @@ const ICON = {
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
   install:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
   sets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>',
+  loop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
   vol:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>'
 };
 function toast(msg, err, action){
@@ -3004,9 +3031,9 @@ const UI = (() => {
       <div id="bannerslot"></div>
       <div class="top">
         <div class="brand"><span class="logo" id="livedot"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="jglg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f76707"/><stop offset="1" stop-color="#d9480f"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#jglg)"/><rect x="96" y="96" width="148" height="148" rx="30" fill="#14171c"/><rect x="268" y="96" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="96" y="268" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="268" y="268" width="148" height="148" rx="30" fill="#fff"/><path d="M150 130 L208 170 L150 210 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></svg></span><span class="bt">JINGLERA</span></div>
-        <button class="ib" id="prevp" aria-label="Panel anterior">${ICON.left}</button>
-        <div class="pagename"><button class="pn" id="pn" data-notr></button></div>
-        <button class="ib" id="nextp" aria-label="Panel siguiente">${ICON.right}</button>
+        <button class="ib tipbtn" id="loopbtn" data-tip="Bucle: repite lo que está sonando hasta que lo pares" aria-label="Bucle" aria-pressed="false">${ICON.loop}</button>
+        <button class="ib tipbtn" id="unibtn" data-tip="Al unísono: dos jingles que empiezan a la vez (por ejemplo, una base y una acapella)" aria-label="Al unísono">${ICON.link}</button>
+        <div class="pagename"><button class="ib arrow" id="prevp" aria-label="Panel anterior">${ICON.left}</button><button class="pn" id="pn" data-notr></button><button class="ib arrow" id="nextp" aria-label="Panel siguiente">${ICON.right}</button></div>
         <button class="chip" id="st" title="Tus jingles: dónde se guardan, añadir y copias de seguridad"></button>
         <button class="ib" id="undobtn" title="Deshacer" disabled>${ICON.undo}</button><button class="ib" id="redobtn" title="Rehacer" disabled>${ICON.redo}</button>
         <button class="ib" id="savebtn" title="Guardar" hidden>${ICON.save}</button>
@@ -3022,7 +3049,6 @@ const UI = (() => {
         <div class="tabs" id="tabs"></div>
         <button class="ib libbtn" id="instbtn" hidden title="Instalar Jinglera en este dispositivo">${ICON.install}<span class="lbl">Instalar</span></button>
         <label class="vol" title="Volumen general">${ICON.vol}<input type="range" id="mvol" min="0" max="1.5" step="0.01"></label>
-        <button class="ib libbtn" id="unibtn" title="Al unísono: dos jingles que empiezan a la vez (por ejemplo, una base y una acapella)">${ICON.link}<span class="lbl">Al unísono</span></button>
         <button class="stop" id="stopall" title="Parar todo (Esc)"><span class="sq"></span><span class="lbl">PARAR</span></button>
       </div>
       <div class="trashzone" id="trashz"><div class="dz lib" id="dzlib">Quitar del panel</div><div class="dz del" id="dzdel" hidden>Eliminar</div></div>`;
@@ -3045,6 +3071,7 @@ const UI = (() => {
     $("#savebtn").onclick=()=>saveRemote();
     $("#st").onclick=()=>{ if(provider && provider.web && !GD.signedIn) connectGoogle(); else dataSheet(); };
     $("#unibtn").onclick=()=>unisonButton();
+    $("#loopbtn").onclick=()=>{ const v=Audio_.toggleLoop(); if(v===null) return; onVoices(); };
     $("#instbtn").onclick=()=>installButton();
     updateInstallBtn();
     $("#stopall").addEventListener("pointerdown", e=>{ e.preventDefault(); unisonCancel(true); const live=Audio_.state().some(v=>!v.stopping); Audio_.stopAll(live?set().stopAllFadeMs:5); });
@@ -3231,6 +3258,7 @@ const UI = (() => {
     const live=new Set(Audio_.state().filter(v=>!v.stopping).map(v=>v.tileId));
     PV().forEach((p,i)=>{ const b=tabs.querySelector(`.tab[data-i="${i}"]`); if(b) b.classList.toggle("has-play", p.tiles.some(t=>live.has(t.id))); });
     $("#livedot").classList.toggle("live", live.size>0);
+    const lb=$("#loopbtn"); if(lb){ const v=Audio_.current(); lb.classList.toggle("idle", !v); lb.disabled=!v; lb.classList.toggle("on", !!(v && v.loop)); lb.setAttribute("aria-pressed", v && v.loop ? "true" : "false"); }
   }
   function onVoices(){ markTabs(); if(!raf) raf=requestAnimationFrame(tick); }
   function tick(){
@@ -3730,7 +3758,7 @@ function unisonButton(){
 function unisonGuide(then){
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2>Al unísono</h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0">Lanza dos jingles exactamente a la vez, por ejemplo una base (cama) y una acapella.</p>
-      <ol class="guide"><li><b>Toca «Al unísono»</b> (abajo).</li><li><b>Toca el primer jingle</b>, normalmente la acapella: no suena, se queda esperando, marcada con un icono de enlace.</li><li><b>Toca el segundo</b>, normalmente la base: empiezan los dos a la vez.</li></ol>
+      <ol class="guide"><li><b>Toca «Al unísono»</b> (el botón del enlace, arriba).</li><li><b>Toca el primer jingle</b>, normalmente la acapella: no suena, se queda esperando, marcada con un icono de enlace.</li><li><b>Toca el segundo</b>, normalmente la base: empiezan los dos a la vez.</li></ol>
       <p class="note" style="margin:0">Si la acapella tiene activado «Bajar el volumen de los demás mientras suena» (ducking), la base suena por debajo mientras habla la voz. Para cancelar: toca otra vez «Al unísono», el jingle enlazado, PARAR o Esc.</p></div>
       <div class="sh-f"><span style="flex:1"></span><button class="btn pri" id="ug-ok">Entendido</button></div>`;
     $("#ug-ok",sh).onclick=()=>{ DEV.unisonHelp=Date.now(); persistDev(); close(); if(then) then(); };
@@ -4433,7 +4461,7 @@ function settingsSheet(tab="rep"){
         ${num("duckDb","Volumen de los demás durante el ducking (dB)","Cuánto bajan los demás audios mientras suena un jingle con «Bajar el volumen de los demás mientras suena» (acapellas, voces). Se activa en los ajustes de cada casilla.",-40,0,1)}
         ${num("duckAttackMs","Tiempo de bajada (ms)","",0,3000,10)}${num("duckReleaseMs","Tiempo de subida al terminar (ms)","",0,5000,10)}
         ${chk("detectAcapella","Detectar acapellas al añadir audios","Si el nombre de un audio contiene «acapella», «capella», «acap» o «cap», se ofrece activarle el ducking.")}
-        <div class="row"><span class="lb">Al unísono<span class="hint">Botón de abajo: toca «Al unísono», luego el jingle que espera (por ejemplo, la acapella) y luego el otro (la base): empiezan exactamente a la vez.</span></span><div class="ctl"><button class="btn" id="s-uni">Ver la guía</button></div></div>
+        <div class="row"><span class="lb">Al unísono<span class="hint">Botón del enlace, arriba: toca «Al unísono», luego el jingle que espera (por ejemplo, la acapella) y luego el otro (la base): empiezan exactamente a la vez.</span></span><div class="ctl"><button class="btn" id="s-uni">Ver la guía</button></div></div>
         </div>
         <div class="grp"><h3>Normalización</h3>
         ${sel("normTarget","Nivel de referencia","Normalizar iguala el volumen percibido de los audios. −16 LUFS suena fuerte y parejo; −23 LUFS es la referencia de emisión europea (EBU R128). Los picos nunca pasan de −1 dB.",[["-14","−14 LUFS (muy fuerte)"],["-16","−16 LUFS"],["-18","−18 LUFS"],["-20","−20 LUFS"],["-23","−23 LUFS (EBU R128)"]])}
@@ -4526,7 +4554,8 @@ function settingsSheet(tab="rep"){
         <div><b>Al soltar</b> una casilla que arrastras: en el centro de otra, se intercambian (se marca su borde); entre dos casillas, se inserta y desplaza a las demás hacia la derecha (verás cómo se apartan y una barra naranja).</div>
         <div><b>Mantener pulsado</b> y arrastrar: mover. Llévala al borde izquierdo o derecho para pasarla a otro panel, o abajo para quitarla. Mantener y soltar sin mover: ajustes de la casilla.</div>
         <div><b>Tocar el nombre del panel</b> (arriba): cambiarle el nombre.</div>
-        <div><b>Al unísono</b> (botón de abajo): tócalo, toca el jingle que debe esperar (por ejemplo, la acapella; se marca con un icono de enlace) y luego el otro (la base): empiezan exactamente a la vez. Si la acapella tiene ducking, la base suena por debajo.</div>
+        <div><b>Al unísono</b> (botón del enlace, arriba): tócalo, toca el jingle que debe esperar (por ejemplo, la acapella; se marca con un icono de enlace) y luego el otro (la base): empiezan exactamente a la vez. Si la acapella tiene ducking, la base suena por debajo.</div>
+        <div><b>Bucle</b> (botón de arriba, junto al nombre de la app): aparece mientras suena algo y repite en bucle lo que está sonando; se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
         <div><b>Ducking</b>: en los ajustes de una casilla, «Bajar el volumen de los demás mientras suena» hace que ese jingle no corte lo que suena, sino que lo baje mientras se oye. Ideal para acapellas y voces.</div>
         <div><b>Fijar una casilla</b> (en sus ajustes): no se mueve cuando otros jingles se desplazan.</div>
         <div><b>Conjuntos de paneles</b> (Ajustes → Paneles, o el botón junto a las pestañas): cada DJ o programa con sus propios paneles. Desde ahí también puedes compartir paneles en un archivo .zip e importar los que te pasen.</div>

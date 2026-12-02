@@ -23,7 +23,6 @@ It is a single web page with no external dependencies. It works in any modern br
 | `assets/` | Logo (SVG and PNG) and screenshots. |
 | `assets/sfx/` | Free sound-effects pack (`pack.json` + MP3s): original sounds synthesized by `tools/sfx/make_sfx.py`, released under CC0. |
 | `raiz-pabloradio.github.io/` | Copy of the files served from the domain root (repository `Pabloradio/pabloradio.github.io`). |
-| `PENDIENTES.md` | Project to-do list (in Spanish). |
 
 ## Workflow
 

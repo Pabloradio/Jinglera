@@ -52,18 +52,20 @@ python3 tools/build.py
 - Providers share one interface (`scan`, `fetchFile`, `addFile`, `trashFile`, `writePanel`): Google Drive from the web (Drive REST + Google sign-in, `drive.file` scope), a disk folder (File System Access API) and the browser only (IndexedDB). Inside Claude the app works on the device only.
 - Where it is saved: a `Jinglera` folder with a `Fonoteca` subfolder holding every audio file, and `jinglera.json` with the panels, shows and settings. Both folders are marked with `appProperties` in Drive, so they are found even if renamed or moved. Panels are not folders.
 - With `drive.file`, the app only sees the files it created or that the user picked in Google's picker: audio is added through the app (picked Drive files are copied into the Fonoteca inside Drive; the original stays). In a disk folder, files copied into `Fonoteca` by hand show up in the app.
-- Data model (`jinglera.json`, `version: 2`):
-  - `audios`: the Fonoteca. One entry per audio with its file and everything about how it sounds and looks (name, colour, volume, trim, fades, loop, normalization, ducking, hotkey…).
-  - `pages`: panels; each tile is only `{id, pos, audio, pinned}`. At runtime tiles are `Tile` objects that read and write every other field through their audio, so all the tiles of an audio stay identical. «Duplicate as an independent audio» gives one tile its own copy of the audio (same file).
-  - `shows`: named groups of panels; which one a device shows is a per-device choice (`DEV.activeShow`). Hidden panels stay in `pages`; the UI works on `PV()`, the visible panels.
+- Data model (`jinglera.json`, `version: 3`):
+  - `audios`: the Fonoteca, shared by every show. One entry per audio with its file and everything about how it sounds and looks (name, colour, volume, trim, fades, loop, normalization, ducking, hotkey…).
+  - `shows`: documents, one per programme or DJ: `{id, name, updatedAt, pages}`. Each page (panel) holds tiles that are only `{id, pos, audio, pinned}`. At runtime tiles are `Tile` objects that read and write every other field through their audio, so all the tiles of an audio stay identical. «Duplicate as an independent audio» gives one tile its own copy of the audio (same file).
+  - Which show is open is a per-device choice (`DEV.openShow`, with `DEV.recentShows`). `S.pages` is a non-enumerable accessor for the open show's panels (`[]` when none is open); `allPages()` covers every show. The logo opens the show menu (new, open, close, rename, recent shows).
+- Syncing: before comparing the device with the cloud, the app checks for a new version and installs it (`updateFirst`), so an old cached version never syncs. When the device and the cloud have different contents the user is asked: upload or start empty (cloud empty), use the cloud's or join both (both with content); a per-device «always do the same» is stored in `DEV.uploadLocal`. Every choice makes a local backup first.
 - «Remove from the panel» empties a tile; the audio stays in the Fonoteca. «Delete from Jinglera» removes the audio and its tiles; its file goes to the trash after 12 s (undo cancels it).
-- Earlier layouts (`version` 1) are not migrated: the app starts afresh and their files stay where they were.
+- A `version` 2 layout becomes one show («Mi show»). Earlier layouts (`version` 1) are not migrated: the app starts afresh and their files stay where they were.
 
 ## Limits and robustness
 
 - Panels: only the current panel and two on each side are built in the page; the rest are built when reached.
 - Pads per panel: at most 20 × 20 = 400. When a panel is full, further audio stays only in the Fonoteca.
 - Audio longer than 5 minutes is played streamed from the stored file (a media element routed into the same mixer), so memory stays constant whatever its length; adding audio over 15 minutes shows a notice.
+- The transport (play/pause button and position bar, left of the volume) acts on the last jingle started: pause keeps the voice, seek restarts its buffer source at the new offset (`Audio_.pause`, `resume`, `seek`, `posOf`); streamed audio uses the media element's own position.
 - Decoded audio lives in memory within a budget (≈256 MB on phones, up to 768 MB on computers); the least recently used is dropped.
 - «In unison»: a waiting tile and the next one tapped start on the same audio-clock instant (`Audio_.playGroup`).
 - At most 32 sounds at once. Undo history: up to 60 steps and ≈40 MB.

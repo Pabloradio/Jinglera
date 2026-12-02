@@ -125,6 +125,18 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
 .dz.lib{border-color:var(--accent);color:var(--accent)} .dz.del{border-color:var(--onair);color:var(--onair)}
 .dz.lib.hot{background:var(--accent);color:#fff} .dz.del.hot{background:var(--onair);color:#fff}
 .libbtn{flex:none}
+.top .brand{cursor:pointer;border-radius:10px;padding:4px 6px;margin-left:-6px}
+.top .brand:hover{background:var(--panel2)}
+.top .brand::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--muted);margin-left:2px}
+@media (max-width:640px){.top .brand{padding:4px 0;margin-left:0;gap:3px}.top .brand::after{margin-left:0}.pagename .arrow{display:none}.pagename .pnum{display:none}}
+.noshow{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--muted)}
+.noshow b{font-size:20px;color:var(--fg)} .noshow span{max-width:460px}
+.transport{display:flex;align-items:center;gap:6px;flex:0 1 340px;min-width:170px}
+.transport input[type=range]{flex:1;min-width:60px;accent-color:var(--accent)}
+.transport .tp-time{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:80px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.transport .ib:disabled,.transport input:disabled{opacity:.4;cursor:default}
+.tile.paused{outline:3px dashed #fff;outline-offset:-3px}
+@media (max-width:640px){ .bottom{flex-wrap:wrap} .transport{order:-1;flex:1 1 100%} }
 #unibtn.on,#loopbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (max-width:640px){ .top{gap:5px} .pagename{gap:0} .pagename .arrow{min-width:24px;padding:0 1px} .pagename .pnum{display:none} .pagename button.pn{padding:6px 4px} }
 .pagename .arrow{border:0;background:none;min-width:34px;padding:0 6px;flex:none}
@@ -626,7 +638,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.26.0";
+const APP_VERSION = "0.27.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -676,7 +688,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { activeShow:"", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { openShow:"", recentShows:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -1148,7 +1160,8 @@ let provider = null;     // proveedor activo
 const status = { kind:"local", text:"En este navegador", state:"ok" };
 const loadingKeys = new Set();
 
-function newState(){ return normalizeState({ app:"jinglera", version:2, updatedAt:0, settings:{...DEFAULT_SETTINGS}, audios:[], pages:[newPage(tr("Panel {1}",1))], shows:[] }); }
+function newState(){ return normalizeState({ app:"jinglera", version:3, updatedAt:0, settings:{...DEFAULT_SETTINGS}, audios:[], shows:[] }); }
+function newShow(name){ return { id:uid(), name, updatedAt:Date.now(), pages:[newPage(tr("Panel {1}",1))] }; }
 function newPage(name){ return { id:uid(), name, rows:null, cols:null, tiles:[] }; }
 /* An audio of the Fonoteca: its file and everything about how it sounds and looks. Every tile that holds it shares all of this */
 const AUDIO_DEFAULTS = { name:"", file:"", driveId:"", mtime:"", size:0, blobKey:"", duration:0, color:"", vol:1, fadeIn:0, fadeOut:0, loop:false,
@@ -1233,16 +1246,17 @@ function applyGridAll(rows, cols){
 /* Grows a full panel by one row (up to 20), then by one column (up to 20): at most 20 × 20 = 400 pads */
 function ensureRoom(p){ if(freePos(p)<0){ const g=gridOf(p); if(g.rows<20){ p.rows=g.rows+1; p.cols=g.cols; } else if(g.cols<20){ p.rows=g.rows; p.cols=g.cols+1; } else return false; } return true; }
 /* Panels shown on this device: those of the chosen show (in its order), or all of them */
-function activeShow(){ return (S.shows||[]).find(x=>x.id===DEV.activeShow) || null; }
-function PV(){ const a=activeShow(); if(!a) return S.pages; const m=new Map(S.pages.map(p=>[p.id,p])); const v=a.pages.map(id=>m.get(id)).filter(Boolean); return v.length ? v : S.pages; }
-/* Moves a panel one place left (-1) or right (+1) among the panels shown */
+/* The show open on this device (each device can have a different one). Its panels are S.pages */
+function openShow(){ return S && (S.shows||[]).find(x=>x.id===DEV.openShow) || null; }
+function PV(){ return S.pages; }
+/* Panels of every show (the Fonoteca is shared by all of them) */
+const allPages = st => (st||S).shows.flatMap(x=>x.pages);
+/* Moves a panel one place left (-1) or right (+1) */
 function movePage(p, d){
-  const V=PV(), i=V.indexOf(p), j=i+d; if(i<0 || j<0 || j>=V.length) return false;
+  const V=S.pages, i=V.indexOf(p), j=i+d; if(i<0 || j<0 || j>=V.length) return false;
   checkpoint("Mover panel");
-  const a=activeShow();
-  if(a && V!==S.pages){ const ids=V.map(x=>x.id); [ids[i],ids[j]]=[ids[j],ids[i]]; a.pages=ids; }
-  else { const k=S.pages.indexOf(p), q=V[j], m=S.pages.indexOf(q); S.pages[k]=q; S.pages[m]=p; }
-  cur=PV().indexOf(p); touch(); render(); return true;
+  V[i]=V[j]; V[j]=p;
+  cur=j; touch(); render(); return true;
 }
 function findTile(id){ for(const p of S.pages){ const t=p.tiles.find(t=>t.id===id); if(t) return {p,t}; } return null; }
 function normalizeState(s){
@@ -1254,7 +1268,10 @@ function normalizeState(s){
   if(!(s.settings.rev>=4)){ if(s.settings.swipeZone==="always") s.settings.swipeZone="down"; if(s.settings.conflict==="ask") s.settings.conflict="newest"; s.settings.rev=4; }
   if(!(s.settings.rev>=5)){ s.settings.tileNumbers=true; s.settings.rev=5; }   // 0.25.2: numbered tiles by default
   // 0.26: new model (one Fonoteca of audios; panels only point to them). Earlier layouts start afresh: their files stay where they were
-  if(s.version!==2){ s.version=2; s.audios=[]; s.pages=[]; s.shows=[]; s.ignored=[]; }
+  // 0.27: the panels belong to shows (documents); the Fonoteca is shared. A 0.26 layout becomes one show; older ones start afresh
+  if(s.version===2){ s.shows=[{ id:uid(), name:tr("Mi show"), updatedAt:s.updatedAt||0, pages:Array.isArray(s.pages)?s.pages:[] }]; s.version=3; }
+  else if(s.version!==3){ s.version=3; s.audios=[]; s.shows=[]; s.ignored=[]; }
+  delete s.pages;
   // untrusted input (Drive, folders, backup files): keep only sane types and sizes
   const str = (v, n) => typeof v==="string" ? v.slice(0, n) : "";
   const num = (v, lo, hi, d) => (typeof v==="number" && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : d;
@@ -1270,7 +1287,7 @@ function normalizeState(s){
   s.audios = (Array.isArray(s.audios)?s.audios:[]).slice(0, 200000).map(cleanAudio).filter(a=>!seen.has(a.id) && seen.add(a.id));
   Object.defineProperty(s, "_aidx", { value:null, writable:true, configurable:true });
   const ids=new Set(s.audios.map(a=>a.id));
-  s.pages = (Array.isArray(s.pages)?s.pages:[]).filter(p=>p && typeof p==="object").slice(0, 2000).map(p => {
+  const cleanPages = pages => (Array.isArray(pages)?pages:[]).filter(p=>p && typeof p==="object").slice(0, 2000).map(p => {
     const o = { id:str(p.id,64)||uid(), name:str(p.name,120)||"Panel", rows:p.rows==null ? null : Math.floor(num(p.rows,1,20,4)), cols:p.cols==null ? null : Math.floor(num(p.cols,1,20,4)), tiles:[] };
     const used=new Set();
     for(const t of (Array.isArray(p.tiles)?p.tiles:[]).slice(0, MAX_TILES*4)){
@@ -1279,10 +1296,17 @@ function normalizeState(s){
       o.tiles.push(new Tile({ id:str(t.id,64)||uid(), pos, audio:t.audio, pinned:t.pinned===true }, s));
     }
     return o; });
-  if(!s.pages.length) s.pages.push(newPage(tr("Panel {1}",1)));
   s.ignored = (Array.isArray(s.ignored) ? s.ignored : []).filter(x=>typeof x==="string").slice(0, 20000);
-  // shows: [{id, name, pages:[page ids]}]; which one is shown is chosen on each device
-  s.shows = (Array.isArray(s.shows)?s.shows:[]).filter(x=>x && typeof x==="object").slice(0, 200).map(x=>({ id:str(x.id,64)||uid(), name:str(x.name,80)||"Show", pages:(Array.isArray(x.pages)?x.pages:[]).filter(i=>typeof i==="string").slice(0,2000).map(i=>i.slice(0,64)) }));
+  // shows: [{id, name, updatedAt, pages}]; which one is open is chosen on each device
+  const sids=new Set();
+  s.shows = (Array.isArray(s.shows)?s.shows:[]).filter(x=>x && typeof x==="object").slice(0, 500).map(x=>{
+    const o={ id:str(x.id,64)||uid(), name:str(x.name,80)||"Show", updatedAt:num(x.updatedAt,0,1e15,0), pages:cleanPages(x.pages) };
+    if(!o.pages.length) o.pages.push(newPage(tr("Panel {1}",1)));
+    return o; }).filter(x=>!sids.has(x.id) && sids.add(x.id));
+  // S.pages: the panels of the show open on this device (not saved: they are inside their show)
+  Object.defineProperty(s, "pages", { configurable:true, enumerable:false,
+    get(){ const o=s.shows.find(x=>x.id===DEV.openShow); return o ? o.pages : []; },
+    set(v){ const o=s.shows.find(x=>x.id===DEV.openShow); if(o) o.pages=v; } });
   delete s.library; delete s.libraryFolder; delete s.libraryId; delete s.sets;
   if(s.settings.showHandles===true) s.settings.showHandles="all";
   if(s.settings.showHandles===false) s.settings.showHandles="none";
@@ -1309,9 +1333,9 @@ function persistLocal(){
 function persistDev(){ IDB.set("kv","device",{...DEV}); }
 let saving = null, saveAgain = false, saveFailed = false;
 const whereName = () => provider && provider.kind==="folder" ? "la carpeta" : provider && provider.web ? "Google Drive" : "Drive";
-function layoutSig(st){ if(!st) return ""; return JSON.stringify([(st.pages||[]).map(p=>[p.name,p.rows,p.cols,(p.tiles||[]).map(t=>[t.pos,t.audio,t.pinned]).sort()]),
-  (st.audios||[]).map(a=>[a.id,a.name,a.file,a.color,a.vol,a.loop,a.hotkey,a.duck,a.norm,a.trimStart,a.trimEnd]).sort(), (st.shows||[]).map(x=>[x.name,x.pages])]); }
-const hasContent = st => !!st && (st.audios||[]).length>0;
+function layoutSig(st){ if(!st) return ""; return JSON.stringify([(st.shows||[]).map(x=>[x.id,x.name,(x.pages||[]).map(p=>[p.name,p.rows,p.cols,(p.tiles||[]).map(t=>[t.pos,t.audio,t.pinned]).sort()])]),
+  (st.audios||[]).map(a=>[a.id,a.name,a.file,a.color,a.vol,a.loop,a.hotkey,a.duck,a.norm,a.trimStart,a.trimEnd]).sort()]); }
+const hasContent = st => !!st && ((st.audios||[]).length>0 || (st.shows||[]).some(x=>(x.pages||[]).some(p=>(p.tiles||[]).length)));
 /* Automatic backup shortly after each change: the layout is saved here and its audio stays stored on this device */
 let autoBackupTimer=0;
 function scheduleAutoBackup(){ clearTimeout(autoBackupTimer); autoBackupTimer=setTimeout(()=>backupLocal("Copia automática"), 20000); }
@@ -1321,7 +1345,7 @@ const countTiles = st => (st.audios||[]).length;
 async function backupIndex(){
   let idx=await IDB.get("kv","backups-idx"); if(idx) return idx;
   idx=[]; const old=(await IDB.get("kv","backups"))||[];   // migrate the old single list
-  for(const b of old){ const key="bk:"+b.at; await IDB.set("kv", key, b.state); idx.push({ at:b.at, reason:b.reason, key, sig:strHash(layoutSig(b.state)), pages:(b.state.pages||[]).length, tiles:countTiles(b.state) }); }
+  for(const b of old){ const key="bk:"+b.at; await IDB.set("kv", key, b.state); idx.push({ at:b.at, reason:b.reason, key, sig:strHash(layoutSig(b.state)), pages:(Array.isArray(b.state.shows) ? b.state.shows.reduce((n,x)=>n+((x&&x.pages)||[]).length,0) : (b.state.pages||[]).length), tiles:countTiles(b.state) }); }
   await IDB.set("kv","backups-idx", idx); if(old.length) await IDB.del("kv","backups");
   return idx;
 }
@@ -1332,7 +1356,7 @@ async function backupLocal(reason){
     if(idx[0] && idx[0].sig===sig) return;
     const at=Date.now(), key="bk:"+at;
     await IDB.set("kv", key, JSON.parse(JSON.stringify(S)));
-    idx.unshift({ at, reason, key, sig, pages:S.pages.length, tiles:countTiles(S) });
+    idx.unshift({ at, reason, key, sig, pages:allPages().length, tiles:countTiles(S) });
     // at most 20, and nothing older than 30 days beyond the 5 most recent (audio is shared, never duplicated)
     const old=Date.now()-30*86400000, keep=idx.filter((b,i)=>i<5 || b.at>old).slice(0,20);
     for(const b of idx) if(!keep.includes(b)) await IDB.del("kv", b.key);
@@ -1415,6 +1439,10 @@ const Audio_ = (() => {
   function fadeOut(v, ms){
     if(v.stopping) return; v.stopping=true;
     if(v.ducker) applyDuck();
+    if(v.paused){   // already silent: it just goes away
+      if(v.stream) v.finish(); else { const i=voices.indexOf(v); if(i>=0) voices.splice(i,1); try{ v.dg.disconnect(); }catch(_){} UI.onVoices(); }
+      return;
+    }
     const t=ctx.currentTime, d=Math.max(0.004, ms/1000);
     if(v.stream){ try{ v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t+d); }catch(e){} setTimeout(()=>v.finish(), d*1000+30); return; }
     try{ v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t+d); v.src.stop(t+d+0.02); }catch(e){ try{v.src.stop();}catch(_){} }
@@ -1425,7 +1453,7 @@ const Audio_ = (() => {
      A jingle fired afterwards is a deliberate choice and plays at full level (except the bed launched «in unison» with it). */
   function applyDuck(){
     if(!ctx) return;
-    const t=ctx.currentTime, st=set(), live=new Set(voices.filter(v=>v.ducker && !v.stopping).map(v=>v.id));
+    const t=ctx.currentTime, st=set(), live=new Set(voices.filter(v=>v.ducker && !v.stopping && !v.paused).map(v=>v.id));
     for(const v of voices){
       if(!v.dg) continue;
       let on=false; for(const id of v.duckedBy||[]) if(live.has(id)){ on=true; break; }
@@ -1462,6 +1490,7 @@ const Audio_ = (() => {
     if(!buf){ whenReady([tile], ()=>play(tile)); return false; }
     const st = set();
     const mine = playing(tile.id);
+    const pz = mine.find(v=>v.paused); if(pz){ resume(pz); return true; }   // touching a paused jingle carries on
     if(mine.length){
       const mode = tile.retap || st.retap;
       if(mode==="ignore") return true;
@@ -1504,7 +1533,7 @@ const Audio_ = (() => {
     if(ducker) for(const o of voices) if(!o.ducker && !o.stopping) o.duckedBy.add(v.id);   // lowers what is already sounding
     if(buf.stream){ if(armLoop && !tile.duck){ armLoop=false; v.loop=true; } return playStream(v, tile, buf, now, offset, end) && v; }
     src.connect(g);
-    src.onended = () => { const i=voices.indexOf(v); if(i>=0) voices.splice(i,1); try{ dg.disconnect(); if(an) g.disconnect(an); }catch(_){} applyDuck(); UI.onVoices(); };
+    v.buf=buf; v.onend = src.onended = () => { const i=voices.indexOf(v); if(i>=0) voices.splice(i,1); try{ dg.disconnect(); if(an) g.disconnect(an); }catch(_){} applyDuck(); UI.onVoices(); };
     if(armLoop && !tile.duck){ armLoop=false; v.loop=true; src.loop=true; }   // loop pressed beforehand
     src.loopStart=offset; src.loopEnd=end; v.end=end;
     src.start(now, offset); if(!v.loop) src.stop(now+dur);   // a later stop() replaces this one (loop on, or fade)
@@ -1528,6 +1557,36 @@ const Audio_ = (() => {
     el.play().catch(e=>{ console.warn("stream play", e); v.finish(); });
     voices.push(v); applyDuck(); UI.onVoices();
     return true;
+  }
+  /* Position (seconds from its start point) of a voice */
+  function posOf(v){ if(v.paused) return v.pausedAt||0; const el=ctx.currentTime-v.start; return v.loop ? ((el%v.dur)+v.dur)%v.dur : clamp(el,0,v.dur); }
+  /* Plays a buffer voice again from p (seek, resume): a new source on the same chain (volume, ducking, analyser) */
+  function restartAt(v, p){
+    const t=ctx.currentTime, old=v.src; old.onended=null; try{ old.stop(t); }catch(_){} try{ old.disconnect(); }catch(_){}
+    const src=ctx.createBufferSource(); src.buffer=v.buf; src.loopStart=v.offset; src.loopEnd=v.end; src.loop=!!v.loop;
+    src.connect(v.g); src.onended=v.onend; v.src=src;
+    src.start(t, v.offset+p); if(!v.loop) src.stop(t+Math.max(0.01, v.dur-p));
+    v.start=t-p;
+  }
+  function pause(v){
+    if(!v || v.paused || v.stopping) return;
+    v.pausedAt=posOf(v); v.paused=true;
+    if(v.stream) v.el.pause(); else { v.src.onended=null; try{ v.src.stop(); }catch(_){} }
+    applyDuck(); UI.onVoices();
+  }
+  function resume(v){
+    if(!v || !v.paused) return;
+    ensure(); if(ctx.state!=="running") ctx.resume().catch(()=>{});
+    const p=v.pausedAt||0; v.paused=false;
+    if(v.stream){ try{ v.el.currentTime=v.offset+p; }catch(_){} v.start=ctx.currentTime-p; v.el.play().catch(()=>{}); } else restartAt(v, p);
+    applyDuck(); UI.onVoices();
+  }
+  function seek(v, p){
+    if(!v || v.stopping) return;
+    p=clamp(p, 0, Math.max(0, v.dur-0.05));
+    if(v.paused){ v.pausedAt=p; UI.onVoices(); return; }
+    if(v.stream){ try{ v.el.currentTime=v.offset+p; }catch(_){} v.start=ctx.currentTime-p; } else restartAt(v, p);
+    UI.onVoices();
   }
   /* The voice the loop button acts on: the latest one started that is still sounding */
   function current(){ let c=null; for(const v of voices) if(!v.stopping && (!c || v.start>=c.start)) c=v; return c; }
@@ -1566,7 +1625,7 @@ const Audio_ = (() => {
   const anyPlaying = () => voices.some(v=>!v.stopping);
   const full = () => used() >= BUDGET*0.9;
   function setProtect(keys){ protect = new Set(keys); }
-  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
+  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, posOf, pause, resume, seek, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
 })();
 
 function preloadAround(){
@@ -1589,7 +1648,7 @@ function updateDurationFor(key, d){
   if(changed) persistLocal();
 }
 /* Redraws every tile that holds this audio (name, duration, missing…) */
-function refreshAudio(a){ for(const p of S.pages) for(const t of p.tiles) if(t.audio===a.id) UI.updateTileMeta(t); }
+function refreshAudio(a){ for(const p of PV()) for(const t of p.tiles) if(t.audio===a.id) UI.updateTileMeta(t); }
 
 /* ------------------------------- providers --------------------------- */
 /* Common interface:
@@ -1669,7 +1728,7 @@ function merge(layout, scan, kind){
     else if(keep) a.missing=true;
     else gone.add(a.id);
   }
-  if(gone.size){ base.audios=base.audios.filter(a=>!gone.has(a.id)); for(const p of base.pages) p.tiles=p.tiles.filter(t=>!gone.has(t.audio)); }
+  if(gone.size){ base.audios=base.audios.filter(a=>!gone.has(a.id)); for(const p of allPages(base)) p.tiles=p.tiles.filter(t=>!gone.has(t.audio)); }
   for(const f of files){ const k=fkey(f); if(used.has(k) || ignored.has(k)) continue; const a=newAudio({ name:stripExt(f.name) }); apply(a,f); base.audios.push(a); used.add(k); }
   base.ignored = [...ignored].filter(k=>files.some(f=>fkey(f)===k));
   return base;
@@ -1698,14 +1757,26 @@ async function syncNow(opts={}){
       } else layout = await chooseLayout(S, remote);
     }
     else {
-      // Different storage location: what you have here is never thrown away
-      if(!remote || !hasContent(remote) || layoutSig(remote)===layoutSig(S)) layout = S;
-      else if(!hasContent(S)) layout = remote;
+      // Different storage location: nothing of this device is uploaded without asking, and nothing is thrown away (a copy is kept)
+      if(remote && layoutSig(remote)===layoutSig(S)) layout = S;
+      else if(!hasContent(S)) layout = remote || S;
+      else if(!remote || !hasContent(remote)){
+        let up = DEV.uploadLocal==="yes" ? true : DEV.uploadLocal==="no" ? false : null;
+        if(up===null){
+          const r = await pickDlg(tr("¿Subir lo de este dispositivo a {1}?", whereName()),
+            tr("Este dispositivo tiene {1} show(s) y {2} audio(s) que no están en {3}. ¿Los subes allí o empiezas allí sin nada? En los dos casos se guarda antes una copia de lo que tienes aquí.", (S.shows||[]).length, (S.audios||[]).length, whereName()),
+            [tr("Subirlos"), tr("Empezar sin nada")], tr("Hacer siempre lo mismo en este dispositivo (se puede cambiar en Ajustes → Datos y Drive)"));
+          up = r.i===0; if(r.remember){ DEV.uploadLocal = up ? "yes" : "no"; persistDev(); }
+        }
+        if(!up){ await backupLocal(tr("Antes de empezar sin nada en {1}", whereName())); layout = remote || newState(); }
+        else layout = S;
+      }
       else {
-        const useRemote = await confirmDlg(tr("«{1}» ya tiene sus propios paneles", whereName()),
-          tr("¿Abres los paneles guardados en «{1}» o llevas allí los de este dispositivo? En los dos casos se guarda antes una copia de lo que tienes y puedes deshacerlo.", whereName()),
-          tr("Abrir los de «{1}»", whereName()), "Llevar los míos");
-        layout = useRemote ? remote : S;
+        const r = await pickDlg(tr("«{1}» ya tiene sus propios shows", whereName()),
+          tr("Allí hay {1} show(s) y {2} audio(s); en este dispositivo, {3} y {4}. ¿Usas solo los de allí o juntas los de este dispositivo con ellos? En los dos casos se guarda antes una copia de lo que tienes aquí y puedes deshacerlo.", remote.shows.length, remote.audios.length, (S.shows||[]).length, (S.audios||[]).length),
+          [tr("Usar los de «{1}»", whereName()), tr("Juntar los dos")]);
+        if(r.i===1){ await backupLocal(tr("Antes de juntar con {1}", whereName())); layout = unionStates(remote, S); }
+        else layout = remote;
       }
     }
     if(layout===remote && layoutSig(remote)!==layoutSig(S)) await backupLocal(direction==="pull" ? "Antes de traer la disposición de "+whereName() : "Sustituida por la de "+whereName()+" al sincronizar");
@@ -1767,6 +1838,13 @@ async function gcBlobs(){
     for(const b of await backupIndex()) addRefs(await IDB.get("kv", b.key));
     for(const k of keys) if(!used.has(k) && !loadingKeys.has(k)) await IDB.del("blobs", k);
   }catch(e){}
+}
+/* «Join both»: the shows and audio of both sides (what is only here is copied there afterwards) */
+function unionStates(remote, local){
+  const r=JSON.parse(JSON.stringify(remote)), l=JSON.parse(JSON.stringify(local));
+  const ids=new Set(r.audios.map(a=>a.id)); for(const a of l.audios||[]) if(!ids.has(a.id)){ if(/^d:/.test(a.blobKey||"")) a.missing=true; r.audios.push(a); }
+  const sids=new Set(r.shows.map(x=>x.id)); for(const x of l.shows||[]) if(!sids.has(x.id)) r.shows.push(x);
+  return normalizeState(r);
 }
 function stripVolatile(s){ const c=JSON.parse(JSON.stringify(s||{})); delete c.updatedAt; delete c.savedAt; delete c.savedBy; (c.audios||[]).forEach(a=>{ delete a.duration; }); return c; }
 function driveErrText(e){
@@ -2099,7 +2177,7 @@ function redo(){
 /* The audio a tile holds, or the audio itself */
 const audioKey = x => isTile(x) ? x.audio : x.id;
 /* Tiles (in any panel) that hold an audio */
-function audioRefs(key){ const out=[]; for(const p of S.pages) for(const t of p.tiles) if(t.audio===key) out.push({p,t}); return out; }
+function audioRefs(key){ const out=[]; for(const p of allPages()) for(const t of p.tiles) if(t.audio===key) out.push({p,t}); return out; }
 async function tileToLibrary(id){ return removeTile(id); }
 /* Puts an audio in the first free slot of a panel */
 function placeInPanel(a, page){
@@ -2125,7 +2203,7 @@ function removeAudioFromPage(key, page){
 /* «Delete from Jinglera»: off the Fonoteca and every panel; the file goes to the trash after 12 s (can be undone) */
 function deleteAudio(key){
   const a=audioById(key); if(!a) return;
-  for(const p of S.pages){ p.tiles.filter(t=>t.audio===key).forEach(t=>Audio_.stopTile(t.id,30)); p.tiles=p.tiles.filter(t=>t.audio!==key); }
+  for(const p of allPages()){ p.tiles.filter(t=>t.audio===key).forEach(t=>Audio_.stopTile(t.id,30)); p.tiles=p.tiles.filter(t=>t.audio!==key); }
   Audio_.stopTile(a.id,30);
   S.audios=S.audios.filter(x=>x!==a);
   if(!a.missing && !S.audios.some(x=>fileKey(x) && fileKey(x)===fileKey(a))) trashAudioLater(a);
@@ -2148,7 +2226,7 @@ function duplicateAudio(tileId){
 }
 /* Every audio of the Fonoteca with the panels it is on */
 function audioGroups(){
-  const on=new Map(); for(const p of S.pages) for(const t of p.tiles){ if(!on.has(t.audio)) on.set(t.audio,[]); const l=on.get(t.audio); if(!l.includes(p)) l.push(p); }
+  const on=new Map(); for(const p of allPages()) for(const t of p.tiles){ if(!on.has(t.audio)) on.set(t.audio,[]); const l=on.get(t.audio); if(!l.includes(p)) l.push(p); }
   return S.audios.map(a=>({ k:a.id, t:a, pages:on.get(a.id)||[] }));
 }
 /* Checkboxes per panel: ticking adds the audio (or the selected ones) to that panel; unticking takes it off there */
@@ -2292,7 +2370,7 @@ async function addPage(name){
   name = name.trim();
   const p = newPage(name);
   checkpoint("Nuevo panel «"+name+"»");
-  S.pages.push(p); { const a=activeShow(); if(a) a.pages.push(p.id); } cur = Math.max(0, PV().indexOf(p)); touch(); render(true);
+  S.pages.push(p); cur = Math.max(0, PV().indexOf(p)); touch(); render(true);
   if(generic) toast(tr("«{1}» creado. Toca su nombre arriba para cambiarlo.", name), false, { label:"Deshacer", fn:undo });
 }
 async function renamePage(p, name){
@@ -2308,7 +2386,6 @@ async function deletePage(p){
   checkpoint("Eliminar el panel «"+p.name+"»");
   p.tiles.forEach(t=>Audio_.stopTile(t.id,30));
   S.pages = S.pages.filter(x=>x!==p);
-  for(const x of S.shows||[]) x.pages = x.pages.filter(id=>id!==p.id);
   if(!S.pages.length) S.pages.push(newPage(tr("Panel {1}",1)));
   cur = clamp(cur,0,PV().length-1);
   touch(); render(true);
@@ -2574,7 +2651,7 @@ async function openCopyFile(file){
   const cj = entries.find(x=>/(^|\/)copia\.json$/.test(x.path));
   let j=null; if(cj){ try{ j=JSON.parse(await cj.blob.text()); }catch(e){} }
   if(j && j.app==="jinglera-show"){ await importShow(j, byPath); return; }
-  if(!(j && j.app==="jinglera-copia" && j.state && j.state.version===2)){
+  if(!(j && j.app==="jinglera-copia" && j.state && (j.state.version===2 || j.state.version===3))){
     // not a Jinglera backup: its audio goes to the Fonoteca (folders → panels, if you want)
     const loose=entries.filter(x=>isAudioName(x.path.split("/").pop())).map(x=>{ const parts=x.path.split("/"); const f=new File([x.blob], parts.pop(), { type:mimeFor(x.path) }); f._sub=parts.length ? parts[parts.length-1] : ""; return f; });
     if(!loose.length){ toast("No he encontrado audios en esa carpeta", true); return; }
@@ -2584,19 +2661,19 @@ async function openCopyFile(file){
   const state=normalizeState(j.state);
   const wanted=new Set(state.audios.map(a=>a.blobKey).filter(Boolean));
   const blobs=Object.entries(j.files||{}).filter(([path,key])=>typeof key==="string" && key.length<600 && wanted.has(key)).map(([path,key])=>[key, byPath.get(path)]).filter(x=>x[1]);
-  if(hasContent(S) && !await confirmDlg("Abrir esta copia", tr("Tus paneles y tu Fonoteca se sustituyen por los de la copia ({1} panel(es), {2} jingle(s)). Antes se guarda una copia de lo que tienes y puedes deshacerlo.", state.pages.length, state.audios.length), "Abrir la copia", "Cancelar")) return;
+  if(hasContent(S) && !await confirmDlg("Abrir esta copia", tr("Tus paneles y tu Fonoteca se sustituyen por los de la copia ({1} panel(es), {2} jingle(s)). Antes se guarda una copia de lo que tienes y puedes deshacerlo.", allPages(state).length, state.audios.length), "Abrir la copia", "Cancelar")) return;
   for(const [k,b] of blobs) await IDB.set("blobs", k, b);
   await backupLocal("Antes de abrir una copia"); checkpoint("Abrir una copia");
   const keep={ _origin:S._origin };
   S = Object.assign(state, keep, { updatedAt:Date.now() });
-  for(const p of S.pages) for(const t of p.tiles) t._st=S;
+  for(const p of allPages(S)) for(const t of p.tiles) t._st=S;
   const have = new Set((await IDB.keys("blobs"))||[]);
   // what is in the copy but not where the jingles are saved is copied there
   for(const a of S.audios){ if(a.blobKey && have.has(a.blobKey)) a.missing = !!(provider && provider.scan); else a.missing=true; }
   cur=0; persistLocal(); applySettings(); render(); preloadAround();
   const w=document.getElementById("welcome"); if(w) w.remove();
   if(provider && provider.scan) await syncNow({ direction:"push" }); else touch();
-  toast(tr("Copia abierta: {1} panel(es), {2} jingle(s)", S.pages.length, S.audios.length), false, { label:"Deshacer", fn:undo });
+  toast(tr("Copia abierta: {1} panel(es), {2} jingle(s)", allPages(S).length, S.audios.length), false, { label:"Deshacer", fn:undo });
 }
 async function buildBundle(){
   const { out, miss } = await collectFiles();
@@ -2686,6 +2763,8 @@ const ICON = {
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
   install:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
   sets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1"/><rect x="14" y="4" width="4.5" height="16" rx="1"/></svg>',
   loop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
   vol:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>'
 };
@@ -2748,6 +2827,19 @@ function confirmDlg(title, text, yes="Aceptar", no="Cancelar"){
     }, "small");
   });
 }
+/* Several answers (the first one is the main one) and an optional «remember» checkbox: resolves {i, remember}; closing it = the first */
+function pickDlg(title, text, labels, check){
+  return new Promise(res=>{
+    let answered=false;
+    openSheet((sh, close)=>{
+      sh.innerHTML='<div class="sh-h"><h2></h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0"></p>'+(check?'<label class="row" style="justify-content:flex-start;gap:10px;cursor:pointer"><input type="checkbox" id="pk-rem"><span></span></label>':'')+'</div><div class="sh-f"><span style="flex:1"></span></div>';
+      $("h2",sh).textContent=title; $("p",sh).textContent=text; if(check) $("label span",sh).textContent=check;
+      const f=$(".sh-f",sh);
+      labels.forEach((l,i)=>{ const b=document.createElement("button"); b.className="btn"+(i===0?" pri":""); b.textContent=l; b.onclick=()=>{ answered=true; res({ i, remember:check?$("#pk-rem",sh).checked:false }); close(); }; f.appendChild(b); });
+      sh._onClose=()=>{ if(!answered) res({ i:0, remember:false }); };
+    }, "small");
+  });
+}
 /* Like confirmDlg, with a «remember» checkbox: resolves {ok, remember} */
 function choiceDlg(title, text, yes, no, check){
   return new Promise(res=>{
@@ -2778,7 +2870,8 @@ function setStatus(state, text){ status.state=state; status.text=text; renderSta
 function renderStatus(){
   const c=$("#st"); if(!c) return;
   c.className="chip "+(status.state==="ok"?"ok":status.state==="busy"?"busy":status.state==="err"?"err":"");
-  c.innerHTML='<i></i><span></span>'; $("span",c).textContent = status.text + (dirty && status.state==="ok" ? " · sin guardar" : "");
+  const sh=openShow();
+  c.innerHTML='<i></i><span></span>'; $("span",c).textContent = (sh ? "«"+sh.name+"» · " : "") + status.text + (dirty && status.state==="ok" ? " · sin guardar" : "");
   const sb=$("#savebtn"); if(sb){ sb.hidden = set().autosave || !provider || !provider.writePanel; sb.classList.toggle("hl", dirty); }
 }
 function applySettings(){
@@ -2826,6 +2919,7 @@ const UI = (() => {
         <button class="ib libbtn" id="addbtn" title="Añadir jingles al panel que estás viendo", Google Drive":""} o una copia">${ICON.addj}<span class="lbl">Añadir</span></button>
         <div class="tabs" id="tabs"></div>
         <button class="ib libbtn" id="instbtn" hidden title="Instalar Jinglera en este dispositivo">${ICON.install}<span class="lbl">Instalar</span></button>
+        <div class="transport" id="tport"><button class="ib" id="tp-play" aria-label="Pausa" title="Pausa" disabled>${ICON.play}</button><input type="range" id="tp-seek" min="0" max="1000" step="1" value="0" aria-label="Posición de la reproducción" title="Arrastra para adelantar o retrasar lo que suena" disabled><span class="tp-time" id="tp-time" data-notr>—</span></div>
         <label class="vol" title="Volumen general">${ICON.vol}<input type="range" id="mvol" min="0" max="1.5" step="0.01"></label>
         <button class="stop" id="stopall" title="Parar todo (Esc)"><span class="sq"></span><span class="lbl">PARAR</span></button>
       </div>
@@ -2833,6 +2927,8 @@ const UI = (() => {
     board=$("#board"); track=$("#track"); tabs=$("#tabs");
     bindHandle($("#ghr"),"r"); bindHandle($("#ghb"),"b"); bindHandle($("#ghc"),"c");
     $("#libbtn").onclick=()=>librarySheet();
+    const brand=$(".top .brand"); brand.setAttribute("role","button"); brand.tabIndex=0; brand.title=tr("Shows y menú");
+    brand.onclick=()=>showMenu(brand); brand.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showMenu(brand); } };
     $("#addbtn").onclick=()=>addSheet(PV()[cur]);
     longPress($("#undobtn"), ()=>popMenu($("#undobtn"), "Historial", [
       { label: hist.length ? "Deshacer: "+hist[hist.length-1].label : "Nada que deshacer", disabled:!hist.length, run:undo },
@@ -2849,6 +2945,10 @@ const UI = (() => {
     $("#savebtn").onclick=()=>saveRemote();
     $("#st").onclick=()=>{ if(provider && provider.web && !GD.signedIn) connectGoogle(); else dataSheet(); };
     $("#unibtn").onclick=()=>unisonButton();
+    $("#tp-play").onclick=()=>{ const v=Audio_.current(); if(!v) return; if(v.paused) Audio_.resume(v); else Audio_.pause(v); updateTransport(); };
+    const sk=$("#tp-seek");
+    sk.addEventListener("input", ()=>{ seeking=true; updateTransport(); });
+    sk.addEventListener("change", ()=>{ const v=Audio_.current(); if(v) Audio_.seek(v, (+sk.value/1000)*v.dur); seeking=false; updateTransport(); });
     $("#loopbtn").onclick=()=>{ Audio_.toggleLoop(); onVoices(); };
     $("#instbtn").onclick=()=>installButton();
     updateInstallBtn();
@@ -2861,12 +2961,11 @@ const UI = (() => {
   }
   function renderChrome(){
     const V=PV(), p=V[cur];
-    const pn=$("#pn"); pn.innerHTML=""; pn.append(document.createTextNode(p.name)); const s=document.createElement("span"); s.className="pnum"; s.textContent=(cur+1)+"/"+V.length; pn.append(s);
+    const pn=$("#pn"); pn.innerHTML="";
+    if(!p){ pn.textContent=tr("Ningún show abierto"); tabs.innerHTML=""; $("#prevp").disabled=$("#nextp").disabled=true; renderStatus(); return; } pn.append(document.createTextNode(p.name)); const s=document.createElement("span"); s.className="pnum"; s.textContent=(cur+1)+"/"+V.length; pn.append(s);
     $("#prevp").disabled = cur===0; $("#nextp").disabled = cur===V.length-1;
     $("#prevp").style.opacity = cur===0?.35:1; $("#nextp").style.opacity = cur===V.length-1?.35:1;
     tabs.innerHTML="";
-    if((S.shows||[]).length){ const a=activeShow(), sb=document.createElement("button"); sb.className="tab setchip"; sb.title=tr("Shows");
-      sb.innerHTML=ICON.sets+'<span data-notr></span>'; sb.lastChild.textContent = a ? a.name : tr("Todos"); sb.onclick=()=>showsSheet(); tabs.appendChild(sb); }
     V.forEach((pg,i)=>{
       const b=document.createElement("button"); b.className="tab"+(i===cur?" on":""); b.dataset.i=i;
       b.innerHTML='<span class="pl"></span><span data-notr></span>'; b.lastChild.textContent=pg.name;
@@ -2908,6 +3007,8 @@ const UI = (() => {
     tileEls.clear();
     fitSwipeZone();
     track.innerHTML="";
+    if(!openShow()){ const e=document.createElement("div"); e.className="noshow"; e.innerHTML='<b>Ningún show abierto</b><span>Un show es tu botonera para un programa o un DJ: sus paneles con sus jingles. La Fonoteca es común a todos.</span><div><button class="btn pri" data-a="new">Nuevo show</button> <button class="btn" data-a="open">Abrir un show…</button></div>';
+      e.onclick=ev=>{ const b=ev.target.closest("[data-a]"); if(!b) return; if(b.dataset.a==="new") newShowDlg(); else showsSheet(); }; track.appendChild(e); }
     PV().forEach((p,pi)=>{
       if(Math.abs(pi-cur)>NEAR){ const el=document.createElement("div"); el.className="page"; el.dataset.pi=pi; el.dataset.lazy="1"; track.appendChild(el); return; }
       track.appendChild(buildPage(p, pi));
@@ -3038,17 +3139,28 @@ const UI = (() => {
     $("#livedot").classList.toggle("live", live.size>0);
     const lb=$("#loopbtn"); if(lb){ const v=Audio_.current(), on = v ? !!v.loop : Audio_.loopArmed(); lb.classList.toggle("on", on); lb.setAttribute("aria-pressed", on ? "true" : "false"); }
   }
-  function onVoices(){ markTabs(); if(!raf) raf=requestAnimationFrame(tick); }
+  function onVoices(){ markTabs(); updateTransport(); if(!raf) raf=requestAnimationFrame(tick); }
+  /* Time bar: position of what is playing (the latest one), drag to move it; pause / carry on on its left */
+  let seeking=false;
+  function updateTransport(){
+    const v=Audio_.current(), b=$("#tp-play"), r=$("#tp-seek"), tt=$("#tp-time"); if(!b) return;
+    b.disabled=!v; r.disabled=!v;
+    if(!v){ if(b._st!=="none"){ b._st="none"; b.innerHTML=ICON.play; r.value=0; tt.textContent="—"; } return; }
+    const st=v.paused?"play":"pause";
+    if(b._st!==st){ b._st=st; b.innerHTML=v.paused?ICON.play:ICON.pause; b.setAttribute("aria-label", v.paused?tr("Continuar"):tr("Pausa")); b.title=v.paused?tr("Continuar"):tr("Pausa"); }
+    const p=Audio_.posOf(v); if(!seeking) r.value=Math.round(p/v.dur*1000);
+    const txt=fmtTime(seeking ? (+r.value/1000)*v.dur : p)+" / "+fmtTime(v.dur); if(tt.textContent!==txt) tt.textContent=txt;
+  }
   function tick(){
     raf=0;
     const vs=Audio_.state(); const now=Audio_.now(); const st=set();
     const pulse = st.pulse && !REDUCED_MOTION && !document.querySelector(".ghost");
     const active=new Map();
-    for(const v of vs){ if(v.stopping) continue; const el=(now-v.start); const pos = v.loop ? (el % v.dur) : Math.min(el, v.dur); const prev=active.get(v.tileId); if(!prev || v.start>prev.start) active.set(v.tileId,{pos, dur:v.dur, loop:v.loop, start:v.start}); }
+    for(const v of vs){ if(v.stopping) continue; const pos=Audio_.posOf(v); const prev=active.get(v.tileId); if(!prev || v.start>prev.start) active.set(v.tileId,{pos, dur:v.dur, loop:v.loop, start:v.start, paused:!!v.paused}); }
     for(const [id,d] of tileEls){
       const a=active.get(id);
       if(a){
-        d.classList.add("playing");
+        d.classList.add("playing"); d.classList.toggle("paused", a.paused);
         d.firstChild.style.transform=`scaleX(${clamp(a.pos/a.dur,0,1)})`;
         const rem=a.dur-a.pos;
         const big=d.querySelector(".big");
@@ -3061,10 +3173,11 @@ const UI = (() => {
           d.style.boxShadow=`inset 0 0 ${Math.round(10+50*v)}px ${Math.round(2+14*v)}px rgba(255,255,255,${(0.15+0.55*v).toFixed(2)})`; d._pul=true; }
         else if(d._pul){ d._pul=false; d._lv=0; d.style.transform=""; d.style.filter=""; d.style.boxShadow=""; }
       } else if(d.classList.contains("playing")){
-        d.classList.remove("playing","warn"); d.firstChild.style.transform="scaleX(0)";
+        d.classList.remove("playing","warn","paused"); d.firstChild.style.transform="scaleX(0)";
         if(d._pul){ d._pul=false; d._lv=0; d.style.transform=""; d.style.filter=""; d.style.boxShadow=""; }
       }
     }
+    updateTransport();
     if(vs.length) raf=requestAnimationFrame(tick); else markTabs();
   }
   function banner(html, actions){
@@ -3077,7 +3190,7 @@ const UI = (() => {
   }
   return { mount, render, ensurePages, renderChrome, positionTrack, dragTrack, updateTileMeta, onVoices, banner, placeHandles, gridLabel, tileEls, get board(){return board;}, get track(){return track;} };
 })();
-function render(anim){ UI.render(); if(anim) UI.positionTrack(true); }
+function render(anim){ if(S) ensureOpenShow(); UI.render(); if(anim) UI.positionTrack(true); }
 
 /* ----------------------------- gestures ------------------------------ */
 const Gestures = (() => {
@@ -3390,7 +3503,7 @@ document.addEventListener("keydown", e=>{
   if(e.repeat || !set().hotkeys || e.ctrlKey || e.metaKey || e.altKey) return;
   const k=e.key.toLowerCase();
   // current panel first, then the others
-  const V=PV(), order=[V[cur], ...V.filter((_,i)=>i!==cur)];
+  const V=PV(), order=[V[cur], ...V.filter((_,i)=>i!==cur)].filter(Boolean);
   for(const p of order){ const t=p.tiles.find(t=>t.hotkey && t.hotkey.toLowerCase()===k); if(t){ fireTile(t); e.preventDefault(); return; } }
 });
 
@@ -3479,6 +3592,21 @@ async function installApp(){
   installPrompt=null; updateInstallBtn();
   if(!r || r.outcome!=="accepted"){ DEV.installAskAt=Date.now(); persistDev(); }
 }
+/* At start-up: if a new version is waiting (or arrives within 2.5 s), it is installed before syncing anything */
+async function updateFirst(){
+  if(!PWA_OK || !navigator.serviceWorker || !navigator.serviceWorker.controller || !navigator.onLine) return false;
+  try{
+    const reg=await navigator.serviceWorker.getRegistration(); if(!reg) return false;
+    const ready = await new Promise(res=>{
+      if(reg.waiting) return res(true);
+      const t=setTimeout(()=>res(false), 2500);
+      reg.addEventListener("updatefound", ()=>{ const w=reg.installing; if(w) w.addEventListener("statechange", ()=>{ if(w.state==="installed"){ clearTimeout(t); res(true); } }); });
+      reg.update().catch(()=>{ clearTimeout(t); res(false); });
+    });
+    if(ready && reg.waiting){ showProgress(tr("Actualizando Jinglera a la versión nueva…")); updating=true; reg.waiting.postMessage("skipWaiting"); setTimeout(()=>location.reload(), 4000); return true; }
+  }catch(e){}
+  return false;
+}
 function offerUpdate(reg){
   whenQuiet(()=>UI.banner(esc(tr("Hay una versión nueva de Jinglera.")), [
     [tr("Actualizar"), async()=>{ UI.banner(null); updating=true; try{ if(dirty) await saveRemote(); }catch(e){} if(reg.waiting) reg.waiting.postMessage("skipWaiting"); else location.reload(); }, true],
@@ -3563,79 +3691,115 @@ function installButton(){
 }
 
 /* ------------------------------ shows ------------------------------ */
-/* A show is a named group of panels (a DJ's, a programme's). Loading it shows only its panels on this device;
-   the rest stay saved (in Drive too) and come back with «All panels» or another show. */
-function loadShow(id){
-  const a=(S.shows||[]).find(x=>x.id===id);
-  DEV.activeShow = a ? a.id : ""; persistDev();
+/* A show is a layout: its panels with their jingles (a DJ's, a programme's). The Fonoteca is shared by every show.
+   Each device has one show open (or none); the recent ones are listed in the menu of the logo. */
+function rememberShow(id){ DEV.recentShows=[id, ...(DEV.recentShows||[]).filter(x=>x!==id && S.shows.some(s=>s.id===x))].slice(0,8); }
+function openShowById(id, quiet){
+  const x=S.shows.find(s=>s.id===id); if(!x) return;
+  DEV.openShow=x.id; rememberShow(x.id); persistDev();
   unisonCancel(true); cur=0; DEV.lastPage=0; render(true); preloadAround(); fetchMissingBlobs();
-  toast(a ? tr("Show «{1}» cargado: {2} panel(es)", a.name, PV().length) : tr("Se muestran todos los paneles ({1})", S.pages.length));
+  if(!quiet) toast(tr("Show «{1}» abierto", x.name));
 }
+/* Every device always works inside a show: the last one used, or a first one if there is none */
+function ensureOpenShow(){
+  if(openShow()) return;
+  if(DEV.openShow==="__closed" && S.shows.length) return;   // closed on purpose: the list of shows is offered
+  const id=(DEV.recentShows||[]).find(x=>S.shows.some(s=>s.id===x)) || (S.shows[0]||{}).id;
+  if(id){ DEV.openShow=id; rememberShow(id); persistDev(); return; }
+  const x=newShow(tr("Mi show")); S.shows.push(x); DEV.openShow=x.id; rememberShow(x.id); persistDev(); persistLocal();
+}
+async function newShowDlg(){
+  const name=await promptDlg(tr("Nuevo show"), "", tr("Crear"));
+  if(name==null) return;
+  const nm=name.trim() || tr("Show {1}", S.shows.length+1);
+  checkpoint(tr("Nuevo show «{1}»", nm));
+  const x=newShow(nm); S.shows.push(x); touch();
+  openShowById(x.id, true); toast(tr("Show «{1}» creado: añade tus jingles a sus paneles.", nm));
+}
+function closeShow(){
+  if(!openShow()) return;
+  Audio_.stopAll(set().stopAllFadeMs); unisonCancel(true);
+  DEV.openShow="__closed"; persistDev(); render(); showsSheet();
+}
+async function renameShowDlg(x){
+  const n=await promptDlg(tr("Nombre del show"), x.name); if(n==null || !n.trim() || n.trim()===x.name) return;
+  checkpoint(tr("Renombrar el show «{1}»", x.name)); x.name=n.trim(); x.updatedAt=Date.now(); touch(); render();
+}
+function duplicateShow(x){
+  checkpoint(tr("Duplicar el show «{1}»", x.name));
+  const y={ id:uid(), name:x.name+" (2)", updatedAt:Date.now(), pages:x.pages.map(p=>({ id:uid(), name:p.name, rows:p.rows, cols:p.cols, tiles:p.tiles.map(t=>new Tile({ pos:t.pos, audio:t.audio, pinned:t.pinned }, S)) })) };
+  S.shows.push(y); touch(); openShowById(y.id, true); toast(tr("Show «{1}» creado como copia: sus jingles son los mismos de la Fonoteca.", y.name));
+}
+async function deleteShow(x){
+  if(!await confirmDlg(tr("Eliminar el show «{1}»", x.name), tr("Se eliminan sus {1} panel(es). Los jingles no se borran: siguen en la Fonoteca y en los demás shows. Puedes deshacerlo.", x.pages.length), "Eliminar", "Cancelar")) return;
+  checkpoint(tr("Eliminar el show «{1}»", x.name));
+  const wasOpen = openShow()===x;
+  S.shows=S.shows.filter(s=>s!==x); DEV.recentShows=(DEV.recentShows||[]).filter(i=>i!==x.id);
+  if(wasOpen){ Audio_.stopAll(5); DEV.openShow="__closed"; }
+  persistDev(); touch(); render();
+  toast(tr("Show «{1}» eliminado", x.name), false, { label:"Deshacer", fn:undo });
+}
+/* The menu of the logo: the open show, new / open / close, the recent ones */
+function showMenu(anchor){
+  const o=openShow(), rec=(DEV.recentShows||[]).filter(id=>id!==DEV.openShow).map(id=>S.shows.find(s=>s.id===id)).filter(Boolean).slice(0,5);
+  popMenu(anchor, o ? tr("Show: «{1}»", o.name) : tr("Ningún show abierto"), [
+    { label:tr("Nuevo show…"), run:newShowDlg },
+    { label:tr("Abrir un show…"), run:()=>showsSheet() },
+    ...(o ? [{ label:tr("Cerrar el show"), run:closeShow }, { label:tr("Cambiar el nombre del show…"), run:()=>renameShowDlg(o) }] : []),
+    ...(rec.length ? ["-", ...rec.map(x=>({ label:"↻ "+x.name, run:()=>openShowById(x.id) }))] : []),
+    "-",
+    ...(o ? [{ label:tr("Compartir paneles de este show…"), run:()=>shareSheet() }] : []),
+    { label:tr("Abrir un show desde un archivo…"), run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } },
+    "-",
+    { label:tr("Fonoteca"), run:()=>librarySheet() },
+    { label:tr("Tus jingles: dónde se guardan y copias…"), run:()=>dataSheet() },
+    { label:tr("Ajustes"), run:()=>settingsSheet() }
+  ]);
+}
+/* All the shows: open, rename, duplicate, delete */
 function showsSheet(){
   openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Shows</h2></div><div class="sh-b"><p class="note" style="margin:0">Un show es un grupo de paneles: los de un DJ, los de un programa… Al cargarlo, este dispositivo muestra solo sus paneles; los demás siguen guardados. Un panel puede estar en varios shows.</p><div class="pagelist" id="ss-l"></div></div>
-      <div class="sh-f"><button class="btn" id="ss-share">Compartir…</button><button class="btn" id="ss-imp">Abrir un show…</button><span style="flex:1"></span><button class="btn" id="ss-new">+ Nuevo show</button><button class="btn pri" id="ss-ok">Hecho</button></div>`;
+    sh.innerHTML=`<div class="sh-h"><h2>Shows</h2></div><div class="sh-b"><p class="note" style="margin:0">Cada show es una botonera completa (sus paneles con sus jingles), por ejemplo la de un programa o la de un DJ. La Fonoteca es común a todos los shows. Cada dispositivo abre el show que quieras.</p><div class="pagelist" id="ss-l"></div></div>
+      <div class="sh-f"><button class="btn" id="ss-imp">Abrir desde un archivo…</button><span style="flex:1"></span><button class="btn" id="ss-new">+ Nuevo show</button><button class="btn pri" id="ss-ok">Hecho</button></div>`;
     const l=$("#ss-l",sh);
+    const order=[...S.shows].sort((a,b)=>{ const r=DEV.recentShows||[]; const ia=r.indexOf(a.id), ib=r.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib) || a.name.localeCompare(b.name, LANG); });
     const draw=()=>{ l.innerHTML="";
-      const row=(a)=>{ const r=document.createElement("label"); r.className="pl-row"; r.style.cursor="pointer";
-        r.innerHTML='<input type="radio" name="ss-r"><span class="t" data-notr></span><span class="s" data-notr></span>'+(a?'<button class="btn" data-a="ed">Editar</button><button class="btn" data-a="del">Eliminar</button>':'');
-        const on = a ? DEV.activeShow===a.id && activeShow()===a : !activeShow();
-        r.querySelector("input").checked=on;
-        r.querySelector(".t").textContent = a ? a.name : tr("Todos los paneles");
-        const n = a ? a.pages.filter(id=>S.pages.some(p=>p.id===id)).length : S.pages.length;
-        r.querySelector(".s").textContent = tr("{1} panel(es)", n);
-        r.querySelector("input").onchange=()=>{ loadShow(a?a.id:""); draw(); };
-        r.addEventListener("click", async e=>{ const b=e.target.closest("[data-a]"); if(!b) return; e.preventDefault();
-          if(b.dataset.a==="ed"){ close(); showEditDlg(a); }
-          if(b.dataset.a==="del"){ if(!await confirmDlg(tr("Eliminar el show «{1}»", a.name), "Sus paneles no se borran: siguen en «Todos los paneles» y en los demás shows donde estén.", "Eliminar", "Cancelar")) return;
-            checkpoint(tr("Eliminar el show «{1}»", a.name)); S.shows=S.shows.filter(x=>x!==a); if(DEV.activeShow===a.id) loadShow(""); touch(); render(); draw(); } });
-        l.appendChild(r); };
-      row(null); (S.shows||[]).forEach(row);
+      if(!S.shows.length) l.innerHTML='<div class="note">Todavía no hay ningún show.</div>';
+      for(const x of order){ if(!S.shows.includes(x)) continue;
+        const r=document.createElement("div"); r.className="pl-row"+(openShow()===x?" on":"");
+        r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="ren">Nombre</button><button class="btn" data-a="dup">Duplicar</button><button class="btn danger" data-a="del">Eliminar</button>';
+        r.querySelector(".t").textContent = x.name+(openShow()===x ? " · "+tr("abierto") : "");
+        r.querySelector(".s").textContent = tr("{1} panel(es)", x.pages.length);
+        if(openShow()===x) r.querySelector('[data-a=open]').disabled=true;
+        r.addEventListener("click", async e=>{ const b=e.target.closest("[data-a]"); if(!b) return;
+          if(b.dataset.a==="open"){ close(); openShowById(x.id); }
+          if(b.dataset.a==="ren"){ await renameShowDlg(x); draw(); }
+          if(b.dataset.a==="dup"){ close(); duplicateShow(x); }
+          if(b.dataset.a==="del"){ await deleteShow(x); draw(); } });
+        l.appendChild(r); }
     };
     draw();
-    $("#ss-new",sh).onclick=()=>{ close(); showEditDlg(null); };
-    $("#ss-share",sh).onclick=()=>{ close(); shareSheet(); };
+    $("#ss-new",sh).onclick=()=>{ close(); newShowDlg(); };
     $("#ss-imp",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
     $("#ss-ok",sh).onclick=close;
   }, "small");
 }
 /* Panel checkboxes, shared by «show» and «share» */
-function pageChecks(box, checked){
+function pageChecks(box, checked, pages){
   box.innerHTML="";
-  for(const p of S.pages){ const r=document.createElement("label"); r.className="pl-row"; r.style.cursor="pointer";
+  for(const p of pages||S.pages){ const r=document.createElement("label"); r.className="pl-row"; r.style.cursor="pointer";
     r.innerHTML='<input type="checkbox"><span class="t" data-notr></span><span class="s" data-notr></span>'; r.querySelector("input").checked=checked.has(p.id); r.querySelector("input").dataset.id=p.id;
     r.querySelector(".t").textContent=p.name; r.querySelector(".s").textContent=tr("{1} jingle(s)", p.tiles.length); box.appendChild(r); }
   return ()=>[...box.querySelectorAll("input:checked")].map(i=>i.dataset.id);
-}
-function showEditDlg(a){
-  openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b"><label for="se-n">Nombre</label><input type="text" id="se-n" maxlength="80"><p class="note" style="margin:0">Marca los paneles de este show. Si no marcas ninguno, se crea uno vacío con el nombre del show.</p><div class="pagelist" id="se-l"></div></div>
-      <div class="sh-f"><button class="btn" id="se-x">Cancelar</button><span style="flex:1"></span><button class="btn pri" id="se-ok"></button></div>`;
-    $("h2",sh).textContent = a ? tr("Show «{1}»", a.name) : tr("Nuevo show"); if(a) $("h2",sh).setAttribute("data-notr","");
-    $("#se-ok",sh).textContent = a ? tr("Guardar") : tr("Crear y cargar");
-    const nm=$("#se-n",sh); nm.value = a ? a.name : "";
-    const ids = pageChecks($("#se-l",sh), new Set(a ? a.pages : PV().map(p=>p.id)));
-    $("#se-x",sh).onclick=close;
-    $("#se-ok",sh).onclick=async()=>{
-      const name=nm.value.trim() || (a ? a.name : tr("Show {1}", (S.shows||[]).length+1));
-      let sel=ids();
-      checkpoint(a ? tr("Cambiar el show «{1}»", a.name) : tr("Nuevo show «{1}»", name));
-      close();
-      if(!sel.length){ const before=S.pages.length; const keep=DEV.activeShow; DEV.activeShow=""; await addPage(name); DEV.activeShow=keep; if(S.pages.length>before) sel=[S.pages[S.pages.length-1].id]; hist.splice(hist.length-1,1); updateUndoBtn(); }
-      if(a){ a.name=name; a.pages = a.pages.filter(id=>sel.includes(id)).concat(sel.filter(id=>!a.pages.includes(id))); touch(); if(DEV.activeShow===a.id){ cur=clamp(cur,0,PV().length-1); render(); } toast(tr("Show «{1}» guardado", name)); }
-      else { const x={ id:uid(), name, pages:sel }; S.shows=(S.shows||[]).concat([x]); touch(); loadShow(x.id); }
-    };
-    setTimeout(()=>nm.focus(), 30);
-  }, "small");
 }
 /* Share: a .zip with the chosen panels and their audio, which another Jinglera adds to its own (and can open as a show) */
 function shareSheet(){
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2>Compartir paneles</h2></div><div class="sh-b"><p class="note" style="margin:0">Marca los paneles que quieres compartir. Se crea un archivo .zip con ellos y sus audios: quien lo reciba lo abre en Jinglera con «Abrir un show» y se le añaden sin cambiar los suyos.</p><div class="pagelist" id="sp-l"></div></div>
       <div class="sh-f"><button class="btn" id="sp-x">Cancelar</button><span style="flex:1"></span>${navigator.canShare?'<button class="btn" id="sp-send">Enviar…</button>':''}<button class="btn pri" id="sp-dl">Descargar .zip</button></div>`;
-    const ids = pageChecks($("#sp-l",sh), new Set(PV().map(p=>p.id)));
+    const ids = pageChecks($("#sp-l",sh), new Set(PV().map(p=>p.id)), PV());
     $("#sp-x",sh).onclick=close;
-    const go=async how=>{ const sel=S.pages.filter(p=>ids().includes(p.id)); if(!sel.length){ toast("Marca al menos un panel", true); return; } close(); await sharePanels(sel, how); };
+    const go=async how=>{ const sel=PV().filter(p=>ids().includes(p.id)); if(!sel.length){ toast("Marca al menos un panel", true); return; } close(); await sharePanels(sel, how); };
     $("#sp-dl",sh).onclick=()=>go("save");
     const sd=$("#sp-send",sh); if(sd) sd.onclick=()=>go("send");
   }, "small");
@@ -3655,11 +3819,11 @@ async function sharePanels(pages, how){
     }
     const ok=new Set(audios.map(a=>a.id));
     const state={ version:2, audios, pages:JSON.parse(JSON.stringify(pages)).map(p=>Object.assign(p,{ tiles:p.tiles.filter(t=>ok.has(t.audio)) })) };
-    if(activeShow()) state.show=activeShow().name;
+    if(openShow()) state.show=openShow().name;
     files.push({ path:top+"copia.json", data:JSON.stringify({ app:"jinglera-show", version:2, savedAt:new Date().toISOString(), by:"Jinglera "+APP_VERSION, state, files:map }) });
     files.push({ path:top+"LEEME.txt", data:[tr("Show de Jinglera."), tr("Abre Jinglera → Shows → «Abrir un show…» y elige este .zip. Sus paneles y audios se añaden a los tuyos sin cambiar nada de lo que tienes."), "", "https://pabloradio.github.io/Jinglera/"].join("\r\n") });
     zip=await makeZip(files);
-    name=(pages.length===1 ? pages[0].name : (activeShow()&&activeShow().name) || tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
+    name=(openShow() ? openShow().name : pages.length===1 ? pages[0].name : tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
   } finally { hideProgress(); }
   if(how==="send"){ const f=new File([zip], name, { type:"application/zip" });
     try{ if(navigator.canShare && navigator.canShare({ files:[f] })){ await navigator.share({ files:[f], title:name }); return; } }catch(e){ if(e && e.name==="AbortError") return; }
@@ -3672,12 +3836,12 @@ async function importShow(j, byPath){
   const st=normalizeState(Object.assign({ settings:{} }, j.state||{}, { version:2 }));
   const blobOf={}; for(const [path,id] of Object.entries(j.files||{})) if(typeof id==="string" && byPath.get(path)) blobOf[id]=byPath.get(path);
   const audios=st.audios.filter(a=>blobOf[a.id]);
-  const pages=st.pages.filter(p=>p.tiles.length || !st.audios.length);
+  const pages=allPages(st).filter(p=>p.tiles.length || !st.audios.length);
   if(!audios.length && !pages.some(p=>p.tiles.length)){ toast("Este archivo no trae paneles con audios", true); return; }
   const setName = (j.state && typeof j.state.show==="string" && j.state.show.slice(0,80)) || (pages.length===1 ? pages[0].name : tr("Importados {1}", new Date().toLocaleDateString(LANG)));
-  const { ok, remember:asShow } = await choiceDlg(tr("Abrir el show «{1}»", setName),
-    tr("Se añaden {1} panel(es) con {2} jingle(s) a los tuyos. No se cambia nada de lo que ya tienes y se puede deshacer.", pages.length, audios.length),
-    "Abrir", "Cancelar", tr("Cargarlo como show (solo sus paneles en este dispositivo)"));
+  const { ok, remember:intoOpen } = await choiceDlg(tr("Abrir el show «{1}»", setName),
+    tr("Se abre como un show nuevo, con {1} panel(es); sus {2} jingle(s) se añaden a tu Fonoteca. No se cambia nada de lo que ya tienes y se puede deshacer.", pages.length, audios.length),
+    "Abrir", "Cancelar", openShow() ? tr("Añadir sus paneles al show abierto («{1}») en vez de abrirlo aparte", openShow().name) : "");
   if(!ok) return;
   checkpoint(tr("Abrir el show «{1}»", setName));
   const idOf=new Map();
@@ -3690,19 +3854,21 @@ async function importShow(j, byPath){
     await IDB.set("blobs", na.blobKey, new File([b], a.file||"audio", { type:mimeFor(a.file||"") }));
     S.audios.push(na);
   }
-  const added=[];
+  const added=[], into = intoOpen && openShow();
+  let target = into ? openShow() : null;
+  if(!target){ let nm=setName, k=2; while(S.shows.some(x=>x.name===nm)) nm=setName+" ("+(k++)+")"; target={ id:uid(), name:nm, updatedAt:Date.now(), pages:[] }; S.shows.push(target); }
   for(const p of pages){
-    let nm=p.name, k=2; while(S.pages.some(x=>x.name===nm)) nm=p.name+" ("+(k++)+")";
+    let nm=p.name, k=2; while(target.pages.some(x=>x.name===nm)) nm=p.name+" ("+(k++)+")";
     const np={ id:uid(), name:nm, rows:p.rows, cols:p.cols, tiles:[] };
     for(const t of p.tiles){ const aid=idOf.get(t.audio); if(aid) np.tiles.push(new Tile({ pos:t.pos, audio:aid, pinned:t.pinned }, S)); }
-    S.pages.push(np); added.push(np);
+    target.pages.push(np); added.push(np);
   }
-  if(asShow){ const x={ id:uid(), name:setName, pages:added.map(p=>p.id) }; S.shows=(S.shows||[]).concat([x]); DEV.activeShow=x.id; persistDev(); }
-  else { const a=activeShow(); if(a) a.pages.push(...added.map(p=>p.id)); }
+  if(!target.pages.length) target.pages.push(newPage(tr("Panel {1}",1)));
+  if(!into){ DEV.openShow=target.id; rememberShow(target.id); persistDev(); }
   cur=Math.max(0, PV().indexOf(added[0])); persistLocal(); render(true);
   if(provider && provider.addFile) await healOrphans();
   touch(); render(); preloadAround();
-  toast(tr("Show «{1}» abierto: {2} panel(es)", setName, added.length), false, { label:"Deshacer", fn:undo });
+  toast(into ? tr("{1} panel(es) añadidos a «{2}»", added.length, target.name) : tr("Show «{1}» abierto: {2} panel(es)", target.name, added.length), false, { label:"Deshacer", fn:undo });
 }
 
 /* ------------------------- audio analysis ------------------------- */
@@ -4293,6 +4459,7 @@ function settingsSheet(tab="rep"){
         ${num("autosaveDelayMs","Esperar antes de guardar (ms)","Agrupa varios cambios seguidos en un solo guardado",300,60000,100)}
         ${sel("conflict","Si la disposición guardada y la de este dispositivo no coinciden","Pasa cuando este dispositivo tiene cambios sin enviar y, mientras tanto, la disposición guardada también ha cambiado (por ejemplo, desde otro dispositivo). Si no hay cambios sin enviar, siempre se trae la más reciente.",[["newest","Preguntarme"],["remote","Usar siempre la guardada"],["local","Usar siempre la de este dispositivo"]])}
         ${sel("missing","Si un audio desaparece de su carpeta","",[["keep","Mantener la casilla marcada"],["remove","Quitar la casilla"]])}
+        <div class="row"><label for="s-uplocal">Si este dispositivo tiene shows o audios que no están en Drive o en la carpeta<span class="hint">Por ejemplo, al conectar este dispositivo a otra cuenta o a una carpeta vacía. Es una opción de este dispositivo.</span></label><div class="ctl"><select id="s-uplocal"><option value="ask">Preguntarme</option><option value="yes">Subirlos</option><option value="no">Empezar sin nada allí</option></select></div></div>
         ${sel("preload","Audios preparados en memoria","Preparados = suenan al instante",[["adjacent","Panel actual y vecinos"],["all","Todos los paneles"],["page","Solo el panel actual"]])}
         </div>
         <div class="grp"><h3>Copias para usar sin Claude</h3>
@@ -4313,7 +4480,7 @@ function settingsSheet(tab="rep"){
         </div>`,
       pag:()=>`<div class="grp"><h3>Paneles</h3><div class="pagelist" id="s-pl"></div><div><button class="btn" id="s-addp">+ Nuevo panel</button></div></div>
         <div class="grp"><h3>Shows</h3>
-        <div class="row"><span class="lb">Shows<span class="hint">Un show es un grupo de paneles: cada DJ o programa puede tener el suyo. Al cargar un show, este dispositivo muestra solo sus paneles; los demás siguen guardados.</span></span><div class="ctl"><button class="btn pri" id="s-sets">Shows…</button></div></div>
+        <div class="row"><span class="lb">Shows<span class="hint">Cada show es una botonera completa (sus paneles con sus jingles): cada DJ o programa puede tener el suyo. La Fonoteca es común a todos. También desde el logo de arriba a la izquierda.</span></span><div class="ctl"><button class="btn pri" id="s-sets">Shows…</button><button class="btn" id="s-newshow">Nuevo show…</button></div></div>
         <div class="row"><span class="lb">Compartir paneles<span class="hint">Elige paneles y descarga un archivo .zip con ellos y sus audios. Quien lo reciba lo abre en su Jinglera con «Abrir un show» y se le añaden sin tocar los suyos.</span></span><div class="ctl"><button class="btn" id="s-share">Compartir…</button><button class="btn" id="s-import">Abrir un show…</button></div></div>
         </div>
         <div class="grp"><h3>Cambiar de panel</h3>
@@ -4339,7 +4506,7 @@ function settingsSheet(tab="rep"){
         <div><b>Bucle</b> (botón de arriba, junto al nombre de la app): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
         <div><b>Ducking</b>: en los ajustes de una casilla, «Bajar el volumen de los demás mientras suena» hace que ese jingle no corte lo que suena, sino que lo baje mientras se oye. Ideal para acapellas y voces.</div>
         <div><b>Fijar una casilla</b> (en sus ajustes): no se mueve cuando otros jingles se desplazan.</div>
-        <div><b>Shows</b> (Ajustes → Paneles, o el botón junto a las pestañas): cada DJ o programa con sus propios paneles. Desde ahí también puedes compartir paneles en un archivo .zip y abrir los shows que te pasen.</div>
+        <div><b>Shows</b> (toca el logo de arriba a la izquierda): cada show es una botonera completa, con sus paneles, para un programa o un DJ. Desde ese menú creas, abres y cierras shows, ves los recientes y compartes paneles en un .zip. La Fonoteca es común a todos los shows.</div>
         <div><b>Mantener pulsada la pestaña de un panel</b> (abajo): filas y columnas con + y −, organizar casillas y más opciones.</div>
         <div><b>Organizar casillas</b>: se arrastra sin pulsación larga y nada suena. Los tiradores naranjas del borde derecho e inferior añaden o quitan columnas y filas; pellizcar con dos dedos agranda o achica las casillas.</div>
         <div><b>Franja de deslizar</b> (encima de las pestañas): desliza para cambiar de panel sin tocar las casillas; tocar su tercio izquierdo o derecho va al panel anterior o siguiente. Las pestañas también cambian de panel con un toque.</div>
@@ -4400,6 +4567,7 @@ function settingsSheet(tab="rep"){
         s.onchange=async()=>{ try{ await Audio_.setSink(s.value); DEV.sinkId=s.value; persistDev(); toast("Salida cambiada"); }catch(e){ toast(errMsg(e), true); s.value=DEV.sinkId||""; } };
       }
       if(true){ /* datos */
+        const ul=$("#s-uplocal",sh); if(ul){ ul.value=DEV.uploadLocal||"ask"; ul.onchange=()=>{ DEV.uploadLocal=ul.value; persistDev(); }; }
         $("#s-where",sh).textContent=whereNow().title;
         $("#s-data",sh).onclick=()=>{ close(); dataSheet(); };
         $("#s-conv",sh).onclick=()=>{ close(); convertExisting(); };
@@ -4418,6 +4586,7 @@ function settingsSheet(tab="rep"){
       }
       if(true){ /* pag */
         $("#s-sets",sh).onclick=()=>{ close(); showsSheet(); };
+        $("#s-newshow",sh).onclick=()=>{ close(); newShowDlg(); };
         $("#s-share",sh).onclick=()=>{ close(); shareSheet(); };
         $("#s-import",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
         $("#s-uni",sh).onclick=()=>unisonGuide();
@@ -4509,7 +4678,7 @@ function importFolderInput(){
       if(isAudioName(f.name)){ f._sub = parts.length>=3 ? parts[parts.length-2] : ""; audio.push(f); }
     }
     if(!audio.length){ toast("No he encontrado audios en esa carpeta", true); return; }
-    if(!(panel && panel.version===2)){ await addAudioFiles("lib", audio); return; }   // just a folder of audio
+    if(!(panel && (panel.version===2 || panel.version===3))){ await addAudioFiles("lib", audio); return; }   // just a folder of audio
     const fono=audio.filter(f=>/^fonoteca$/i.test(f._sub) || f._sub===tr("Fonoteca"));
     const scan={ files:fono.map(f=>({ name:f.name, id:"", size:f.size, mtime:String(f.lastModified) })) };
     const merged = merge(normalizeState(panel), scan, "folder");
@@ -4517,7 +4686,7 @@ function importFolderInput(){
     await backupLocal("Antes de importar una carpeta"); checkpoint("Importar una carpeta");
     S=merged; S._origin="local"; DEV.source="local"; persistDev(); provider=LocalProvider; setStatus("ok", provider.label);
     for(const a of S.audios) a.missing=false;
-    persistLocal(); applySettings(); render(); preloadAround(); toast(tr("Importados {1} panel(es) y {2} audio(s)", S.pages.length, S.audios.length));
+    persistLocal(); applySettings(); render(); preloadAround(); toast(tr("Importados {1} panel(es) y {2} audio(s)", allPages(S).length, S.audios.length));
   };
   i.click();
 }
@@ -4585,6 +4754,7 @@ let addOpen=false;
 /* dest: a panel (audio goes into its free slots) or "lib" (goes to the Library) */
 function addSheet(dest, opts={}){
   if(addOpen) return;
+  if(dest!=="lib" && !dest && !PV()[cur]){ return newShowDlg(); }
   const toLib = dest==="lib", page = toLib ? null : (dest||PV()[cur]);
   const canDir = "webkitdirectory" in document.createElement("input");
   addOpen=true;
@@ -4702,12 +4872,14 @@ async function boot(){
   let st=null; try{ st=await IDB.get("kv","state"); }catch(e){}
   S = st ? normalizeState(st) : newState();
   const fromBundle = await importBundleIfAny();
+  ensureOpenShow();
   cur = clamp(DEV.lastPage||0, 0, PV().length-1);
   applySettings();
   UI.mount();
   render();
   preloadAround();
   if(fromBundle) toast("Jingles cargados desde el archivo");
+  if(await updateFirst()) return;   // the new version reloads the page before anything is synced
   await connectSource(false);
   if(IDB.stuck){ UI.banner(esc(tr("Este navegador no deja usar la memoria de la app. Cierra las demás pestañas o ventanas de Jinglera y vuelve a cargar.")), [["Volver a cargar", ()=>location.reload(), true]]); return; }
   if(needModeChoice()) modeSheet(); else maybeWelcome();

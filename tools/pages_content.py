@@ -12,7 +12,7 @@ GHUB = {"es": "es", "pt": "pt", "fr": "fr", "de": "de"}   # GitHub docs language
 C = {}
 
 C["es"] = dict(
-  updated="Última actualización: 1 de diciembre de 2026",
+  updated="Última actualización: 2 de diciembre de 2026",
   nav_open="Abrir Jinglera", nav_about="Qué es Jinglera", nav_priv="Privacidad", nav_terms="Condiciones del servicio", nav_contact="Contacto", lang_label="Idioma",
   note="",
   # about
@@ -715,3 +715,8 @@ EXTRA["pl"] = dict(
   rights="W odniesieniu do danych, które autor może posiadać (wyłącznie dotyczących darowizny), możesz żądać dostępu, sprostowania, usunięcia, ograniczenia, sprzeciwu i przenoszenia, pisząc na kontakt poniżej. Jeśli uważasz, że Twoje prawa nie są przestrzegane, możesz złożyć skargę do hiszpańskiej Agencji Ochrony Danych (aepd.es) lub organu w swoim kraju (w Polsce: Prezes UODO). Danymi na Twoim Google Drive i w przeglądarce zarządzasz bezpośrednio opcjami powyżej.",
   don_h="Darowizny",
   don="Darowizny przez Ko-fi są dobrowolne i nie dają dostępu do dodatkowych funkcji ani gwarantowanego wsparcia. Podlegają też warunkom Ko-fi i jego operatora płatności. Poza przypadkiem błędu lub wymogami prawa nie podlegają zwrotowi.")
+
+# Intellectual property clause of the terms (only Spanish while translations are paused)
+IP = {
+ "es": ("Propiedad intelectual", "Jinglera (su código, diseño, textos e imágenes) es obra de Juan Pablo Jiménez Carranza, que conserva todos los derechos. Puedes usar la app, pero no copiar, modificar, distribuir ni publicar su código, ni crear otras obras a partir de él, sin su autorización por escrito. Que el código pueda verse en el navegador o en un repositorio público no concede ninguna licencia. Se exceptúan el codificador MP3 (con su propia licencia, indicada arriba) y el paquete de efectos de sonido gratuito (dominio público, CC0)."),
+}

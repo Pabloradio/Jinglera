@@ -618,10 +618,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 "use strict";
 /* =====================================================================
    JINGLERA — jingle cart wall. Single file, no dependencies.
+   Copyright (c) 2026 Juan Pablo Jiménez Carranza. All rights reserved (see LICENSE).
+   The MP3 encoder block (lamejs, LGPL-3.0) keeps its own licence.
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.25.5";
+const APP_VERSION = "0.25.6";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -4588,6 +4590,7 @@ function settingsSheet(tab="rep"){
         <div>Dentro de la carpeta Jinglera, cada subcarpeta es un panel y su nombre es el del panel (un número delante, como «02 Cortinillas», fija el orden inicial y no se muestra). Las carpetas que empiezan por «_» se ignoran. jinglera.json guarda posiciones, colores y ajustes.</div>
         <h3>Créditos</h3>
         <div><a href="https://pabloradio.github.io/Jinglera/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></div>
+        <div data-notr>© 2026 Juan Pablo Jiménez Carranza.</div><div>Todos los derechos reservados.</div>
         <div>Efectos de sonido del paquete gratuito: creados para Jinglera y dedicados al dominio público (CC0).</div>
         <div>Codificación MP3: LAME (lamejs 1.2.1, licencia LGPL-3.0), lame.sourceforge.net. Va como bloque independiente dentro del archivo.</div>
         <h3>Sin Claude</h3>

@@ -8,7 +8,7 @@ their version (English for unsupported languages), unless they picked a language
 Usage:  python3 tools/build_pages.py
 """
 import os, html
-from pages_content import LANGS, NAMES, GHL, GHUB, C, SUPPORT, EXTRA, SUM_NOTE
+from pages_content import LANGS, NAMES, GHL, GHUB, C, SUPPORT, EXTRA, SUM_NOTE, IP
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -126,7 +126,7 @@ def about(lang):
             '<img class="phone" src="{up}assets/captura-movil.png" width="412" height="860" alt="{s2}"></div>\n'
             '<h2>{what}</h2><div class="grid">{cards}</div>\n<h2>{dh}</h2><p>{data}</p>\n<h2>{sh}</h2><ol>{steps}</ol>\n'
             '<h2>{suph}</h2><p>{supp}</p><a class="cta" href="https://ko-fi.com/jinglera" rel="noopener">{supb}</a>\n'
-            '<footer><span>Jinglera</span><a href="{app}">{open}</a><a href="{priv}">{np}</a><a href="{terms}">{nt}</a><a href="mailto:contact@jinglera.com">{nc}</a><a href="https://ko-fi.com/jinglera" rel="noopener">Ko-fi ♥</a></footer>').format(
+            '<footer><span>Jinglera</span><a href="{app}">{open}</a><a href="{priv}">{np}</a><a href="{terms}">{nt}</a><a href="mailto:contact@jinglera.com">{nc}</a><a href="https://ko-fi.com/jinglera" rel="noopener">Ko-fi ♥</a><span>© 2026 Juan Pablo Jiménez Carranza</span></footer>').format(
         suph=SUPPORT[lang][0], supp=SUPPORT[lang][1], supb=SUPPORT[lang][2],
         up=up, logo=c["a_logo"], h1=c["a_h1"], lead=c["a_lead"], app=up + "./" if up else "./", cta=c["a_cta"], sub=c["a_sub"],
         s1=html.escape(c["a_shot1"]), s2=html.escape(c["a_shot2"]), what=c["a_what"], cards=cards, dh=c["a_data_h"], data=f(c["a_data"]),
@@ -145,13 +145,16 @@ def privacy(lang):
         "<h2>%s</h2><p>%s</p>\n" % (c["p5_h"], f(c["p5"])) +
         "<h2>%s</h2>%s\n<h3>%s</h3><p>%s</p>\n" % (c["p6_h"], ul(c["p6"]), EXTRA[lang]["rights_h"], f(EXTRA[lang]["rights"])) +
         "".join("<h2>%s</h2><p>%s</p>\n" % (c[k + "_h"], f(c[k])) for k in ("p7", "p8", "p9")))
+    body += '<p class="meta" style="margin-top:32px">© 2026 Juan Pablo Jiménez Carranza</p>\n'
     return page(lang, "priv", "Jinglera · " + c["p_title"], body)
 
 def terms(lang):
     c = C[lang]
     items = list(c["t"]); items.insert(6, (EXTRA[lang]["don_h"], EXTRA[lang]["don"]))
+    if lang in IP: items.insert(8, IP[lang])
     items = [("%d. %s" % (i + 1, re.sub(r"^\d+\.\s*", "", h)), t) for i, (h, t) in enumerate(items)]   # renumber
     body = legal_head(lang, "terms", c["t_title"]) + "".join("<h2>%s</h2><p>%s</p>\n" % (h, fill(t, lang)) for h, t in items)
+    body += '<p class="meta" style="margin-top:32px">© 2026 Juan Pablo Jiménez Carranza</p>\n'
     return page(lang, "terms", "Jinglera · " + c["t_title"], body)
 
 for lang in LANGS:

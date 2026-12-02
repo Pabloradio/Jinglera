@@ -88,3 +88,7 @@ Sound-effects pack: original sounds synthesized for Jinglera (`tools/sfx/make_sf
 
 
 MP3 encoding with LAME ([lamejs](https://github.com/zhuker/lamejs) 1.2.1, LGPL-3.0, [lame.sourceforge.net](https://lame.sourceforge.net)), included unmodified as a separate block inside the HTML.
+
+## License
+
+Copyright (c) 2026 Juan Pablo Jiménez Carranza. All rights reserved: the code being public grants no licence to copy, modify, distribute or publish it (see `LICENSE`). Exceptions: the LAME MP3 encoder (LGPL-3.0) and the sound-effects pack (CC0).

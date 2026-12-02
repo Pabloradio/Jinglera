@@ -134,6 +134,9 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
   font-size:12.5px;font-weight:600;line-height:1.35;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)} }
 .guide{margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .lib-tools{display:flex;gap:8px;flex-wrap:wrap}
+.lib-drop{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:13px;text-align:center}
+.sheet.dropping .lib-drop{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.pickhint{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;background:var(--fg);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
 .lib-tools input{flex:1 1 200px}
 .lib-list{display:flex;flex-direction:column;gap:6px}
 .lib-row{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px}
@@ -615,7 +618,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.25.6";
+const APP_VERSION = "0.26.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -665,7 +668,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { activeShow:"", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -815,7 +818,7 @@ function GDriveProvider(){
   const API="https://www.googleapis.com/drive/v3/files", UP="https://www.googleapis.com/upload/drive/v3/files";
   const FIELDS="id,name,mimeType,size,modifiedTime,parents,trashed";
   const FOLDER="application/vnd.google-apps.folder";
-  const P = { kind:"drive", web:true, label:"Google Drive · "+ROOT_NAME, rootId:DEV.gRootId||"", panelIds:[] };
+  const P = { kind:"drive", web:true, label:"Google Drive · "+ROOT_NAME, rootId:DEV.gRootId||"", fonoId:DEV.gFonoId||"", panelIds:[] };
   const q = v => "'"+String(v).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'";
   const meta = f => ({ name:f.name, id:f.id, size:+f.size||0, mtime:f.modifiedTime||"" });
   async function list(query){
@@ -849,41 +852,39 @@ function GDriveProvider(){
     DEV.gRootId=P.rootId; persistDev(); P._rootOk=true; return P.rootId;
   }
   P.origin = async () => "gdrive:"+(await ensureRoot());
+  /* The Fonoteca folder, inside Jinglera: marked by the app, so it is found whatever its name */
+  async function findFono(make){
+    await ensureRoot();
+    if(P.fonoId && P._fonoOk) return P.fonoId;
+    const f=await list(q(P.rootId)+" in parents and mimeType = '"+FOLDER+"' and appProperties has { key='jinglera' and value='fonoteca' } and trashed = false");
+    if(f.length) P.fonoId=f[0].id;
+    else if(make) P.fonoId=(await create({ name:tr("Fonoteca"), mimeType:FOLDER, parents:[P.rootId], appProperties:{ jinglera:"fonoteca" } })).id;
+    else return "";
+    P._fonoOk=true; DEV.gFonoId=P.fonoId; persistDev(); return P.fonoId;
+  }
   P.scan = async () => {
     await ensureRoot();
     const kids = await list(q(P.rootId)+" in parents and trashed = false");
-    const folders = kids.filter(f=>f.mimeType===FOLDER && !/^[_.]/.test(f.name));
     const panels = kids.filter(f=>f.name==="jinglera.json").sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
     P.panelIds = panels.map(f=>f.id); P.lastStamp = panels.length ? String(panels[0].modifiedTime||"") : "";
     let panel=null;
     if(panels.length){ try{ panel = await (await gfetch(API+"/"+encodeURIComponent(panels[0].id)+"?alt=media")).json(); }catch(e){ if(e.auth) throw e; console.warn("jinglera.json", e); } }
-    const pages = folders.map(f=>({ name:f.name, id:f.id, files:[] }));
-    const byId = new Map(pages.map(x=>[x.id,x]));
-    for(let i=0;i<pages.length;i+=20){
-      const chunk=pages.slice(i,i+20);
-      const res=await list("("+chunk.map(x=>q(x.id)+" in parents").join(" or ")+") and trashed = false and mimeType != '"+FOLDER+"'");
-      for(const f of res){ const pg=(f.parents||[]).map(id=>byId.get(id)).find(Boolean); if(pg && (isAudioName(f.name) || /^audio\//.test(f.mimeType||""))) pg.files.push(meta(f)); }
-    }
-    return { pages, panel };
+    const fono=await findFono(false);
+    const files = fono ? (await list(q(fono)+" in parents and trashed = false and mimeType != '"+FOLDER+"'")).filter(f=>isAudioName(f.name) || /^audio\//.test(f.mimeType||"")).map(meta) : [];
+    return { files, panel };
   };
-  P.fetchFile = async (page, t) => new Blob([await (await gfetch(API+"/"+encodeURIComponent(t.driveId)+"?alt=media")).blob()], { type:mimeFor(t.file) });
-  P.addFile = async (page, blob, name) => {
-    if(!page.driveId) throw new Error("El panel no tiene carpeta en Drive");
+  P.fetchFile = async (a) => new Blob([await (await gfetch(API+"/"+encodeURIComponent(a.driveId)+"?alt=media")).blob()], { type:mimeFor(a.file) });
+  P.addFile = async (blob, name) => {
+    const fono=await findFono(true);
     if(blob && blob._gdoc){
-      // picked in Google Drive: copied inside Drive, without uploading it again
-      try{ return meta(await (await gfetch(API+"/"+encodeURIComponent(blob._gdoc)+"/copy?fields="+FIELDS, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ name, parents:[page.driveId] }) })).json()); }
+      // picked in Google Drive: copied inside Drive, without uploading it again (the original stays where it is)
+      try{ return meta(await (await gfetch(API+"/"+encodeURIComponent(blob._gdoc)+"/copy?fields="+FIELDS, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ name, parents:[fono] }) })).json()); }
       catch(e){ if(e.auth) throw e; }
     }
-    return meta(await upload({ name, parents:[page.driveId] }, blob, mimeFor(name)));
+    return meta(await upload({ name, parents:[fono] }, blob, mimeFor(name)));
   };
-  P.moveFile = async (t, from, to) => {
-    if(!t.driveId || !to.driveId) return { name:t.file, id:t.driveId };
-    let prev = from && from.driveId;
-    if(!prev){ const m=await (await gfetch(API+"/"+encodeURIComponent(t.driveId)+"?fields=parents")).json(); prev=(m.parents||[]).join(","); }
-    await patch(t.driveId, {}, "&addParents="+encodeURIComponent(to.driveId)+(prev?"&removeParents="+encodeURIComponent(prev):""));
-    return { name:t.file, id:t.driveId };
-  };
-  P.trashFile = async (t) => { if(t.driveId) await patch(t.driveId, { trashed:true }); };
+  P.trashFile = async (a) => { if(a.driveId) await patch(a.driveId, { trashed:true }); };
+  P.fonoFolder = () => P.fonoId || "";
   /* Where the Jinglera folder is: "" if it is in My Drive, or "Folder › " / "… › Folder › " */
   P.where = async () => {
     await ensureRoot();
@@ -903,9 +904,6 @@ function GDriveProvider(){
   };
   /* A single query: date of the latest jinglera.json, to know whether another device has changed something */
   P.stamp = async () => { await ensureRoot(); const f=await list(q(P.rootId)+" in parents and name = 'jinglera.json' and trashed = false"); return f.map(x=>String(x.modifiedTime||"")).sort().pop()||""; };
-  P.createPage = async (folder) => { await ensureRoot(); const f=await create({ name:folder, mimeType:FOLDER, parents:[P.rootId] }); return { id:f.id, name:f.name||folder }; };
-  P.renamePage = async (page, folder) => { if(page.driveId) await patch(page.driveId, { name:folder }); return { id:page.driveId, name:folder }; };
-  P.trashPage = async (page) => { if(page.driveId) await patch(page.driveId, { trashed:true }); };
   P.writePanel = async (json) => {
     await ensureRoot();
     const blob=new Blob([json], { type:"application/json" });
@@ -1142,11 +1140,28 @@ let provider = null;     // proveedor activo
 const status = { kind:"local", text:"En este navegador", state:"ok" };
 const loadingKeys = new Set();
 
-function newState(){ return normalizeState({ app:"jinglera", version:1, updatedAt:0, settings:{...DEFAULT_SETTINGS}, pages:[newPage(tr("Panel {1}",1),"01 "+tr("Panel {1}",1))] }); }
-function newPage(name, folder){ return { id:uid(), name, folder: folder||name, driveId:"", rows:null, cols:null, tiles:[] }; }
-function newTile(p){ return Object.assign({ id:uid(), pos:0, name:"", file:"", dir:"", driveId:"", mtime:"", size:0, blobKey:"", duration:0,
-  color:"", vol:1, fadeIn:0, fadeOut:0, loop:false, trimStart:0, trimEnd:0, retap:"", mix:"", hotkey:"", missing:false,
-  pinned:false, duck:false, norm:0, nf:0 }, p||{}); }
+function newState(){ return normalizeState({ app:"jinglera", version:2, updatedAt:0, settings:{...DEFAULT_SETTINGS}, audios:[], pages:[newPage(tr("Panel {1}",1))], shows:[] }); }
+function newPage(name){ return { id:uid(), name, rows:null, cols:null, tiles:[] }; }
+/* An audio of the Fonoteca: its file and everything about how it sounds and looks. Every tile that holds it shares all of this */
+const AUDIO_DEFAULTS = { name:"", file:"", driveId:"", mtime:"", size:0, blobKey:"", duration:0, color:"", vol:1, fadeIn:0, fadeOut:0, loop:false,
+  trimStart:0, trimEnd:0, retap:"", mix:"", hotkey:"", missing:false, duck:false, norm:0, nf:0, pack:"" };
+function newAudio(p){ return Object.assign({ id:uid() }, AUDIO_DEFAULTS, p||{}); }
+/* A tile of a panel only says where it is, which audio it holds and whether it is pinned.
+   Every other field (name, file, volume…) is read from and written to its audio. Only id/pos/audio/pinned are saved */
+class Tile {
+  constructor(o, st){ this.id=o.id||uid(); this.pos=o.pos|0; this.audio=o.audio; this.pinned=o.pinned===true; Object.defineProperty(this, "_st", { value:st||S, writable:true }); }
+  get A(){ return audioIn(this._st, this.audio); }
+}
+for(const k of Object.keys(AUDIO_DEFAULTS)) Object.defineProperty(Tile.prototype, k, { get(){ const a=this.A; return a ? a[k] : AUDIO_DEFAULTS[k]; }, set(v){ const a=this.A; if(a) a[k]=v; } });
+const isTile = x => x instanceof Tile;
+function newTile(audio, pos, st){ return new Tile({ audio:audio.id, pos }, st||S); }
+/* Audio of a state by id (index kept with the state) */
+function audioIn(st, id){
+  let m=st._aidx; if(!m || m._n!==st.audios.length){ m=new Map(st.audios.map(a=>[a.id,a])); m._n=st.audios.length; Object.defineProperty(st, "_aidx", { value:m, writable:true, configurable:true }); }
+  let a=m.get(id); if(!a || !st.audios.includes(a)){ a=st.audios.find(x=>x.id===id)||null; if(a) m.set(id,a); }
+  return a;
+}
+const audioById = id => audioIn(S, id);
 const set = () => S.settings;
 const gridOf = p => ({ rows: p.rows || set().rows, cols: p.cols || set().cols });
 const capOf = p => { const g=gridOf(p); return g.rows*g.cols; };
@@ -1209,20 +1224,19 @@ function applyGridAll(rows, cols){
 }
 /* Grows a full panel by one row (up to 20), then by one column (up to 20): at most 20 × 20 = 400 pads */
 function ensureRoom(p){ if(freePos(p)<0){ const g=gridOf(p); if(g.rows<20){ p.rows=g.rows+1; p.cols=g.cols; } else if(g.cols<20){ p.rows=g.rows; p.cols=g.cols+1; } else return false; } return true; }
-/* Panels shown on this device: those of the chosen set (in its order), or all of them */
-function activeSet(){ return (S.sets||[]).find(x=>x.id===DEV.activeSet) || null; }
-function PV(){ const a=activeSet(); if(!a) return S.pages; const m=new Map(S.pages.map(p=>[p.id,p])); const v=a.pages.map(id=>m.get(id)).filter(Boolean); return v.length ? v : S.pages; }
+/* Panels shown on this device: those of the chosen show (in its order), or all of them */
+function activeShow(){ return (S.shows||[]).find(x=>x.id===DEV.activeShow) || null; }
+function PV(){ const a=activeShow(); if(!a) return S.pages; const m=new Map(S.pages.map(p=>[p.id,p])); const v=a.pages.map(id=>m.get(id)).filter(Boolean); return v.length ? v : S.pages; }
 /* Moves a panel one place left (-1) or right (+1) among the panels shown */
 function movePage(p, d){
   const V=PV(), i=V.indexOf(p), j=i+d; if(i<0 || j<0 || j>=V.length) return false;
   checkpoint("Mover panel");
-  const a=activeSet();
+  const a=activeShow();
   if(a && V!==S.pages){ const ids=V.map(x=>x.id); [ids[i],ids[j]]=[ids[j],ids[i]]; a.pages=ids; }
   else { const k=S.pages.indexOf(p), q=V[j], m=S.pages.indexOf(q); S.pages[k]=q; S.pages[m]=p; }
   cur=PV().indexOf(p); touch(); render(); return true;
 }
 function findTile(id){ for(const p of S.pages){ const t=p.tiles.find(t=>t.id===id); if(t) return {p,t}; } return null; }
-const libRef = () => ({ id:"__lib", name:"Fonoteca", folder:S.libraryFolder, driveId:S.libraryId, tiles:S.library });
 function normalizeState(s){
   s.settings = Object.assign({...DEFAULT_SETTINGS}, s.settings||{});
   delete s.settings.scriptUrl; delete s.settings.scriptKey;
@@ -1231,37 +1245,37 @@ function normalizeState(s){
   if(!(s.settings.rev>=3)){ if(s.settings.others==="cut") s.settings.others="crossfade"; if(s.settings.showHandles==="all") s.settings.showHandles="corner"; s.settings.trigger="down"; s.settings.rev=3; }
   if(!(s.settings.rev>=4)){ if(s.settings.swipeZone==="always") s.settings.swipeZone="down"; if(s.settings.conflict==="ask") s.settings.conflict="newest"; s.settings.rev=4; }
   if(!(s.settings.rev>=5)){ s.settings.tileNumbers=true; s.settings.rev=5; }   // 0.25.2: numbered tiles by default
+  // 0.26: new model (one Fonoteca of audios; panels only point to them). Earlier layouts start afresh: their files stay where they were
+  if(s.version!==2){ s.version=2; s.audios=[]; s.pages=[]; s.shows=[]; s.ignored=[]; }
   // untrusted input (Drive, folders, backup files): keep only sane types and sizes
   const str = (v, n) => typeof v==="string" ? v.slice(0, n) : "";
   const num = (v, lo, hi, d) => (typeof v==="number" && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : d;
-  const cleanTile = t => { t = (t && typeof t==="object") ? t : {};
-    const o = newTile(t);
-    o.name=str(o.name,200); o.file=str(o.file,255); o.dir=str(o.dir,255); o.id=str(o.id,64)||uid(); o.blobKey=str(o.blobKey,600); o.driveId=str(o.driveId,200);
-    o.color = /^#[0-9a-f]{3,8}$/i.test(o.color||"") ? o.color : ""; o.hotkey=str(o.hotkey,1);
-    o.pos=Math.floor(num(o.pos,-1,MAX_TILES*4,0)); o.vol=num(o.vol,0,4,1); o.fadeIn=num(o.fadeIn,0,600000,0); o.fadeOut=num(o.fadeOut,0,600000,0);
+  const cleanAudio = a => { a = (a && typeof a==="object") ? a : {};
+    const o = newAudio(); for(const k of Object.keys(AUDIO_DEFAULTS)) if(k in a) o[k]=a[k];
+    o.id=str(a.id,64)||uid(); o.name=str(o.name,200); o.file=str(o.file,255); o.blobKey=str(o.blobKey,600); o.driveId=str(o.driveId,200); o.mtime=str(o.mtime,64);
+    o.color = /^#[0-9a-f]{3,8}$/i.test(o.color||"") ? o.color : ""; o.hotkey=str(o.hotkey,1); o.retap=str(o.retap,16); o.mix=str(o.mix,16); o.pack=str(o.pack,32);
+    o.vol=num(o.vol,0,4,1); o.fadeIn=num(o.fadeIn,0,600000,0); o.fadeOut=num(o.fadeOut,0,600000,0);
     o.trimStart=num(o.trimStart,0,86400,0); o.trimEnd=num(o.trimEnd,0,86400,0); o.duration=num(o.duration,0,86400,0); o.size=num(o.size,0,1e13,0);
-    o.norm=num(o.norm,0,16,0); o.nf=num(o.nf,-60,0,0); o.pinned=o.pinned===true; o.duck=o.duck===true;
+    o.norm=num(o.norm,0,16,0); o.nf=num(o.nf,-60,0,0); o.loop=o.loop===true; o.duck=o.duck===true; o.missing=o.missing===true;
     return o; };
+  const seen=new Set();
+  s.audios = (Array.isArray(s.audios)?s.audios:[]).slice(0, 200000).map(cleanAudio).filter(a=>!seen.has(a.id) && seen.add(a.id));
+  Object.defineProperty(s, "_aidx", { value:null, writable:true, configurable:true });
+  const ids=new Set(s.audios.map(a=>a.id));
   s.pages = (Array.isArray(s.pages)?s.pages:[]).filter(p=>p && typeof p==="object").slice(0, 2000).map(p => {
-    const o = Object.assign(newPage(str(p.name,120)||pageLabel(str(p.folder,255)||"Panel")), p, { tiles:(Array.isArray(p.tiles)?p.tiles:[]).slice(0, MAX_TILES*4).map(cleanTile) });
-    o.name=str(o.name,120)||"Panel"; o.folder=str(o.folder,255)||o.name; o.driveId=str(o.driveId,200);
-    o.rows = o.rows==null ? null : Math.floor(num(o.rows,1,20,4)); o.cols = o.cols==null ? null : Math.floor(num(o.cols,1,20,4));
+    const o = { id:str(p.id,64)||uid(), name:str(p.name,120)||"Panel", rows:p.rows==null ? null : Math.floor(num(p.rows,1,20,4)), cols:p.cols==null ? null : Math.floor(num(p.cols,1,20,4)), tiles:[] };
+    const used=new Set();
+    for(const t of (Array.isArray(p.tiles)?p.tiles:[]).slice(0, MAX_TILES*4)){
+      if(!t || typeof t!=="object" || !ids.has(t.audio)) continue;
+      let pos=Math.floor(num(t.pos,0,MAX_TILES*4,0)); if(used.has(pos)) continue; used.add(pos);
+      o.tiles.push(new Tile({ id:str(t.id,64)||uid(), pos, audio:t.audio, pinned:t.pinned===true }, s));
+    }
     return o; });
-  if(!s.pages.length) s.pages.push(newPage(tr("Panel {1}",1),"01 "+tr("Panel {1}",1)));
-  s.ignored = Array.isArray(s.ignored) ? s.ignored : [];
-  // generic names from earlier versions («Página 2») → «Panel 2» in the app language
-  s.pages.forEach(p=>{ const m=/^(?:Página|Pagina|Page)\s+(\d+)$/i.exec(p.name||""); if(m) p.name=tr("Panel {1}", +m[1]); });
-  s.library = (Array.isArray(s.library)?s.library:[]).slice(0, 200000).map(cleanTile);
-  s.libraryFolder = (typeof s.libraryFolder==="string" && s.libraryFolder.slice(0,255)) || tr("Fonoteca");   // named once, in the language of the moment; then found by its id
-  s.libraryId = s.libraryId || "";
-  // panel sets: [{id, name, pages:[page ids]}]; which one is shown is chosen on each device
-  s.sets = (Array.isArray(s.sets)?s.sets:[]).filter(x=>x && typeof x==="object").slice(0, 200).map(x=>({ id:str(x.id,64)||uid(), name:str(x.name,80)||"Conjunto", pages:(Array.isArray(x.pages)?x.pages:[]).filter(i=>typeof i==="string").slice(0,2000).map(i=>i.slice(0,64)) }));
-  if(!(s.settings.rev>=6)){   // 0.25.5: trim and fades go with the audio, not with each tile
-    const K=["trimStart","trimEnd","fadeIn","fadeOut"], groups=new Map();
-    for(const t of s.pages.flatMap(p=>p.tiles).concat(s.library)){ const k=audioKey(t); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(t); }
-    for(const ts of groups.values()){ if(ts.length<2) continue; const src=ts.find(t=>K.some(k=>t[k])); if(src) ts.forEach(t=>K.forEach(k=>{ t[k]=src[k]; })); }
-    s.settings.rev=6;
-  }
+  if(!s.pages.length) s.pages.push(newPage(tr("Panel {1}",1)));
+  s.ignored = (Array.isArray(s.ignored) ? s.ignored : []).filter(x=>typeof x==="string").slice(0, 20000);
+  // shows: [{id, name, pages:[page ids]}]; which one is shown is chosen on each device
+  s.shows = (Array.isArray(s.shows)?s.shows:[]).filter(x=>x && typeof x==="object").slice(0, 200).map(x=>({ id:str(x.id,64)||uid(), name:str(x.name,80)||"Show", pages:(Array.isArray(x.pages)?x.pages:[]).filter(i=>typeof i==="string").slice(0,2000).map(i=>i.slice(0,64)) }));
+  delete s.library; delete s.libraryFolder; delete s.libraryId; delete s.sets;
   if(s.settings.showHandles===true) s.settings.showHandles="all";
   if(s.settings.showHandles===false) s.settings.showHandles="none";
   return s;
@@ -1287,13 +1301,14 @@ function persistLocal(){
 function persistDev(){ IDB.set("kv","device",{...DEV}); }
 let saving = null, saveAgain = false, saveFailed = false;
 const whereName = () => provider && provider.kind==="folder" ? "la carpeta" : provider && provider.web ? "Google Drive" : "Drive";
-function layoutSig(st){ return JSON.stringify((st&&st.pages||[]).map(p=>[p.name,p.rows,p.cols,p.tiles.map(t=>[t.pos,t.name,t.file,t.color,t.vol,t.loop,t.hotkey,t.pinned,t.duck,t.norm]).sort()]).concat([(st&&st.library||[]).map(t=>t.file).sort(), (st&&st.sets||[]).map(x=>[x.name,x.pages])])); }
-const hasContent = st => !!st && ((st.pages||[]).some(p=>p.tiles.length) || (st.library||[]).length>0);
+function layoutSig(st){ if(!st) return ""; return JSON.stringify([(st.pages||[]).map(p=>[p.name,p.rows,p.cols,(p.tiles||[]).map(t=>[t.pos,t.audio,t.pinned]).sort()]),
+  (st.audios||[]).map(a=>[a.id,a.name,a.file,a.color,a.vol,a.loop,a.hotkey,a.duck,a.norm,a.trimStart,a.trimEnd]).sort(), (st.shows||[]).map(x=>[x.name,x.pages])]); }
+const hasContent = st => !!st && (st.audios||[]).length>0;
 /* Automatic backup shortly after each change: the layout is saved here and its audio stays stored on this device */
 let autoBackupTimer=0;
 function scheduleAutoBackup(){ clearTimeout(autoBackupTimer); autoBackupTimer=setTimeout(()=>backupLocal("Copia automática"), 20000); }
 const strHash = str => { let h=5381; for(let i=0;i<str.length;i++) h=((h<<5)+h+str.charCodeAt(i))|0; return (h>>>0).toString(36)+":"+str.length; };
-const countTiles = st => (st.pages||[]).reduce((a,p)=>a+(p.tiles||[]).length,0) + (st.library||[]).length;
+const countTiles = st => (st.audios||[]).length;
 /* Index of backups ([{at, reason, key, sig, pages, tiles}]); each layout lives in its own entry "bk:<time>" */
 async function backupIndex(){
   let idx=await IDB.get("kv","backups-idx"); if(idx) return idx;
@@ -1562,138 +1577,34 @@ function preloadAround(){
 }
 function updateDurationFor(key, d){
   let changed=false;
-  for(const p of S.pages) for(const t of p.tiles) if(t.blobKey===key && Math.abs((t.duration||0)-d)>0.01){ t.duration=d; changed=true; UI.updateTileMeta(t); }
+  for(const a of S.audios) if(a.blobKey===key && Math.abs((a.duration||0)-d)>0.01){ a.duration=d; changed=true; refreshAudio(a); }
   if(changed) persistLocal();
 }
+/* Redraws every tile that holds this audio (name, duration, missing…) */
+function refreshAudio(a){ for(const p of S.pages) for(const t of p.tiles) if(t.audio===a.id) UI.updateTileMeta(t); }
 
 /* ------------------------------- providers --------------------------- */
 /* Common interface:
    label, kind
-   scan() -> {pages:[{name, id, files:[{name,id,size,mtime}]}], panel:obj|null}
-   fetchFile(pageFolder, fileRef) -> Blob
-   addFile(page, file:Blob, name) -> {name,id,size,mtime}
-   moveFile(tile, fromPage, toPage) -> {name,id}
-   trashFile(tile, page)
-   createPage(name) -> {id, name}
-   renamePage(page, newFolder) -> {id,name}
-   trashPage(page)
+   scan() -> { files:[{name,id,size,mtime}] (the audio of the Fonoteca folder), panel:obj|null (jinglera.json) }
+   fetchFile(audio) -> Blob
+   addFile(blob, name) -> {name,id,size,mtime}   (into the Fonoteca folder)
+   trashFile(audio)
    writePanel(json) */
 
 const LocalProvider = { kind:"local", label:"En este navegador", writePanel:null, origin:async()=>"local" };
-
-/* ---------- Google Drive (only inside Claude, through the connector) ---------- */
-function DriveProvider(mcp){
-  const P = { kind:"drive", label:"Google Drive · "+ROOT_NAME, rootId:DEV.driveRootId||"", panelIds:[], fileArgs:false };
-  async function call(tool, input){
-    const r = await mcp.callTool(DRIVE, tool, input, { cache:false });
-    return r;
-  }
-  const payload = r => r && (r.payload ?? r.structuredContent) || {};
-  async function search(query){
-    let files=[], token=""; let guard=0;
-    do{
-      const inp={ query, pageSize:200, excludeContentSnippets:true }; if(token) inp.pageToken=token;
-      const p = payload(await call("search_files", inp));
-      files = files.concat(p.files||[]); token = p.nextPageToken||""; guard++;
-    } while(token && guard<20);
-    const seen=new Set(); return files.filter(f=>!seen.has(f.id)&&seen.add(f.id));
-  }
-  const q = s => "'"+String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'";
-  async function ensureRoot(){
-    if(P.rootId){
-      try{ const m=payload(await call("get_file_metadata",{fileId:P.rootId, excludeContentSnippets:true})); if(m && m.id && !m.trashed) return P.rootId; }catch(e){ if(e&&e.code!=="tool_error") throw e; }
-    }
-    const found = (await search("title = "+q(ROOT_NAME)+" and mimeType = 'application/vnd.google-apps.folder' and parentId = 'root' and trashed = false"));
-    if(found.length){ P.rootId=found[0].id; }
-    else{
-      const c = payload(await call("create_file",{ title:ROOT_NAME, contentMimeType:"application/vnd.google-apps.folder", parentId:"root" }));
-      P.rootId=c.id;
-      const pg = payload(await call("create_file",{ title:"01 Panel 1", contentMimeType:"application/vnd.google-apps.folder", parentId:P.rootId }));
-    }
-    DEV.driveRootId=P.rootId; persistDev(); return P.rootId;
-  }
-  function extractBytes(r){
-    for(const b of (r.content||[])){
-      if(b.type==="resource" && b.resource){ if(b.resource.blob) return b64ToBytes(b.resource.blob); if(typeof b.resource.text==="string") return new TextEncoder().encode(b.resource.text); }
-      if((b.type==="audio"||b.type==="image"||b.type==="blob") && b.data) return b64ToBytes(b.data);
-    }
-    const p = r.payload ?? r.structuredContent;
-    const c = p && typeof p==="object" ? (p.content ?? p.base64Content ?? p.data) : null;
-    if(typeof c==="string" && c.length && !/^\(file sent/.test(c)){
-      if(/^[A-Za-z0-9+/=\s]+$/.test(c.slice(0,4096))){ try{ return b64ToBytes(c); }catch(e){} }
-      return new TextEncoder().encode(c);
-    }
-    throw new Error("El conector no devolvió el contenido ("+(r.content||[]).map(b=>b.type).join(",")+")");
-  }
-  P.origin = async () => "drive:"+(await ensureRoot());
-  P.scan = async () => {
-    await ensureRoot();
-    const kids = await search("parentId = "+q(P.rootId)+" and trashed = false");
-    const folders = kids.filter(f=>f.mimeType==="application/vnd.google-apps.folder" && !/^[_.]/.test(f.title));
-    const panels = kids.filter(f=>f.title==="jinglera.json").sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
-    P.panelIds = panels.map(f=>f.id);
-    let panel=null;
-    if(panels.length){
-      try{ const bytes = extractBytes(await call("download_file_content",{fileId:panels[0].id})); panel = JSON.parse(new TextDecoder().decode(bytes)); }
-      catch(e){ console.warn("jinglera.json", e); toast("No pude leer jinglera.json de Drive: "+errMsg(e), true); }
-    }
-    const pages = folders.map(f=>({ name:f.title, id:f.id, files:[] }));
-    const byId = new Map(pages.map(p=>[p.id,p]));
-    for(let i=0;i<pages.length;i+=15){
-      const chunk = pages.slice(i,i+15);
-      const res = await search("("+chunk.map(p=>"parentId = "+q(p.id)).join(" or ")+") and trashed = false");
-      for(const f of res){ const pg=byId.get(f.parentId); if(pg && f.mimeType!=="application/vnd.google-apps.folder" && (isAudioName(f.title) || /^audio\//.test(f.mimeType||""))) pg.files.push({ name:f.title, id:f.id, size:+f.fileSize||0, mtime:f.modifiedTime||"" }); }
-    }
-    return { pages, panel };
-  };
-  P.fetchFile = async (page, t) => {
-    const bytes = extractBytes(await call("download_file_content",{ fileId:t.driveId }));
-    return new Blob([bytes], { type:mimeFor(t.file) });
-  };
-  P.addFile = async (page, blob, name) => {
-    if(!page.driveId) throw new Error("El panel no tiene carpeta en Drive");
-    const base = { title:name, parentId:page.driveId, contentMimeType:mimeFor(name), disableConversionToGoogleType:true };
-    let r;
-    if(P.fileArgs){
-      try{ r = await call("create_file", {...base, base64Content:{ $file:{ data:blob, name, type:mimeFor(name) } } }); }
-      catch(e){ if(e && (e.code==="bad_request"||e.code==="capability_disabled") && blob.size<700000) r=null; else throw e; }
-    }
-    if(!r){
-      if(blob.size>700000) throw new Error("archivo de "+(blob.size/1048576).toFixed(1)+" MB: súbelo directamente a la carpeta «"+page.folder+"» en Drive y pulsa Sincronizar");
-      r = await call("create_file", {...base, base64Content: await blobToB64(blob) });
-    }
-    const f = payload(r); return { name:f.title||name, id:f.id, size:+f.fileSize||blob.size, mtime:f.modifiedTime||"" };
-  };
-  P.moveFile = async (t, from, to) => { if(!t.driveId||!to.driveId) return {name:t.file,id:t.driveId}; await call("update_file",{ fileId:t.driveId, parentId:to.driveId }); return { name:t.file, id:t.driveId }; };
-  P.trashFile = async (t) => { if(t.driveId) await call("trash_file",{ fileId:t.driveId }); };
-  P.createPage = async (folder) => { await ensureRoot(); const f=payload(await call("create_file",{ title:folder, contentMimeType:"application/vnd.google-apps.folder", parentId:P.rootId })); return { id:f.id, name:f.title||folder }; };
-  P.renamePage = async (page, folder) => { if(page.driveId) await call("update_file",{ fileId:page.driveId, title:folder }); return { id:page.driveId, name:folder }; };
-  P.trashPage = async (page) => { if(page.driveId) await call("trash_file",{ fileId:page.driveId }); };
-  P.writePanel = async (json) => {
-    await ensureRoot();
-    const r = payload(await call("create_file",{ title:"jinglera.json", parentId:P.rootId, contentMimeType:"application/json", disableConversionToGoogleType:true, textContent:json }));
-    const old = P.panelIds; P.panelIds=[r.id];
-    for(const id of old){ try{ await call("trash_file",{ fileId:id }); }catch(e){ console.warn("trash old panel", e); } }
-  };
-  P.uploadAppCopy = async (html) => {
-    await ensureRoot();
-    const kids = await search("parentId = "+q(P.rootId)+" and title = '_app' and trashed = false");
-    let appId = kids[0] && kids[0].id;
-    if(!appId){ appId = payload(await call("create_file",{ title:"_app", contentMimeType:"application/vnd.google-apps.folder", parentId:P.rootId })).id; }
-    const prev = await search("parentId = "+q(appId)+" and title = 'Jinglera.html' and trashed = false");
-    await call("create_file",{ title:"Jinglera.html", parentId:appId, contentMimeType:"text/html", disableConversionToGoogleType:true, textContent:html });
-    for(const f of prev){ try{ await call("trash_file",{ fileId:f.id }); }catch(e){} }
-  };
-  return P;
-}
-
-
 
 /* ---------- Disk folder (Chrome / Edge, File System Access) ---------- */
 function FolderProvider(root){
   const P = { kind:"folder", label:"Carpeta · "+root.name, root };
   async function* entries(dir){ for await (const e of dir.values()) yield e; }
-  async function dirOf(page){ return root.getDirectoryHandle(page.folder, { create:true }); }
+  let fonoName="";
+  async function fono(make){
+    if(fonoName){ try{ return await root.getDirectoryHandle(fonoName, { create:!!make }); }catch(e){} }
+    for(const n of [tr("Fonoteca"), "Fonoteca"]){ try{ const d=await root.getDirectoryHandle(n); fonoName=n; return d; }catch(e){} }
+    if(!make) return null;
+    fonoName=tr("Fonoteca"); return root.getDirectoryHandle(fonoName, { create:true });
+  }
   async function uniqueName(dir, name){
     let n=name, i=2; const base=stripExt(name), ext=name.slice(base.length);
     while(true){ try{ await dir.getFileHandle(n); n=base+" ("+(i++)+")"+ext; }catch(e){ return n; } }
@@ -1701,46 +1612,24 @@ function FolderProvider(root){
   async function writeFile(dir, name, blob){ const fh=await dir.getFileHandle(name,{create:true}); const w=await fh.createWritable(); await w.write(blob); await w.close(); return fh; }
   P.origin = async () => "folder:"+root.name;
   P.scan = async () => {
-    const pages=[]; let panel=null;
-    for await (const e of entries(root)){
-      if(e.kind==="directory" && !/^[_.]/.test(e.name)){
-        const pg={ name:e.name, id:"", files:[] };
-        for await (const f of entries(e)){ if(f.kind==="file" && isAudioName(f.name)){ const file=await f.getFile(); pg.files.push({ name:f.name, id:"", size:file.size, mtime:String(file.lastModified) }); } }
-        pages.push(pg);
-      } else if(e.kind==="file" && e.name==="jinglera.json"){
-        try{ panel = JSON.parse(await (await e.getFile()).text()); }catch(err){ toast("jinglera.json de la carpeta no es válido", true); }
-      }
-    }
-    return { pages, panel };
+    let panel=null;
+    for await (const e of entries(root)) if(e.kind==="file" && e.name==="jinglera.json"){ try{ panel = JSON.parse(await (await e.getFile()).text()); }catch(err){ toast("jinglera.json de la carpeta no es válido", true); } }
+    const files=[], d=await fono(false);
+    if(d) for await (const f of entries(d)) if(f.kind==="file" && isAudioName(f.name)){ const file=await f.getFile(); files.push({ name:f.name, id:"", size:file.size, mtime:String(file.lastModified) }); }
+    return { files, panel };
   };
-  P.fetchFile = async (page, t) => { const d=await root.getDirectoryHandle(t.dir||page.folder); const fh=await d.getFileHandle(t.file); return await fh.getFile(); };
-  P.addFile = async (page, blob, name) => { const d=await dirOf(page); const n=await uniqueName(d, name); await writeFile(d, n, blob); return { name:n, id:"", size:blob.size, mtime:String(Date.now()) }; };
-  P.moveFile = async (t, from, to) => {
-    const src=await root.getDirectoryHandle(t.dir||from.folder); const dst=await dirOf(to);
-    const fh=await src.getFileHandle(t.file); const file=await fh.getFile();
-    const n=await uniqueName(dst, t.file); await writeFile(dst, n, file); await src.removeEntry(t.file); return { name:n, id:"" };
-  };
-  P.trashFile = async (t, page) => {
-    try{ const src=await root.getDirectoryHandle(t.dir||page.folder); const fh=await src.getFileHandle(t.file); const file=await fh.getFile();
-      const tr=await root.getDirectoryHandle("_papelera",{create:true}); const n=await uniqueName(tr, t.file); await writeFile(tr, n, file); await src.removeEntry(t.file); }catch(e){ console.warn(e); }
-  };
-  P.createPage = async (folder) => { await root.getDirectoryHandle(folder,{create:true}); return { id:"", name:folder }; };
-  P.renamePage = async (page, folder) => {
-    const src=await root.getDirectoryHandle(page.folder); const dst=await root.getDirectoryHandle(folder,{create:true});
-    for await (const f of entries(src)){ if(f.kind==="file"){ await writeFile(dst, f.name, await f.getFile()); } }
-    await root.removeEntry(page.folder,{recursive:true}); return { id:"", name:folder };
-  };
-  P.trashPage = async (page) => {
-    const src=await root.getDirectoryHandle(page.folder); const tr=await root.getDirectoryHandle("_papelera",{create:true}); const dst=await tr.getDirectoryHandle(page.folder+" "+new Date().toISOString().slice(0,10),{create:true});
-    for await (const f of entries(src)){ if(f.kind==="file") await writeFile(dst, f.name, await f.getFile()); }
-    await root.removeEntry(page.folder,{recursive:true});
+  P.fetchFile = async (a) => { const d=await fono(false); if(!d) throw new Error(tr("No encuentro la carpeta Fonoteca")); return (await d.getFileHandle(a.file)).getFile(); };
+  P.addFile = async (blob, name) => { const d=await fono(true); const n=await uniqueName(d, name); const fh=await writeFile(d, n, blob); const f=await fh.getFile(); return { name:n, id:"", size:f.size, mtime:String(f.lastModified) }; };
+  P.trashFile = async (a) => {
+    try{ const d=await fono(false); const fh=await d.getFileHandle(a.file); const file=await fh.getFile();
+      const bin=await root.getDirectoryHandle("_papelera",{create:true}); const n=await uniqueName(bin, a.file); await writeFile(bin, n, file); await d.removeEntry(a.file); }catch(e){ console.warn(e); }
   };
   P.writePanel = async (json) => { await writeFile(root, "jinglera.json", new Blob([json],{type:"application/json"})); };
   return P;
 }
 
 /* ------------------------------ sync/merge --------------------------- */
-function blobKeyFor(kind, pageFolder, f){ return kind==="drive" ? "d:"+f.id+":"+(f.size||0) : "f:"+pageFolder+"/"+f.name+":"+(f.size||0)+":"+(f.mtime||""); }
+function blobKeyFor(kind, f){ return kind==="drive" ? "d:"+f.id+":"+(f.size||0) : "f:"+f.name+":"+(f.size||0)+":"+(f.mtime||""); }
 async function chooseLayout(local, remote){
   if(!remote) return local;
   if(!local) return remote;
@@ -1756,66 +1645,25 @@ async function chooseLayout(local, remote){
   return (remote.updatedAt||0) >= (local.updatedAt||0) ? remote : local;
 }
 function merge(layout, scan, kind){
-  // The layout decides which panel each jingle is on; folders only provide files.
-  // A new file (not used by any tile) shows up on its folder's panel.
+  // The layout decides what is in the Fonoteca and on which tiles; the Fonoteca folder only provides the files.
+  // A file in the folder that the layout does not know (added on another device, or copied into the folder on disk) shows up in the Fonoteca.
   const base = normalizeState(JSON.parse(JSON.stringify(layout)));
-  const setts = base.settings;
-  const fkey = f => kind==="drive" ? f.id : f.folder+"/"+f.name;
-  const all=[];
-  for(const sp of scan.pages) for(const f of sp.files) all.push(Object.assign({}, f, { folder:sp.name, folderId:sp.id }));
-  const byId=new Map(), byPath=new Map(), byName=new Map();
-  for(const f of all){ if(f.id) byId.set(f.id,f); byPath.set(f.folder+"/"+f.name,f); if(!byName.has(f.name)) byName.set(f.name,[]); byName.get(f.name).push(f); }
-  const ignored = new Set(base.ignored||[]);
-  const used = new Set();
-  const take = f => { if(!f || used.has(fkey(f))) return null; used.add(fkey(f)); return f; };
-  const use = f => { if(!f) return null; used.add(fkey(f)); return f; };   // the same tile on several panels shares the file
-  const applyFile = (t,f) => { t.file=f.name; t.size=f.size; t.mtime=f.mtime; t.dir=f.folder; if(kind==="drive") t.driveId=f.id; t.missing=false; t.blobKey=blobKeyFor(kind, f.folder, f); };
-  const libSp = scan.pages.find(x=>(kind==="drive" && base.libraryId && x.id===base.libraryId) || x.name===base.libraryFolder) || null;
-  if(libSp){ base.libraryFolder=libSp.name; if(kind==="drive") base.libraryId=libSp.id; }
-  const scanned = scan.pages.filter(x=>x!==libSp).sort((a,b)=>a.name.localeCompare(b.name,"es",{numeric:true}));
-  const usedFolders = new Set();
-  const out = [];
-  for(const p of base.pages){
-    const sp = scanned.find(x=>!usedFolders.has(x) && ((kind==="drive" && p.driveId && p.driveId===x.id) || x.name===p.folder));
-    if(sp){ usedFolders.add(sp); p.folder=sp.name; if(kind==="drive") p.driveId=sp.id; }
-    const tiles=[];
-    for(const t of p.tiles){
-      const f = use(kind==="drive" && t.driveId ? byId.get(t.driveId) : null)
-             || use(byPath.get((t.dir||p.folder)+"/"+t.file))
-             || (()=>{ const c=(byName.get(t.file)||[]).filter(x=>!used.has(fkey(x))); return c.length===1 ? take(c[0]) : null; })();
-      if(f){ applyFile(t,f); tiles.push(t); }
-      else if(t.file && setts.missing==="keep"){ t.missing=true; tiles.push(t); }
-    }
-    p.tiles=tiles;
-    if(sp || p.tiles.length) out.push(p);
+  const keep = base.settings.missing==="keep";
+  const files = scan.files || [];
+  const fkey = f => kind==="drive" ? f.id : f.name;
+  const byKey = new Map(files.map(f=>[fkey(f), f]));
+  const used = new Set(), ignored = new Set(base.ignored||[]), gone = new Set();
+  const apply = (a,f) => { a.file=f.name; a.size=f.size; a.mtime=f.mtime; if(kind==="drive") a.driveId=f.id; a.missing=false; a.blobKey=blobKeyFor(kind, f); };
+  for(const a of base.audios){
+    const f = kind==="drive" ? (a.driveId ? byKey.get(a.driveId) : null) : (a.file ? byKey.get(a.file) : null);
+    if(f){ apply(a,f); used.add(fkey(f)); }
+    else if(/^u:/.test(a.blobKey||"")) a.missing=true;   // so far only on this device: it is copied there afterwards
+    else if(keep) a.missing=true;
+    else gone.add(a.id);
   }
-  // Library: jingles that are not on any panel
-  const lib=[];
-  for(const t of base.library){
-    const f0 = (kind==="drive" && t.driveId ? byId.get(t.driveId) : null) || byPath.get((t.dir||base.libraryFolder)+"/"+t.file);
-    if(f0 && used.has(fkey(f0))) continue;   // already on some panel
-    const f = take(kind==="drive" && t.driveId ? byId.get(t.driveId) : null)
-           || take(byPath.get((t.dir||base.libraryFolder)+"/"+t.file))
-           || (()=>{ const c=(byName.get(t.file)||[]).filter(x=>!used.has(fkey(x))); return c.length===1 ? take(c[0]) : null; })();
-    if(f){ applyFile(t,f); lib.push(t); }
-    else if(t.file && setts.missing==="keep"){ t.missing=true; lib.push(t); }
-  }
-  base.library = lib;
-  for(const sp of scanned) if(!usedFolders.has(sp)){ const np=newPage(pageLabel(sp.name), sp.name); if(kind==="drive") np.driveId=sp.id; out.push(np); usedFolders.add(sp); }
-  for(const f of all){
-    if(used.has(fkey(f)) || ignored.has(fkey(f))) continue;
-    if(libSp && f.folder===libSp.name){ const t=newTile({ name:stripExt(f.name), pos:-1 }); applyFile(t,f); base.library.push(t); used.add(fkey(f)); continue; }
-    const pg = out.find(x=>x.folder===f.folder); if(!pg) continue;
-    const t = newTile({ name:stripExt(f.name), pos:-1 }); applyFile(t,f); pg.tiles.push(t); used.add(fkey(f));
-  }
-  for(const pg of out){
-    const seen=new Set();
-    for(const t of pg.tiles){ if(t.pos<0 || seen.has(t.pos)) t.pos=-1; else seen.add(t.pos); }
-    for(const t of pg.tiles) if(t.pos<0){ ensureRoom(pg); t.pos=freePos(pg); }
-  }
-  if(!out.length) out.push(newPage(tr("Panel {1}",1),"01 "+tr("Panel {1}",1)));
-  base.pages = out;
-  base.ignored = [...ignored].filter(k=>all.some(f=>fkey(f)===k));
+  if(gone.size){ base.audios=base.audios.filter(a=>!gone.has(a.id)); for(const p of base.pages) p.tiles=p.tiles.filter(t=>!gone.has(t.audio)); }
+  for(const f of files){ const k=fkey(f); if(used.has(k) || ignored.has(k)) continue; const a=newAudio({ name:stripExt(f.name) }); apply(a,f); base.audios.push(a); used.add(k); }
+  base.ignored = [...ignored].filter(k=>files.some(f=>fkey(f)===k));
   return base;
 }
 async function syncNow(opts={}){
@@ -1863,14 +1711,12 @@ async function syncNow(opts={}){
     if(layout===remote && remote && layoutSig(remote)!==layoutSig(prevSnap) && hasContent(prevSnap)){ hist.push({ label:tr("Cargar la disposición de {1}", whereName()), state:prevSnap }); if(hist.length>60) hist.shift(); redoSt.length=0; updateUndoBtn(); }
     persistLocal(); applySettings(); render();
     // when changing storage location or when this device pushes, whatever exists only here is copied there
-    if((!sameOrigin || direction==="push") && await healOrphans()) changedFromRemoteForce = true;
+    if(await healOrphans()) changedFromRemoteForce = true;
     await fetchMissingBlobs();
     preloadAround();
     if(changedFromRemote()){ await saveRemote(); } else { DEV.pending=false; DEV.lastRemoteAt=(remote&&remote.updatedAt)||0; persistDev(); }
     gcBlobs();
-    await renameOldLibraryFolder();
     if(status.state!=="err") setStatus("ok", provider.label);
-    refreshAppCopy();
     if(opts.toast) toast(direction==="pull" ? "Disposición traída de "+whereName() : direction==="push" ? "Disposición enviada a "+whereName() : tr("Al día con {1}", whereName()));
   }catch(e){
     console.error(e);
@@ -1879,49 +1725,25 @@ async function syncNow(opts={}){
     if(e && e.auth) googleBanner();
   }
 }
-async function renameOldLibraryFolder(){
-  const want=tr("Fonoteca");
-  if(S.libraryFolder!=="Biblioteca" || want==="Biblioteca" || !S.libraryId || !provider || provider.kind!=="drive" || !provider.renamePage) return;
-  try{
-    const r=await provider.renamePage({ driveId:S.libraryId, folder:S.libraryFolder }, want);
-    const old=S.libraryFolder; S.libraryFolder=r.name||want;
-    for(const t of S.pages.flatMap(p=>p.tiles).concat(S.library)) if(t.dir===old) t.dir=S.libraryFolder;
-    touch();
-  }catch(e){ console.warn("library rename", e); }
-}
-async function refreshAppCopy(){
-  // Inside Claude: keep Jinglera/_app/Jinglera.html up to date
-  if(!(HAS_CLAUDE && IN_FRAME) || !provider || !provider.uploadAppCopy) return;
-  const sig=APP_VERSION;
-  if(DEV.appCopySig===sig) return;
-  try{ await provider.uploadAppCopy(appSource()); DEV.appCopySig=sig; persistDev(); }catch(e){ console.warn("app copy", e); }
-}
-/* Uploads to the storage location the jingles whose copy is on this device but not there (after changing folder, restoring a backup…) */
-async function uploadTileTo(t, page, blob){
-  const r = await provider.addFile(page, blob, t.file || (t.name+".mp3"));
-  Object.assign(t, { file:r.name, dir:page.folder, size:r.size||blob.size, mtime:r.mtime||"", driveId:r.id||"", missing:false });
-  sessionAdded.add(fileKey(t,page));
-  const nk = blobKeyFor(provider.kind, page.folder, { id:r.id, name:r.name, size:r.size, mtime:r.mtime });
-  await IDB.set("blobs", nk, blob); Audio_.forget(t.blobKey); t.blobKey = nk;   // the old key is kept by the history until it is no longer needed
+/* Copies to the storage location the audio that is on this device but not there (after changing folder, restoring a backup…) */
+async function uploadAudio(a, blob){
+  const r = await provider.addFile(blob, a.file || ((a.name||"jingle")+".mp3"));
+  Object.assign(a, { file:r.name, size:r.size||blob.size, mtime:r.mtime||"", driveId:r.id||"", missing:false });
+  sessionAdded.add(fileKey(a));
+  const nk = blobKeyFor(provider.kind, { id:r.id, name:r.name, size:r.size||blob.size, mtime:r.mtime });
+  await IDB.set("blobs", nk, blob); Audio_.forget(a.blobKey); a.blobKey = nk;   // the old key is kept by the history until it is no longer needed
 }
 async function healOrphans(){
   if(!provider || !provider.addFile) return false;
   const have = new Set((await IDB.keys("blobs"))||[]);
-  const todo = [];
-  for(const p of S.pages) for(const t of p.tiles) if(t.missing && t.blobKey && have.has(t.blobKey)) todo.push({p,t});
-  for(const t of S.library) if(t.missing && t.blobKey && have.has(t.blobKey)) todo.push({p:null,t});
+  const todo = S.audios.filter(a=>a.missing && a.blobKey && have.has(a.blobKey));
   if(!todo.length) return false;
-  let n=0, fail=0; const upl=new Map();
+  let n=0, fail=0;
   try{
-    for(const {p,t} of todo){
+    for(const a of todo){
       showProgress(tr("Copiando tus jingles a {1}: {2}/{3}…", whereName(), ++n, todo.length), (n-1)/todo.length);
-      try{
-        const k0=t.blobKey; if(upl.has(k0)){ Object.assign(t, upl.get(k0)); continue; }
-        const blob = await IDB.get("blobs", k0);
-        if(p){ await ensurePageFolder(p); await uploadTileTo(t, p, blob); }
-        else { await ensureLibraryFolder(); await uploadTileTo(t, libRef(), blob); }
-        upl.set(k0, { file:t.file, dir:t.dir, size:t.size, mtime:t.mtime, driveId:t.driveId, missing:false, blobKey:t.blobKey });
-      }catch(e){ fail++; console.warn("copy", t.file, e); }
+      try{ await uploadAudio(a, await IDB.get("blobs", a.blobKey)); refreshAudio(a); }
+      catch(e){ fail++; console.warn("copy", a.file, e); }
     }
   } finally { hideProgress(); }
   persistLocal(); render();
@@ -1932,13 +1754,13 @@ async function gcBlobs(){
   try{
     const keys = (await IDB.keys("blobs"))||[];
     const used = new Set();
-    const addRefs = st => { if(!st) return; (st.pages||[]).forEach(p=>(p.tiles||[]).forEach(t=>t.blobKey&&used.add(t.blobKey))); (st.library||[]).forEach(t=>t.blobKey&&used.add(t.blobKey)); };
+    const addRefs = st => { if(st) (st.audios||[]).forEach(a=>a.blobKey&&used.add(a.blobKey)); };
     addRefs(S); hist.forEach(h=>addRefs(h.state)); redoSt.forEach(h=>addRefs(h.state));
     for(const b of await backupIndex()) addRefs(await IDB.get("kv", b.key));
     for(const k of keys) if(!used.has(k) && !loadingKeys.has(k)) await IDB.del("blobs", k);
   }catch(e){}
 }
-function stripVolatile(s){ const c=JSON.parse(JSON.stringify(s||{})); delete c.updatedAt; delete c.savedAt; delete c.savedBy; (c.pages||[]).forEach(p=>(p.tiles||[]).forEach(t=>{ delete t.duration; })); return c; }
+function stripVolatile(s){ const c=JSON.parse(JSON.stringify(s||{})); delete c.updatedAt; delete c.savedAt; delete c.savedBy; (c.audios||[]).forEach(a=>{ delete a.duration; }); return c; }
 function driveErrText(e){
   const c = e && e.code;
   if(c==="server_not_connected") return "Conecta Google Drive en claude.ai → Ajustes → Conectores";
@@ -1962,21 +1784,22 @@ function fetchMissingBlobs(opts={}){
 async function fetchMissingBlobsNow(opts){
   if(!provider || !provider.fetchFile || !S) return;
   const have = new Set((await IDB.keys("blobs"))||[]);
-  const todo = [], near = LAZY_DL && !opts.all;
-  const V=PV(), order = near ? [V[cur], V[cur+1], V[cur-1]].filter(Boolean) : [...new Set([V[cur], ...V, ...S.pages].filter(Boolean))];
-  for(const p of order){ for(const t of p.tiles) if(t.blobKey && !t.missing && !have.has(t.blobKey)) todo.push({p,t}); }
-  const lr=libRef(); if(!near) for(const t of S.library) if(t.blobKey && !t.missing && !have.has(t.blobKey)) todo.push({p:lr,t});
-  { const sk=new Set(), u=todo.filter(x=>!sk.has(x.t.blobKey) && sk.add(x.t.blobKey)); todo.length=0; todo.push(...u); }
+  const near = LAZY_DL && !opts.all, V=PV();
+  const order = near ? [V[cur], V[cur+1], V[cur-1]].filter(Boolean) : [V[cur], ...V];
+  const todo=[], seen=new Set();
+  const push = a => { if(a && a.blobKey && !a.missing && !have.has(a.blobKey) && !seen.has(a.blobKey)){ seen.add(a.blobKey); todo.push(a); } };
+  for(const p of order) for(const t of p.tiles) push(t.A);   // what you see first
+  if(!near) for(const a of S.audios) push(a);               // then the rest of the Fonoteca
   if(!todo.length) return;
-  let done=0, fail=0, quotaHit=false;
-  const work = async ({p,t}) => {
-    loadingKeys.add(t.blobKey); UI.updateTileMeta(t);
-    try{ const blob = await provider.fetchFile(p, t); await IDB.set("blobs", t.blobKey, blob); done++; }
-    catch(e){ fail++; console.warn("download", t.file, e); if(isQuota(e) && !quotaHit){ quotaHit=true; quotaToast(); idx=todo.length; } }
-    loadingKeys.delete(t.blobKey); UI.updateTileMeta(t);
+  let done=0, fail=0, quotaHit=false, idx=0;
+  const work = async a => {
+    loadingKeys.add(a.blobKey); refreshAudio(a);
+    try{ const blob = await provider.fetchFile(a); await IDB.set("blobs", a.blobKey, blob); done++; }
+    catch(e){ fail++; console.warn("download", a.file, e); if(isQuota(e) && !quotaHit){ quotaHit=true; quotaToast(); idx=todo.length; } }
+    loadingKeys.delete(a.blobKey); refreshAudio(a);
     setStatus("busy","Descargando audios "+(done+fail)+"/"+todo.length+"…");
   };
-  const conc = provider.kind==="drive" ? 3 : 6; let idx=0;
+  const conc = provider.kind==="drive" ? 3 : 6;
   await Promise.all(Array.from({length:conc}, async()=>{ while(idx<todo.length){ await work(todo[idx++]); } }));
   if(near && done) preloadAround();   // prepare what just arrived
   if(fail && !quotaHit) toast(tr("{1} audio(s) no se pudieron descargar. Se volverá a intentar en la próxima sincronización.", fail), true);
@@ -2015,83 +1838,107 @@ const isQuota = e => !!e && (e.name==="QuotaExceededError" || /quota/i.test(Stri
 function quotaToast(){ const lossy=losslessGroups().length; toast(tr("Este dispositivo se ha quedado sin espacio para más audios. Libera espacio o quita audios que no uses."), true, lossy ? { label:tr("Convertir a MP3"), fn:()=>convertExisting() } : null); }
 
 /* ------------------------------ actions ------------------------------ */
-/* If a tile lost its audio and a file with the same name is added again, it goes back to its place with its settings */
+/* If an audio lost its file and a file with the same name is added again, it gets it back (with its settings and tiles) */
 async function relinkMissing(list){
-  const lost = S.pages.flatMap(p=>p.tiles.filter(t=>t.missing).map(t=>({p,t}))).concat(S.library.filter(t=>t.missing).map(t=>({p:null,t})));
+  const lost = S.audios.filter(a=>a.missing);
   if(!lost.length) return list;
   const rest=[]; let n=0;
   for(const f of list){
-    const m = lost.find(x=>!x.done && (x.t.file===f.name || stripExt(x.t.file||"")===stripExt(f.name)));
-    if(!m){ rest.push(f); continue; }
-    m.done=true; n++;
-    const t=m.t; t.blobKey="u:"+uid(); t.missing=false; t.size=f.size; t.file=f.name;
-    await IDB.set("blobs", t.blobKey, f); Audio_.decode(t.blobKey);
-    if(provider && provider.addFile){ try{ const pg=m.p||libRef(); if(m.p) await ensurePageFolder(m.p); else await ensureLibraryFolder(); await uploadTileTo(t, pg, f); }catch(e){ console.warn(e); } }
+    const a = lost.find(x=>!x._done && (x.file===f.name || stripExt(x.file||"")===stripExt(f.name)));
+    if(!a){ rest.push(f); continue; }
+    a._done=true; n++;
+    a.blobKey="u:"+uid(); a.missing=false; a.size=f.size; a.file=f.name;
+    await IDB.set("blobs", a.blobKey, f); Audio_.decode(a.blobKey);
+    if(provider && provider.addFile){ try{ await uploadAudio(a, f); }catch(e){ console.warn(e); } }
   }
+  lost.forEach(a=>{ delete a._done; });
   if(n){ touch(); render(); toast(tr("{1} jingle(s) recuperados en su sitio", n)); }
   return rest;
 }
-async function addFiles(page, files, startPos){
-  let list = [...files].filter(f=>isAudioName(f.name) || /^audio\//.test(f.type));
-  if(!list.length){ toast("No he encontrado archivos de audio", true); return; }
-  if(!await roomFor(list)) return [];
-  checkpoint(list.length===1 ? "Añadir «"+stripExt(list[0].name)+"»" : "Añadir "+list.length+" audios");
-  if(startPos==null){ list = await relinkMissing(list); if(!list.length) return; }
-  const wel=document.getElementById("welcome"); if(wel) wel.remove();
-  if(set().mp3Mode!=="off"){ const conv=[]; for(const f of list){ const c=await maybeMp3(f); if(c!==f) c._sub=f._sub; conv.push(c); } list=conv; }
-  let pos = startPos ?? 0, firstDone = false; const out=[], overflow=[];
+const isAudioFile = f => isAudioName(f.name) || /^audio\//.test(f.type);
+/* Brings audio files into the Fonoteca: stored on this device at once and copied to where the jingles are saved.
+   each(audio) is called as soon as each one is ready (to place it on a panel straight away). Returns [{a, sub}] */
+async function importFiles(list, each){
+  const out=[];
   for(const f of list){
-    let target = tileAt(page,pos);
-    if(!firstDone && target && startPos!=null && pos===startPos){ firstDone=true; await replaceAudio(page, target, f, list.length); pos++; continue; }
-    firstDone = true;
-    let fp = freePos(page, pos); if(fp<0){ ensureRoom(page); fp=freePos(page,pos); }
-    if(fp<0){ overflow.push(f); continue; }
-    const t = newTile({ name:stripExt(f.name), file:f.name, pos:fp, size:f.size });
-    t.blobKey = "u:"+uid();
-    try{ await IDB.set("blobs", t.blobKey, f); }catch(e){ if(isQuota(e)){ quotaToast(); break; } throw e; }
-    page.tiles.push(t); pos = fp+1; out.push({ t, sub:f._sub||"" });
-    render(); Audio_.decode(t.blobKey).then(b=>b&&updateDurationFor(t.blobKey,b.duration));
+    const a=newAudio({ name:stripExt(f.name), file:f.name, size:f.size }); a.blobKey="u:"+uid();
+    try{ await IDB.set("blobs", a.blobKey, f); }catch(e){ if(isQuota(e)){ quotaToast(); break; } throw e; }
+    S.audios.push(a); out.push({ a, sub:f._sub||"" }); persistLocal();
+    if(each) each(a);
+    Audio_.decode(a.blobKey).then(b=>b&&updateDurationFor(a.blobKey,b.duration));
     if(provider && provider.addFile){
-      loadingKeys.add(t.blobKey); UI.updateTileMeta(t);
-      try{ await ensurePageFolder(page); const r = await provider.addFile(page, f, f.name); Object.assign(t, { file:r.name, dir:page.folder, size:r.size, mtime:r.mtime, driveId:r.id||"" }); sessionAdded.add(fileKey(t,page));
-        const nk = blobKeyFor(provider.kind, page.folder, { id:r.id, name:r.name, size:r.size, mtime:r.mtime });
-        await IDB.set("blobs", nk, f); await IDB.del("blobs", t.blobKey); loadingKeys.delete(t.blobKey); Audio_.forget(t.blobKey); t.blobKey=nk; Audio_.decode(nk);
-      }catch(e){ loadingKeys.delete(t.blobKey); console.error(e); toast("«"+f.name+"» se ha añadido aquí, pero no se pudo copiar a "+(provider.kind==="drive"?"Drive":"la carpeta")+": "+errMsg(e), true); }
-      UI.updateTileMeta(t);
+      const k0=a.blobKey; loadingKeys.add(k0); refreshAudio(a);
+      try{ await uploadAudio(a, f); Audio_.decode(a.blobKey).then(b=>b&&updateDurationFor(a.blobKey,b.duration)); }
+      catch(e){ console.error(e); toast(tr("«{1}» está en la Fonoteca de este dispositivo, pero no se pudo copiar a {2}: {3}", f.name, whereName(), errMsg(e)), true); }
+      loadingKeys.delete(k0); refreshAudio(a);
     }
   }
-  touch(); render();
-  if(overflow.length){ toast(tr("El panel «{1}» está lleno ({2} casillas): {3} audio(s) han ido a la Fonoteca.", page.name, MAX_TILES, overflow.length), true); out.push(...((await addToLibrary(overflow))||[])); }
-  onNewTiles(out.map(x=>x.t));
   return out;
 }
-async function replaceAudio(page, t, f, total){
-  const ok = await confirmDlg("Reemplazar audio", "¿Sustituir «"+(t.name||t.file)+"» por «"+f.name+"»? Se conservan el color y los ajustes de la casilla."+(total===2?" El otro archivo irá a un hueco libre.":total>2?" Los otros "+(total-1)+" archivos irán a los huecos libres.":""), "Reemplazar", "Mantener el actual");
+async function prepareFiles(files, label){
+  let list=[...files].filter(isAudioFile);
+  if(!list.length){ toast("No he encontrado archivos de audio", true); return null; }
+  if(!await roomFor(list)) return null;
+  checkpoint(label(list));
+  const wel=document.getElementById("welcome"); if(wel) wel.remove();
+  list = await relinkMissing(list); if(!list.length) return null;
+  if(set().mp3Mode!=="off"){ const conv=[]; for(const f of list){ const c=await maybeMp3(f); if(c!==f) c._sub=f._sub; conv.push(c); } list=conv; }
+  return list;
+}
+/* To the Fonoteca only */
+async function addToLibrary(files){
+  const list = await prepareFiles(files, l=>l.length===1 ? "Añadir «"+stripExt(l[0].name)+"» a la Fonoteca" : tr("Añadir {1} audios a la Fonoteca", l.length));
+  if(!list) return [];
+  const out = await importFiles(list);
+  touch(); render();
+  toast(tr("{1} audio(s) añadidos a la Fonoteca", out.length), false, { label:"Deshacer", fn:undo });
+  onNewTiles(out.map(x=>x.a));
+  return out;
+}
+/* To the Fonoteca and to the free slots of a panel (from startPos, when dropped on a tile) */
+async function addFiles(page, files, startPos){
+  let list = await prepareFiles(files, l=>l.length===1 ? "Añadir «"+stripExt(l[0].name)+"»" : "Añadir "+l.length+" audios");
+  if(!list) return [];
+  let pos = startPos ?? 0; const overflow=[];
+  // dropped on a full tile: the first file replaces its audio
+  if(startPos!=null && tileAt(page,startPos)){ await replaceAudio(page, tileAt(page,startPos), list[0], list.length, true); list=list.slice(1); pos++; }
+  const out = await importFiles(list, a=>{
+    let fp=freePos(page, pos); if(fp<0){ ensureRoom(page); fp=freePos(page, pos); }
+    if(fp<0){ overflow.push(a); return; }
+    page.tiles.push(newTile(a, fp)); pos=fp+1; render();
+  });
+  touch(); render();
+  if(overflow.length) toast(tr("El panel «{1}» está lleno ({2} casillas): {3} audio(s) se han quedado solo en la Fonoteca.", page.name, MAX_TILES, overflow.length), true);
+  onNewTiles(out.map(x=>x.a));
+  return out;
+}
+/* «Change audio»: the audio gets a new file and keeps its settings, on all its tiles */
+async function replaceAudio(page, t, f, total, noCheckpoint){
+  const a = isTile(t) ? t.A : t; if(!a) return;
+  const n = audioRefs(a.id).length;
+  const ok = await confirmDlg("Reemplazar audio", tr("¿Sustituir «{1}» por «{2}»? Se conservan sus ajustes", a.name||a.file, f.name)+(n>1 ? " "+tr("en sus {1} casillas", n) : "")+"."+(total===2?" El otro archivo irá a un hueco libre.":total>2?" Los otros "+(total-1)+" archivos irán a los huecos libres.":""), "Reemplazar", "Mantener el actual");
   if(!ok) return;
-  if(!total || total===1) checkpoint("Cambiar el audio de «"+(t.name||t.file)+"»");
+  if(!noCheckpoint) checkpoint("Cambiar el audio de «"+(a.name||a.file)+"»");
   f = await maybeMp3(f);
-  const old = {...t};
-  if(!t.name || t.name===stripExt(t.file||"")) t.name = stripExt(f.name);
-  t.blobKey="u:"+uid(); t.file=f.name; t.size=f.size; t.missing=false; t.duration=0;
-  await IDB.set("blobs", t.blobKey, f); Audio_.decode(t.blobKey).then(b=>b&&updateDurationFor(t.blobKey,b.duration));
+  const old = {...a};
+  if(!a.name || a.name===stripExt(a.file||"")) a.name = stripExt(f.name);
+  Object.assign(a, { blobKey:"u:"+uid(), file:f.name, size:f.size, missing:false, duration:0, driveId:"", mtime:"", norm:0, nf:0 });
+  await IDB.set("blobs", a.blobKey, f); Audio_.decode(a.blobKey).then(b=>b&&updateDurationFor(a.blobKey,b.duration));
   if(provider && provider.addFile){
-    try{ await ensurePageFolder(page); const r=await provider.addFile(page, f, f.name); Object.assign(t,{file:r.name,dir:page.folder,size:r.size,mtime:r.mtime,driveId:r.id||""}); sessionAdded.add(fileKey(t,page));
-      const nk=blobKeyFor(provider.kind,page.folder,{id:r.id,name:r.name,size:r.size,mtime:r.mtime}); await IDB.set("blobs",nk,f); await IDB.del("blobs",t.blobKey); Audio_.forget(t.blobKey); t.blobKey=nk; Audio_.decode(nk);
-      if(old.file && !old.missing && !audioRefs(audioKey(old), t).length) trashTileLater(old, page);
-    }catch(e){ toast("No se pudo copiar el nuevo audio: "+errMsg(e), true); }
+    try{ await uploadAudio(a, f); }catch(e){ toast("No se pudo copiar el nuevo audio: "+errMsg(e), true); }
+    if(old.file && !old.missing && !S.audios.some(x=>x!==a && fileKey(x)===fileKey(old))) trashAudioLater(old);
   }
   touch(); render();
 }
+/* «Remove from the panel»: the tile is emptied; the audio stays in the Fonoteca */
 async function removeTile(id){
   const ft = findTile(id); if(!ft) return;
-  const {p,t} = ft;
-  checkpoint("Quitar «"+(t.name||t.file)+"» de «"+p.name+"»");
+  const {p,t} = ft, name = t.name||t.file;
+  checkpoint("Quitar «"+name+"» de «"+p.name+"»");
   Audio_.stopTile(t.id, 30);
   commitOp({ page:p, tile:t, idx:t.pos }, null);
-  const left = audioRefs(audioKey(t)).length;
-  if(!t.missing && !left){ t.pos=-1; S.library.unshift(t); }
   touch(); render();
-  toast(t.missing ? "Quitado «"+(t.name||t.file)+"»" : left ? tr("«{1}» quitado de «{2}»; sigue en otros paneles", t.name||t.file, p.name) : tr("«{1}» quitado de «{2}»; sigue en la Fonoteca", t.name||t.file, p.name), false, { label:"Deshacer", fn:undo });
+  toast(tr("«{1}» quitado de «{2}»; sigue en la Fonoteca", name, p.name), false, { label:"Deshacer", fn:undo });
 }
 /* ------------------------- gap engine ------------------------- */
 /* A panel is a row of tiles (full or empty). Depending on the «Gap behaviour» setting:
@@ -2175,7 +2022,7 @@ function commitOp(src, tg){
 }
 /* ------------------------------ deshacer ------------------------------ */
 const hist=[], redoSt=[];
-const sessionAdded=new Set(), sessionDeleted=new Set(), sessionPages=new Set();
+const sessionAdded=new Set(), sessionDeleted=new Set();
 const pendingTrash=new Map();
 const snapS=()=>{ const j=JSON.stringify(S), o=JSON.parse(j); Object.defineProperty(o, "_sz", { value:j.length }); return o; };
 /* At most 60 steps and about 40 MB of history (large layouts keep fewer steps) */
@@ -2192,37 +2039,32 @@ function updateUndoBtn(){
   b.title = hist.length ? tr("Deshacer: {1} (Ctrl+Z)", hist[hist.length-1].label) : tr("Nada que deshacer");
   if(r){ r.disabled=!redoSt.length; r.title = redoSt.length ? tr("Rehacer: {1} (Ctrl+Y)", redoSt[redoSt.length-1].label) : tr("Nada que rehacer"); }
 }
-function fileKey(t, p){
-  if(!t || t.missing || !provider) return "";
-  if(provider.kind==="drive") return t.driveId||"";
-  if(provider.kind==="folder") return (t.dir||p.folder)+"/"+t.file;
+/* Identity of the file of an audio in the storage location ("" if it is only on this device) */
+function fileKey(a){
+  if(!a || a.missing || !provider) return "";
+  if(provider.kind==="drive") return a.driveId||"";
+  if(provider.kind==="folder") return a.file||"";
   return "";
 }
 function scheduleTrash(key, fn){ cancelTrash(key); pendingTrash.set(key, setTimeout(async()=>{ pendingTrash.delete(key); try{ await fn(); }catch(e){ console.warn("trash", e); } }, 12000)); }
 function cancelTrash(key){ const h=pendingTrash.get(key); if(h){ clearTimeout(h); pendingTrash.delete(key); } }
 /* The file is hidden at once and goes to the trash after 12 s, so it can be undone without losing anything */
-function trashTileLater(t, p){
-  const key=fileKey(t,p); if(!key || !provider || !provider.trashFile) return;
+function trashAudioLater(a){
+  const key=fileKey(a); if(!key || !provider || !provider.trashFile) return;
   if(!S.ignored.includes(key)) S.ignored.push(key);
   sessionDeleted.add(key);
-  const copy=JSON.parse(JSON.stringify(t));
-  scheduleTrash(key, ()=>provider.trashFile(copy, p));
+  const copy={...a};
+  scheduleTrash(key, ()=>provider.trashFile(copy));
 }
 function reconcile(prev, next){
-  const keys = st => { const m=new Map(); st.pages.forEach(p=>p.tiles.forEach(t=>{ const k=fileKey(t,p); if(k) m.set(k,{t,p}); }));
-    const lp={ folder:st.libraryFolder, driveId:st.libraryId }; (st.library||[]).forEach(t=>{ const k=fileKey(t,lp); if(k) m.set(k,{t,p:lp}); }); return m; };
+  const keys = st => { const m=new Map(); (st.audios||[]).forEach(a=>{ const k=fileKey(a); if(k) m.set(k,a); }); return m; };
   const a=keys(prev), b=keys(next);
   for(const [k] of b) if(!a.has(k)) cancelTrash(k);
+  next.ignored = (next.ignored||[]).filter(k=>!b.has(k));
   for(const [k,v] of a) if(!b.has(k) && (sessionAdded.has(k) || sessionDeleted.has(k)) && provider && provider.trashFile){
     if(!next.ignored.includes(k)) next.ignored.push(k);
-    const copy=JSON.parse(JSON.stringify(v.t)); scheduleTrash(k, ()=>provider.trashFile(copy, v.p));
+    const copy={...v}; scheduleTrash(k, ()=>provider.trashFile(copy));
   }
-  const pa=new Map(prev.pages.map(x=>[x.id,x])), pb=new Map(next.pages.map(x=>[x.id,x]));
-  for(const [id,np] of pb){
-    if(!pa.has(id)) cancelTrash("page:"+id);
-    else { const op=pa.get(id); if(op.folder!==np.folder && provider && provider.renamePage){ const want=np.folder; provider.renamePage(op, want).catch(()=>{}); } }
-  }
-  for(const [id,op] of pa) if(!pb.has(id) && sessionPages.has(id) && provider && provider.trashPage) scheduleTrash("page:"+id, ()=>provider.trashPage(op));
 }
 function restoreState(st){
   const prev=S;
@@ -2245,113 +2087,73 @@ function redo(){
   restoreState(e.state); updateUndoBtn();
   toast("Rehecho: "+e.label, false, { label:"Deshacer", fn:undo });
 }
-/* ------------------------------ library ------------------------------ */
-async function ensureLibraryFolder(){
-  if(!provider || !provider.createPage) return;
-  if(provider.kind==="drive" && !S.libraryId){ const r=await provider.createPage(S.libraryFolder); S.libraryFolder=r.name; S.libraryId=r.id||""; }
-  if(provider.kind==="folder"){ try{ await provider.root.getDirectoryHandle(S.libraryFolder,{create:true}); }catch(e){} }
-}
-async function moveFileTo(t, from, to){
-  // The layout wins: if the file cannot be moved, it stays where it is
-  if(!provider || !provider.moveFile || t.missing) return;
-  try{
-    if(to===libRef()||to.id==="__lib") await ensureLibraryFolder(); else await ensurePageFolder(to);
-    const dest = to.id==="__lib" ? libRef() : to;
-    const oldKey=t.blobKey; const r=await provider.moveFile(t, from, dest);
-    t.file=r.name; t.dir=dest.folder; if(r.id) t.driveId=r.id;
-    if(provider.kind==="folder"){ const nk=blobKeyFor("folder", dest.folder, {name:r.name,size:t.size,mtime:t.mtime}); const b=await IDB.get("blobs",oldKey); if(b){ await IDB.set("blobs",nk,b); await IDB.del("blobs",oldKey); } Audio_.forget(oldKey); t.blobKey=nk; }
-    touch();
-  }catch(e){ /* the file stays in its folder */ }
-}
-/* The same audio can be on several panels: each tile is a shortcut with its own settings */
-const audioKey = t => t.blobKey || (t.driveId ? "d:"+t.driveId : (t.dir||"")+"/"+(t.file||"")+"#"+t.id);
-function audioRefs(key, except){
-  const out=[];
-  for(const p of S.pages) for(const t of p.tiles) if(t!==except && audioKey(t)===key) out.push({p,t});
-  for(const t of S.library) if(t!==except && audioKey(t)===key) out.push({p:null,t});
-  return out;
-}
+/* ------------------------------ Fonoteca ------------------------------ */
+/* The audio a tile holds, or the audio itself */
+const audioKey = x => isTile(x) ? x.audio : x.id;
+/* Tiles (in any panel) that hold an audio */
+function audioRefs(key){ const out=[]; for(const p of S.pages) for(const t of p.tiles) if(t.audio===key) out.push({p,t}); return out; }
 async function tileToLibrary(id){ return removeTile(id); }
-/* Puts an audio in the first free slot of a panel: if it had no panel it moves there; if it is already on another one, a new tile with the same settings is created */
-function placeInPanel(src, page){
-  const i=S.library.indexOf(src); let t;
-  if(i>=0){ S.library.splice(i,1); t=src; }
-  else { t=newTile(JSON.parse(JSON.stringify(src))); t.id=uid(); }
+/* Puts an audio in the first free slot of a panel */
+function placeInPanel(a, page){
+  if(isTile(a)) a=a.A; if(!a) return null;
   let fp=freePos(page); if(fp<0){ ensureRoom(page); fp=freePos(page); }
-  if(fp<0){ if(i>=0) S.library.splice(i,0,t); toast(tr("El panel «{1}» está lleno ({2} casillas).", page.name, MAX_TILES), true); return null; }
-  t.pos=fp; page.tiles.push(t);
-  return t;
+  if(fp<0){ toast(tr("El panel «{1}» está lleno ({2} casillas).", page.name, MAX_TILES), true); return null; }
+  const t=newTile(a, fp); page.tiles.push(t); return t;
 }
 async function libraryToPanel(id, page){
   page=page||PV()[cur];
-  const src=S.library.find(x=>x.id===id) || (findTile(id)||{}).t; if(!src) return;
-  checkpoint("Añadir «"+(src.name||src.file)+"» a «"+page.name+"»");
-  placeInPanel(src, page);
+  const a=audioById(id); if(!a) return;
+  checkpoint("Añadir «"+(a.name||a.file)+"» a «"+page.name+"»");
+  placeInPanel(a, page);
   touch(); render(); preloadAround();
-  toast("«"+(src.name||src.file)+"» añadido a «"+page.name+"»", false, { label:"Deshacer", fn:undo });
+  toast("«"+(a.name||a.file)+"» añadido a «"+page.name+"»", false, { label:"Deshacer", fn:undo });
 }
-/* Removes an audio from a panel (all its tiles there). If it is left on no panel, it stays in the Library */
+/* Takes an audio off a panel (all its tiles there). It stays in the Fonoteca */
 function removeAudioFromPage(key, page){
-  const gone=page.tiles.filter(t=>audioKey(t)===key); if(!gone.length) return;
+  const gone=page.tiles.filter(t=>t.audio===key); if(!gone.length) return;
   gone.forEach(t=>Audio_.stopTile(t.id,30));
-  page.tiles=page.tiles.filter(t=>audioKey(t)!==key);
-  if(!audioRefs(key).length && !gone[0].missing){ const t=gone[0]; t.pos=-1; S.library.unshift(t); }
+  page.tiles=page.tiles.filter(t=>t.audio!==key);
 }
-/* Deletes the audio from the Library and from every panel; the file goes to the trash after 12 s (can be undone) */
+/* «Delete from Jinglera»: off the Fonoteca and every panel; the file goes to the trash after 12 s (can be undone) */
 function deleteAudio(key){
-  const refs=audioRefs(key); if(!refs.length) return;
-  for(const p of S.pages){ p.tiles.filter(t=>audioKey(t)===key).forEach(t=>Audio_.stopTile(t.id,30)); p.tiles=p.tiles.filter(t=>audioKey(t)!==key); }
-  S.library=S.library.filter(t=>audioKey(t)!==key);
-  const r0=refs[0]; if(!r0.t.missing) trashTileLater(r0.t, r0.p||libRef());
+  const a=audioById(key); if(!a) return;
+  for(const p of S.pages){ p.tiles.filter(t=>t.audio===key).forEach(t=>Audio_.stopTile(t.id,30)); p.tiles=p.tiles.filter(t=>t.audio!==key); }
+  Audio_.stopTile(a.id,30);
+  S.audios=S.audios.filter(x=>x!==a);
+  if(!a.missing && !S.audios.some(x=>fileKey(x) && fileKey(x)===fileKey(a))) trashAudioLater(a);
 }
 async function deleteFromLibrary(id){
-  const t=S.library.find(x=>x.id===id) || (findTile(id)||{}).t; if(!t) return;
-  checkpoint("Eliminar «"+(t.name||t.file)+"»");
-  deleteAudio(audioKey(t)); touch(); render();
-  toast("«"+(t.name||t.file)+"» eliminado", false, { label:"Deshacer", fn:undo });
+  const a=audioById(id) || ((findTile(id)||{}).t||{}).A; if(!a) return;
+  checkpoint("Eliminar «"+(a.name||a.file)+"»");
+  deleteAudio(a.id); touch(); render();
+  toast("«"+(a.name||a.file)+"» eliminado", false, { label:"Deshacer", fn:undo });
 }
-async function addToLibrary(files){
-  let list=[...files].filter(f=>isAudioName(f.name) || /^audio\//.test(f.type));
-  if(!list.length){ toast("No he encontrado archivos de audio", true); return []; }
-  if(!await roomFor(list)) return [];
-  checkpoint(list.length===1 ? "Añadir «"+stripExt(list[0].name)+"» a la Fonoteca" : "Añadir "+list.length+" audios a la Fonoteca");
-  list = await relinkMissing(list); if(!list.length) return [];
-  if(set().mp3Mode!=="off"){ const conv=[]; for(const f of list){ const c=await maybeMp3(f); if(c!==f) c._sub=f._sub; conv.push(c); } list=conv; }
-  const out=[];
-  for(const f of list){
-    const t=newTile({ name:stripExt(f.name), file:f.name, pos:-1, size:f.size }); t.blobKey="u:"+uid();
-    try{ await IDB.set("blobs", t.blobKey, f); }catch(e){ if(isQuota(e)){ quotaToast(); break; } throw e; }
-    S.library.unshift(t); out.push({ t, sub:f._sub||"" }); persistLocal();
-    if(provider && provider.addFile){
-      try{ await ensureLibraryFolder(); const lr=libRef(); const r=await provider.addFile(lr, f, f.name);
-        Object.assign(t,{ file:r.name, dir:lr.folder, size:r.size, mtime:r.mtime, driveId:r.id||"" }); sessionAdded.add(fileKey(t,lr));
-        const nk=blobKeyFor(provider.kind, lr.folder, { id:r.id, name:r.name, size:r.size, mtime:r.mtime }); await IDB.set("blobs",nk,f); await IDB.del("blobs",t.blobKey); t.blobKey=nk;
-      }catch(e){ toast("«"+f.name+"» está en la Fonoteca de este navegador, pero no se pudo copiar a "+whereName()+": "+errMsg(e), true); }
-    }
-  }
+/* «Duplicate as an independent audio»: this tile gets its own copy of the audio (same file, its own settings) */
+function duplicateAudio(tileId){
+  const ft=findTile(tileId); if(!ft) return; const a=ft.t.A; if(!a) return;
+  checkpoint("Duplicar «"+(a.name||a.file)+"»");
+  const b=newAudio(JSON.parse(JSON.stringify(a))); b.id=uid(); b.name=(a.name||stripExt(a.file||""))+" (2)";
+  S.audios.push(b); ft.t.audio=b.id;
   touch(); render();
-  toast(tr("{1} audio(s) añadidos a la Fonoteca", out.length), false, { label:"Deshacer", fn:undo });
-  onNewTiles(out.map(x=>x.t));
-  return out;
+  toast(tr("Esta casilla tiene ahora su propio audio, «{1}»: sus ajustes ya no cambian las demás casillas.", b.name), false, { label:"Deshacer", fn:undo });
+  return b;
 }
-/* Every audio, once each, with the panels it is on */
+/* Every audio of the Fonoteca with the panels it is on */
 function audioGroups(){
-  const m=new Map();
-  const add=(t,p)=>{ const k=audioKey(t); let g=m.get(k); if(!g){ g={ k, t, pages:[] }; m.set(k,g); } if(p && !g.pages.includes(p)){ if(!g.pages.length) g.t=t; g.pages.push(p); } };
-  S.library.forEach(t=>add(t,null)); S.pages.forEach(p=>p.tiles.forEach(t=>add(t,p)));
-  return [...m.values()];
+  const on=new Map(); for(const p of S.pages) for(const t of p.tiles){ if(!on.has(t.audio)) on.set(t.audio,[]); const l=on.get(t.audio); if(!l.includes(p)) l.push(p); }
+  return S.audios.map(a=>({ k:a.id, t:a, pages:on.get(a.id)||[] }));
 }
-/* Checkboxes per panel: ticking adds the audio (or the selected ones) to that panel; unticking removes it from there */
+/* Checkboxes per panel: ticking adds the audio (or the selected ones) to that panel; unticking takes it off there */
 function panelsDlg(keys, after){
   openSheet((sh, close)=>{
-    const one = keys.length===1 ? (audioRefs(keys[0])[0]||{t:{}}).t : null;
-    sh.innerHTML='<div class="sh-h"><h2 data-notr></h2></div><div class="sh-b"><p class="note" style="margin:0"></p><div class="pagelist" id="pd-l"></div></div><div class="sh-f">'+(one?'<button class="btn danger" id="pd-del">Eliminar el audio</button>':'')+'<span style="flex:1"></span><button class="btn pri" id="pd-ok">Hecho</button></div>';
+    const one = keys.length===1 ? audioById(keys[0]) : null;
+    sh.innerHTML='<div class="sh-h"><h2 data-notr></h2></div><div class="sh-b"><p class="note" style="margin:0"></p><div class="pagelist" id="pd-l"></div></div><div class="sh-f">'+(one?'<button class="btn danger" id="pd-del">Eliminar de Jinglera…</button>':'')+'<span style="flex:1"></span><button class="btn pri" id="pd-ok">Hecho</button></div>';
     $("h2",sh).textContent = one ? (one.name||stripExt(one.file||"")) : tr("{1} audios", keys.length);
-    $("p",sh).textContent = one ? "Marca los paneles donde quieres este audio: se coloca en el primer hueco libre. Quitarlo de un panel no lo borra." : "Marca un panel para añadir allí los audios seleccionados o desmárcalo para quitarlos. Quitar de un panel no borra nada.";
+    $("p",sh).textContent = one ? "Marca los paneles donde quieres este audio: se coloca en el primer hueco libre. Quitarlo de un panel no lo borra: sigue en la Fonoteca." : "Marca un panel para añadir allí los audios seleccionados o desmárcalo para quitarlos. Quitar de un panel no borra nada.";
     const l=$("#pd-l",sh);
     const draw=()=>{ l.innerHTML="";
-      S.pages.forEach(p=>{
-        const n=keys.filter(k=>p.tiles.some(t=>audioKey(t)===k)).length;
+      PV().forEach(p=>{
+        const n=keys.filter(k=>p.tiles.some(t=>t.audio===k)).length;
         const r=document.createElement("label"); r.className="pl-row"; r.style.cursor="pointer";
         r.innerHTML='<input type="checkbox"><span class="t" data-notr></span><span class="s" data-notr></span>';
         const ck=r.querySelector("input"); ck.checked = n===keys.length; ck.indeterminate = n>0 && n<keys.length;
@@ -2359,8 +2161,8 @@ function panelsDlg(keys, after){
         ck.onchange=()=>{
           const on=ck.checked;
           checkpoint((on?"Añadir a «":"Quitar de «")+p.name+"»");
-          for(const k of keys){ const refs=audioRefs(k); if(!refs.length) continue;
-            if(on){ if(!p.tiles.some(t=>audioKey(t)===k)) placeInPanel((refs.find(x=>!x.p)||refs[0]).t, p); }
+          for(const k of keys){ const a=audioById(k); if(!a) continue;
+            if(on){ if(!p.tiles.some(t=>t.audio===k)) placeInPanel(a, p); }
             else removeAudioFromPage(k, p); }
           touch(); render(); preloadAround(); draw(); if(after) after();
         };
@@ -2369,8 +2171,15 @@ function panelsDlg(keys, after){
     };
     draw();
     $("#pd-ok",sh).onclick=close;
-    const d=$("#pd-del",sh); if(d) d.onclick=()=>{ close(); checkpoint("Eliminar «"+(one.name||one.file)+"»"); deleteAudio(keys[0]); touch(); render(); if(after) after(); toast("«"+(one.name||one.file)+"» eliminado", false, { label:"Deshacer", fn:undo }); };
+    const d=$("#pd-del",sh); if(d) d.onclick=async()=>{ close(); if(await confirmDeleteAudios([keys[0]])){ checkpoint("Eliminar «"+(one.name||one.file)+"»"); deleteAudio(keys[0]); touch(); render(); if(after) after(); toast("«"+(one.name||one.file)+"» eliminado", false, { label:"Deshacer", fn:undo }); } };
   }, "small");
+}
+/* Asks before deleting audio from Jinglera (not needed for «remove from the panel») */
+function confirmDeleteAudios(keys){
+  const n=keys.length, a=n===1 ? audioById(keys[0]) : null, refs=keys.reduce((s,k)=>s+audioRefs(k).length,0);
+  return confirmDlg(a ? tr("Eliminar «{1}» de Jinglera", a.name||a.file) : tr("Eliminar {1} audio(s) de Jinglera", n),
+    (refs ? tr("Se quita de la Fonoteca y de sus {1} casilla(s) en los paneles.", refs) : tr("Se quita de la Fonoteca."))+" "+(provider && provider.trashFile ? tr("El archivo va a la papelera de {1} (se puede recuperar).", whereName()) : "")+" "+tr("Puedes deshacerlo."),
+    "Eliminar", "Cancelar");
 }
 function librarySheet(){
   let q="", filt="all", selMode=false, anchor="", shown=[], limit=100; const sel=new Set(), order=new Map(), sticky=new Set();
@@ -2378,32 +2187,37 @@ function librarySheet(){
     sh.innerHTML=`<div class="sh-h"><h2>Fonoteca</h2><span class="note" id="lib-n"></span></div>
       <div class="sh-b">
         <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button><button class="btn" id="lib-sfx" title="20 efectos de sonido de uso libre, en un panel nuevo">Efectos gratis…</button></div>
+        <div class="lib-drop" id="lib-drop">Arrastra aquí tus audios (o una carpeta) para cargarlos a la Fonoteca</div>
         <div class="lib-list" id="lib-list"></div>
       </div>
       <div class="sh-f" id="lib-foot"></div>`;
     const list=$("#lib-list",sh), foot=$("#lib-foot",sh);
+    // drop files on the Fonoteca to load them
+    sh.addEventListener("dragover", e=>{ if(!e.dataTransfer || ![...e.dataTransfer.types].includes("Files")) return; e.preventDefault(); e.dataTransfer.dropEffect="copy"; sh.classList.add("dropping"); });
+    sh.addEventListener("dragleave", e=>{ if(!sh.contains(e.relatedTarget)) sh.classList.remove("dropping"); });
+    sh.addEventListener("drop", async e=>{ e.preventDefault(); sh.classList.remove("dropping"); const fs=await FileDrop.filesFromDrop(e.dataTransfer); if(fs.length){ await addAudioFiles("lib", fs); draw(); } });
     const drawFoot=()=>{
       if(selMode){
-        foot.innerHTML='<span class="note" style="flex:1;align-self:center" data-notr></span><button class="btn" id="lf-all">Todos</button><button class="btn" id="lf-pan">Paneles…</button><button class="btn" id="lf-mp3" title="Convertir a MP3 los seleccionados que estén en WAV, AIFF o FLAC">MP3</button><button class="btn danger" id="lf-del">Eliminar</button><button class="btn pri" id="lf-x">Listo</button>';
+        foot.innerHTML='<span class="note" style="flex:1;align-self:center" data-notr></span><button class="btn" id="lf-all">Todos</button><button class="btn" id="lf-pan">Paneles…</button><button class="btn" id="lf-mp3" title="Convertir a MP3 los seleccionados que estén en WAV, AIFF o FLAC">MP3</button><button class="btn danger" id="lf-del">Eliminar de Jinglera</button><button class="btn pri" id="lf-x">Listo</button>';
         foot.querySelector(".note").textContent=tr("{1} seleccionado(s)", sel.size);
         $("#lf-pan",sh).disabled = $("#lf-del",sh).disabled = !sel.size;
         $("#lf-all",sh).onclick=()=>{ const vis=[...list.querySelectorAll(".lib-row")].map(r=>r.dataset.k); const allOn=vis.length && vis.every(k=>sel.has(k)); vis.forEach(k=>allOn?sel.delete(k):sel.add(k)); draw(); };
         $("#lf-pan",sh).onclick=()=>panelsDlg([...sel], draw);
         $("#lf-mp3",sh).onclick=async()=>{ const ks=[...sel]; close(); await convertExisting(ks); };
         $("#lf-del",sh).onclick=async()=>{ const ks=[...sel];
-          if(!await confirmDlg(tr("Eliminar {1} audio(s)", ks.length), "Se quitan de la Fonoteca y de todos los paneles. Puedes deshacerlo.", "Eliminar", "Cancelar")) return;
+          if(!await confirmDeleteAudios(ks)) return;
           checkpoint(tr("Eliminar {1} audio(s)", ks.length)); ks.forEach(deleteAudio); sel.clear(); touch(); render(); draw();
           toast(tr("{1} audio(s) eliminados", ks.length), false, { label:"Deshacer", fn:undo }); };
         $("#lf-x",sh).onclick=()=>{ selMode=false; sel.clear(); draw(); };
       } else {
-        foot.innerHTML='<span class="note" style="flex:1;align-self:center">Toca un panel para poner o quitar el audio. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic).</span><button class="btn pri" id="lib-x">Hecho</button>';
+        foot.innerHTML='<span class="note" style="flex:1;align-self:center">Todos tus audios. Toca un panel para poner o quitar el audio. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic).</span><button class="btn pri" id="lib-x">Hecho</button>';
         $("#lib-x",sh).onclick=close;
       }
     };
     const draw=()=>{
-      // alphabetical order, fixed while the Library is open: ticking a panel neither moves nor hides the audio
+      // alphabetical order, fixed while the Fonoteca is open: ticking a panel neither moves nor hides the audio
       const all=audioGroups();
-      if(all.some(g=>!order.has(g.k))){ const byName=[...all].sort((a,b)=>(a.t.name||a.t.file||"").localeCompare(b.t.name||b.t.file||"", LANG, { numeric:true, sensitivity:"base" })); order.clear(); byName.forEach((g,i)=>order.set(g.k,i)); }   // only re-sorted when new audio arrives
+      if(all.some(g=>!order.has(g.k))){ const byName=[...all].sort((a,b)=>(a.t.name||a.t.file||"").localeCompare(b.t.name||b.t.file||"", LANG, { numeric:true, sensitivity:"base" })); order.clear(); byName.forEach((g,i)=>order.set(g.k,i)); }
       all.sort((a,b)=>order.get(a.k)-order.get(b.k));
       for(const k of [...sel]) if(!all.some(g=>g.k===k)) sel.delete(k);
       const items=all.filter(g=>(filt==="all" || sticky.has(g.k) || (filt==="free")===!g.pages.length) && (!q || ((g.t.name||"")+" "+(g.t.file||"")).toLowerCase().includes(q)));
@@ -2453,11 +2267,6 @@ function librarySheet(){
     draw();
   });
 }
-let moveNoticeShown=false;
-async function ensurePageFolder(page){
-  if(!provider || !provider.createPage) return;
-  if(provider.kind==="drive" && !page.driveId){ const r=await provider.createPage(page.folder); page.folder=r.name; page.driveId=r.id||""; touch(); }
-}
 async function moveTile(id, toPageIdx, toPos, mode){
   const ft = findTile(id); if(!ft) return;
   const from = ft.p, t = ft.t, to = PV()[toPageIdx];
@@ -2468,86 +2277,34 @@ async function moveTile(id, toPageIdx, toPos, mode){
   if(!commitOp({ page:from, tile:t, idx:t.pos }, { mode, page:to, pos:toPos })) return;
   checkpoint("Mover «"+(t.name||t.file)+"»", snap);
   touch(); render();
-  if(from===to) return;
-}
-function insertPlan(page, t, toPos){
-  // Returns [[tile, newPosition], …]: tile t goes into toPos and the following ones shift forward up to the first gap
-  const cap = capOf(page);
-  const others = page.tiles.filter(x=>x!==t);
-  const slots = new Array(Math.max(cap, toPos+1, ...others.map(x=>x.pos+1))).fill(null);
-  for(const o of others) if(o.pos>=0) slots[o.pos]=o;
-  let i=toPos, carry=t; const plan=[];
-  while(carry){ if(i>=slots.length) slots.push(null); const nx=slots[i]; slots[i]=carry; plan.push([carry,i]); carry=nx; i++; }
-  return plan;
-}
-function shiftInsert(page, t, toPos){
-  for(const [x,k] of insertPlan(page, t, toPos)) x.pos=k;
-  while(Math.max(...page.tiles.map(x=>x.pos))>=capOf(page)){ const g=gridOf(page); page.rows=g.rows+1; page.cols=g.cols; }
-}
-function nextFolderName(name){
-  const used = new Set(S.pages.map(p=>p.folder));
-  const nums = S.pages.map(p=>parseInt(p.folder,10)).filter(n=>!isNaN(n));
-  const n = (nums.length?Math.max(...nums):S.pages.length)+1;
-  let f = String(n).padStart(2,"0")+" "+name.replace(/[\\/:*?"<>|]/g,"-");
-  while(used.has(f)) f+="_";
-  return f;
 }
 async function addPage(name){
   const generic = !(name||"").trim();
   if(generic){ let n=S.pages.length+1; while(S.pages.some(x=>x.name===tr("Panel {1}", n))) n++; name=tr("Panel {1}", n); }
   name = name.trim();
-  const p = newPage(name, nextFolderName(name));
-  checkpoint("Nuevo panel «"+name+"»"); sessionPages.add(p.id);
-  if(provider && provider.createPage){ try{ const r=await provider.createPage(p.folder); p.folder=r.name; if(r.id) p.driveId=r.id; }catch(e){ toast("No se pudo crear la carpeta: "+errMsg(e), true); } }
-  S.pages.push(p); { const a=activeSet(); if(a) a.pages.push(p.id); } cur = Math.max(0, PV().indexOf(p)); touch(); render(true);
+  const p = newPage(name);
+  checkpoint("Nuevo panel «"+name+"»");
+  S.pages.push(p); { const a=activeShow(); if(a) a.pages.push(p.id); } cur = Math.max(0, PV().indexOf(p)); touch(); render(true);
   if(generic) toast(tr("«{1}» creado. Toca su nombre arriba para cambiarlo.", name), false, { label:"Deshacer", fn:undo });
 }
 async function renamePage(p, name){
   name=name.trim(); if(!name || name===p.name) return;
   checkpoint("Renombrar «"+p.name+"»");
-  const prefix = (p.folder.match(/^(\d+\s*[-_.]?\s*)/)||[])[1] || "";
-  const folder = (prefix+name).replace(/[\\/:*?"<>|]/g,"-");
   p.name = name;
-  if(provider && provider.renamePage && folder!==p.folder && !S.pages.some(x=>x!==p&&x.folder===folder)){
-    try{ const r=await provider.renamePage(p, folder); const oldF=p.folder; p.folder=r.name;
-      for(const q of S.pages) for(const t of q.tiles) if(t.dir===oldF) t.dir=p.folder;
-      if(provider.kind==="folder"){ for(const t of p.tiles){ const nk=blobKeyFor("folder",p.folder,{name:t.file,size:t.size,mtime:t.mtime}); const b=await IDB.get("blobs",t.blobKey); if(b){ await IDB.set("blobs",nk,b); await IDB.del("blobs",t.blobKey);} Audio_.forget(t.blobKey); t.blobKey=nk; } }
-    }catch(e){ toast("Nombre cambiado en la app; la carpeta no se pudo renombrar: "+errMsg(e), true); }
-  } else if(!provider || !provider.renamePage){ p.folder = folder; }
   touch(); render();
 }
 async function deletePage(p){
   const n=p.tiles.length;
   const ok = await confirmDlg("Eliminar el panel «"+p.name+"»", n ? tr("Sus {1} jingle(s) no se borran: siguen en la Fonoteca y en los demás paneles donde estén.", n) : "El panel está vacío.", "Eliminar panel", "Cancelar");
   if(!ok) return;
-  checkpoint("Eliminar el panel «"+p.name+"»"); sessionPages.add(p.id);
+  checkpoint("Eliminar el panel «"+p.name+"»");
   p.tiles.forEach(t=>Audio_.stopTile(t.id,30));
   S.pages = S.pages.filter(x=>x!==p);
-  for(const x of S.sets||[]) x.pages = x.pages.filter(id=>id!==p.id);
-  for(const t of [...p.tiles].sort((a,b)=>a.pos-b.pos)) if(!t.missing && !audioRefs(audioKey(t)).length){ t.pos=-1; S.library.push(t); }
-  if(!S.pages.length) S.pages.push(newPage(tr("Panel {1}",1),"01 "+tr("Panel {1}",1)));
+  for(const x of S.shows||[]) x.pages = x.pages.filter(id=>id!==p.id);
+  if(!S.pages.length) S.pages.push(newPage(tr("Panel {1}",1)));
   cur = clamp(cur,0,PV().length-1);
   touch(); render(true);
-  if(provider && provider.trashPage) scheduleTrash("page:"+p.id, ()=>emptyAndTrashPage(p));
   toast("Panel «"+p.name+"» eliminado", false, { label:"Deshacer", fn:undo });
-}
-/* Before trashing the panel folder, its audio that is still in use moves to the Library folder */
-async function emptyAndTrashPage(p){
-  const mine=new Set(p.tiles.filter(t=>!t.dir || t.dir===p.folder).map(audioKey));
-  const keep=S.pages.flatMap(q=>q.tiles).concat(S.library).filter(t=>!t.missing && (t.dir===p.folder || mine.has(audioKey(t))));
-  if(keep.length && provider.moveFile){
-    await ensureLibraryFolder(); const lr=libRef(); const done=new Map();
-    for(const t of keep){ const k=audioKey(t);
-      if(!done.has(k)){
-        const r=await provider.moveFile(t, p, lr); const upd={ file:r.name, dir:lr.folder }; if(r.id) upd.driveId=r.id;
-        if(provider.kind==="folder"){ const nk=blobKeyFor("folder", lr.folder, { name:r.name, size:t.size, mtime:t.mtime }); const b=await IDB.get("blobs", t.blobKey); if(b) await IDB.set("blobs", nk, b); upd.blobKey=nk; }
-        done.set(k, upd);
-      }
-      Object.assign(t, done.get(k));
-    }
-    touch();
-  }
-  await provider.trashPage(p);
 }
 function goPage(i, anim=true){
   i = clamp(i, 0, PV().length-1);
@@ -2613,13 +2370,12 @@ async function convertExisting(keys){
     for(const g of groups){
       showProgress(tr("Convirtiendo a MP3: {1} de {2}…", ok+fail+1, groups.length), (ok+fail)/groups.length);
       try{
-        const refs=audioRefs(g.k); if(!refs.length) continue;
-        const src=refs[0].t, page=refs[0].p || libRef();
-        let blob=await IDB.get("blobs", src.blobKey);
-        if(!blob && provider && provider.fetchFile) blob=await provider.fetchFile(page, src);
+        const a=audioById(g.k); if(!a || swap.has(a.blobKey)) continue;
+        let blob=await IDB.get("blobs", a.blobKey);
+        if(!blob && provider && provider.fetchFile) blob=await provider.fetchFile(a);
         if(!blob) throw new Error("audio no descargado");
-        const mp3=await toMp3File(new File([blob], src.file), kb);
-        await swapAudioFile(refs, mp3, swap);
+        const mp3=await toMp3File(new File([blob], a.file), kb);
+        await swapAudioFile(a, mp3, swap);
         ok++;
       }catch(e){ fail++; console.warn("mp3", g.t.file, e); }
     }
@@ -2628,28 +2384,27 @@ async function convertExisting(keys){
   clearHistory(); touch(); render(); preloadAround(); gcBlobs();
   toast(tr("{1} audio(s) convertidos a MP3", ok)+(fail?" · "+tr("{1} con error", fail):""), !!fail);
 }
-/* Replaces the file of an audio (every pad that uses it keeps its settings): the new one is saved next to the original,
-   which goes to the Drive trash (30 days) */
-async function swapAudioFile(refs, nf, swap){
-  const src=refs[0].t, page=refs[0].p || libRef(), old={...src}; let upd;
+/* Replaces the file of an audio (its tiles and settings stay as they are): the new file goes into the Fonoteca folder
+   and the old one to the trash (30 days in Drive). Audios that share the file (duplicates) switch with it */
+async function swapAudioFile(a, nf, swap){
+  const old={...a}; let upd;
   if(provider && provider.addFile){
-    if(page.id==="__lib") await ensureLibraryFolder(); else await ensurePageFolder(page);
-    const r=await provider.addFile(page, nf, nf.name);
-    upd={ file:r.name, dir:page.folder, size:r.size||nf.size, mtime:r.mtime||"", driveId:r.id||"", blobKey:blobKeyFor(provider.kind, page.folder, { id:r.id, name:r.name, size:r.size, mtime:r.mtime }), missing:false };
+    const r=await provider.addFile(nf, nf.name);
+    upd={ file:r.name, size:r.size||nf.size, mtime:r.mtime||"", driveId:r.id||"", blobKey:blobKeyFor(provider.kind, { id:r.id, name:r.name, size:r.size||nf.size, mtime:r.mtime }), missing:false };
+    sessionAdded.add(r.id || r.name);
     await IDB.set("blobs", upd.blobKey, nf);
-    const key=fileKey(old, page); if(key){ if(!S.ignored.includes(key)) S.ignored.push(key); provider.trashFile(old, page).catch(()=>{}); }
+    const key=fileKey(old); if(key){ if(!S.ignored.includes(key)) S.ignored.push(key); provider.trashFile(old).catch(()=>{}); }
   } else { upd={ file:nf.name, size:nf.size, blobKey:"u:"+uid(), missing:false }; await IDB.set("blobs", upd.blobKey, nf); }
-  for(const {t} of refs) Object.assign(t, upd);
+  for(const x of S.audios) if(x===a || (x.blobKey && x.blobKey===old.blobKey)){ Object.assign(x, upd); refreshAudio(x); }
   swap.set(old.blobKey, upd);
   await IDB.del("blobs", old.blobKey).catch(()=>{}); Audio_.forget(old.blobKey);
-  refs.forEach(({t})=>UI.updateTileMeta(t));
 }
 /* Backups point to the new files as well, so the space is really freed and restoring keeps working */
 async function swapInBackups(swap){
   if(!swap.size) return;
   for(const b of await backupIndex()){
     const st=await IDB.get("kv", b.key); if(!st) continue; let ch=false;
-    for(const t of (st.pages||[]).flatMap(p=>p.tiles||[]).concat(st.library||[])) if(swap.has(t.blobKey)){ Object.assign(t, swap.get(t.blobKey)); ch=true; }
+    for(const a of st.audios||[]) if(swap.has(a.blobKey)){ Object.assign(a, swap.get(a.blobKey)); ch=true; }
     if(ch) await IDB.set("kv", b.key, st);
   }
 }
@@ -2700,11 +2455,10 @@ async function makeZip(files){ // files: [{path, data:Uint8Array|Blob|string}]
 }
 async function collectFiles(){
   const out=[]; const miss=[];
-  const groups = S.pages.map(p=>[p,p.tiles]).concat([[libRef(), S.library]]);
-  for(const [p,tiles] of groups) for(const t of tiles){
-    if(t.missing||!t.blobKey) continue;
-    const b = await IDB.get("blobs", t.blobKey);
-    if(b) out.push({ page:p, tile:t, blob:b }); else miss.push(t.name||t.file);
+  for(const a of S.audios){
+    if(a.missing||!a.blobKey) continue;
+    const b = await IDB.get("blobs", a.blobKey);
+    if(b) out.push({ a, blob:b }); else miss.push(a.name||a.file);
   }
   return { out, miss };
 }
@@ -2727,14 +2481,15 @@ async function exportZip(){
   files.push({ path: top+"jinglera.json", data: panelJSON() });
   files.push({ path: top+"LEEME.txt", data:
 ["JINGLERA "+APP_VERSION, "", tr("1. Descomprime esta carpeta donde quieras (por ejemplo en Documentos)."), tr("2. Abre Jinglera.html con Edge o Chrome (doble clic)."),
-   tr("3. Pulsa «Abrir carpeta Jinglera» y elige ESTA carpeta (la que contiene jinglera.json)."), "   "+tr("Cada subcarpeta es un panel. Puedes añadir audios copiándolos a una subcarpeta y pulsando Sincronizar."), "",
+   tr("3. Pulsa «Abrir carpeta Jinglera» y elige ESTA carpeta (la que contiene jinglera.json)."), "   "+tr("Todos los audios están en la subcarpeta Fonoteca. Los que copies allí aparecen en la Fonoteca de la app."), "",
    tr("Si tu navegador no permite abrir carpetas (Firefox), usa «Importar carpeta»: los audios se guardan dentro del navegador."), ""].join("\r\n") });
-  const used = new Set(), map = {};
-  for(const {page,tile,blob} of out){
-    let path = top+page.folder+"/"+tile.file; let i=2; while(used.has(path)){ path=top+page.folder+"/"+stripExt(tile.file)+" ("+(i++)+")"+tile.file.slice(stripExt(tile.file).length); } used.add(path);
-    files.push({ path, data: blob }); map[path]=tile.blobKey;
+  const used = new Set(), map = {}, fono = top+tr("Fonoteca")+"/";
+  for(const {a,blob} of out){
+    if(Object.values(map).includes(a.blobKey)) continue;   // duplicates share the file
+    const f=a.file||((a.name||"jingle")+".mp3");
+    let path = fono+f; let i=2; while(used.has(path)){ path=fono+stripExt(f)+" ("+(i++)+")"+f.slice(stripExt(f).length); } used.add(path);
+    files.push({ path, data: blob }); map[path]=a.blobKey;
   }
-  for(const p of S.pages) if(!p.tiles.length) files.push({ path: top+p.folder+"/.carpeta", data:"" });
   // copia.json lets this same .zip be opened as an exact backup (positions, colours, settings and Library)
   files.push({ path: top+"copia.json", data: JSON.stringify({ app:"jinglera-copia", version:1, savedAt:new Date().toISOString(), state:JSON.parse(JSON.stringify(S)), files:map }) });
   const zip = await makeZip(files);
@@ -2779,8 +2534,28 @@ async function readZip(file){
   }
   return out;
 }
-function pickCopyFile(){ return new Promise(res=>{ const i=document.createElement("input"); i.type="file"; i.accept=".zip,application/zip"; i.onchange=()=>res(i.files[0]||null); i.click(); }); }
-/* Opens a backup: replaces panels and Library with the backup's, with a prior copy and undo */
+/* Choosing a file: the window says what it is for (where the browser allows it) and the app shows it too */
+function pickHint(text){
+  const el=document.createElement("div"); el.className="pickhint"; el.textContent=text; document.body.appendChild(el);
+  let off=false; const done=()=>{ if(off) return; off=true; el.remove(); window.removeEventListener("focus", later); };
+  const later=()=>setTimeout(done, 400);
+  setTimeout(()=>window.addEventListener("focus", later), 600); setTimeout(done, 180000);
+  return done;
+}
+async function openPicker(title, accept, exts, multiple, id){
+  const done=pickHint(title);
+  try{
+    if(window.showOpenFilePicker && !IN_FRAME){
+      try{ const hs=await window.showOpenFilePicker({ id, multiple, types:[{ description:title, accept:{ [accept]:exts } }] }); return await Promise.all(hs.map(h=>h.getFile())); }
+      catch(e){ if(e && e.name==="AbortError") return []; }
+    }
+    return await new Promise(res=>{ const i=document.createElement("input"); i.type="file"; i.accept=accept+","+exts.join(","); i.multiple=multiple;
+      i.onchange=()=>res([...i.files]); i.addEventListener("cancel", ()=>res([])); i.click(); });
+  } finally { done(); }
+}
+async function pickCopyFile(title){ const fs=await openPicker(title || tr("Abrir una copia o un show (.zip)"), "application/zip", [".zip"], false, "jinglera-zip"); return fs[0]||null; }
+/* Opens a .zip: a full backup (replaces everything, with a prior copy and undo), a shared show (added to yours)
+   or any .zip with audio (loaded to the Fonoteca; subfolders can become panels) */
 async function openCopyFile(file){
   file = file || await pickCopyFile(); if(!file) return;
   let entries;
@@ -2789,53 +2564,44 @@ async function openCopyFile(file){
   hideProgress();
   const byPath = new Map(entries.map(x=>[x.path,x.blob]));
   const cj = entries.find(x=>/(^|\/)copia\.json$/.test(x.path));
-  let state=null, blobs=[];
-  if(cj){
-    try{ const j=JSON.parse(await cj.blob.text());
-      if(j && j.app==="jinglera-paneles"){ await importPanels(j, byPath); return; }
-      state=normalizeState(j.state);
-      const wanted=new Set(state.pages.flatMap(p=>p.tiles).concat(state.library).map(t=>t.blobKey).filter(Boolean));
-      blobs=Object.entries(j.files||{}).filter(([path,key])=>typeof key==="string" && key.length<600 && /^[a-z]:/i.test(key) && wanted.has(key)).map(([path,key])=>[key, byPath.get(path)]).filter(x=>x[1]); }catch(e){}
+  let j=null; if(cj){ try{ j=JSON.parse(await cj.blob.text()); }catch(e){} }
+  if(j && j.app==="jinglera-show"){ await importShow(j, byPath); return; }
+  if(!(j && j.app==="jinglera-copia" && j.state && j.state.version===2)){
+    // not a Jinglera backup: its audio goes to the Fonoteca (folders → panels, if you want)
+    const loose=entries.filter(x=>isAudioName(x.path.split("/").pop())).map(x=>{ const parts=x.path.split("/"); const f=new File([x.blob], parts.pop(), { type:mimeFor(x.path) }); f._sub=parts.length ? parts[parts.length-1] : ""; return f; });
+    if(!loose.length){ toast("No he encontrado audios en esa carpeta", true); return; }
+    const subs=new Set(loose.map(f=>f._sub)); if(subs.size<=1) loose.forEach(f=>{ f._sub=""; });
+    await addAudioFiles("lib", loose); librarySheet(); return;
   }
-  if(!state){
-    // .zip of folders: each subfolder is a panel (and jinglera.json, if present, places the jingles)
-    const jj = entries.find(x=>/(^|\/)jinglera\.json$/.test(x.path));
-    let panel=null; if(jj){ try{ panel=JSON.parse(await jj.blob.text()); }catch(e){} }
-    const pages=new Map();
-    for(const x of entries){ const parts=x.path.split("/"); const name=parts[parts.length-1]; if(!isAudioName(name) || parts.length<2) continue; const pg=parts[parts.length-2]; if(/^[_.]/.test(pg)) continue; if(!pages.has(pg)) pages.set(pg,[]); pages.get(pg).push({ name, blob:x.blob }); }
-    if(!pages.size){ const loose=entries.filter(x=>isAudioName(x.path.split("/").pop())).map(x=>new File([x.blob], x.path.split("/").pop(), { type:mimeFor(x.path) })); if(loose.length){ await addToLibrary(loose); librarySheet(); } else toast("No he encontrado audios en esa carpeta", true); return; }
-    const scan={ pages:[...pages].map(([name,fs])=>({ name, id:"", files:fs.map(f=>({ name:f.name, id:"", size:f.blob.size, mtime:"" })) })) };
-    state = merge(panel ? normalizeState(panel) : Object.assign(newState(), { pages:[] }), scan, "folder");
-    for(const [name,fs] of pages) for(const f of fs) blobs.push([blobKeyFor("folder", name, { name:f.name, size:f.blob.size, mtime:"" }), f.blob]);
-  }
-  const nj = state.pages.reduce((a,p)=>a+p.tiles.length,0) + state.library.length;
-  if(hasContent(S) && !await confirmDlg("Abrir esta copia", tr("Tus paneles y tu Fonoteca se sustituyen por los de la copia ({1} panel(es), {2} jingle(s)). Antes se guarda una copia de lo que tienes y puedes deshacerlo.", state.pages.length, nj), "Abrir la copia", "Cancelar")) return;
+  const state=normalizeState(j.state);
+  const wanted=new Set(state.audios.map(a=>a.blobKey).filter(Boolean));
+  const blobs=Object.entries(j.files||{}).filter(([path,key])=>typeof key==="string" && key.length<600 && wanted.has(key)).map(([path,key])=>[key, byPath.get(path)]).filter(x=>x[1]);
+  if(hasContent(S) && !await confirmDlg("Abrir esta copia", tr("Tus paneles y tu Fonoteca se sustituyen por los de la copia ({1} panel(es), {2} jingle(s)). Antes se guarda una copia de lo que tienes y puedes deshacerlo.", state.pages.length, state.audios.length), "Abrir la copia", "Cancelar")) return;
   for(const [k,b] of blobs) await IDB.set("blobs", k, b);
   await backupLocal("Antes de abrir una copia"); checkpoint("Abrir una copia");
   const keep={ _origin:S._origin };
   S = Object.assign(state, keep, { updatedAt:Date.now() });
+  for(const p of S.pages) for(const t of p.tiles) t._st=S;
   const have = new Set((await IDB.keys("blobs"))||[]);
-  for(const t of S.pages.flatMap(p=>p.tiles).concat(S.library)){ if(t.blobKey && have.has(t.blobKey)) t.missing=false; else if(!provider || !provider.scan) t.missing=true; }
+  // what is in the copy but not where the jingles are saved is copied there
+  for(const a of S.audios){ if(a.blobKey && have.has(a.blobKey)) a.missing = !!(provider && provider.scan); else a.missing=true; }
   cur=0; persistLocal(); applySettings(); render(); preloadAround();
   const w=document.getElementById("welcome"); if(w) w.remove();
-  if(provider && provider.scan){
-    // those not in the storage location are copied there automatically
-    for(const t of S.pages.flatMap(p=>p.tiles).concat(S.library)) if(have.has(t.blobKey)) t.missing=true;
-    await syncNow({ direction:"push" });
-  } else touch();
-  toast(tr("Copia abierta: {1} panel(es), {2} jingle(s)", S.pages.length, nj), false, { label:"Deshacer", fn:undo });
+  if(provider && provider.scan) await syncNow({ direction:"push" }); else touch();
+  toast(tr("Copia abierta: {1} panel(es), {2} jingle(s)", S.pages.length, S.audios.length), false, { label:"Deshacer", fn:undo });
 }
 async function buildBundle(){
   const { out, miss } = await collectFiles();
   const blobs = {};
   const kb=set().bundleMp3||"320"; let i=0;
-  for(const {tile,blob} of out){
-    let b=blob, name=tile.file;
+  for(const {a,blob} of out){
+    if(blobs[a.blobKey]) continue;
+    let b=blob, name=a.file;
     if(kb!=="off" && LOSSLESS.test(name||"")){
       setStatus("busy","Preparando la copia: MP3 "+(++i)+"…");
-      try{ b=await Mp3.cached(tile.blobKey, blob, kb); name=stripExt(name)+".mp3"; }catch(e){ console.warn("mp3", e); }
+      try{ b=await Mp3.cached(a.blobKey, blob, kb); name=stripExt(name)+".mp3"; }catch(e){ console.warn("mp3", e); }
     }
-    blobs[tile.blobKey] = { name, b64: await blobToB64(b) };
+    blobs[a.blobKey] = { name, b64: await blobToB64(b) };
   }
   setStatus("ok", provider?provider.label:"");
   const bundle = JSON.stringify({ id:uid(), createdAt:Date.now(), state:S, blobs });
@@ -2863,22 +2629,21 @@ async function saveBundleToFile(reuse){
     toast("«"+h.name+"» actualizado ("+(blob.size/1048576).toFixed(1)+" MB)"+(miss.length?". Faltan "+miss.length+" audio(s) sin descargar":""));
   }catch(e){ if(e && e.name==="AbortError") return; toast("No se pudo guardar la copia con audios: "+errMsg(e), true); }
 }
-/* Local copy (Edge/Chrome): export the jingles to a folder with one subfolder per panel */
+/* Local copy (Edge/Chrome): the Fonoteca goes to a folder of the computer, which becomes where the jingles are saved */
 async function extractToFolder(){
   try{
     const h = await window.showDirectoryPicker({ id:"jinglera-out", mode:"readwrite" });
     toast("Sacando los jingles a «"+h.name+"»…");
-    let n=0, skipped=0;
-    for(const p of S.pages.concat(S.library.length?[libRef()]:[])){
-      const d = await h.getDirectoryHandle(p.folder, { create:true });
-      for(const t of p.tiles){
-        if(t.missing || !t.blobKey) continue;
-        const blob = await IDB.get("blobs", t.blobKey); if(!blob){ skipped++; continue; }
-        let name=t.file||((t.name||"jingle")+".mp3");
-        try{ const ex=await (await d.getFileHandle(name)).getFile(); if(ex.size===blob.size){ t.dir=p.folder; continue; } const b=stripExt(name), x=name.slice(b.length); let i=2; while(true){ try{ await d.getFileHandle(b+" ("+i+")"+x); i++; }catch(_){ name=b+" ("+i+")"+x; break; } } }catch(_){}
-        const fh=await d.getFileHandle(name,{create:true}); const w=await fh.createWritable(); await w.write(blob); await w.close();
-        t.file=name; t.dir=p.folder; n++;
-      }
+    const d = await h.getDirectoryHandle(tr("Fonoteca"), { create:true });
+    let n=0, skipped=0; const done=new Map();
+    for(const a of S.audios){
+      if(a.missing || !a.blobKey) continue;
+      if(done.has(a.blobKey)){ a.file=done.get(a.blobKey); continue; }
+      const blob = await IDB.get("blobs", a.blobKey); if(!blob){ skipped++; continue; }
+      let name=a.file||((a.name||"jingle")+".mp3");
+      try{ const ex=await (await d.getFileHandle(name)).getFile(); if(ex.size===blob.size){ done.set(a.blobKey, name); continue; } const b=stripExt(name), x=name.slice(b.length); let i=2; while(true){ try{ await d.getFileHandle(b+" ("+i+")"+x); i++; }catch(_){ name=b+" ("+i+")"+x; break; } } }catch(_){}
+      const fh=await d.getFileHandle(name,{create:true}); const w=await fh.createWritable(); await w.write(blob); await w.close();
+      a.file=name; done.set(a.blobKey, name); n++;
     }
     try{ const fh=await h.getFileHandle("Jinglera.html",{create:true}); const w=await fh.createWritable(); await w.write(new Blob([appSource()],{type:"text/html"})); await w.close(); }catch(e){}
     S._origin="folder:"+h.name;
@@ -3019,11 +2784,8 @@ function applySettings(){
   document.body.classList.toggle("swz-off", st.swipeZone==="never" || (st.swipeZone==="down" && st.trigger!=="down"));
   Audio_.setMaster(st.masterVol);
 }
-function pickFiles(multiple=true){
-  return new Promise(res=>{
-    const i=document.createElement("input"); i.type="file"; i.accept="audio/*,"+".mp3,.wav,.ogg,.opus,.m4a,.aac,.flac,.webm"; i.multiple=multiple;
-    i.onchange=()=>res([...i.files]); i.click();
-  });
+function pickFiles(multiple=true, title){
+  return openPicker(title || tr("Cargar audio(s) a la Fonoteca"), "audio/*", [".mp3",".wav",".ogg",".opus",".m4a",".aac",".flac",".webm",".aif",".aiff"], multiple, "jinglera-audio");
 }
 
 /* --------------------------------- UI -------------------------------- */
@@ -3095,8 +2857,8 @@ const UI = (() => {
     $("#prevp").disabled = cur===0; $("#nextp").disabled = cur===V.length-1;
     $("#prevp").style.opacity = cur===0?.35:1; $("#nextp").style.opacity = cur===V.length-1?.35:1;
     tabs.innerHTML="";
-    if((S.sets||[]).length){ const a=activeSet(), sb=document.createElement("button"); sb.className="tab setchip"; sb.title=tr("Conjuntos de paneles");
-      sb.innerHTML=ICON.sets+'<span data-notr></span>'; sb.lastChild.textContent = a ? a.name : tr("Todos"); sb.onclick=()=>setsSheet(); tabs.appendChild(sb); }
+    if((S.shows||[]).length){ const a=activeShow(), sb=document.createElement("button"); sb.className="tab setchip"; sb.title=tr("Shows");
+      sb.innerHTML=ICON.sets+'<span data-notr></span>'; sb.lastChild.textContent = a ? a.name : tr("Todos"); sb.onclick=()=>showsSheet(); tabs.appendChild(sb); }
     V.forEach((pg,i)=>{
       const b=document.createElement("button"); b.className="tab"+(i===cur?" on":""); b.dataset.i=i;
       b.innerHTML='<span class="pl"></span><span data-notr></span>'; b.lastChild.textContent=pg.name;
@@ -3577,7 +3339,7 @@ const FileDrop = (() => {
       const files = await filesFromDrop(e.dataTransfer);
       if(!files.length) return;
       const pi = t ? +t.dataset.pi : cur, pos = t ? +t.dataset.pos : 0;
-      addFiles(PV()[pi], files, t?pos:undefined);
+      if(t) addFiles(PV()[pi], files, pos); else addAudioFiles(PV()[pi], files);
     });
     window.addEventListener("dragover", e=>e.preventDefault());
     window.addEventListener("drop", e=>e.preventDefault());
@@ -3596,7 +3358,7 @@ const FileDrop = (() => {
     }
     return [...dt.files];
   }
-  return { bind };
+  return { bind, filesFromDrop };
 })();
 
 /* ----------------------------- keyboard ------------------------------ */
@@ -3648,7 +3410,7 @@ async function loadSfxPack(){
   else await renamePage(page, title);
   if(!page.rows){ page.rows=4; page.cols=5; }
   const added=(await addFiles(page, files)) || [];
-  for(const {t} of added){ const f=files.find(x=>stripExt(x.name)===t.name); if(f){ t.color=f._sfx.color; t.pack="sfx1"; } }
+  for(const {a} of added){ const f=files.find(x=>stripExt(x.name)===a.name); if(f){ a.color=f._sfx.color; a.pack="sfx1"; } }
   cur=Math.max(0, PV().indexOf(page)); touch(); render(true);
   toast(tr("{1} efectos de sonido añadidos al panel «{2}». Son de uso libre, también para emitir.", added.length, page.name));
 }
@@ -3792,44 +3554,44 @@ function installButton(){
     $("p",sh).textContent=h; $("#ib-ok",sh).onclick=close; }, "small");
 }
 
-/* --------------------------- panel sets --------------------------- */
-/* A set is a named group of panels (a DJ's, a programme's). Loading it shows only its panels on this device;
-   the rest stay saved (in Drive too) and come back when you load «All panels» or another set. */
-function loadSet(id){
-  const a=(S.sets||[]).find(x=>x.id===id);
-  DEV.activeSet = a ? a.id : ""; persistDev();
+/* ------------------------------ shows ------------------------------ */
+/* A show is a named group of panels (a DJ's, a programme's). Loading it shows only its panels on this device;
+   the rest stay saved (in Drive too) and come back with «All panels» or another show. */
+function loadShow(id){
+  const a=(S.shows||[]).find(x=>x.id===id);
+  DEV.activeShow = a ? a.id : ""; persistDev();
   unisonCancel(true); cur=0; DEV.lastPage=0; render(true); preloadAround(); fetchMissingBlobs();
-  toast(a ? tr("Conjunto «{1}» cargado: {2} panel(es)", a.name, PV().length) : tr("Se muestran todos los paneles ({1})", S.pages.length));
+  toast(a ? tr("Show «{1}» cargado: {2} panel(es)", a.name, PV().length) : tr("Se muestran todos los paneles ({1})", S.pages.length));
 }
-function setsSheet(){
+function showsSheet(){
   openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Conjuntos de paneles</h2></div><div class="sh-b"><p class="note" style="margin:0">Cada conjunto es un grupo de paneles, por ejemplo los de un DJ o los de un programa. Al cargarlo, este dispositivo muestra solo esos paneles; los demás siguen guardados. Un panel puede estar en varios conjuntos.</p><div class="pagelist" id="ss-l"></div></div>
-      <div class="sh-f"><button class="btn" id="ss-share">Compartir…</button><button class="btn" id="ss-imp">Importar…</button><span style="flex:1"></span><button class="btn" id="ss-new">+ Nuevo conjunto</button><button class="btn pri" id="ss-ok">Hecho</button></div>`;
+    sh.innerHTML=`<div class="sh-h"><h2>Shows</h2></div><div class="sh-b"><p class="note" style="margin:0">Un show es un grupo de paneles: los de un DJ, los de un programa… Al cargarlo, este dispositivo muestra solo sus paneles; los demás siguen guardados. Un panel puede estar en varios shows.</p><div class="pagelist" id="ss-l"></div></div>
+      <div class="sh-f"><button class="btn" id="ss-share">Compartir…</button><button class="btn" id="ss-imp">Abrir un show…</button><span style="flex:1"></span><button class="btn" id="ss-new">+ Nuevo show</button><button class="btn pri" id="ss-ok">Hecho</button></div>`;
     const l=$("#ss-l",sh);
     const draw=()=>{ l.innerHTML="";
       const row=(a)=>{ const r=document.createElement("label"); r.className="pl-row"; r.style.cursor="pointer";
         r.innerHTML='<input type="radio" name="ss-r"><span class="t" data-notr></span><span class="s" data-notr></span>'+(a?'<button class="btn" data-a="ed">Editar</button><button class="btn" data-a="del">Eliminar</button>':'');
-        const on = a ? DEV.activeSet===a.id && activeSet()===a : !activeSet();
+        const on = a ? DEV.activeShow===a.id && activeShow()===a : !activeShow();
         r.querySelector("input").checked=on;
         r.querySelector(".t").textContent = a ? a.name : tr("Todos los paneles");
         const n = a ? a.pages.filter(id=>S.pages.some(p=>p.id===id)).length : S.pages.length;
         r.querySelector(".s").textContent = tr("{1} panel(es)", n);
-        r.querySelector("input").onchange=()=>{ loadSet(a?a.id:""); draw(); };
+        r.querySelector("input").onchange=()=>{ loadShow(a?a.id:""); draw(); };
         r.addEventListener("click", async e=>{ const b=e.target.closest("[data-a]"); if(!b) return; e.preventDefault();
-          if(b.dataset.a==="ed"){ close(); setEditDlg(a); }
-          if(b.dataset.a==="del"){ if(!await confirmDlg(tr("Eliminar el conjunto «{1}»", a.name), "Sus paneles no se borran: siguen en «Todos los paneles» y en los demás conjuntos donde estén.", "Eliminar", "Cancelar")) return;
-            checkpoint(tr("Eliminar el conjunto «{1}»", a.name)); S.sets=S.sets.filter(x=>x!==a); if(DEV.activeSet===a.id) loadSet(""); touch(); render(); draw(); } });
+          if(b.dataset.a==="ed"){ close(); showEditDlg(a); }
+          if(b.dataset.a==="del"){ if(!await confirmDlg(tr("Eliminar el show «{1}»", a.name), "Sus paneles no se borran: siguen en «Todos los paneles» y en los demás shows donde estén.", "Eliminar", "Cancelar")) return;
+            checkpoint(tr("Eliminar el show «{1}»", a.name)); S.shows=S.shows.filter(x=>x!==a); if(DEV.activeShow===a.id) loadShow(""); touch(); render(); draw(); } });
         l.appendChild(r); };
-      row(null); (S.sets||[]).forEach(row);
+      row(null); (S.shows||[]).forEach(row);
     };
     draw();
-    $("#ss-new",sh).onclick=()=>{ close(); setEditDlg(null); };
+    $("#ss-new",sh).onclick=()=>{ close(); showEditDlg(null); };
     $("#ss-share",sh).onclick=()=>{ close(); shareSheet(); };
-    $("#ss-imp",sh).onclick=async()=>{ const f=await pickCopyFile(); if(f){ close(); openCopyFile(f); } };
+    $("#ss-imp",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
     $("#ss-ok",sh).onclick=close;
   }, "small");
 }
-/* Panel checkboxes, shared by «set» and «share» */
+/* Panel checkboxes, shared by «show» and «share» */
 function pageChecks(box, checked){
   box.innerHTML="";
   for(const p of S.pages){ const r=document.createElement("label"); r.className="pl-row"; r.style.cursor="pointer";
@@ -3837,31 +3599,31 @@ function pageChecks(box, checked){
     r.querySelector(".t").textContent=p.name; r.querySelector(".s").textContent=tr("{1} jingle(s)", p.tiles.length); box.appendChild(r); }
   return ()=>[...box.querySelectorAll("input:checked")].map(i=>i.dataset.id);
 }
-function setEditDlg(a){
+function showEditDlg(a){
   openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b"><label for="se-n">Nombre</label><input type="text" id="se-n" maxlength="80"><p class="note" style="margin:0">Marca los paneles de este conjunto. Si no marcas ninguno, se crea uno vacío con el nombre del conjunto.</p><div class="pagelist" id="se-l"></div></div>
+    sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b"><label for="se-n">Nombre</label><input type="text" id="se-n" maxlength="80"><p class="note" style="margin:0">Marca los paneles de este show. Si no marcas ninguno, se crea uno vacío con el nombre del show.</p><div class="pagelist" id="se-l"></div></div>
       <div class="sh-f"><button class="btn" id="se-x">Cancelar</button><span style="flex:1"></span><button class="btn pri" id="se-ok"></button></div>`;
-    $("h2",sh).textContent = a ? tr("Conjunto «{1}»", a.name) : tr("Nuevo conjunto"); if(a) $("h2",sh).setAttribute("data-notr","");
+    $("h2",sh).textContent = a ? tr("Show «{1}»", a.name) : tr("Nuevo show"); if(a) $("h2",sh).setAttribute("data-notr","");
     $("#se-ok",sh).textContent = a ? tr("Guardar") : tr("Crear y cargar");
     const nm=$("#se-n",sh); nm.value = a ? a.name : "";
     const ids = pageChecks($("#se-l",sh), new Set(a ? a.pages : PV().map(p=>p.id)));
     $("#se-x",sh).onclick=close;
     $("#se-ok",sh).onclick=async()=>{
-      const name=nm.value.trim() || (a ? a.name : tr("Conjunto {1}", (S.sets||[]).length+1));
+      const name=nm.value.trim() || (a ? a.name : tr("Show {1}", (S.shows||[]).length+1));
       let sel=ids();
-      checkpoint(a ? tr("Cambiar el conjunto «{1}»", a.name) : tr("Nuevo conjunto «{1}»", name));
+      checkpoint(a ? tr("Cambiar el show «{1}»", a.name) : tr("Nuevo show «{1}»", name));
       close();
-      if(!sel.length){ const before=S.pages.length; const keep=DEV.activeSet; DEV.activeSet=""; await addPage(name); DEV.activeSet=keep; if(S.pages.length>before) sel=[S.pages[S.pages.length-1].id]; hist.splice(hist.length-1,1); updateUndoBtn(); }
-      if(a){ a.name=name; a.pages = a.pages.filter(id=>sel.includes(id)).concat(sel.filter(id=>!a.pages.includes(id))); touch(); if(DEV.activeSet===a.id){ cur=clamp(cur,0,PV().length-1); render(); } toast(tr("Conjunto «{1}» guardado", name)); }
-      else { const x={ id:uid(), name, pages:sel }; S.sets=(S.sets||[]).concat([x]); touch(); loadSet(x.id); }
+      if(!sel.length){ const before=S.pages.length; const keep=DEV.activeShow; DEV.activeShow=""; await addPage(name); DEV.activeShow=keep; if(S.pages.length>before) sel=[S.pages[S.pages.length-1].id]; hist.splice(hist.length-1,1); updateUndoBtn(); }
+      if(a){ a.name=name; a.pages = a.pages.filter(id=>sel.includes(id)).concat(sel.filter(id=>!a.pages.includes(id))); touch(); if(DEV.activeShow===a.id){ cur=clamp(cur,0,PV().length-1); render(); } toast(tr("Show «{1}» guardado", name)); }
+      else { const x={ id:uid(), name, pages:sel }; S.shows=(S.shows||[]).concat([x]); touch(); loadShow(x.id); }
     };
     setTimeout(()=>nm.focus(), 30);
   }, "small");
 }
-/* Share panels: a .zip with the chosen panels and their audio, which another Jinglera adds to its own */
+/* Share: a .zip with the chosen panels and their audio, which another Jinglera adds to its own (and can open as a show) */
 function shareSheet(){
   openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Compartir paneles</h2></div><div class="sh-b"><p class="note" style="margin:0">Marca los paneles que quieres compartir. Se crea un archivo .zip con ellos y sus audios: quien lo reciba lo abre en Jinglera con «Importar paneles» (Ajustes → Paneles) y se le añaden sin cambiar los suyos.</p><div class="pagelist" id="sp-l"></div></div>
+    sh.innerHTML=`<div class="sh-h"><h2>Compartir paneles</h2></div><div class="sh-b"><p class="note" style="margin:0">Marca los paneles que quieres compartir. Se crea un archivo .zip con ellos y sus audios: quien lo reciba lo abre en Jinglera con «Abrir un show» y se le añaden sin cambiar los suyos.</p><div class="pagelist" id="sp-l"></div></div>
       <div class="sh-f"><button class="btn" id="sp-x">Cancelar</button><span style="flex:1"></span>${navigator.canShare?'<button class="btn" id="sp-send">Enviar…</button>':''}<button class="btn pri" id="sp-dl">Descargar .zip</button></div>`;
     const ids = pageChecks($("#sp-l",sh), new Set(PV().map(p=>p.id)));
     $("#sp-x",sh).onclick=close;
@@ -3874,19 +3636,22 @@ async function sharePanels(pages, how){
   showProgress(tr("Preparando los paneles…"));
   let zip, name, miss=0;
   try{
-    const top="Jinglera-paneles/", files=[], used=new Set(), map={};
-    for(const p of pages) for(const t of p.tiles){
-      if(t.missing || !t.blobKey){ miss++; continue; }
-      const b=await IDB.get("blobs", t.blobKey); if(!b){ miss++; continue; }
-      if(Object.values(map).includes(t.blobKey)) continue;
-      let path=top+p.folder+"/"+t.file; let i=2; while(used.has(path)) path=top+p.folder+"/"+stripExt(t.file)+" ("+(i++)+")"+t.file.slice(stripExt(t.file).length);
-      used.add(path); files.push({ path, data:b }); map[path]=t.blobKey;
+    const top="Jinglera-show/", files=[], used=new Set(), map={}, ids=new Set();
+    pages.forEach(p=>p.tiles.forEach(t=>ids.add(t.audio)));
+    const audios=[];
+    for(const a of S.audios.filter(x=>ids.has(x.id))){
+      const b = !a.missing && a.blobKey ? await IDB.get("blobs", a.blobKey) : null;
+      if(!b){ miss++; continue; }
+      let path=top+tr("Fonoteca")+"/"+a.file; let i=2; while(used.has(path)) path=top+tr("Fonoteca")+"/"+stripExt(a.file)+" ("+(i++)+")"+a.file.slice(stripExt(a.file).length);
+      used.add(path); files.push({ path, data:b }); map[path]=a.id; audios.push(JSON.parse(JSON.stringify(a)));
     }
-    const state={ pages:JSON.parse(JSON.stringify(pages)).map(p=>Object.assign(p,{ tiles:p.tiles.filter(t=>Object.values(map).includes(t.blobKey)) })) };
-    files.push({ path:top+"copia.json", data:JSON.stringify({ app:"jinglera-paneles", version:1, savedAt:new Date().toISOString(), by:"Jinglera "+APP_VERSION, state, files:map }) });
-    files.push({ path:top+"LEEME.txt", data:[tr("Paneles de Jinglera para importar."), tr("Abre Jinglera → Ajustes → Paneles → «Importar paneles…» y elige este .zip. Se añaden a tus paneles sin cambiar nada de lo que tienes."), "", "https://pabloradio.github.io/Jinglera/"].join("\r\n") });
+    const ok=new Set(audios.map(a=>a.id));
+    const state={ version:2, audios, pages:JSON.parse(JSON.stringify(pages)).map(p=>Object.assign(p,{ tiles:p.tiles.filter(t=>ok.has(t.audio)) })) };
+    if(activeShow()) state.show=activeShow().name;
+    files.push({ path:top+"copia.json", data:JSON.stringify({ app:"jinglera-show", version:2, savedAt:new Date().toISOString(), by:"Jinglera "+APP_VERSION, state, files:map }) });
+    files.push({ path:top+"LEEME.txt", data:[tr("Show de Jinglera."), tr("Abre Jinglera → Shows → «Abrir un show…» y elige este .zip. Sus paneles y audios se añaden a los tuyos sin cambiar nada de lo que tienes."), "", "https://pabloradio.github.io/Jinglera/"].join("\r\n") });
     zip=await makeZip(files);
-    name=(pages.length===1 ? pages[0].name : (activeSet()&&activeSet().name) || tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
+    name=(pages.length===1 ? pages[0].name : (activeShow()&&activeShow().name) || tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
   } finally { hideProgress(); }
   if(how==="send"){ const f=new File([zip], name, { type:"application/zip" });
     try{ if(navigator.canShare && navigator.canShare({ files:[f] })){ await navigator.share({ files:[f], title:name }); return; } }catch(e){ if(e && e.name==="AbortError") return; }
@@ -3894,39 +3659,42 @@ async function sharePanels(pages, how){
   await saveFile(name, zip);
   if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el archivo.", miss), true);
 }
-/* Opens a shared .zip of panels: they are added to yours (new panels; nothing you have changes) */
-async function importPanels(j, byPath){
-  if(!((j.state&&j.state.pages)||[]).length){ toast("Este archivo no trae paneles con audios", true); return; }
-  const st=normalizeState({ settings:{}, pages:(j.state&&j.state.pages)||[] });
-  const blobOf={}; for(const [path,key] of Object.entries(j.files||{})) if(typeof key==="string" && key.length<600 && byPath.get(path)) blobOf[key]=byPath.get(path);
-  const pages=st.pages.filter(p=>p.tiles.some(t=>blobOf[t.blobKey]) || !p.tiles.length);
-  if(!pages.length){ toast("Este archivo no trae paneles con audios", true); return; }
-  const nj=pages.reduce((a,p)=>a+p.tiles.filter(t=>blobOf[t.blobKey]).length,0);
-  const setName = pages.length===1 ? pages[0].name : tr("Importados {1}", new Date().toLocaleDateString(LANG));
-  const { ok, remember:asSet } = await choiceDlg(tr("Importar {1} panel(es)", pages.length),
-    tr("Se añaden {1} panel(es) con {2} jingle(s) a los tuyos. No se cambia nada de lo que ya tienes y se puede deshacer.", pages.length, nj),
-    "Importar", "Cancelar", tr("Crear también un conjunto con ellos y cargarlo"));
+/* Opens a shared show: its panels and audio are added to yours (as new ones; nothing you have changes) */
+async function importShow(j, byPath){
+  const st=normalizeState(Object.assign({ settings:{} }, j.state||{}, { version:2 }));
+  const blobOf={}; for(const [path,id] of Object.entries(j.files||{})) if(typeof id==="string" && byPath.get(path)) blobOf[id]=byPath.get(path);
+  const audios=st.audios.filter(a=>blobOf[a.id]);
+  const pages=st.pages.filter(p=>p.tiles.length || !st.audios.length);
+  if(!audios.length && !pages.some(p=>p.tiles.length)){ toast("Este archivo no trae paneles con audios", true); return; }
+  const setName = (j.state && typeof j.state.show==="string" && j.state.show.slice(0,80)) || (pages.length===1 ? pages[0].name : tr("Importados {1}", new Date().toLocaleDateString(LANG)));
+  const { ok, remember:asShow } = await choiceDlg(tr("Abrir el show «{1}»", setName),
+    tr("Se añaden {1} panel(es) con {2} jingle(s) a los tuyos. No se cambia nada de lo que ya tienes y se puede deshacer.", pages.length, audios.length),
+    "Abrir", "Cancelar", tr("Cargarlo como show (solo sus paneles en este dispositivo)"));
   if(!ok) return;
-  checkpoint(tr("Importar {1} panel(es)", pages.length));
-  const added=[], nkOf=new Map();
-  for(const p of pages){
-    p.id=uid(); p.driveId="";
-    let nm=p.name, k=2; while(S.pages.some(x=>x.name===nm)) nm=p.name+" ("+(k++)+")"; p.name=nm;
-    p.folder=nextFolderName(nm);
-    if(provider && provider.createPage){ try{ const r=await provider.createPage(p.folder); p.folder=r.name; if(r.id) p.driveId=r.id; }catch(e){ console.warn("import folder", e); } }
-    const tiles=[];
-    for(const t of p.tiles){ const b=blobOf[t.blobKey]; if(!b) continue;
-      let nk=nkOf.get(t.blobKey); if(!nk){ nk="u:"+uid(); nkOf.set(t.blobKey, nk); await IDB.set("blobs", nk, new File([b], t.file||"audio", { type:mimeFor(t.file||"") })); }
-      Object.assign(t, { id:uid(), blobKey:nk, driveId:"", dir:p.folder, mtime:"", hotkey:"", missing:!!(provider && provider.addFile) });
-      tiles.push(t); }
-    p.tiles=tiles; S.pages.push(p); added.push(p); sessionPages.add(p.id);
+  checkpoint(tr("Abrir el show «{1}»", setName));
+  const idOf=new Map();
+  for(const a of audios){
+    const b=blobOf[a.id];
+    // the same file is already in your Fonoteca (same name and size): it is reused, not copied again
+    const same=S.audios.find(x=>!x.missing && x.file===a.file && x.size===b.size); if(same){ idOf.set(a.id, same.id); continue; }
+    const na=newAudio(JSON.parse(JSON.stringify(a))); na.id=uid(); idOf.set(a.id, na.id);
+    Object.assign(na, { blobKey:"u:"+uid(), driveId:"", mtime:"", hotkey:"", missing:!!(provider && provider.addFile) });
+    await IDB.set("blobs", na.blobKey, new File([b], a.file||"audio", { type:mimeFor(a.file||"") }));
+    S.audios.push(na);
   }
-  if(asSet){ const x={ id:uid(), name:setName, pages:added.map(p=>p.id) }; S.sets=(S.sets||[]).concat([x]); DEV.activeSet=x.id; persistDev(); }
-  else { const a=activeSet(); if(a) a.pages.push(...added.map(p=>p.id)); }
+  const added=[];
+  for(const p of pages){
+    let nm=p.name, k=2; while(S.pages.some(x=>x.name===nm)) nm=p.name+" ("+(k++)+")";
+    const np={ id:uid(), name:nm, rows:p.rows, cols:p.cols, tiles:[] };
+    for(const t of p.tiles){ const aid=idOf.get(t.audio); if(aid) np.tiles.push(new Tile({ pos:t.pos, audio:aid, pinned:t.pinned }, S)); }
+    S.pages.push(np); added.push(np);
+  }
+  if(asShow){ const x={ id:uid(), name:setName, pages:added.map(p=>p.id) }; S.shows=(S.shows||[]).concat([x]); DEV.activeShow=x.id; persistDev(); }
+  else { const a=activeShow(); if(a) a.pages.push(...added.map(p=>p.id)); }
   cur=Math.max(0, PV().indexOf(added[0])); persistLocal(); render(true);
   if(provider && provider.addFile) await healOrphans();
   touch(); render(); preloadAround();
-  toast(tr("{1} panel(es) importados", added.length), false, { label:"Deshacer", fn:undo });
+  toast(tr("Show «{1}» abierto: {2} panel(es)", setName, added.length), false, { label:"Deshacer", fn:undo });
 }
 
 /* ------------------------- audio analysis ------------------------- */
@@ -3968,16 +3736,14 @@ function normGainFor(m){
 async function normalizeKeys(keys, opts={}){
   if(set().normMode==="file") return normalizeFiles(keys, opts);
   let done=0, skipped=0;
-  const tiles=k=>audioRefs(k).map(r=>r.t);
   if(!opts.noCheckpoint) checkpoint(keys.length===1 ? "Normalizar" : tr("Normalizar {1} audio(s)", keys.length));
   try{
     for(let i=0;i<keys.length;i++){
-      const ts=tiles(keys[i]); const t=ts[0]; if(!t || t.missing){ skipped++; continue; }
+      const a=audioById(keys[i]); if(!a || a.missing){ skipped++; continue; }
       if(keys.length>1) showProgress(tr("Normalizando {1}/{2}…", i+1, keys.length), i/keys.length);
-      const b=await Audio_.decode(t.blobKey);
+      const b=await Audio_.decode(a.blobKey);
       if(!b || b.stream){ skipped++; continue; }
-      const g=+normGainFor(measureLoudness(b)).toFixed(4);
-      ts.forEach(x=>{ x.norm=g; }); done++;
+      a.norm=+normGainFor(measureLoudness(b)).toFixed(4); done++;
       await sleep(0);
     }
   } finally { if(keys.length>1) hideProgress(); }
@@ -3999,20 +3765,20 @@ async function normalizeFiles(keys, opts={}){
   try{
     for(let i=0;i<keys.length;i++){
       showProgress(tr("Normalizando {1}/{2}…", i+1, keys.length), i/keys.length);
-      const refs=audioRefs(keys[i]); const src=refs[0] && refs[0].t;
-      if(!src || src.missing){ skipped++; continue; }
-      const b=await Audio_.decode(src.blobKey);
+      const a=audioById(keys[i]);
+      if(!a || a.missing || swap.has(a.blobKey)){ skipped++; continue; }
+      const b=await Audio_.decode(a.blobKey);
       if(!b || b.stream){ skipped++; continue; }
       try{
         const g=normGainFor(measureLoudness(b));
         if(Math.abs(20*Math.log10(g))>=0.1){   // already at the level: the file stays as it is
-          const base=stripExt(src.file||src.name||"audio").replace(/ \[norm\]$/,"")+" [norm]";
+          const base=stripExt(a.file||a.name||"audio").replace(/ \[norm\]$/,"")+" [norm]";
           const kb=set().mp3Mode!=="off" ? set().mp3Mode : "320";
-          const f = LOSSLESS.test(src.file||"") ? new File([wavBlob(b,g)], base+".wav", { type:"audio/wav" }) : new File([await Mp3.encodeBuffer(b, g, kb)], base+".mp3", { type:"audio/mpeg" });
-          await swapAudioFile(refs, f, swap);
+          const f = LOSSLESS.test(a.file||"") ? new File([wavBlob(b,g)], base+".wav", { type:"audio/wav" }) : new File([await Mp3.encodeBuffer(b, g, kb)], base+".mp3", { type:"audio/mpeg" });
+          await swapAudioFile(a, f, swap);
         }
-        refs.forEach(({t})=>{ t.norm=0; t.nf=target; }); ok++;
-      }catch(e){ fail++; console.warn("normalize file", src.file, e); }
+        a.norm=0; a.nf=target; ok++;
+      }catch(e){ fail++; console.warn("normalize file", a.file, e); }
       await sleep(0);
     }
     await swapInBackups(swap);
@@ -4023,10 +3789,10 @@ async function normalizeFiles(keys, opts={}){
   return ok;
 }
 function unnormalizeAll(){
-  const ts=S.pages.flatMap(p=>p.tiles).concat(S.library).filter(t=>t.norm);
-  if(!ts.length){ toast("Ningún audio está normalizado"); return; }
-  checkpoint("Quitar la normalización"); ts.forEach(t=>{ t.norm=0; }); touch(); render();
-  toast(tr("Normalización quitada de {1} casilla(s)", ts.length), false, { label:"Deshacer", fn:undo });
+  const as=S.audios.filter(a=>a.norm);
+  if(!as.length){ toast("Ningún audio está normalizado"); return; }
+  checkpoint("Quitar la normalización"); as.forEach(a=>{ a.norm=0; }); touch(); render();
+  toast(tr("Normalización quitada de {1} audio(s)", as.length), false, { label:"Deshacer", fn:undo });
 }
 const fmtDb = g => { const d=20*Math.log10(g); return (d>=0?"+":"")+d.toFixed(1)+" dB"; };
 /* Where the first hit is: for jingles that open with a rising cymbal or a swell, the moment the rhythm comes in.
@@ -4058,23 +3824,23 @@ function firstHitAt(buf){
 }
 /* New audio whose name says it is an a cappella: offer ducking (and normalize it if that is set) */
 let newTilesQ=[], newTilesT=0;
-function onNewTiles(ts){
-  newTilesQ.push(...ts.filter(Boolean)); clearTimeout(newTilesT);
+function onNewTiles(as){
+  newTilesQ.push(...as.filter(Boolean)); clearTimeout(newTilesT);
   newTilesT=setTimeout(async()=>{
-    const list=newTilesQ.filter(t=>findTile(t.id) || S.library.includes(t)); newTilesQ=[];
+    const list=newTilesQ.filter(a=>S.audios.includes(a)); newTilesQ=[];
     if(!list.length) return;
-    if(set().autoNorm) await normalizeKeys([...new Set(list.map(audioKey))], { noCheckpoint:true, quiet:true });
+    if(set().autoNorm) await normalizeKeys(list.map(a=>a.id), { noCheckpoint:true, quiet:true });
     if(!set().detectAcapella) return;
-    const ac=list.filter(t=>!t.duck && ACAPELLA_RE.test((t.name||"")+" "+(t.file||"")));
+    const ac=list.filter(a=>!a.duck && ACAPELLA_RE.test((a.name||"")+" "+(a.file||"")));
     if(!ac.length) return;
-    const names=ac.slice(0,4).map(t=>"«"+(t.name||t.file)+"»").join(", ")+(ac.length>4?" …":"");
+    const names=ac.slice(0,4).map(a=>"«"+(a.name||a.file)+"»").join(", ")+(ac.length>4?" …":"");
     const { ok, remember } = await choiceDlg(ac.length===1 ? tr("¿Es una acapella?") : tr("¿Son acapellas?"),
       (ac.length===1 ? tr("Por su nombre, {1} parece una acapella.", names) : tr("Por su nombre, {1} parecen acapellas.", names))+" "+tr("¿Activo «Bajar el volumen de los demás mientras suena» (ducking)? Así, si suena mientras suena otro audio, no lo corta: lo baja de volumen mientras se oye la voz."),
       tr("Activar ducking"), tr("No"), tr("No volver a preguntarlo (se puede cambiar en Ajustes → Reproducción)"));
     if(remember){ set().detectAcapella=false; touch(); }
     if(!ok) return;
     checkpoint("Activar ducking");
-    for(const t of ac) for(const r of audioRefs(audioKey(t))) r.t.duck=true;
+    ac.forEach(a=>{ a.duck=true; });
     touch(); render();
     toast(tr("Ducking activado en {1} audio(s)", ac.length), false, { label:"Deshacer", fn:undo });
   }, 900);
@@ -4084,8 +3850,9 @@ const ACAPELLA_RE = /cap+el+a|acap|(^|[^a-z0-9])cap($|[^a-z0-9])/i;
 /* ---------------------------- tile editor ---------------------------- */
 function tileSheet(id){
   const ft=findTile(id); if(!ft) return;
-  const {p,t}=ft; const st=set();
-  const before=JSON.stringify(t), snap0=snapS();
+  const {p,t}=ft, a=t.A; if(!a) return; const st=set();
+  const refs=audioRefs(a.id), others=refs.length-1;
+  const before=JSON.stringify(a)+t.pinned, snap0=snapS();
   openSheet((sh, close)=>{
     sh.innerHTML=`
       <div class="sh-h"><h2></h2><button class="btn" id="te-play">▶ Probar</button></div>
@@ -4094,84 +3861,85 @@ function tileSheet(id){
           <div class="row"><label for="te-name">Nombre</label></div>
           <input type="text" id="te-name">
           <div class="note" id="te-file"></div>
+          <div class="note" id="te-refs"></div>
         </div>
         <div class="grp"><h3>Color</h3><div class="swatches" id="te-sw"></div></div>
         <div class="grp"><h3>Sonido</h3>
           <div class="row"><label for="te-vol">Volumen<span class="hint" id="te-volv"></span></label><div class="ctl"><input type="range" id="te-vol" min="0" max="2" step="0.01"></div></div>
-          <div class="row"><label for="te-loop">Repetir en bucle</label><div class="ctl"><input type="checkbox" id="te-loop"></div></div>
-        </div>
-        <div class="grp"><h3>Este audio, en todas sus casillas</h3><div class="note">El recorte (empezar y terminar), los fundidos y la normalización son del audio: si está en varias casillas o paneles, cambian en todas a la vez.</div>
-          <div class="row"><label for="te-fi">Fundido de entrada (ms)</label><div class="ctl"><input type="number" id="te-fi" min="0" step="50"></div></div>
-          <div class="row"><label for="te-fo">Fundido al parar (ms)<span class="hint">0 = el general (${st.stopFadeMs} ms)</span></label><div class="ctl"><input type="number" id="te-fo" min="0" step="50"></div></div>
-          <div class="row"><label for="te-norm">Normalizar<span class="hint">Ajusta el volumen de este audio al nivel elegido en Ajustes (${set().normTarget} LUFS), sin pasar de −1 dB en los picos, en todas las casillas de este audio. En Ajustes eliges si se hace al reproducir (una ganancia, sin tocar el archivo) o creando un archivo normalizado.</span></label><div class="ctl"><span class="note" id="te-normv" data-notr></span><button class="btn" id="te-norm">Normalizar</button><button class="btn" id="te-normx">Quitar</button></div></div>
+          <div class="row"><label for="te-norm">Normalizar<span class="hint">Ajusta el volumen de este audio al nivel elegido en Ajustes (${st.normTarget} LUFS), sin pasar de −1 dB en los picos. En Ajustes eliges si se hace al reproducir (una ganancia, sin tocar el archivo) o creando un archivo normalizado.</span></label><div class="ctl"><span class="note" id="te-normv" data-notr></span><button class="btn" id="te-norm">Normalizar</button><button class="btn" id="te-normx">Quitar</button></div></div>
           <div class="row"><label for="te-ts">Empezar en (s)<span class="hint">«Primer golpe» busca dónde entra el ritmo, para saltarse un platillo creciente o un barrido inicial. Pruébalo con ▶: si no acierta, escribe el segundo exacto o vuelve a 0.</span></label><div class="ctl"><input type="number" id="te-ts" min="0" step="0.01"><button class="btn" id="te-hit">Primer golpe</button></div></div>
           <div class="row"><label for="te-te">Terminar en (s)<span class="hint">0 = hasta el final</span></label><div class="ctl"><input type="number" id="te-te" min="0" step="0.1"></div></div>
+          <div class="row"><label for="te-fi">Fundido de entrada (ms)</label><div class="ctl"><input type="number" id="te-fi" min="0" step="50"></div></div>
+          <div class="row"><label for="te-fo">Fundido al parar (ms)<span class="hint">0 = el general (${st.stopFadeMs} ms)</span></label><div class="ctl"><input type="number" id="te-fo" min="0" step="50"></div></div>
+          <div class="row"><label for="te-loop">Repetir en bucle</label><div class="ctl"><input type="checkbox" id="te-loop"></div></div>
         </div>
         <div class="grp"><h3>Comportamiento</h3>
           <div class="row"><label for="te-retap">Al tocarlo mientras suena</label><div class="ctl"><select id="te-retap">
             <option value="">Como en Ajustes</option><option value="stop">Parar</option><option value="restart">Volver a empezar</option><option value="ignore">No hacer nada</option><option value="overlap">Lanzar otra vez encima</option></select></div></div>
           <div class="row"><label for="te-mix">Con otros jingles<span class="hint">«Mezclar siempre» sirve para efectos o camas que no deben cortar ni ser cortados</span></label><div class="ctl"><select id="te-mix">
             <option value="">Como en Ajustes</option><option value="always">Mezclar siempre</option></select></div></div>
-          <div class="row"><label for="te-duck">Bajar el volumen de los demás mientras suena (ducking)<span class="hint">Para acapellas y voces: si ya suena otro audio, no lo corta, sino que suena encima y lo baja (${set().duckDb} dB, se cambia en Ajustes) hasta que termina.</span></label><div class="ctl"><input type="checkbox" id="te-duck"></div></div>
-          <div class="row"><label for="te-pin">Fijar en esta casilla<span class="hint">No se mueve cuando otros jingles se desplazan al mover, quitar o insertar casillas. Tú sí puedes moverlo arrastrándolo.</span></label><div class="ctl"><input type="checkbox" id="te-pin"></div></div>
+          <div class="row"><label for="te-duck">Bajar el volumen de los demás mientras suena (ducking)<span class="hint">Para acapellas y voces: si ya suena otro audio, no lo corta, sino que suena encima y lo baja (${st.duckDb} dB, se cambia en Ajustes) hasta que termina.</span></label><div class="ctl"><input type="checkbox" id="te-duck"></div></div>
           <div class="row"><label for="te-key">Tecla de atajo<span class="hint">Pulsa una tecla en el recuadro</span></label><div class="ctl"><input type="text" id="te-key" style="width:90px" maxlength="1" placeholder="—"><button class="btn" id="te-keyx">Quitar</button></div></div>
+        </div>
+        <div class="grp"><h3>Esta casilla</h3>
+          <div class="row"><label for="te-pin">Fijar en esta casilla<span class="hint">No se mueve cuando otros jingles se desplazan al mover, quitar o insertar casillas. Tú sí puedes moverlo arrastrándolo.</span></label><div class="ctl"><input type="checkbox" id="te-pin"></div></div>
+          ${others ? `<div class="row"><span class="lb">Ajustes propios para esta casilla<span class="hint">Crea en la Fonoteca un audio independiente con el mismo archivo, solo para esta casilla: a partir de ahí, cambiar sus ajustes no afecta a las demás casillas.</span></span><div class="ctl"><button class="btn" id="te-dup">Duplicar como audio independiente</button></div></div>` : ""}
         </div>
       </div>
       <div class="sh-f">
-        <button class="btn danger" id="te-del">Eliminar el audio…</button>
+        <button class="btn danger" id="te-del">Eliminar de Jinglera…</button>
         <button class="btn" id="te-pan">Paneles…</button><button class="btn" id="te-lib">Quitar del panel</button>
         <button class="btn" id="te-rep">Cambiar audio…</button>
         <span style="flex:1"></span>
         <button class="btn pri" id="te-ok">Hecho</button>
       </div>`;
-    $("h2",sh).textContent = t.name||t.file; $("h2",sh).setAttribute("data-notr","");
-    $("#te-name",sh).value=t.name;
-    $("#te-file",sh).textContent = "Archivo: "+(t.file||"—")+" · "+p.folder+(t.duration?" · "+fmtTime(t.duration):"")+(t.size?" · "+(t.size/1048576).toFixed(2)+" MB":"");
+    $("h2",sh).textContent = a.name||a.file; $("h2",sh).setAttribute("data-notr","");
+    $("#te-name",sh).value=a.name;
+    $("#te-file",sh).textContent = "Archivo: "+(a.file||"—")+(a.duration?" · "+fmtTime(a.duration):"")+(a.size?" · "+(a.size/1048576).toFixed(2)+" MB":"");
+    $("#te-refs",sh).textContent = others ? tr("Este audio está en {1} casillas: lo que cambies aquí cambia en todas.", refs.length) : tr("Lo que cambies aquí es del audio: si lo pones en otras casillas, irá igual.");
+    const changed=()=>{ refreshAudio(a); render(); };
     const sw=$("#te-sw",sh);
-    const auto=document.createElement("button"); auto.className="sw"+(!t.color?" on":""); auto.title="Automático"; auto.style.background="conic-gradient("+COLORS.slice(0,8).join(",")+")"; auto.dataset.c=""; sw.appendChild(auto);
-    COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="sw"+(t.color===c?" on":""); b.style.background=c; b.dataset.c=c; b.title=c; sw.appendChild(b); });
-    const custom=document.createElement("input"); custom.type="color"; custom.value=t.color||"#1864ab"; custom.title="Otro color"; custom.style.cssText="width:30px;height:30px;border:0;padding:0;background:none"; sw.appendChild(custom);
-    sw.addEventListener("click", e=>{ const b=e.target.closest(".sw"); if(!b) return; t.color=b.dataset.c; sw.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===b)); render(); });
-    custom.addEventListener("input", ()=>{ t.color=custom.value; sw.querySelectorAll(".sw").forEach(x=>x.classList.remove("on")); render(); });
+    const auto=document.createElement("button"); auto.className="sw"+(!a.color?" on":""); auto.title="Automático"; auto.style.background="conic-gradient("+COLORS.slice(0,8).join(",")+")"; auto.dataset.c=""; sw.appendChild(auto);
+    COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="sw"+(a.color===c?" on":""); b.style.background=c; b.dataset.c=c; b.title=c; sw.appendChild(b); });
+    const custom=document.createElement("input"); custom.type="color"; custom.value=a.color||"#1864ab"; custom.title="Otro color"; custom.style.cssText="width:30px;height:30px;border:0;padding:0;background:none"; sw.appendChild(custom);
+    sw.addEventListener("click", e=>{ const b=e.target.closest(".sw"); if(!b) return; a.color=b.dataset.c; sw.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===b)); render(); });
+    custom.addEventListener("input", ()=>{ a.color=custom.value; sw.querySelectorAll(".sw").forEach(x=>x.classList.remove("on")); render(); });
     const vol=$("#te-vol",sh), volv=$("#te-volv",sh);
     const showVol=()=>{ const v=+vol.value; volv.textContent = v<=0.0001 ? "silencio" : (20*Math.log10(v)>=0?"+":"")+(20*Math.log10(v)).toFixed(1)+" dB"; };
-    vol.value=t.vol; showVol(); vol.oninput=()=>{ t.vol=+vol.value; showVol(); };
-    // trim and fades belong to the audio: every tile with it gets the same value
-    const setAudio=(key,val)=>{ for(const r of audioRefs(audioKey(t))){ r.t[key]=val; UI.updateTileMeta(r.t); } t[key]=val; UI.updateTileMeta(t); };
-    const num=(sel,key)=>{ const i=$(sel,sh); i.value=t[key]||0; i.oninput=()=>setAudio(key, Math.max(0,+i.value||0)); };
+    vol.value=a.vol; showVol(); vol.oninput=()=>{ a.vol=+vol.value; showVol(); };
+    const num=(sel,key)=>{ const i=$(sel,sh); i.value=a[key]||0; i.oninput=()=>{ a[key]=Math.max(0,+i.value||0); refreshAudio(a); }; };
     num("#te-fi","fadeIn"); num("#te-fo","fadeOut"); num("#te-ts","trimStart"); num("#te-te","trimEnd");
-    const lp=$("#te-loop",sh); lp.checked=!!t.loop; lp.onchange=()=>{ t.loop=lp.checked; };
-    const rt=$("#te-retap",sh); rt.value=t.retap||""; rt.onchange=()=>t.retap=rt.value;
-    const mx=$("#te-mix",sh); mx.value=t.mix||""; mx.onchange=()=>t.mix=mx.value;
-    const dk=$("#te-duck",sh); dk.checked=!!t.duck; dk.onchange=()=>{ for(const r of audioRefs(audioKey(t))) r.t.duck=dk.checked; t.duck=dk.checked; };
+    const lp=$("#te-loop",sh); lp.checked=!!a.loop; lp.onchange=()=>{ a.loop=lp.checked; };
+    const rt=$("#te-retap",sh); rt.value=a.retap||""; rt.onchange=()=>a.retap=rt.value;
+    const mx=$("#te-mix",sh); mx.value=a.mix||""; mx.onchange=()=>a.mix=mx.value;
+    const dk=$("#te-duck",sh); dk.checked=!!a.duck; dk.onchange=()=>{ a.duck=dk.checked; };
     const pn=$("#te-pin",sh); pn.checked=!!t.pinned; pn.onchange=()=>{ t.pinned=pn.checked; };
-    const nv=$("#te-normv",sh), showNorm=()=>{ nv.textContent = t.norm ? fmtDb(t.norm) : t.nf ? tr("Archivo a {1} LUFS", t.nf) : tr("No"); $("#te-normx",sh).disabled=!t.norm; };
+    const nv=$("#te-normv",sh), showNorm=()=>{ nv.textContent = a.norm ? fmtDb(a.norm) : a.nf ? tr("Archivo a {1} LUFS", a.nf) : tr("No"); $("#te-normx",sh).disabled=!a.norm; };
     showNorm();
     $("#te-norm",sh).onclick=async()=>{
-      if(set().normMode==="file"){
-        if(!await confirmDlg(tr("Normalizar el archivo"), tr("Se crea una copia de cada audio normalizada a {1} LUFS y las casillas pasan a usarla. Los originales se sustituyen (en Google Drive van a la papelera durante 30 días). Esto no se puede deshacer con Deshacer.", set().normTarget), "Normalizar", "Cancelar")) return;
-        close(); await normalizeKeys([audioKey(t)]); return; }
-      const b=await Audio_.decode(t.blobKey); if(!b){ toast("No hay audio cargado para «"+(t.name||t.file)+"»", true); return; } if(b.stream){ toast(tr("Los audios de más de 5 minutos no se pueden normalizar."), true); return; }
-      const g=+normGainFor(measureLoudness(b)).toFixed(4); for(const r of audioRefs(audioKey(t))) r.t.norm=g; t.norm=g; showNorm(); toast(tr("Normalizado: {1}", fmtDb(g))); };
-    $("#te-normx",sh).onclick=()=>{ for(const r of audioRefs(audioKey(t))) r.t.norm=0; t.norm=0; showNorm(); };
-    $("#te-hit",sh).onclick=async()=>{ const b=await Audio_.decode(t.blobKey); if(!b){ toast("No hay audio cargado para «"+(t.name||t.file)+"»", true); return; } if(b.stream){ toast(tr("En audios de más de 5 minutos, escribe el segundo a mano."), true); return; }
+      if(st.normMode==="file"){
+        if(!await confirmDlg(tr("Normalizar el archivo"), tr("Se crea una copia de cada audio normalizada a {1} LUFS y las casillas pasan a usarla. Los originales se sustituyen (en Google Drive van a la papelera durante 30 días). Esto no se puede deshacer con Deshacer.", st.normTarget), "Normalizar", "Cancelar")) return;
+        close(); await normalizeKeys([a.id]); return; }
+      const b=await Audio_.decode(a.blobKey); if(!b){ toast("No hay audio cargado para «"+(a.name||a.file)+"»", true); return; } if(b.stream){ toast(tr("Los audios de más de 5 minutos no se pueden normalizar."), true); return; }
+      a.norm=+normGainFor(measureLoudness(b)).toFixed(4); showNorm(); toast(tr("Normalizado: {1}", fmtDb(a.norm))); };
+    $("#te-normx",sh).onclick=()=>{ a.norm=0; showNorm(); };
+    $("#te-hit",sh).onclick=async()=>{ const b=await Audio_.decode(a.blobKey); if(!b){ toast("No hay audio cargado para «"+(a.name||a.file)+"»", true); return; } if(b.stream){ toast(tr("En audios de más de 5 minutos, escribe el segundo a mano."), true); return; }
       const at=firstHitAt(b); if(at==null){ toast(tr("No he encontrado un golpe claro al principio. Escribe el segundo a mano."), true); return; }
-      const ts=$("#te-ts",sh), before=t.trimStart||0; setAudio("trimStart", +at.toFixed(3)); ts.value=t.trimStart;
-      toast(tr("Empieza ahora en {1} s (antes, {2} s). Pruébalo con ▶.", t.trimStart.toFixed(2), (+before).toFixed(2))); };
-
-    const ky=$("#te-key",sh); ky.value=t.hotkey||"";
-    ky.addEventListener("keydown", e=>{ e.preventDefault(); e.stopPropagation(); if(e.key==="Escape"||e.key==="Tab") return; if(e.key.length===1){ t.hotkey=e.key.toLowerCase(); ky.value=t.hotkey;
-      for(const pg of S.pages) for(const o of pg.tiles) if(o!==t && o.hotkey===t.hotkey){ o.hotkey=""; toast("La tecla «"+t.hotkey+"» se ha quitado de «"+(o.name||o.file)+"»"); } } });
-    $("#te-keyx",sh).onclick=()=>{ t.hotkey=""; ky.value=""; };
-    $("#te-name",sh).oninput=e=>{ t.name=e.target.value; $("h2",sh).textContent=t.name||t.file; };
+      const before=a.trimStart||0; a.trimStart=+at.toFixed(3); $("#te-ts",sh).value=a.trimStart; refreshAudio(a);
+      toast(tr("Empieza ahora en {1} s (antes, {2} s). Pruébalo con ▶.", a.trimStart.toFixed(2), (+before).toFixed(2))); };
+    const ky=$("#te-key",sh); ky.value=a.hotkey||"";
+    ky.addEventListener("keydown", e=>{ e.preventDefault(); e.stopPropagation(); if(e.key==="Escape"||e.key==="Tab") return; if(e.key.length===1){ a.hotkey=e.key.toLowerCase(); ky.value=a.hotkey;
+      for(const o of S.audios) if(o!==a && o.hotkey===a.hotkey){ o.hotkey=""; toast("La tecla «"+a.hotkey+"» se ha quitado de «"+(o.name||o.file)+"»"); } } });
+    $("#te-keyx",sh).onclick=()=>{ a.hotkey=""; ky.value=""; };
+    $("#te-name",sh).oninput=e=>{ a.name=e.target.value; $("h2",sh).textContent=a.name||a.file; };
     $("#te-play",sh).onclick=()=>{ Audio_.unlock(); Audio_.play(t); };
     $("#te-ok",sh).onclick=close;
-    $("#te-del",sh).onclick=async()=>{ close(); const n=audioRefs(audioKey(t)).length;
-      if(await confirmDlg("Eliminar «"+(t.name||t.file)+"»", n>1 ? tr("Se quita de la Fonoteca y de sus {1} casillas en los paneles. Puedes deshacerlo.", n) : "Se quita de la Fonoteca y del panel. Puedes deshacerlo.", "Eliminar", "Cancelar")) deleteFromLibrary(t.id); };
-    $("#te-pan",sh).onclick=()=>{ close(); panelsDlg([audioKey(t)]); };
+    $("#te-del",sh).onclick=async()=>{ close(); if(await confirmDeleteAudios([a.id])) deleteFromLibrary(a.id); };
+    $("#te-pan",sh).onclick=()=>{ close(); panelsDlg([a.id]); };
     $("#te-lib",sh).onclick=()=>{ close(); tileToLibrary(t.id); };
-    $("#te-rep",sh).onclick=async()=>{ const fs=await pickFiles(false); if(fs[0]){ close(); replaceAudio(p,t,fs[0]); } };
-    sh._onClose=()=>{ if(JSON.stringify(t)!==before){ checkpoint("Ajustes de «"+(t.name||t.file)+"»", snap0); touch(); render(); } };
+    $("#te-rep",sh).onclick=async()=>{ const fs=await pickFiles(false, tr("Elegir el audio que sustituye a «{1}»", a.name||a.file)); if(fs[0]){ close(); replaceAudio(p,t,fs[0]); } };
+    const dup=$("#te-dup",sh); if(dup) dup.onclick=()=>{ sh._onClose=null; close(); if(JSON.stringify(a)+t.pinned!==before) checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); duplicateAudio(t.id); setTimeout(()=>tileSheet(t.id), 50); };
+    sh._onClose=()=>{ if(JSON.stringify(a)+t.pinned!==before){ checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); touch(); changed(); } };
     infoize(sh);
   });
 }
@@ -4180,7 +3948,6 @@ function tileSheet(id){
 function accountText(){
   if(!provider || provider.kind==="local") return "Ninguna cuenta: los datos están solo en este navegador";
   if(provider.kind==="folder") return "Carpeta «"+provider.root.name+"» de este ordenador";
-  if(HAS_CLAUDE && IN_FRAME) return "Google Drive de tu cuenta de Claude (carpeta "+ROOT_NAME+")";
   if(provider.web) return tr("Google Drive de {1} (carpeta {2})", GD.email || "—", ROOT_NAME);
   return "Google Drive";
 }
@@ -4196,7 +3963,7 @@ async function disconnectAccount(){
   try{ localStorage.setItem("jinglera-disconnected","1"); }catch(e){}
   if(wipe){ await IDB.wipe(); location.reload(); return; }
   persistLocal(); UI.banner(null); setStatus("ok", LocalProvider.label);
-  toast(HAS_CLAUDE&&IN_FRAME ? "Desconectado. Para entrar con otra cuenta de Google, cámbiala en claude.ai → Ajustes → Conectores" : "Desconectado");
+  toast("Desconectado");
 }
 
 /* --------------------------- sync --------------------------- */
@@ -4229,7 +3996,8 @@ async function backupsSheet(){
         await backupLocal("Antes de restaurar una copia"); checkpoint("Restaurar una copia");
         const keep={ _origin:S._origin };
         S = Object.assign(normalizeState(saved), keep, { updatedAt:Date.now() });
-        if(!(provider && provider.scan)) for(const t of S.pages.flatMap(p=>p.tiles).concat(S.library)) t.missing = !!t.blobKey && !haveKeys.has(t.blobKey);
+        for(const p of S.pages) for(const t of p.tiles) t._st=S;
+        if(!(provider && provider.scan)) for(const a of S.audios) a.missing = !!a.blobKey && !haveKeys.has(a.blobKey);
         cur=clamp(cur,0,PV().length-1); persistLocal(); applySettings(); render(); close();
         const w=document.getElementById("welcome"); if(w) w.remove();
         if(provider && provider.scan) syncNow({ direction:"push", toast:true }); else { touch(); toast("Copia restaurada", false, { label:"Deshacer", fn:undo }); }
@@ -4245,20 +4013,17 @@ async function backupsSheet(){
 /* ------------------------- status chip menu ------------------------ */
 /* ---------------------- «Your jingles»: where they are saved, adding and backups ---------------------- */
 function whereNow(){
-  const inClaude = HAS_CLAUDE && IN_FRAME;
   const k = provider ? (provider.web ? "gdrive" : provider.kind) : "local";
   if(k==="gdrive") return { k, title: GD.signedIn ? tr("Google Drive · {1}", GD.email||"—") : tr("Google Drive (sin conectar)"),
     hint: GD.signedIn ? tr("Se guarda solo en Mi unidad › {1} y se mantiene al día en todos los dispositivos donde conectes.", (DEV.gPath||"")+ROOT_NAME) : tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios.") };
-  if(k==="drive") return { k, title:"Google Drive (desde Claude)", hint: tr("Se guarda solo en Mi unidad › {1} con el Google Drive conectado a tu cuenta de Claude.", ROOT_NAME) };
-  if(k==="folder") return { k, title: tr("Carpeta «{1}»", provider.root ? provider.root.name : ""), hint: tr("Se guarda sola en esa carpeta de este ordenador: una subcarpeta por panel y jinglera.json con la disposición.") };
+  if(k==="folder") return { k, title: tr("Carpeta «{1}»", provider.root ? provider.root.name : ""), hint: tr("Se guarda sola en esa carpeta de este ordenador: los audios en su subcarpeta Fonoteca y jinglera.json con los paneles y los ajustes.") };
   return { k:"local", title: tr("Solo en este dispositivo"), hint: GDRIVE_OK ? tr("Se guarda en este navegador. Conecta Google Drive para tenerlo también en tus otros dispositivos y no perderlo si se borra el navegador.") : tr("Se guarda en este navegador. Usa las copias de seguridad para no perderlo si se borra el navegador.") };
 }
 function dataSheet(){
-  const inClaude = HAS_CLAUDE && IN_FRAME;
   openSheet((sh, close)=>{
     const w = whereNow();
-    const opts = [ inClaude ? ["drive","Google Drive (desde Claude)"] : GDRIVE_OK ? ["gdrive","Google Drive"] : null,
-      HAS_FSA && !inClaude ? ["folder","Una carpeta de este ordenador"] : null, ["local","Solo este dispositivo"] ].filter(Boolean);
+    const opts = [ GDRIVE_OK ? ["gdrive","Google Drive"] : null,
+      HAS_FSA && !IN_FRAME ? ["folder","Una carpeta de este ordenador"] : null, ["local","Solo este dispositivo"] ].filter(Boolean);
     sh.innerHTML=`<div class="sh-h"><h2>Tus jingles</h2></div>
       <div class="sh-b">
         <div class="grp"><h3>Dónde se guardan</h3>
@@ -4285,18 +4050,16 @@ function dataSheet(){
     const acts=$("#dd-acts",sh); const btn=(label, fn, pri)=>{ const b=document.createElement("button"); b.className="btn"+(pri?" pri":""); b.textContent=label; b.onclick=fn; acts.appendChild(b); };
     if(w.k==="gdrive" && !GD.signedIn) btn("Conectar", ()=>{ close(); connectGoogle(); }, true);
     if(w.k==="local" && GDRIVE_OK) btn("Conectar con Google Drive", ()=>{ close(); connectGoogle(); }, true);
-    if((w.k==="gdrive"||w.k==="drive") && provider.rootId) btn("Ver la carpeta en Drive ↗", ()=>openDriveFolder(provider.rootId));
+    if(w.k==="gdrive" && provider.rootId) btn("Ver la carpeta en Drive ↗", ()=>openDriveFolder(provider.rootId));
     if(w.k==="gdrive" && GD.signedIn) btn("Cambiar de ubicación…", ()=>{ close(); locationSheet(); });
     if(w.k==="gdrive" && GD.signedIn) btn("Cerrar sesión", async()=>{ close(); GD.signOut(); DEV.gStore=false; DEV.source="local"; persistDev(); await connectSource(true); toast("Sesión cerrada. Tus jingles siguen en este dispositivo y en tu Drive."); });
     if(w.k==="folder") btn("Cambiar de carpeta…", ()=>{ close(); chooseFolder(); });
-    if(w.k==="drive") btn("Permisos de esta app…", async()=>{ try{ const pm=await window.claude.use("permissions"); if(!pm) throw 0; await pm.manage(); }catch(e){ toast("Abre los permisos desde el menú del artefacto en Claude", true); } });
     if(!acts.children.length) acts.parentElement.remove();
     const src=$("#dd-src",sh); src.value=w.k;
     src.onchange=async()=>{
       const v=src.value; close();
       await backupLocal("Antes de cambiar dónde se guarda");
       if(v==="gdrive"){ DEV.source="auto"; persistDev(); return connectGoogle(); }
-      if(v==="drive"){ DEV.source="drive"; persistDev(); return connectSource(true); }
       if(v==="folder"){ return chooseFolder(); }
       DEV.source="local"; DEV.gStore=false; DEV.mode="local"; persistDev(); await connectSource(true);
       toast(tr("Ahora se guarda solo en este dispositivo. Lo que había en {1} sigue allí.", w.title));
@@ -4367,7 +4130,7 @@ function pageCtx(p, anchor){
     { label: arranging ? "Terminar de organizar" : "Organizar casillas", run: ()=> arranging ? setArranging(false) : setArranging(true) },
     { label:"Añadir audios…", run: async()=>{ const fs=await pickFiles(true); if(fs.length) addFiles(p, fs); } },
     { label:"Cuadrícula y más opciones…", run: ()=>pageMenu(p) },
-    { label:"Conjuntos de paneles…", run: ()=>setsSheet() },
+    { label:"Shows…", run: ()=>showsSheet() },
     { label:"Compartir paneles…", run: ()=>shareSheet() },
     "-",
     { label:"Mover panel a la izquierda", disabled:i===0, run: ()=>movePage(p,-1) },
@@ -4392,7 +4155,7 @@ function pageMenu(p){
     sh.innerHTML=`
       <div class="sh-h"><h2></h2></div>
       <div class="sh-b">
-        <div class="grp"><label for="pm-name">Nombre</label><input type="text" id="pm-name"><div class="note" id="pm-folder"></div></div>
+        <div class="grp"><label for="pm-name">Nombre</label><input type="text" id="pm-name"></div>
         <div class="grp"><h3>Cuadrícula de este panel</h3>
           <div class="row"><label for="pm-own">Tamaño propio<span class="hint">Si no, usa el general (${set().rows}×${set().cols})</span></label><div class="ctl"><input type="checkbox" id="pm-own"></div></div>
           <div class="row"><label for="pm-rows">Filas</label><div class="ctl"><input type="number" id="pm-rows" min="1" max="20"></div></div>
@@ -4407,7 +4170,6 @@ function pageMenu(p){
       </div>
       <div class="sh-f"><button class="btn danger" id="pm-del">Eliminar panel</button><span style="flex:1"></span><button class="btn" id="pm-new">Nuevo panel</button><button class="btn pri" id="pm-ok">Hecho</button></div>`;
     $("h2",sh).textContent=p.name; $("h2",sh).setAttribute("data-notr","");
-    $("#pm-folder",sh).textContent="Carpeta: "+p.folder;
     const nm=$("#pm-name",sh); nm.value=p.name;
     const own=$("#pm-own",sh), r=$("#pm-rows",sh), c=$("#pm-cols",sh);
     const g=gridOf(p); own.checked=!!(p.rows||p.cols); r.value=g.rows; c.value=g.cols;
@@ -4531,9 +4293,8 @@ function settingsSheet(tab="rep"){
         ${!installPrompt && safariInstallHelp() ? `<div class="row"><span class="lb">Instalar Jinglera en este dispositivo<span class="hint">${esc(safariInstallHelp())}</span></span></div>` : ""}
         ${installPrompt && !isStandalone() ? `<div class="row"><span class="lb">Instalar Jinglera en este dispositivo<span class="hint">Con su icono, en su propia ventana y funcionando sin conexión. Se actualiza sola.</span></span><div class="ctl"><button class="btn pri" id="s-install">Instalar</button></div></div>` : ""}
         <div class="row"><span class="lb">Solo la app<span class="hint">Jinglera.html sin audios ni datos tuyos: puedes dársela a cualquiera</span></span><div class="ctl"><button class="btn" id="s-app">Descargar</button></div></div>
-        ${HAS_FSA && !(HAS_CLAUDE&&IN_FRAME) ? `<div class="row"><span class="lb">Sacar los jingles a una carpeta<span class="hint">Crea una subcarpeta por panel con sus audios, más jinglera.json y Jinglera.html, y pasa a trabajar con esa carpeta</span></span><div class="ctl"><button class="btn" id="s-extract">Elegir carpeta…</button></div></div>
+        ${HAS_FSA && !IN_FRAME ? `<div class="row"><span class="lb">Sacar los jingles a una carpeta<span class="hint">Copia la Fonoteca (todos tus audios) a una carpeta del ordenador, con jinglera.json y Jinglera.html, y pasa a trabajar con esa carpeta</span></span><div class="ctl"><button class="btn" id="s-extract">Elegir carpeta…</button></div></div>
         <div class="row"><span class="lb">Meter los jingles en un archivo HTML<span class="hint">Guarda la app con todos los audios dentro. «Actualizar» reescribe ese mismo archivo con la disposición y los audios actuales</span></span><div class="ctl"><button class="btn" id="s-bfile">Guardar como…</button><button class="btn" id="s-bupd">Actualizar</button></div></div>` : ""}
-        ${provider&&provider.uploadAppCopy?`<div class="row"><span class="lb">Guardar la app en Drive<span class="hint">Copia Jinglera.html en Jinglera/_app</span></span><div class="ctl"><button class="btn" id="s-upapp">Subir a Drive</button></div></div>`:""}
         </div>
         <div class="grp"><h3>Copias y archivos ocultos</h3>
         <div class="row"><span class="lb">Recuperar una copia<span class="hint">Copias que la app guarda sola en este dispositivo después de cada cambio, o un archivo de copia (.zip)</span></span><div class="ctl"><button class="btn" id="s-bk">Recuperar…</button></div></div>
@@ -4543,9 +4304,9 @@ function settingsSheet(tab="rep"){
         <div class="row"><span class="lb">Borrar los datos de este navegador<span class="hint">No toca Drive ni la carpeta. Tras borrar, se vuelve a cargar todo desde el origen.</span></span><div class="ctl"><button class="btn danger" id="s-wipe">Borrar…</button></div></div>
         </div>`,
       pag:()=>`<div class="grp"><h3>Paneles</h3><div class="pagelist" id="s-pl"></div><div><button class="btn" id="s-addp">+ Nuevo panel</button></div></div>
-        <div class="grp"><h3>Conjuntos de paneles</h3>
-        <div class="row"><span class="lb">Conjuntos<span class="hint">Cada DJ o programa puede tener su propio grupo de paneles. Al cargar un conjunto, este dispositivo muestra solo sus paneles; los demás siguen guardados.</span></span><div class="ctl"><button class="btn pri" id="s-sets">Conjuntos…</button></div></div>
-        <div class="row"><span class="lb">Compartir paneles<span class="hint">Elige paneles y descarga un archivo .zip con ellos y sus audios. Quien lo reciba lo abre en su Jinglera con «Importar paneles» y se le añaden sin tocar los suyos.</span></span><div class="ctl"><button class="btn" id="s-share">Compartir…</button><button class="btn" id="s-import">Importar paneles…</button></div></div>
+        <div class="grp"><h3>Shows</h3>
+        <div class="row"><span class="lb">Shows<span class="hint">Un show es un grupo de paneles: cada DJ o programa puede tener el suyo. Al cargar un show, este dispositivo muestra solo sus paneles; los demás siguen guardados.</span></span><div class="ctl"><button class="btn pri" id="s-sets">Shows…</button></div></div>
+        <div class="row"><span class="lb">Compartir paneles<span class="hint">Elige paneles y descarga un archivo .zip con ellos y sus audios. Quien lo reciba lo abre en su Jinglera con «Abrir un show» y se le añaden sin tocar los suyos.</span></span><div class="ctl"><button class="btn" id="s-share">Compartir…</button><button class="btn" id="s-import">Abrir un show…</button></div></div>
         </div>
         <div class="grp"><h3>Cambiar de panel</h3>
         ${sel("swipeZone","Franja para deslizar entre paneles","Entre la cuadrícula y las pestañas. Útil con «Al tocar», donde deslizar sobre las casillas las haría sonar",[["always","Siempre"],["down","Solo con disparo «Al tocar»"],["never","Nunca"]])}
@@ -4561,7 +4322,7 @@ function settingsSheet(tab="rep"){
         <h3>Uso</h3>
         <div><b>Tocar</b> una casilla: suena. Tocar una vacía: elegir un audio.</div>
         <div><b>Deshacer</b>: botón ↶ de arriba o Ctrl+Z; mantenerlo pulsado o Ctrl+Y para rehacer. Sirve para mover, quitar, añadir, huecos, tamaños, paneles y ajustes. Los archivos quitados esperan 12 s antes de ir a la papelera; después, deshacer recupera la casilla, y el archivo se puede sacar de la papelera de Drive.</div>
-        <div><b>Fonoteca</b> (botón de abajo a la izquierda): todos tus audios. Cada uno puede estar en los paneles que quieras: toca «Paneles» junto al audio y marca dónde lo quieres; mantén pulsado un audio para seleccionar varios. Quitar un jingle de un panel (arrastrándolo abajo o desde sus ajustes) nunca lo borra: sigue en la Fonoteca. Para borrarlo del todo, «Eliminar» en la Fonoteca o en los ajustes de la casilla.</div>
+        <div><b>Fonoteca</b> (botón de abajo a la izquierda): todos tus audios. Cada uno puede estar en los paneles que quieras: toca «Paneles» junto al audio y marca dónde lo quieres; mantén pulsado un audio para seleccionar varios. Quitar un jingle de un panel (arrastrándolo abajo o desde sus ajustes) nunca lo borra: sigue en la Fonoteca. Para borrarlo del todo, «Eliminar de Jinglera» en la Fonoteca o en los ajustes de la casilla. Los ajustes de un jingle (nombre, color, volumen, recorte…) son del audio: valen para todas sus casillas. Para que una casilla tenga los suyos, «Duplicar como audio independiente».</div>
         <div><b>Casillas vacías</b>: mantenlas pulsadas para moverlas. Sirven de separadores: llévala entre dos jingles para abrir un hueco, o abajo para quitarla. Lo que pase con el resto depende de Ajustes → Pantalla → Comportamiento de los huecos.</div>
         <div><b>Al soltar</b> una casilla que arrastras: en el centro de otra, se intercambian (se marca su borde); entre dos casillas, se inserta y desplaza a las demás hacia la derecha (verás cómo se apartan y una barra naranja).</div>
         <div><b>Mantener pulsado</b> y arrastrar: mover. Llévala al borde izquierdo o derecho para pasarla a otro panel, o abajo para quitarla. Mantener y soltar sin mover: ajustes de la casilla.</div>
@@ -4570,7 +4331,7 @@ function settingsSheet(tab="rep"){
         <div><b>Bucle</b> (botón de arriba, junto al nombre de la app): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
         <div><b>Ducking</b>: en los ajustes de una casilla, «Bajar el volumen de los demás mientras suena» hace que ese jingle no corte lo que suena, sino que lo baje mientras se oye. Ideal para acapellas y voces.</div>
         <div><b>Fijar una casilla</b> (en sus ajustes): no se mueve cuando otros jingles se desplazan.</div>
-        <div><b>Conjuntos de paneles</b> (Ajustes → Paneles, o el botón junto a las pestañas): cada DJ o programa con sus propios paneles. Desde ahí también puedes compartir paneles en un archivo .zip e importar los que te pasen.</div>
+        <div><b>Shows</b> (Ajustes → Paneles, o el botón junto a las pestañas): cada DJ o programa con sus propios paneles. Desde ahí también puedes compartir paneles en un archivo .zip y abrir los shows que te pasen.</div>
         <div><b>Mantener pulsada la pestaña de un panel</b> (abajo): filas y columnas con + y −, organizar casillas y más opciones.</div>
         <div><b>Organizar casillas</b>: se arrastra sin pulsación larga y nada suena. Los tiradores naranjas del borde derecho e inferior añaden o quitan columnas y filas; pellizcar con dos dedos agranda o achica las casillas.</div>
         <div><b>Franja de deslizar</b> (encima de las pestañas): desliza para cambiar de panel sin tocar las casillas; tocar su tercio izquierdo o derecho va al panel anterior o siguiente. Las pestañas también cambian de panel con un toque.</div>
@@ -4579,7 +4340,7 @@ function settingsSheet(tab="rep"){
         <div><b>Arrastrar archivos</b> desde el Explorador sobre una casilla o sobre la cuadrícula para añadirlos.</div>
         <div><span class="kbd">Esc</span> para todo · <span class="kbd">←</span> <span class="kbd">→</span> cambian de panel · cada casilla puede tener su tecla.</div>
         <h3>Carpetas</h3>
-        <div>Dentro de la carpeta Jinglera, cada subcarpeta es un panel y su nombre es el del panel (un número delante, como «02 Cortinillas», fija el orden inicial y no se muestra). Las carpetas que empiezan por «_» se ignoran. jinglera.json guarda posiciones, colores y ajustes.</div>
+        <div>Dentro de la carpeta Jinglera están la subcarpeta Fonoteca, con todos tus audios, y jinglera.json, con los paneles, los shows y los ajustes. Con Google Drive, los audios se añaden desde la app: Google no deja que la app vea los que copies tú directamente a esa carpeta. Con una carpeta del ordenador, los audios que copies a Fonoteca aparecen en la app al sincronizar.</div>
         <h3>Créditos</h3>
         <div><a href="https://pabloradio.github.io/Jinglera/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></div>
         <div data-notr>© 2026 Juan Pablo Jiménez Carranza.</div><div>Todos los derechos reservados.</div>
@@ -4645,13 +4406,12 @@ function settingsSheet(tab="rep"){
         const sx=$("#s-extract",sh); if(sx) sx.onclick=()=>{ close(); extractToFolder(); };
         const bf=$("#s-bfile",sh); if(bf) bf.onclick=()=>saveBundleToFile(false);
         const bu=$("#s-bupd",sh); if(bu){ IDB.get("kv","bundleFile").then(h=>{ bu.disabled=!h; if(h) bu.title="Reescribir «"+h.name+"»"; }); bu.onclick=()=>saveBundleToFile(true); }
-        const ua=$("#s-upapp",sh); if(ua) ua.onclick=async()=>{ try{ toast("Subiendo…"); await provider.uploadAppCopy(appSource()); toast("Jinglera.html guardada en Drive (Jinglera/_app)"); }catch(e){ toast("No se pudo subir: "+errMsg(e), true); } };
         $("#s-wipe",sh).onclick=async()=>{ if(await confirmDlg("Borrar datos de este navegador","Se borran la disposición y los audios guardados en este navegador. Drive y las carpetas no se tocan.","Borrar","Cancelar")){ try{ GD.signOut(); }catch(_){} try{ Object.keys(localStorage).filter(k=>/^(jinglera|jg-)/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(_){} await IDB.wipe(); location.reload(); } };
       }
       if(true){ /* pag */
-        $("#s-sets",sh).onclick=()=>{ close(); setsSheet(); };
+        $("#s-sets",sh).onclick=()=>{ close(); showsSheet(); };
         $("#s-share",sh).onclick=()=>{ close(); shareSheet(); };
-        $("#s-import",sh).onclick=async()=>{ const f=await pickCopyFile(); if(f){ close(); openCopyFile(f); } };
+        $("#s-import",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
         $("#s-uni",sh).onclick=()=>unisonGuide();
         $("#s-norm",sh).onclick=async()=>{ const ks=audioGroups().map(g=>g.k); if(!ks.length){ toast("La Fonoteca está vacía"); return; }
           if(!await confirmDlg(tr("Normalizar {1} audio(s)", ks.length), st.normMode==="file" ? tr("Se crea una copia de cada audio normalizada a {1} LUFS y las casillas pasan a usarla. Los originales se sustituyen (en Google Drive van a la papelera durante 30 días). Esto no se puede deshacer con Deshacer.", st.normTarget) : tr("Se analiza cada audio y se ajusta su volumen a {1} LUFS. Los archivos no cambian y se puede deshacer.", st.normTarget), "Normalizar", "Cancelar")) return;
@@ -4717,7 +4477,7 @@ async function chooseFolder(){
     provider = FolderProvider(h);
     UI.banner(null);
     await syncNow();
-    if(status.state==="ok") connectedDlg("Carpeta conectada", tr("«{1}»: tus paneles y audios se guardan en esta carpeta, una subcarpeta por panel, más jinglera.json con la disposición y los ajustes.", h.name));
+    if(status.state==="ok") connectedDlg("Carpeta conectada", tr("«{1}»: tus audios se guardan en su subcarpeta Fonoteca, y los paneles y los ajustes en jinglera.json. Los audios que copies a la subcarpeta Fonoteca aparecen en la app.", h.name));
   }catch(e){ if(e && e.name==="AbortError") return; toast(IN_FRAME?"Dentro de Claude no se pueden abrir carpetas del disco. Usa la copia local de la app.":"No se pudo abrir la carpeta: "+errMsg(e), true); }
 }
 async function reconnectFolder(){
@@ -4726,45 +4486,36 @@ async function reconnectFolder(){
   try{ const p = await h.requestPermission({ mode:"readwrite" }); if(p==="granted"){ provider=FolderProvider(h); UI.banner(null); await syncNow(); } else toast("Sin permiso no puedo leer la carpeta", true); }
   catch(e){ chooseFolder(); }
 }
+/* Browsers that cannot open folders (Firefox): a Jinglera folder is read into this browser */
 function importFolderInput(){
   const i=document.createElement("input"); i.type="file"; i.webkitdirectory=true; i.multiple=true;
+  const done=pickHint(tr("Importar una carpeta Jinglera (con jinglera.json y la subcarpeta Fonoteca)"));
+  i.addEventListener("cancel", done);
   i.onchange=async()=>{
+    done();
     const files=[...i.files]; if(!files.length) return;
-    // structure: <root>/<page>/<audio> and <root>/jinglera.json
-    let panel=null; const pages=new Map();
+    let panel=null; const audio=[];
     for(const f of files){
       const parts=(f.webkitRelativePath||f.name).split("/");
       if(parts.length===2 && parts[1]==="jinglera.json"){ try{ panel=JSON.parse(await f.text()); }catch(e){} continue; }
-      if(parts.length>=3 && isAudioName(f.name)){ const pg=parts[parts.length-2]; if(/^[_.]/.test(pg)) continue; if(!pages.has(pg)) pages.set(pg,[]); pages.get(pg).push(f); }
-      else if(parts.length===2 && isAudioName(f.name)){ const pg=parts[0]; if(!pages.has(pg)) pages.set(pg,[]); pages.get(pg).push(f); }
+      if(isAudioName(f.name)){ f._sub = parts.length>=3 ? parts[parts.length-2] : ""; audio.push(f); }
     }
-    if(!pages.size){ toast("No he encontrado audios en esa carpeta", true); return; }
-    const scan={ pages:[...pages].map(([name,fs])=>({ name, id:"", files:fs.map(f=>({ name:f.name, id:"", size:f.size, mtime:String(f.lastModified) })) })) };
-    const layout = panel ? normalizeState(panel) : S;
-    const merged = merge(layout, scan, "folder");
-    for(const [name,fs] of pages){ for(const f of fs){ await IDB.set("blobs", blobKeyFor("folder", name, { name:f.name, size:f.size, mtime:String(f.lastModified) }), f); } }
+    if(!audio.length){ toast("No he encontrado audios en esa carpeta", true); return; }
+    if(!(panel && panel.version===2)){ await addAudioFiles("lib", audio); return; }   // just a folder of audio
+    const fono=audio.filter(f=>/^fonoteca$/i.test(f._sub) || f._sub===tr("Fonoteca"));
+    const scan={ files:fono.map(f=>({ name:f.name, id:"", size:f.size, mtime:String(f.lastModified) })) };
+    const merged = merge(normalizeState(panel), scan, "folder");
+    for(const f of fono) await IDB.set("blobs", blobKeyFor("folder", { name:f.name, size:f.size, mtime:String(f.lastModified) }), f);
+    await backupLocal("Antes de importar una carpeta"); checkpoint("Importar una carpeta");
     S=merged; S._origin="local"; DEV.source="local"; persistDev(); provider=LocalProvider; setStatus("ok", provider.label);
-    persistLocal(); applySettings(); render(); preloadAround(); toast("Importados "+pages.size+" panel(es)");
+    for(const a of S.audios) a.missing=false;
+    persistLocal(); applySettings(); render(); preloadAround(); toast(tr("Importados {1} panel(es) y {2} audio(s)", S.pages.length, S.audios.length));
   };
   i.click();
 }
 async function connectSource(userAction){
   const want = DEV.source;
   UI.banner(null);
-  // 1) Drive through Claude
-  if((want==="auto"||want==="drive") && HAS_CLAUDE && IN_FRAME){
-    setStatus("busy","Conectando con Google Drive…");
-    const mcp = await window.claude.use("mcp").catch(()=>null);
-    if(mcp){
-      provider = DriveProvider(mcp);
-      try{ const lt = await mcp.listTools(); provider.fileArgs = !!(lt && lt.fileArgs); }catch(e){}
-      await syncNow();
-      if(status.state==="err") UI.banner(esc(status.text), [["Reintentar", ()=>connectSource(true), true], ["Usar solo este navegador", ()=>{ DEV.source="local"; persistDev(); connectSource(true); }]]);
-      return;
-    }
-    toast("Google Drive no está disponible en esta vista", true);
-    driveUnavailable = true;
-  }
   // 2) Google Drive from the web, with the Google session
   if(GDRIVE_OK && ((want==="auto" && DEV.gStore) || want==="gdrive")){
     provider = GDriveProvider();
@@ -4799,10 +4550,10 @@ function googleOrRetryBanner(){
 /* In local mode there is no folder to check: if the audio is stored on this device, the tile is not missing */
 async function clearStaleMissing(){
   const have = new Set((await IDB.keys("blobs"))||[]); let n=0;
-  for(const t of S.pages.flatMap(p=>p.tiles).concat(S.library)) if(t.missing && t.blobKey && have.has(t.blobKey)){ t.missing=false; n++; }
+  for(const a of S.audios) if(a.missing && a.blobKey && have.has(a.blobKey)){ a.missing=false; n++; }
   if(n){ persistLocal(); render(); }
 }
-const isAllEmpty = () => S.pages.every(p=>!p.tiles.length) && !S.library.length;
+const isAllEmpty = () => !S.audios.length;
 function maybeWelcome(){ if(isAllEmpty()) showWelcome(); }
 function showWelcome(manual){ if(!manual && needModeChoice()) return modeSheet(); addSheet(PV()[cur], { start:!manual }); }
 const needModeChoice = () => GDRIVE_OK && !DEV.mode;
@@ -4840,7 +4591,7 @@ function addSheet(dest, opts={}){
       <p class="note" id="ad-where" style="margin:0" data-notr></p>
     </div><div class="sh-f">${opts.start?'<button class="btn" id="ad-copy">Abrir una copia…</button>':''}<span style="flex:1"></span><button class="btn" id="ad-x">Cerrar</button></div>`;
     $("h2",sh).textContent = opts.start ? "Empieza añadiendo tus jingles" : "Añadir jingles";
-    $("#ad-where",sh).textContent = (toLib ? tr("Irán a la Fonoteca.") : tr("Irán a los huecos libres de «{1}».", page.name))+" "+tr("Si eliges una carpeta con subcarpetas, después te propongo un panel por cada una.");
+    $("#ad-where",sh).textContent = (toLib ? tr("Se cargan a la Fonoteca.") : tr("Se cargan a la Fonoteca y ocupan los huecos libres de «{1}».", page.name))+" "+tr("Si eliges una carpeta con subcarpetas, después te propongo un panel por cada una.")+" "+tr("También puedes arrastrar audios desde el ordenador a la Fonoteca o a una casilla.");
     const go = fs => { if(!fs || !fs.length) return; cl(); addAudioFiles(toLib ? "lib" : page, fs).then(()=>opts.after && opts.after()); };
     $("#ad-dev",sh).onclick=()=>pickFiles(true).then(go);
     const dd=$("#ad-dir",sh); if(dd) dd.onclick=()=>pickFolderFiles().then(go);
@@ -4851,7 +4602,8 @@ function addSheet(dest, opts={}){
   }, "small");
 }
 function pickFolderFiles(){
-  return new Promise(res=>{ const i=document.createElement("input"); i.type="file"; i.webkitdirectory=true; i.multiple=true; i.onchange=()=>res([...i.files]); i.click(); });
+  const done=pickHint(tr("Cargar una carpeta de audios a la Fonoteca"));
+  return new Promise(res=>{ const i=document.createElement("input"); i.type="file"; i.webkitdirectory=true; i.multiple=true; i.onchange=()=>{ done(); res([...i.files]); }; i.addEventListener("cancel", ()=>{ done(); res([]); }); i.click(); });
 }
 /* Adds the audio to the destination and, if it came from subfolders, offers one panel per subfolder */
 async function addAudioFiles(dest, files){
@@ -4871,21 +4623,18 @@ async function addAudioFiles(dest, files){
   if(ok) await splitIntoPanels(added, page, wasEmpty);
 }
 async function splitIntoPanels(added, from, wasEmpty){
-  const groups=new Map(); for(const x of added) if(x.sub){ if(!groups.has(x.sub)) groups.set(x.sub,[]); groups.get(x.sub).push(x.t); }
+  const groups=new Map(); for(const x of added) if(x.sub){ if(!groups.has(x.sub)) groups.set(x.sub,[]); groups.get(x.sub).push(x.a); }
   const rootLeft = added.some(x=>!x.sub);
   const h0=hist.length; checkpoint("Crear un panel por subcarpeta");
   let firstPage=null;
-  for(const [sub, ts] of groups){
+  for(const [sub, as] of groups){
     let page;
     if(!firstPage && from && wasEmpty && !rootLeft){ page=from; await renamePage(page, sub); }   // the initially empty panel takes the name of the first one
     else { page=S.pages.find(x=>x.name===sub); if(!page){ await addPage(sub); page=S.pages[S.pages.length-1]; } }
     firstPage = firstPage || page;
-    for(const t of ts){
-      if(page.tiles.includes(t)) continue;
-      const li=S.library.indexOf(t); if(li>=0) S.library.splice(li,1);
-      for(const q of S.pages){ const i=q.tiles.indexOf(t); if(i>=0) q.tiles.splice(i,1); }
-      let fp=freePos(page); if(fp<0){ ensureRoom(page); fp=freePos(page); }
-      t.pos=fp; page.tiles.push(t);
+    for(const a of as){
+      if(from && from!==page) removeAudioFromPage(a.id, from);
+      if(!page.tiles.some(t=>t.audio===a.id)) placeInPanel(a, page);
     }
   }
   if(from && wasEmpty) [...from.tiles].sort((a,b)=>a.pos-b.pos).forEach((t,i)=>{ t.pos=i; });
@@ -4895,27 +4644,21 @@ async function splitIntoPanels(added, from, wasEmpty){
 }
 /* ---------- start over ---------- */
 async function emptyPanels(){
-  const n=S.pages.reduce((a,p)=>a+p.tiles.filter(t=>!t.missing).length,0);
+  const n=S.pages.reduce((a,p)=>a+p.tiles.length,0);
   if(!n){ toast("Los paneles ya están vacíos"); return; }
-  if(!await confirmDlg("Vaciar los paneles", tr("Los {1} jingles de los paneles pasarán a la Fonoteca.", n), "Vaciar", "Cancelar")) return;
+  if(!await confirmDlg("Vaciar los paneles", tr("Se vacían las {1} casillas de los paneles. Los audios siguen en la Fonoteca.", n), "Vaciar", "Cancelar")) return;
   checkpoint("Vaciar los paneles");
-  for(const p of S.pages){ for(const t of [...p.tiles].sort((a,b)=>a.pos-b.pos)) if(!t.missing && !S.library.some(x=>audioKey(x)===audioKey(t))){ t.pos=-1; S.library.push(t); } p.tiles=[]; }
+  S.pages.forEach(p=>{ p.tiles=[]; });
   Audio_.stopAll(5); touch(); render();
   toast("Paneles vaciados: los jingles están en la Fonoteca", false, { label:"Deshacer", fn:undo });
 }
 async function emptyEverything(){
-  const all=S.pages.flatMap(p=>p.tiles.map(t=>[t,p])).concat(S.library.map(t=>[t,libRef()]));
-  if(!all.length){ toast("No hay nada que vaciar"); return; }
-  if(!await confirmDlg("Vaciar paneles y Fonoteca", tr("Se quitarán {1} jingle(s). Los archivos que subió la app irán a la papelera en unos segundos; los demás se quedarán donde están, ocultos.", all.length), "Quitar todo", "Cancelar")) return;
+  const n=S.audios.length;
+  if(!n){ toast("No hay nada que vaciar"); return; }
+  if(!await confirmDlg("Vaciar paneles y Fonoteca", tr("Se eliminan de Jinglera {1} audio(s), con sus casillas. Sus archivos irán a la papelera en unos segundos (se pueden recuperar). Puedes deshacerlo.", n), "Eliminar todo", "Cancelar")) return;
   checkpoint("Vaciar paneles y Fonoteca");
   Audio_.stopAll(5);
-  for(const [t,p] of all){
-    if(t.missing) continue;
-    const key=fileKey(t,p);
-    if(key && sessionAdded.has(key)) trashTileLater(t,p);
-    else if(key && !S.ignored.includes(key)) S.ignored.push(key);
-  }
-  S.pages.forEach(p=>{ p.tiles=[]; }); S.library=[];
+  for(const a of [...S.audios]) deleteAudio(a.id);
   touch(); render(); maybeWelcome();
   toast("Paneles y Fonoteca vaciados", false, { label:"Deshacer", fn:undo });
 }

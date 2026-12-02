@@ -49,16 +49,20 @@ python3 tools/build.py
 
 ## Storage model
 
-- Providers share one interface (`scan`, `fetchFile`, `addFile`, `moveFile`, `trashFile`, `createPage`, `renamePage`, `trashPage`, `writePanel`): Google Drive from the web (Drive REST + Google sign-in, `drive.file` scope), Google Drive inside Claude (MCP connector), a disk folder (File System Access API) and the browser only (IndexedDB).
-- In Drive everything lives inside one `Jinglera` folder (marked with `appProperties`, so it is found even if the user moves it): one subfolder per panel, a library subfolder (named once in the user's language, e.g. «Fonoteca», «Library»; found by its id afterwards) and `jinglera.json` with the layout and settings.
-- The layout decides where each jingle is; folders only provide files. Several tiles (on different panels) can point to the same file.
-- Panel sets (`sets` in `jinglera.json`: name + panel ids) are shared; which set a device shows is a per-device choice (`DEV.activeSet`). Hidden panels stay in `pages`, so sync, the Library and backups are unaffected; the UI works on `PV()`, the visible panels.
-- Per tile, `pinned` keeps it in place when the gap engine shifts others, `duck` lowers the other voices while it plays, and `norm` is a non-destructive loudness gain (ITU BS.1770 measurement, peaks kept under −1 dBFS). With «Normalize» set to file mode, a normalized copy (WAV for lossless originals, MP3 otherwise) replaces the file instead, and `nf` records the target it was normalized to.
+- Providers share one interface (`scan`, `fetchFile`, `addFile`, `trashFile`, `writePanel`): Google Drive from the web (Drive REST + Google sign-in, `drive.file` scope), a disk folder (File System Access API) and the browser only (IndexedDB). Inside Claude the app works on the device only.
+- Where it is saved: a `Jinglera` folder with a `Fonoteca` subfolder holding every audio file, and `jinglera.json` with the panels, shows and settings. Both folders are marked with `appProperties` in Drive, so they are found even if renamed or moved. Panels are not folders.
+- With `drive.file`, the app only sees the files it created or that the user picked in Google's picker: audio is added through the app (picked Drive files are copied into the Fonoteca inside Drive; the original stays). In a disk folder, files copied into `Fonoteca` by hand show up in the app.
+- Data model (`jinglera.json`, `version: 2`):
+  - `audios`: the Fonoteca. One entry per audio with its file and everything about how it sounds and looks (name, colour, volume, trim, fades, loop, normalization, ducking, hotkey…).
+  - `pages`: panels; each tile is only `{id, pos, audio, pinned}`. At runtime tiles are `Tile` objects that read and write every other field through their audio, so all the tiles of an audio stay identical. «Duplicate as an independent audio» gives one tile its own copy of the audio (same file).
+  - `shows`: named groups of panels; which one a device shows is a per-device choice (`DEV.activeShow`). Hidden panels stay in `pages`; the UI works on `PV()`, the visible panels.
+- «Remove from the panel» empties a tile; the audio stays in the Fonoteca. «Delete from Jinglera» removes the audio and its tiles; its file goes to the trash after 12 s (undo cancels it).
+- Earlier layouts (`version` 1) are not migrated: the app starts afresh and their files stay where they were.
 
 ## Limits and robustness
 
 - Panels: only the current panel and two on each side are built in the page; the rest are built when reached.
-- Pads per panel: at most 20 × 20 = 400. When a panel is full, further audio goes to the library.
+- Pads per panel: at most 20 × 20 = 400. When a panel is full, further audio stays only in the Fonoteca.
 - Audio longer than 5 minutes is played streamed from the stored file (a media element routed into the same mixer), so memory stays constant whatever its length; adding audio over 15 minutes shows a notice.
 - Decoded audio lives in memory within a budget (≈256 MB on phones, up to 768 MB on computers); the least recently used is dropped.
 - «In unison»: a waiting tile and the next one tapped start on the same audio-clock instant (`Audio_.playGroup`).

@@ -10,15 +10,78 @@
   "orientation": "any",
   "background_color": "#0d1014",
   "theme_color": "#e8590c",
-  "categories": ["music", "productivity"],
+  "categories": [
+    "music",
+    "productivity"
+  ],
   "icons": [
-    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
   "screenshots": [
-    { "src": "assets/captura.png", "sizes": "1280x760", "type": "image/png", "form_factor": "wide", "label": "Jinglera en un ordenador" },
-    { "src": "assets/captura-movil.png", "sizes": "824x1720", "type": "image/png", "form_factor": "narrow", "label": "Jinglera en un móvil" }
+    {
+      "src": "assets/captura.png",
+      "sizes": "1280x760",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Jinglera en un ordenador"
+    },
+    {
+      "src": "assets/captura-movil.png",
+      "sizes": "824x1720",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Jinglera en un móvil"
+    }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "files": [
+        {
+          "name": "file",
+          "accept": [
+            "application/zip",
+            ".zip"
+          ]
+        }
+      ]
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/zip": [
+          ".zip"
+        ]
+      },
+      "launch_type": "single-client"
+    }
   ]
 }

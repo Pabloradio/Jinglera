@@ -56,6 +56,19 @@ self.addEventListener("activate", e => {
 self.addEventListener("message", e => { if (e.data === "skipWaiting") self.skipWaiting(); });
 self.addEventListener("fetch", e => {
   const r = e.request;
+  // «Compartir → Jinglera» on Android (manifest share_target): keep the file and open the app, which picks it up
+  if (r.method === "POST" && new URL(r.url).pathname.endsWith("/share-target")) {
+    e.respondWith((async () => {
+      try {
+        const fd = await r.formData(), c = await caches.open("jg-inbox");
+        for (const f of fd.getAll("file")) if (f && typeof f === "object" && f.size)
+          await c.put("inbox/" + Date.now() + "-" + Math.random().toString(36).slice(2),
+            new Response(f, { headers: { "content-type": f.type || "application/zip", "x-name": encodeURIComponent(f.name || "show.zip") } }));
+      } catch (err) {}
+      return Response.redirect(new URL("./?shared=1", self.registration.scope).href, 303);
+    })());
+    return;
+  }
   if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;                 // Google APIs, Drive…: straight to the network

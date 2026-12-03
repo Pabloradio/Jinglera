@@ -639,7 +639,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.29.0";
+const APP_VERSION = "0.29.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -720,11 +720,19 @@ const GD = (() => {
   try{ const k=JSON.parse(localStorage.getItem("jinglera-gtok")||"null"); if(k && k.e>Date.now()+60000){ token=k.t; expires=k.e; } }catch(e){}
   let expT=0; const armExp = () => { clearTimeout(expT); if(token) expT=setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); }, Math.max(1000, expires-30000-Date.now())); };
   const keepTok = () => { armExp(); try{ localStorage.setItem("jinglera-gtok", JSON.stringify({ t:token, e:expires })); }catch(e){} };
-  const loadScript = src => new Promise((res,rej)=>{ if(document.querySelector('script[src="'+src+'"]')) return res(); const sc=document.createElement("script"); sc.src=src; sc.async=true; sc.onload=res; sc.onerror=()=>rej(new Error("no se pudo cargar "+src)); document.head.appendChild(sc); });
+  // A script that failed to load (no network) is removed so the next try loads it again; it gives up after 20 s instead of waiting forever
+  const loadScript = (src, loaded) => new Promise((res,rej)=>{
+    if(loaded()) return res();
+    const old=document.querySelector('script[src="'+src+'"]'); if(old) old.remove();
+    const sc=document.createElement("script"); sc.src=src; sc.async=true;
+    const fail=()=>{ clearTimeout(t); sc.remove(); rej(new Error("no se pudo cargar "+src)); }, t=setTimeout(fail, 20000);
+    sc.onload=()=>{ clearTimeout(t); loaded() ? res() : fail(); }; sc.onerror=fail; document.head.appendChild(sc); });
+  const loadPicker = () => new Promise((res,rej)=>{ if(window.google && window.google.picker) return res();
+    window.gapi.load("picker", { callback:res, onerror:()=>rej(new Error("picker")), timeout:20000, ontimeout:()=>rej(new Error("picker")) }); });
   function prepare(){
     if(!GDRIVE_OK) return Promise.reject(new Error("unavailable"));
-    if(!ready) ready = Promise.all([loadScript("https://accounts.google.com/gsi/client"), loadScript("https://apis.google.com/js/api.js")])
-      .then(()=>new Promise(r=>window.gapi.load("picker", r)))
+    if(!ready) ready = Promise.all([loadScript("https://accounts.google.com/gsi/client", ()=>!!(window.google && window.google.accounts && window.google.accounts.oauth2)), loadScript("https://apis.google.com/js/api.js", ()=>!!(window.gapi && window.gapi.load))])
+      .then(loadPicker)
       .then(()=>{ tokenClient = window.google.accounts.oauth2.initTokenClient({ client_id:GOOGLE.clientId, scope:"https://www.googleapis.com/auth/drive.file openid email", callback:()=>{} }); })
       .catch(e=>{ ready=null; throw e; });
     return ready;
@@ -840,12 +848,14 @@ const GD = (() => {
   return { prepare, signIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
 /* Google Drive from the web: the app only sees its own Jinglera folder and the files you pick in the picker */
+let netDown=false;   // the last call to Google failed for lack of network: the app retries on its own
 function authError(){ const e=new Error(tr("Hay que volver a conectar con Google Drive")); e.auth=true; return e; }
 async function gfetch(url, opts={}){
   const tok=GD.token; if(!tok) throw authError();
   let r;
   try{ r=await fetch(url, Object.assign({}, opts, { headers:Object.assign({}, opts.headers||{}, { Authorization:"Bearer "+tok }) })); }
-  catch(e){ throw new Error(tr("Sin conexión con Google Drive")); }
+  catch(e){ netDown=true; throw new Error(tr("Sin conexión con Google Drive")); }
+  netDown=false;
   if(r.status===401){ GD.expire(); throw authError(); }
   if(!r.ok){ let m=""; try{ m=(await r.json()).error.message; }catch(_){} throw new Error("Google Drive "+r.status+(m?": "+m:"")); }
   return r;
@@ -1007,6 +1017,7 @@ function locationSheet(){
 function openDriveFolder(id){ const a=document.createElement("a"); a.href="https://drive.google.com/drive/folders/"+encodeURIComponent(id); a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); }
 /* One tap: reconnects (Google asks to confirm it at most once an hour) */
 async function connectGoogle(){
+  if(!navigator.onLine){ toast(tr("No hay conexión a internet. En cuanto vuelva, Jinglera se reconecta sola."), true); return false; }
   const wasFS = !!document.fullscreenElement || (fsWanted && Date.now()-fsLostAt<120000);
   try{ await GD.signIn(); }catch(e){ restoreFS(wasFS); toast(e.message===tr("Conectando con Google…") ? tr("Conectando con Google…")+" "+tr("Vuelve a tocar en un momento.") : tr("No se pudo usar Google Drive: {1}", errMsg(e)), true); return false; }
   restoreFS(wasFS);
@@ -1016,7 +1027,24 @@ async function connectGoogle(){
 }
 function onGoogleExpired(){
   if(!(provider && provider.web) || GD.signedIn) return;
+  if(!navigator.onLine) return offlineBanner();
   setStatus("err", tr("Toca para conectar con Google Drive")); googleBanner();
+}
+function offlineBanner(){
+  setStatus("err", tr("Sin conexión"));
+  UI.banner(esc(tr("Sin conexión a internet. Tus jingles siguen sonando desde este dispositivo y los cambios se guardan aquí; en cuanto vuelva la conexión, Jinglera los sube sola.")), []);
+}
+/* The network came back (or it is worth trying again): sync quietly, without asking anything if nothing changed */
+let netTry=0, netWait=15000;
+async function reconnectQuiet(){
+  if(!(provider && provider.web) || saving || polling || arranging || document.querySelector(".scrim,.ghost,.menu")) return;
+  if(!navigator.onLine) return;
+  GD.prepare().catch(()=>{});
+  if(!GD.signedIn){ onGoogleExpired(); return; }
+  netTry=Date.now();
+  await syncNow({ quiet:true });
+  if(status.state==="ok"){ netWait=15000; UI.banner(null); toast(tr("Conexión recuperada: al día con {1}", whereName())); }
+  else { netWait=Math.min(netWait*2, 120000); if(!netDown) googleOrRetryBanner(); }
 }
 function googleBanner(){
   UI.banner(esc(tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios de Google Drive.")), [[tr("Conectar"), ()=>connectGoogle(), true]]);
@@ -1815,7 +1843,7 @@ async function syncNow(opts={}){
     if(opts.toast) toast(direction==="pull" ? "Disposición traída de "+whereName() : direction==="push" ? "Disposición enviada a "+whereName() : tr("Al día con {1}", whereName()));
   }catch(e){
     console.error(e);
-    backupLocal("Sin conexión con "+whereName());
+    if(!opts.quiet) backupLocal("Sin conexión con "+whereName());
     setStatus("err", e && e.auth ? tr("Toca para conectar con Google Drive") : driveErrText(e));
     if(e && e.auth) googleBanner();
   }
@@ -5115,7 +5143,7 @@ async function boot(){
 window.addEventListener("beforeunload", e=>{ if(dirty && provider && provider.writePanel){ e.preventDefault(); e.returnValue=""; } });
 document.addEventListener("visibilitychange", ()=>{
   if(document.visibilityState==="hidden" && dirty && set().autosave) saveRemote();
-  if(document.visibilityState==="visible"){ if(provider && provider.web && !GD.signedIn) onGoogleExpired(); else softSync(true); }
+  if(document.visibilityState==="visible"){ if(provider && provider.web && !GD.signedIn) onGoogleExpired(); else if(provider && provider.web && (netDown || status.state==="err")) reconnectQuiet(); else softSync(true); }
 });
 /* With Google Drive: checks every 15 s (and when changing panel or returning to the app) whether another device has saved changes, and fetches them */
 let polling=false, lastPoll=0;
@@ -5131,7 +5159,12 @@ async function softSync(force){
   }catch(e){ if(e && e.auth) onGoogleExpired(); }
   finally{ polling=false; }
 }
-setInterval(()=>softSync(), 15000);
+setInterval(()=>{
+  if(provider && provider.web && GD.signedIn && (netDown || status.state==="err") && navigator.onLine && document.visibilityState==="visible" && Date.now()-netTry>=netWait) reconnectQuiet();
+  else softSync();
+}, 15000);
+window.addEventListener("online", ()=>{ netWait=15000; setTimeout(reconnectQuiet, 1500); });
+window.addEventListener("offline", ()=>{ if(provider && provider.web && !saving) offlineBanner(); });
 window.addEventListener("hashchange", ()=>{ if(takeReceiveLink()) whenIdle(receiveSheet); });
 boot();
 </script></body></html>

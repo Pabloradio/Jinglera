@@ -647,7 +647,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.29.4";
+const APP_VERSION = "0.30.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -697,7 +697,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { knownShows:[], knownAudios:[], openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -860,6 +860,19 @@ const GD = (() => {
       }catch(e){ rej(e); }
     });
   }
+  /* A file inside one folder of Drive (for example Jinglera › Shows) */
+  async function chooseIn(parent, mimes, title){
+    await signIn(); await prepare();
+    return new Promise((res,rej)=>{
+      try{
+        const P=window.google.picker; const view=new P.DocsView(P.ViewId.DOCS).setParent(parent).setMimeTypes(mimes);
+        const picker=new P.PickerBuilder().addView(view).setTitle(title)
+          .setOAuthToken(token).setDeveloperKey(GOOGLE.apiKey).setAppId(GOOGLE.appId).setLocale(LANG)
+          .setCallback(d=>{ if(d.action===P.Action.PICKED) res((d.docs||[])[0]||null); else if(d.action===P.Action.CANCEL) res(null); }).build();
+        picker.setVisible(true);
+      }catch(e){ rej(e); }
+    });
+  }
   function signOut(){
     try{ if(token && window.google && window.google.accounts) window.google.accounts.oauth2.revoke(token, ()=>{}); }catch(e){}
     clearTimeout(expT); token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
@@ -873,7 +886,7 @@ const GD = (() => {
   function needConsent(){ askConsent=true; expire(); }
   function expire(){ clearTimeout(expT); const was=!!token; token=null; expires=0; if(was) setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); },0); try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
   setTimeout(armExp,0);
-  return { prepare, signIn, needConsent, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
+  return { prepare, signIn, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
 /* How to allow Google's sign-in window, for the browser in use */
 function popupHelp(){
@@ -985,6 +998,31 @@ function GDriveProvider(){
     const m=await (await gfetch(API+"/"+encodeURIComponent(P.rootId)+"?fields=parents")).json(); const prev=(m.parents||[]).join(",");
     if(prev===parentId) return;
     await patch(P.rootId, {}, "&addParents="+encodeURIComponent(parentId)+(prev?"&removeParents="+encodeURIComponent(prev):""));
+  };
+  /* Jinglera › Shows: one file per show, so each one can be seen, copied or opened by hand. The app works from jinglera.json */
+  async function showsFolder(){
+    await ensureRoot();
+    if(P.showsId) return P.showsId;
+    const f=await list(q(P.rootId)+" in parents and mimeType = '"+FOLDER+"' and appProperties has { key='jinglera' and value='shows' } and trashed = false");
+    P.showsId = f.length ? f[0].id : (await create({ name:tr("Shows"), mimeType:FOLDER, parents:[P.rootId], appProperties:{ jinglera:"shows" } })).id;
+    return P.showsId;
+  }
+  P.showsFolder = showsFolder;
+  P.writeShows = async (st) => {
+    const dir=await showsFolder();
+    const u=API+"?q="+encodeURIComponent(q(dir)+" in parents and trashed = false")+"&fields="+encodeURIComponent("files(id,name,appProperties)")+"&pageSize=1000&spaces=drive";
+    const have=((await (await gfetch(u)).json()).files||[]).filter(f=>f.appProperties && f.appProperties.jinglera==="show");
+    const byShow=new Map(have.map(f=>[f.appProperties.show, f]));
+    for(const x of st.shows||[]){
+      const f=byShow.get(x.id), name=showFileName(x), at=String(x.updatedAt||0), props={ jinglera:"show", show:x.id, at };
+      if(f && f.appProperties.at===at && f.name===name) continue;
+      const blob=new Blob([showFileJSON(x, st)], { type:"application/json" });
+      if(f){ await patch(f.id, { name, appProperties:props }); await gfetch(UP+"/"+encodeURIComponent(f.id)+"?uploadType=media&fields=id", { method:"PATCH", headers:{ "Content-Type":"application/json" }, body:blob }); }
+      else await upload({ name, parents:[dir], mimeType:"application/json", appProperties:props }, blob, "application/json");
+    }
+    // a show deleted in the app goes to Drive's trash (recoverable there for 30 days)
+    const ids=new Set((st.shows||[]).map(x=>x.id));
+    for(const f of have) if(!ids.has(f.appProperties.show)) await patch(f.id, { trashed:true });
   };
   /* A single query: date of the latest jinglera.json, to know whether another device has changed something */
   P.stamp = async () => { await ensureRoot(); const f=await list(q(P.rootId)+" in parents and name = 'jinglera.json' and trashed = false"); return f.map(x=>String(x.modifiedTime||"")).sort().pop()||""; };
@@ -1400,6 +1438,7 @@ function normalizeState(s){
 let saveTimer = null;
 function touch(opts={}){
   S.updatedAt = Date.now();
+  { const x=openShow(); if(x) x.updatedAt=S.updatedAt; }
   persistLocal(); scheduleAutoBackup();
   if(opts.noRemote || !provider || !provider.writePanel) return;
   dirty = true; if(!DEV.pending){ DEV.pending=true; persistDev(); } renderStatus();
@@ -1446,18 +1485,32 @@ async function backupLocal(reason){
     await IDB.set("kv","backups-idx", keep);
   }catch(e){ if(isQuota(e)) quotaToast(); else console.warn("local copy", e); }
 }
-async function saveRemote(){
+/* One show as a file: the show and the Fonoteca audio it uses (the audio stays in the Fonoteca) */
+const showFileName = x => (String(x.name||"Show").replace(/[\\/:*?"<>|]/g,"-").trim().slice(0,100)||"Show")+".json";
+function showFileJSON(x, st){
+  const ids=new Set(); (x.pages||[]).forEach(p=>(p.tiles||[]).forEach(t=>ids.add(t.audio)));
+  const audios=(st.audios||[]).filter(a=>ids.has(a.id)).map(a=>{ const o=JSON.parse(JSON.stringify(a)); delete o.missing; return o; });
+  return JSON.stringify({ app:"jinglera-show", version:3, savedAt:new Date().toISOString(), by:"Jinglera "+APP_VERSION, show:JSON.parse(JSON.stringify(x)), audios }, null, 1);
+}
+let showsWriting=Promise.resolve();
+function writeShowsLater(){ if(!provider || !provider.writeShows) return; const st=JSON.parse(JSON.stringify(S)), p=provider;
+  showsWriting=showsWriting.then(()=>p.writeShows(st)).catch(e=>console.warn("Shows", e)); }
+let remoteMoved=false;
+async function saveRemote(opts={}){
   if(!provider || !provider.writePanel){ dirty=false; renderStatus(); return; }
   if(saving){ saveAgain=true; return saving; }
   saving = (async()=>{
     setStatus("busy","Guardando…");
-    try{ await provider.writePanel(panelJSON()); DEV.lastRemoteAt=S.updatedAt||0; dirty=false; DEV.pending=false; persistDev(); saveFailed=false; setStatus("ok", provider.label); }
+    try{
+      if(!opts.fresh && provider.stamp && provider.lastStamp){ const st=await provider.stamp(); if(st && st!==provider.lastStamp){ remoteMoved=true; return; } }
+      await provider.writePanel(panelJSON()); DEV.lastRemoteAt=S.updatedAt||0; dirty=false; DEV.pending=false; markKnown(); saveFailed=false; setStatus("ok", provider.label); writeShowsLater(); }
     catch(e){ console.error(e);
       if(e.auth){ setStatus("err", tr("Toca para conectar con Google Drive")); googleBanner(); }
       else setStatus("err","No se pudo guardar: "+errMsg(e));
       if(!saveFailed){ saveFailed=true; backupLocal("No se pudo guardar en "+whereName()); } }
   })();
   await saving; saving=null;
+  if(remoteMoved){ remoteMoved=false; saveAgain=false; return syncNow(); }   // another device saved meanwhile: merge, then save the result
   if(saveAgain){ saveAgain=false; return saveRemote(); }
 }
 function panelJSON(){
@@ -1775,6 +1828,12 @@ function FolderProvider(root){
       const bin=await root.getDirectoryHandle("_papelera",{create:true}); const n=await uniqueName(bin, a.file); await writeFile(bin, n, file); await d.removeEntry(a.file); }catch(e){ console.warn(e); }
   };
   P.writePanel = async (json) => { await writeFile(root, "jinglera.json", new Blob([json],{type:"application/json"})); };
+  P.writeShows = async (st) => {
+    const dir=await root.getDirectoryHandle("Shows", { create:true }), keep=new Set();
+    for(const x of st.shows||[]){ const n=showFileName(x); keep.add(n); await writeFile(dir, n, new Blob([showFileJSON(x, st)], { type:"application/json" })); }
+    for await (const e of entries(dir)) if(e.kind==="file" && /\.json$/i.test(e.name) && !keep.has(e.name)){
+      try{ const bin=await root.getDirectoryHandle("_papelera",{create:true}); const file=await e.getFile(); await writeFile(bin, await uniqueName(bin, e.name), file); await dir.removeEntry(e.name); }catch(err){ console.warn(err); } }
+  };
   return P;
 }
 
@@ -1829,16 +1888,7 @@ async function syncNow(opts={}){
     let layout;
     if(direction==="pull"){ if(!remote) toast("No hay disposición guardada en "+whereName()+"; se mantiene la de este dispositivo"); layout = remote || S; }
     else if(direction==="push") layout = S;
-    else if(sameOrigin){
-      if(DEV.pending && remote && (remote.updatedAt||0) <= (DEV.lastRemoteAt||0)) layout = S;   // only this device changed
-      else if(DEV.pending && remote && layoutSig(remote)!==layoutSig(S) && set().conflict!=="remote" && set().conflict!=="local"){
-        const { ok:local, remember } = await choiceDlg("Tienes cambios sin enviar",
-          "La disposición de este dispositivo tiene cambios que no llegaron a "+whereName()+" (del "+new Date(S.updatedAt||0).toLocaleString(LANG)+"). La de "+whereName()+" es del "+new Date(remote.updatedAt||0).toLocaleString(LANG)+". ¿Cuál quieres usar? La otra quedará como copia local.",
-          "Usar la de este dispositivo", "Usar la de "+whereName(), "Hacer siempre lo mismo (se puede cambiar en Ajustes → Datos y Drive)");
-        layout = local ? S : remote;
-        if(remember){ S.settings.conflict = local ? "local" : "remote"; if(remote) remote.settings.conflict = S.settings.conflict; }
-      } else layout = await chooseLayout(S, remote);
-    }
+    else if(sameOrigin) layout = remote ? mergeStates(S, remote) : S;
     else {
       // Different storage location: nothing of this device is uploaded without asking, and nothing is thrown away (a copy is kept)
       if(remote && layoutSig(remote)===layoutSig(S)) layout = S;
@@ -1862,13 +1912,15 @@ async function syncNow(opts={}){
         else layout = remote;
       }
     }
+    if(layout!==S && layout!==remote && hasContent(S) && layoutSig(layout)!==layoutSig(S)) await backupLocal(tr("Antes de juntar los cambios de {1}", whereName()));
+    if(layout!==S && layout!==remote && mergeStates.dropped && mergeStates.dropped.length) toast(tr("Show(s) eliminados en otro dispositivo: {1}. Hay una copia en Ajustes → Datos → Copias.", mergeStates.dropped.join(", ")));
     if(layout===remote && layoutSig(remote)!==layoutSig(S)) await backupLocal(direction==="pull" ? "Antes de traer la disposición de "+whereName() : "Sustituida por la de "+whereName()+" al sincronizar");
     const merged = merge(layout, scan, provider.kind);
     merged._origin = origin;
     let changedFromRemoteForce = false;
     const changedFromRemote = () => changedFromRemoteForce || direction==="push" || !remote || JSON.stringify(stripVolatile(merged)) !== JSON.stringify(stripVolatile(remote));
     if(changedFromRemote()) merged.updatedAt = Math.max(Date.now(), (remote&&remote.updatedAt||0)+1);
-    S = merged; cur = clamp(cur,0,PV().length-1);
+    S = merged; ensureOpenShow(); cur = clamp(cur,0,PV().length-1);
     // can be undone: goes back to what there was before loading the outside layout
     if(layout===remote && remote && layoutSig(remote)!==layoutSig(prevSnap) && hasContent(prevSnap)){ hist.push({ label:tr("Cargar la disposición de {1}", whereName()), state:prevSnap }); if(hist.length>60) hist.shift(); redoSt.length=0; updateUndoBtn(); }
     persistLocal(); applySettings(); render();
@@ -1876,7 +1928,7 @@ async function syncNow(opts={}){
     if(await healOrphans()) changedFromRemoteForce = true;
     await fetchMissingBlobs();
     preloadAround();
-    if(changedFromRemote()){ await saveRemote(); } else { DEV.pending=false; DEV.lastRemoteAt=(remote&&remote.updatedAt)||0; persistDev(); }
+    if(changedFromRemote()){ await saveRemote({ fresh:true }); } else { DEV.pending=false; DEV.lastRemoteAt=(remote&&remote.updatedAt)||0; markKnown(); persistDev(); if(!writeShowsLater.done){ writeShowsLater.done=true; writeShowsLater(); } }
     gcBlobs();
     if(status.state!=="err") setStatus("ok", provider.label);
     if(opts.toast) toast(direction==="pull" ? "Disposición traída de "+whereName() : direction==="push" ? "Disposición enviada a "+whereName() : tr("Al día con {1}", whereName()));
@@ -1923,6 +1975,43 @@ async function gcBlobs(){
   }catch(e){}
 }
 /* «Join both»: the shows and audio of both sides (what is only here is copied there afterwards) */
+/* Two devices, one account: each show and each audio is merged on its own, never the whole state.
+   DEV.knownShows / DEV.knownAudios hold what this device saw in the cloud at its last sync, to tell
+   «created elsewhere» (add it) from «deleted elsewhere» (drop it) and «created here» from «deleted here». */
+const isBlankShow = x => !!x && (x.pages||[]).length<=1 && !((x.pages||[])[0]||{tiles:[]}).tiles.length;
+function mergeStates(local, remote){
+  const kS=new Set(DEV.knownShows||[]), kA=new Set(DEV.knownAudios||[]), pol=set().conflict;
+  const newer = (remote.updatedAt||0) >= (local.updatedAt||0) ? remote : local;
+  const out = JSON.parse(JSON.stringify(newer));   // settings and the rest: from the newest
+  const cl = x => JSON.parse(JSON.stringify(x));
+  // shows
+  const L=new Map((local.shows||[]).map(x=>[x.id,x])), R=new Map((remote.shows||[]).map(x=>[x.id,x]));
+  const ids=[...R.keys(), ...[...L.keys()].filter(id=>!R.has(id))], shows=[]; mergeStates.dropped=[];
+  for(const id of ids){ const l=L.get(id), r=R.get(id);
+    if(l && r) shows.push(cl(pol==="remote" ? r : pol==="local" ? l : (r.updatedAt||0) >= (l.updatedAt||0) ? r : l));
+    else if(r){ if(!kS.has(id)) shows.push(cl(r)); }            // known but gone here: deleted on this device
+    else if(!kS.has(id)) shows.push(cl(l));                     // new on this device
+    else mergeStates.dropped.push(l.name);                      // deleted on another device
+  }
+  // the empty show a new device makes by itself is not uploaded next to real ones
+  const real=shows.filter(x=>!isBlankShow(x));
+  const auto = x => isBlankShow(x) && (x.name===tr("Mi show") || x.name==="Mi show");
+  out.shows = real.length ? shows.filter(x=>!auto(x)) : shows.slice(0,1);
+  // audios
+  const LA=new Map((local.audios||[]).map(a=>[a.id,a])), RA=new Map((remote.audios||[]).map(a=>[a.id,a])), audios=[];
+  for(const id of [...RA.keys(), ...[...LA.keys()].filter(id=>!RA.has(id))]){ const l=LA.get(id), r=RA.get(id);
+    if(l && r) audios.push(cl(newer===remote ? r : l));
+    else if(r){ if(!kA.has(id)) audios.push(cl(r)); }
+    else if(!kA.has(id)) audios.push(cl(l)); }
+  out.audios = audios;
+  const have=new Set(audios.map(a=>a.id));
+  for(const x of out.shows) for(const p of x.pages||[]) p.tiles=(p.tiles||[]).filter(t=>have.has(t.audio));
+  out.ignored=[...new Set([...(local.ignored||[]), ...(remote.ignored||[])])];
+  out.updatedAt=Math.max(local.updatedAt||0, remote.updatedAt||0);
+  return out;
+}
+/* What this device and the cloud agree on, after a sync or a save */
+function markKnown(st){ st=st||S; DEV.knownShows=(st.shows||[]).map(x=>x.id); DEV.knownAudios=(st.audios||[]).map(a=>a.id); persistDev(); }
 function unionStates(remote, local){
   const r=JSON.parse(JSON.stringify(remote)), l=JSON.parse(JSON.stringify(local));
   const ids=new Set(r.audios.map(a=>a.id)); for(const a of l.audios||[]) if(!ids.has(a.id)){ if(/^d:/.test(a.blobKey||"")) a.missing=true; r.audios.push(a); }
@@ -2721,11 +2810,12 @@ async function openPicker(title, accept, exts, multiple, id){
       i.onchange=()=>res([...i.files]); i.addEventListener("cancel", ()=>res([])); i.click(); });
   } finally { done(); }
 }
-async function pickCopyFile(title){ const fs=await openPicker(title || tr("Abrir una copia o un show (.zip)"), "application/zip", [".zip"], false, "jinglera-zip"); return fs[0]||null; }
+async function pickCopyFile(title){ const fs=await openPicker(title || tr("Abrir una copia o un show (.zip)"), "application/zip,application/json", [".zip",".json"], false, "jinglera-zip"); return fs[0]||null; }
 /* Opens a .zip: a full backup (replaces everything, with a prior copy and undo), a shared show (added to yours)
    or any .zip with audio (loaded to the Fonoteca; subfolders can become panels) */
 async function openCopyFile(file){
   file = file || await pickCopyFile(); if(!file) return;
+  if(/\.json$/i.test(file.name||"") || /json/.test(file.type||"")) return openShowJson(file);
   let entries;
   showProgress(tr("Abriendo la copia…"));
   try{ entries = await readZip(file); }catch(e){ hideProgress(); toast(tr("No se pudo abrir la copia: {1}", errMsg(e)), true); return; }
@@ -3845,14 +3935,14 @@ function showMenu(anchor){
 function showsSheet(){
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2>Shows</h2></div><div class="sh-b"><p class="note" style="margin:0">Cada show es una botonera completa (sus paneles con sus jingles), por ejemplo la de un programa o la de un DJ. La Fonoteca es común a todos los shows. Cada dispositivo abre el show que quieras.</p><div class="pagelist" id="ss-l"></div></div>
-      <div class="sh-f"><button class="btn" id="ss-imp">Abrir desde un archivo…</button><span style="flex:1"></span><button class="btn" id="ss-new">+ Nuevo show</button><button class="btn pri" id="ss-ok">Hecho</button></div>`;
+      <div class="sh-f"><button class="btn" id="ss-imp">Abrir desde un archivo…</button>${provider && provider.web && provider.showsFolder ? '<button class="btn" id="ss-drive" data-google>Carpeta Shows de Drive…</button>' : ''}<span style="flex:1"></span><button class="btn" id="ss-new">+ Nuevo show</button><button class="btn pri" id="ss-ok">Hecho</button></div>`;
     const l=$("#ss-l",sh);
     const order=[...S.shows].sort((a,b)=>{ const r=DEV.recentShows||[]; const ia=r.indexOf(a.id), ib=r.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib) || a.name.localeCompare(b.name, LANG); });
     const draw=()=>{ l.innerHTML="";
       if(!S.shows.length) l.innerHTML='<div class="note">Todavía no hay ningún show.</div>';
       for(const x of order){ if(!S.shows.includes(x)) continue;
         const r=document.createElement("div"); r.className="pl-row"+(openShow()===x?" on":"");
-        r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="ren">Nombre</button><button class="btn" data-a="dup">Duplicar</button><button class="btn danger" data-a="del">Eliminar</button>';
+        r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="ren">Nombre</button><button class="btn" data-a="dup">Duplicar</button>'+(GDRIVE_OK?'<button class="btn" data-a="send">Enviar…</button>':'')+'<button class="btn danger" data-a="del">Eliminar</button>';
         r.querySelector(".t").textContent = x.name+(openShow()===x ? " · "+tr("abierto") : "");
         r.querySelector(".s").textContent = tr("{1} panel(es)", x.pages.length);
         if(openShow()===x) r.querySelector('[data-a=open]').disabled=true;
@@ -3860,14 +3950,27 @@ function showsSheet(){
           if(b.dataset.a==="open"){ close(); openShowById(x.id); }
           if(b.dataset.a==="ren"){ await renameShowDlg(x); draw(); }
           if(b.dataset.a==="dup"){ close(); duplicateShow(x); }
+          if(b.dataset.a==="send"){ close(); sendShowDlg(x); }
           if(b.dataset.a==="del"){ await deleteShow(x); draw(); } });
         l.appendChild(r); }
     };
     draw();
     $("#ss-new",sh).onclick=()=>{ close(); newShowDlg(); };
     $("#ss-imp",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
+    const sd=$("#ss-drive",sh); if(sd) sd.onclick=async()=>{ close(); openFromShowsFolder(); };
     $("#ss-ok",sh).onclick=close;
   }, "small");
+}
+/* Opens a show file from Jinglera › Shows in Google Drive (for example one deleted in the app, from a copy) */
+async function openFromShowsFolder(){
+  try{
+    let dir=""; try{ dir=await provider.showsFolder(); }catch(e){ if(e.auth) throw e; }
+    const d=await GD.chooseIn(dir||"root", "application/json", tr("Elige un show de la carpeta Shows"));
+    if(!d) return;
+    showProgress(tr("Abriendo el show…"));
+    let f; try{ f=new File([await (await gfetch(DRIVE_API+"/"+encodeURIComponent(d.id)+"?alt=media")).blob()], d.name||"show.json", { type:"application/json" }); } finally { hideProgress(); }
+    await openShowJson(f);
+  }catch(e){ if(!e.quiet) toast(tr("No se pudo usar Google Drive: {1}", errMsg(e)), true); }
 }
 /* Panel checkboxes, shared by «show» and «share» */
 function pageChecks(box, checked, pages){
@@ -3902,7 +4005,8 @@ async function sharePanels(pages, how){
   return sharePanelsOut(zip, name, how);
 }
 /* The .zip of a show: the chosen panels, their audio and copia.json («jinglera-show») */
-async function buildShowZip(pages){
+async function buildShowZip(pages, sx){
+  const SX = sx || openShow();
   showProgress(tr("Preparando los paneles…"));
   let zip, name, miss=0;
   try{
@@ -3917,11 +4021,11 @@ async function buildShowZip(pages){
     }
     const ok=new Set(audios.map(a=>a.id));
     const state={ version:2, audios, pages:JSON.parse(JSON.stringify(pages)).map(p=>Object.assign(p,{ tiles:p.tiles.filter(t=>ok.has(t.audio)) })) };
-    if(openShow()) state.show=openShow().name;
+    if(SX) state.show=SX.name;
     files.push({ path:top+"copia.json", data:JSON.stringify({ app:"jinglera-show", version:2, savedAt:new Date().toISOString(), by:"Jinglera "+APP_VERSION, state, files:map }) });
     files.push({ path:top+"LEEME.txt", data:[tr("Show de Jinglera."), tr("Ábrelo en Jinglera: toca el logo de arriba a la izquierda → «Abrir un show desde un archivo…» y elige este .zip. Se añade como un show nuevo, sin cambiar nada de lo que tienes."), "", "https://jinglera.com/"].join("\r\n") });
     zip=await makeZip(files);
-    name=(openShow() ? openShow().name : pages.length===1 ? pages[0].name : tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
+    name=(SX ? SX.name : pages.length===1 ? pages[0].name : tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
   } finally { hideProgress(); }
   return { zip, name, miss };
 }
@@ -3965,8 +4069,8 @@ async function sentFolder(){
     body:JSON.stringify({ name:tr("Shows enviados"), mimeType:FOLDER, parents:[root ? root.id : "root"], appProperties:{ jinglera:"sent" } }) })).json()).id;
 }
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-function sendShowDlg(){
-  const x=openShow(); if(!x){ toast(tr("Abre un show para enviarlo"), true); return; }
+function sendShowDlg(sx){
+  const x=sx||openShow(); if(!x){ toast(tr("Abre un show para enviarlo"), true); return; }
   if(!GDRIVE_OK){ toast(tr("Enviar a una persona funciona en la app web: jinglera.com"), true); return; }
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
@@ -3978,11 +4082,12 @@ function sendShowDlg(){
     $("h2",sh).textContent=tr("Enviar el show «{1}»", x.name);
     const dl=$("#se-rec",sh); for(const e of DEV.sendTo||[]){ const o=document.createElement("option"); o.value=e; dl.appendChild(o); }
     const to=$("#se-to",sh); if((DEV.sendTo||[]).length===1) to.value=DEV.sendTo[0];
-    const ids=pageChecks($("#se-l",sh), new Set(PV().map(p=>p.id)), PV());
+    const PG = x===openShow() ? PV() : x.pages;
+    const ids=pageChecks($("#se-l",sh), new Set(PG.map(p=>p.id)), PG);
     $("#se-x",sh).onclick=close;
     const go=()=>{ const em=to.value.trim();
       if(!EMAIL_RE.test(em)){ toast(tr("Escribe un correo válido"), true); to.focus(); return; }
-      const sel=PV().filter(p=>ids().includes(p.id)); if(!sel.length){ toast("Marca al menos un panel", true); return; }
+      const sel=PG.filter(p=>ids().includes(p.id)); if(!sel.length){ toast("Marca al menos un panel", true); return; }
       close(); sendShow(x, sel, em, $("#se-msg",sh).value.trim()); };
     $("#se-go",sh).onclick=go; to.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } };
     if(!matchMedia("(pointer:coarse)").matches) setTimeout(()=>to.focus(), 50);
@@ -3991,7 +4096,7 @@ function sendShowDlg(){
 async function sendShow(x, pages, to, msg){
   // first thing in the tap: Google may need to open its window to sign in
   try{ await GD.signIn(); }catch(e){ if(!e.quiet) toast(tr("No se pudo conectar con Google: {1}", errMsg(e)), true); return; }
-  const { zip, name, miss } = await buildShowZip(pages);
+  const { zip, name, miss } = await buildShowZip(pages, x);
   showProgress(tr("Enviando «{1}» a {2}…", x.name, to));
   let link="";
   try{
@@ -4052,6 +4157,41 @@ async function receiveShow(id){
     await openCopyFile(f);
   }catch(e){ hideProgress(); if(!e.quiet) toast(tr("No se pudo abrir el show: {1}", errMsg(e)), true); }
   finally{ if(needModeChoice()) whenIdle(modeSheet); }
+}
+/* A show file from the Shows folder, or a jinglera.json (for example an older version from Drive's «Manage versions»):
+   its shows are added as new ones, using the audio of your Fonoteca. Nothing you have changes */
+async function openShowJson(file){
+  let j=null; try{ j=JSON.parse(await file.text()); }catch(e){}
+  let raw=null;
+  if(j && j.app==="jinglera-show" && j.version===3 && j.show) raw={ version:3, settings:{}, audios:j.audios||[], shows:[j.show] };
+  else if(j && j.app==="jinglera" && (j.version===3 || j.version===2)) raw=j;
+  if(!raw){ toast(tr("Este archivo no es un show de Jinglera"), true); return; }
+  const st=normalizeState(JSON.parse(JSON.stringify(Object.assign({ settings:{} }, raw))));
+  const sigOf = x => JSON.stringify((x.pages||[]).map(p=>[p.name,(p.tiles||[]).map(t=>[t.pos,t.audio]).sort()]));
+  const mine=new Map(S.shows.map(x=>[x.id,x]));
+  const todo=st.shows.filter(x=>x.pages.some(p=>p.tiles.length) && !(mine.has(x.id) && sigOf(mine.get(x.id))===sigOf(x)));
+  if(!todo.length){ toast(tr("Ya tienes todos los shows de este archivo")); return; }
+  const ok=await confirmDlg(todo.length===1 ? tr("Abrir el show «{1}»", todo[0].name) : tr("Recuperar {1} shows", todo.length),
+    tr("Se añaden como shows nuevos: {1}. Usan los audios de tu Fonoteca; los que ya no estén se quedan fuera. No se cambia nada de lo que ya tienes y se puede deshacer.", todo.map(x=>"«"+x.name+"»").join(", ")), tr("Abrir"), tr("Cancelar"));
+  if(!ok) return;
+  checkpoint(tr("Abrir el show «{1}»", todo[0].name));
+  // each audio of the file: the one of your Fonoteca with the same id, Drive file or name and size; if none, its entry comes back (and stays only if its file is still in the Fonoteca)
+  const idOf=new Map();
+  for(const a of st.audios){
+    const same=S.audios.find(x=>x.id===a.id) || S.audios.find(x=>a.driveId && x.driveId===a.driveId) || S.audios.find(x=>a.file && x.file===a.file && x.size===a.size);
+    if(same){ idOf.set(a.id, same.id); continue; }
+    const na=JSON.parse(JSON.stringify(a)); na.missing=true; S.audios.push(na); idOf.set(a.id, na.id);
+  }
+  let first=null;
+  for(const x of todo){
+    let nm=x.name, k=2; while(S.shows.some(y=>y.name===nm)) nm=x.name+" ("+(k++)+")";
+    const nx={ id:uid(), name:nm, updatedAt:Date.now(), pages:x.pages.map(p=>({ id:uid(), name:p.name, rows:p.rows, cols:p.cols, tiles:p.tiles.filter(t=>idOf.has(t.audio)).map(t=>new Tile({ pos:t.pos, audio:idOf.get(t.audio), pinned:t.pinned }, S)) })) };
+    S.shows.push(nx); first=first||nx;
+  }
+  DEV.openShow=first.id; rememberShow(first.id); persistDev(); cur=0;
+  persistLocal(); render(true); touch(); render(); preloadAround();
+  if(provider && provider.scan) syncNow();
+  toast(todo.length===1 ? tr("Show «{1}» abierto", first.name) : tr("{1} shows recuperados", todo.length), false, { label:"Deshacer", fn:undo });
 }
 /* Opens a shared show: its panels and audio are added to yours (as new ones; nothing you have changes) */
 async function importShow(j, byPath){

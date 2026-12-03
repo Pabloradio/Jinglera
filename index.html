@@ -638,7 +638,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.28.0";
+const APP_VERSION = "0.28.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -3286,7 +3286,7 @@ const Gestures = (() => {
     if(info.tEl){
       if(info.id && arranging){ tileSheet(info.id); }
       else if(info.id){ if(set().trigger==="up"){ const ft=findTile(info.id); if(ft && !ft.t.missing) fireTile(ft.t); else if(ft) tileSheet(ft.t.id); } }
-      else { const pi=+info.tEl.dataset.pi, pos=+info.tEl.dataset.pos, put=fs=>fs.length&&addFiles(PV()[pi], fs, pos);
+      else { const pi=+info.tEl.dataset.pi, pos=+info.tEl.dataset.pos, put=fs=>fs.length&&addAudioFiles(PV()[pi], fs, pos);
         if(!GDRIVE_OK) pickFiles(true).then(put);
         else popMenu(info.tEl, "", [ { label:"Añadir desde este dispositivo…", run: async()=>put(await pickFiles(true)) }, { label:"Añadir desde Google Drive…", run: async()=>put(await fromGoogleDrive()) } ]); }
     }
@@ -4865,13 +4865,13 @@ function pickFolderFiles(){
   return new Promise(res=>{ const i=document.createElement("input"); i.type="file"; i.webkitdirectory=true; i.multiple=true; i.onchange=()=>{ done(); res([...i.files]); }; i.addEventListener("cancel", ()=>{ done(); res([]); }); i.click(); });
 }
 /* Adds the audio to the destination and, if it came from subfolders, offers one panel per subfolder */
-async function addAudioFiles(dest, files){
+async function addAudioFiles(dest, files, startPos){
   const audio=[...files].filter(f=>isAudioName(f.name) || /^audio\//.test(f.type));
   if(!audio.length){ toast("No he encontrado archivos de audio", true); return; }
   for(const f of audio) if(f._sub==null){ const parts=(f.webkitRelativePath||"").split("/"); f._sub = parts.length>=3 ? parts[parts.length-2] : ""; }
   const page = dest==="lib" ? null : dest;
   const wasEmpty = !!page && !page.tiles.length;
-  const added = (dest==="lib" ? await addToLibrary(audio) : await addFiles(page, audio)) || [];
+  const added = (dest==="lib" ? await addToLibrary(audio) : await addFiles(page, audio, startPos)) || [];
   setTimeout(maybeOfferInstall, 3000);
   setTimeout(maybeOfferMp3, 5000);
   const subs=[...new Set(added.map(x=>x.sub).filter(Boolean))];

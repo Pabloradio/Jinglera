@@ -647,7 +647,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.29.1";
+const APP_VERSION = "0.29.2";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -757,8 +757,20 @@ const GD = (() => {
         try{ const u=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{ headers:{ Authorization:"Bearer "+token } }); if(u.ok){ email=(await u.json()).email||""; DEV.gEmail=email; persistDev(); } }catch(e){}
         res(token);
       };
-      tokenClient.error_callback = e=>rej(new Error(e && (e.message||e.type) || "popup"));
-      tokenClient.requestAccessToken({ prompt: DEV.gEmail ? "" : "select_account", login_hint: DEV.gEmail||undefined });
+      const open = () => tokenClient.requestAccessToken({ prompt: DEV.gEmail ? "" : "select_account", login_hint: DEV.gEmail||undefined });
+      tokenClient.error_callback = async e=>{
+        const t = e && e.type;
+        // The browser blocked Google's window: explain how to allow it; «Reintentar» is a new tap, so the window can open
+        if(t==="popup_failed_to_open"){ if(await confirmDlg(tr("El navegador ha bloqueado la ventana de Google"), popupHelp(), tr("Reintentar"), tr("Cancelar"))) return open();
+          const er=new Error(tr("El navegador ha bloqueado la ventana de Google")); er.quiet=true; return rej(er); }
+        if(t==="popup_closed"){ const er=new Error(tr("Se cerró la ventana de Google sin conectar")); er.quiet=true; return rej(er); }
+        rej(new Error(e && (e.message||t) || "popup"));
+      };
+      // Loading Google took too long and the tap no longer counts: the browser would block the window, so ask for one more tap
+      if(navigator.userActivation && !navigator.userActivation.isActive){
+        confirmDlg(tr("Conectar con Google"), tr("Google ya está listo. Pulsa «Continuar» para abrir su ventana y elegir tu cuenta."), tr("Continuar"), tr("Cancelar"))
+          .then(ok=>{ if(ok) open(); else { const er=new Error(tr("Cancelado")); er.quiet=true; rej(er); } });
+      } else open();
     });
   }
   function pick(){
@@ -855,6 +867,14 @@ const GD = (() => {
   setTimeout(armExp,0);
   return { prepare, signIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
+/* How to allow Google's sign-in window, for the browser in use */
+function popupHelp(){
+  const ua=navigator.userAgent, ios=/iPhone|iPad/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1), android=/Android/i.test(ua);
+  const how = ios ? tr("En el iPhone o iPad: Ajustes → Safari → desactiva «Bloquear ventanas emergentes» (o, en otro navegador, permite las ventanas emergentes en sus ajustes).")
+    : android ? tr("En Android, con Chrome: si abajo aparece «Ventana emergente bloqueada», toca «Mostrar siempre». Si no, en Chrome: ⋮ → Configuración → Configuración de sitios → Ventanas emergentes y redirecciones, y permite este sitio. Sirve también para la app instalada.")
+    : tr("Toca el icono de ventana bloqueada a la derecha de la barra de direcciones y elige permitir siempre las ventanas de este sitio.");
+  return tr("Para conectar, Google abre una ventana pequeña donde eliges tu cuenta, y el navegador la ha bloqueado.")+" "+how+" "+tr("Después pulsa «Reintentar».");
+}
 /* Google Drive from the web: the app only sees its own Jinglera folder and the files you pick in the picker */
 let netDown=false;   // the last call to Google failed for lack of network: the app retries on its own
 function authError(){ const e=new Error(tr("Hay que volver a conectar con Google Drive")); e.auth=true; return e; }
@@ -1013,7 +1033,7 @@ function locationSheet(){
       catch(e){ toast(tr("No se pudo mover la carpeta: {1}", errMsg(e)), true); }
       finally{ hideProgress(); }
     };
-    $("#lc-pick",sh).onclick=async()=>{ let f=null; try{ f=await GD.chooseFolder(); }catch(e){ toast(tr("No se pudo usar Google Drive: {1}", errMsg(e)), true); return; }
+    $("#lc-pick",sh).onclick=async()=>{ let f=null; try{ f=await GD.chooseFolder(); }catch(e){ if(!e.quiet) toast(tr("No se pudo usar Google Drive: {1}", errMsg(e)), true); return; }
       if(!f) return;
       if(f.id===provider.rootId){ toast("Esa es la propia carpeta Jinglera: elige la carpeta donde quieres ponerla.", true); return; }
       move(f.id); };
@@ -1027,7 +1047,7 @@ function openDriveFolder(id){ const a=document.createElement("a"); a.href="https
 async function connectGoogle(){
   if(!navigator.onLine){ toast(tr("No hay conexión a internet. En cuanto vuelva, Jinglera se reconecta sola."), true); return false; }
   const wasFS = !!document.fullscreenElement || (fsWanted && Date.now()-fsLostAt<120000);
-  try{ await GD.signIn(); }catch(e){ restoreFS(wasFS); toast(e.message===tr("Conectando con Google…") ? tr("Conectando con Google…")+" "+tr("Vuelve a tocar en un momento.") : tr("No se pudo usar Google Drive: {1}", errMsg(e)), true); return false; }
+  try{ await GD.signIn(); }catch(e){ restoreFS(wasFS); if(e && e.quiet) return false; toast(e.message===tr("Conectando con Google…") ? tr("Conectando con Google…")+" "+tr("Vuelve a tocar en un momento.") : tr("No se pudo usar Google Drive: {1}", errMsg(e)), true); return false; }
   restoreFS(wasFS);
   if(provider && provider.web){ UI.banner(null); await syncNow(); if(status.state==="ok") toast(tr("Conectado de nuevo a Google Drive")); }
   else await ensureCloud(true);
@@ -1079,7 +1099,8 @@ async function fromGoogleDrive(onPicked){
   try{ return await GD.chooseAudio(onPicked); }
   catch(e){
     setStatus("ok", provider ? provider.label : "");
-    if(e && e.message===tr("Conectando con Google…")) toast(tr("Conectando con Google…")+" "+tr("Vuelve a tocar en un momento."));
+    if(e && e.quiet) {}
+    else if(e && e.message===tr("Conectando con Google…")) toast(tr("Conectando con Google…")+" "+tr("Vuelve a tocar en un momento."));
     else toast(tr("No se pudo usar Google Drive: {1}", errMsg(e)), true);
     return [];
   }
@@ -3959,7 +3980,7 @@ function sendShowDlg(){
 }
 async function sendShow(x, pages, to, msg){
   // first thing in the tap: Google may need to open its window to sign in
-  try{ await GD.signIn(); }catch(e){ toast(tr("No se pudo conectar con Google: {1}", errMsg(e)), true); return; }
+  try{ await GD.signIn(); }catch(e){ if(!e.quiet) toast(tr("No se pudo conectar con Google: {1}", errMsg(e)), true); return; }
   const { zip, name, miss } = await buildShowZip(pages);
   showProgress(tr("Enviando «{1}» a {2}…", x.name, to));
   let link="";
@@ -4019,7 +4040,7 @@ async function receiveShow(id){
     if(!f){ toast(tr("No se pudo abrir el show con la cuenta {1}: ábrelo con la cuenta de Google a la que te lo enviaron.", GD.email||"—"), true); return; }
     receiveId="";
     await openCopyFile(f);
-  }catch(e){ hideProgress(); toast(tr("No se pudo abrir el show: {1}", errMsg(e)), true); }
+  }catch(e){ hideProgress(); if(!e.quiet) toast(tr("No se pudo abrir el show: {1}", errMsg(e)), true); }
   finally{ if(needModeChoice()) whenIdle(modeSheet); }
 }
 /* Opens a shared show: its panels and audio are added to yours (as new ones; nothing you have changes) */

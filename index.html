@@ -326,6 +326,7 @@ details.adv summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px
 .pl-row{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
 .pl-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .pl-row .s{color:var(--muted);font-size:12px}
+.steps{margin:0;padding-left:22px;font-size:14px;display:flex;flex-direction:column;gap:8px}
 .pl-row.shrow{flex-wrap:wrap}.pl-row.shrow .t{flex:1 1 60%}.pl-row.shrow .br{flex-basis:100%;height:0}.pl-row.shrow .btn{padding:5px 10px}
 @media (max-width:640px){.libbtn .lbl{display:none}.chip span{display:none}.chip{padding:0 10px}.vol{display:none}.brand .bt{display:none}.stop{padding:0 14px}.stop .lbl{display:none}}
 @media (prefers-reduced-motion:reduce){.track.anim{transition:none}.tile{transition:none}}
@@ -645,7 +646,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.31.1";
+const APP_VERSION = "0.31.2";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -851,7 +852,7 @@ const GD = (() => {
         const P=window.google.picker; const view=new P.DocsView(P.ViewId.DOCS);
         if(typeof view.setFileIds==="function") view.setFileIds(id);
         else { if(typeof view.setOwnedByMe==="function") view.setOwnedByMe(false); view.setMimeTypes("application/zip,application/x-zip-compressed"); }
-        const picker=new P.PickerBuilder().addView(view).setTitle(tr("Toca el show y pulsa «Seleccionar»"))
+        const picker=new P.PickerBuilder().addView(view).setTitle(receiveName ? tr("Toca «{1}» y pulsa «Seleccionar»", receiveName+".zip") : tr("Toca el show y pulsa «Seleccionar»"))
           .setOAuthToken(token).setDeveloperKey(GOOGLE.apiKey).setAppId(GOOGLE.appId).setLocale(LANG)
           .setCallback(d=>{ if(d.action===P.Action.PICKED) res((d.docs||[])[0]||null); else if(d.action===P.Action.CANCEL) res(null); }).build();
         picker.setVisible(true);
@@ -3804,6 +3805,23 @@ function maybeOfferInstall(){
     UI.banner(esc(tr("Instala Jinglera en este dispositivo: tendrá su icono, se abrirá en su propia ventana y funcionará sin conexión.")),
       [[tr("Instalar"), installApp, true], [tr("Ahora no"), ()=>{ DEV.installAskAt=Date.now(); persistDev(); UI.banner(null); }]]); });
 }
+/* «Install Jinglera»: the browser's own prompt when there is one; if not, how to do it in this browser */
+const canOfferInstall = () => PWA_OK && !isStandalone();
+function installHelpText(){
+  const ua=navigator.userAgent;
+  return safariInstallHelp()
+    || (/Android/.test(ua) ? tr("En Chrome: menú ⋮ → «Instalar aplicación» (o «Añadir a pantalla de inicio»).")
+    : /Firefox/.test(ua) ? tr("Firefox no instala apps web en el ordenador: abre jinglera.com con Chrome o Edge para instalarla.")
+    : tr("En Chrome o Edge: el icono de instalar a la derecha de la barra de direcciones, o el menú ⋮ → «Instalar Jinglera…»."));
+}
+function installEntry(){
+  if(installPrompt) return installApp();
+  openSheet((sh, close)=>{
+    sh.innerHTML=`<div class="sh-h"><h2>Instalar Jinglera</h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0"></p><p class="note" style="margin:0">Así tiene su icono, se abre en su propia ventana, funciona sin conexión y se actualiza sola.</p></div>
+      <div class="sh-f"><span style="flex:1"></span><button class="btn pri" id="in-ok">Entendido</button></div>`;
+    $(".note",sh).textContent=installHelpText(); $("#in-ok",sh).onclick=close;
+  }, "small");
+}
 async function installApp(){
   UI.banner(null); if(!installPrompt) return;
   installPrompt.prompt();
@@ -4015,6 +4033,7 @@ function showMenu(anchor){
     { label:tr("Fonoteca"), run:()=>librarySheet() },
     { label:tr("Tus jingles: dónde se guardan…"), run:()=>dataSheet() },
     { label:tr("Ajustes"), run:()=>settingsSheet() },
+    ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), run:installEntry }] : []),
     { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("ayu") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
   ]);
 }
@@ -4137,7 +4156,7 @@ async function sharePanelsOut(zip, name, how){
    Google emails them; the note carries a link to Jinglera (#recibir=<id>) that opens Google's picker on that file:
    one tap on «Seleccionar» and the show is theirs. Recent recipients stay on this device only. */
 const DRIVE_API="https://www.googleapis.com/drive/v3/files", DRIVE_UP="https://www.googleapis.com/upload/drive/v3/files";
-const receiveLink = id => (GDRIVE_OK ? location.origin+location.pathname : "https://jinglera.com/")+"#recibir="+encodeURIComponent(id);
+const receiveLink = (id, name) => (GDRIVE_OK ? location.origin+location.pathname : "https://jinglera.com/")+"#recibir="+encodeURIComponent(id)+(name ? "&show="+encodeURIComponent(String(name).slice(0,80)) : "");
 async function driveUploadNew(meta, blob, mime){
   const b="jg"+uid();
   const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: "+mime+"\r\n\r\n", blob, "\r\n--"+b+"--"]);
@@ -4161,11 +4180,11 @@ function sendShowDlg(sx){
   if(!GDRIVE_OK){ toast(tr("Enviar a una persona funciona en la app web: jinglera.com"), true); return; }
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
-      <p class="note" style="margin:0">Google le avisa por correo con un enlace: al abrirlo, el show entra en su Jinglera como un show nuevo, sin tocar lo suyo. Hace falta que tenga cuenta de Google (Gmail u otra). El show se guarda en tu Drive y solo esa persona puede verlo.</p>
+      <p class="note" style="margin:0">Se comparte solo con esa cuenta de Google (Gmail u otra) y después se abre tu correo con el mensaje y el enlace ya escritos. Al abrir el enlace, el show entra en su Jinglera como un show nuevo, sin tocar lo suyo.</p>
       <label class="fld"><b>Correo de Google de quien lo recibe</b><input type="text" inputmode="email" autocomplete="email" id="se-to" list="se-rec" placeholder="nombre@gmail.com" maxlength="200"></label><datalist id="se-rec"></datalist>
       <label class="fld"><b>Mensaje (opcional)</b><input type="text" id="se-msg" maxlength="300"></label>
       <div class="pagelist" id="se-l"></div></div>
-      <div class="sh-f"><button class="btn" id="se-x">Cancelar</button><button class="linkbtn" id="se-zip">o descargarlo (.zip)</button><span style="flex:1"></span><button class="btn pri" id="se-go">Enviar</button></div>`;
+      <div class="sh-f"><button class="btn" id="se-x">Cancelar</button><button class="linkbtn" id="se-zip">o descargarlo (.zip)</button><span style="flex:1"></span><button class="btn pri" id="se-go">Compartir y escribir el correo</button></div>`;
     $("h2",sh).textContent=tr("Enviar el show «{1}»", x.name);
     const dl=$("#se-rec",sh); for(const e of DEV.sendTo||[]){ const o=document.createElement("option"); o.value=e; dl.appendChild(o); }
     const to=$("#se-to",sh); if((DEV.sendTo||[]).length===1) to.value=DEV.sendTo[0];
@@ -4190,9 +4209,9 @@ async function sendShow(x, pages, to, msg){
   let link="";
   try{
     const f=await driveUploadNew({ name, mimeType:"application/zip", parents:[await sentFolder()], appProperties:{ jinglera:"show" }, description:tr("Show de Jinglera") }, zip, "application/zip");
-    link=receiveLink(f.id);
-    const note=[msg, tr("Te envío el show «{1}» para Jinglera. Para abrirlo en tu Jinglera, entra en este enlace con esta misma cuenta de Google: {2}", x.name, link)].filter(Boolean).join("\n\n");
-    await gfetch(DRIVE_API+"/"+encodeURIComponent(f.id)+"/permissions?sendNotificationEmail=true&emailMessage="+encodeURIComponent(note)+"&fields=id",
+    link=receiveLink(f.id, stripExt(name));
+    // shared only with that account; the email is written by the sender's own mail app (Google's notice shows the link as plain text)
+    await gfetch(DRIVE_API+"/"+encodeURIComponent(f.id)+"/permissions?sendNotificationEmail=false&fields=id",
       { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ type:"user", role:"reader", emailAddress:to }) });
   }catch(e){
     hideProgress();
@@ -4203,29 +4222,45 @@ async function sendShow(x, pages, to, msg){
   hideProgress();
   DEV.sendTo=[to, ...(DEV.sendTo||[]).filter(e=>e!==to)].slice(0,8); persistDev();
   if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el show.", miss), true);
+  const subject=tr("Show de Jinglera: «{1}»", x.name);
+  const body=[...(msg?[msg,""]:[]), tr("Te envío el show «{1}» para Jinglera. Ábrelo con este enlace, con tu cuenta de Google ({2}):", x.name, to), "", link, "",
+    tr("Google te pedirá que toques el archivo «{1}» y pulses «Seleccionar»: así confirma que quieres abrirlo en Jinglera. El show se añade como uno nuevo, sin tocar lo tuyo.", name)].join("\n");
+  const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+  const gmailUrl="https://mail.google.com/mail/?view=cm&fs=1"+(GD.email?"&authuser="+encodeURIComponent(GD.email):"")+"&to="+encodeURIComponent(to)+"&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+  const mailto="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+  const openUrl=(u, blank)=>{ const a=document.createElement("a"); a.href=u; if(blank){ a.target="_blank"; a.rel="noopener"; } document.body.appendChild(a); a.click(); a.remove(); };
   openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Show enviado</h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0"></p>
+    sh.innerHTML=`<div class="sh-h"><h2>Falta enviarle el correo</h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0"></p>
+      <button class="wcard pri" id="se-mail"><i>${ICON.wfile}</i><b>${mobile?"Escribir el correo":"Escribir el correo en Gmail"}</b><span>Se abre con el mensaje y el enlace ya puestos: solo tienes que pulsar Enviar.</span></button>
+      ${mobile?"":'<button class="linkbtn" id="se-mailto">…o con otra aplicación de correo</button>'}
+      <p class="note" style="margin:6px 0 0">También puedes mandarle el enlace por otro lado (WhatsApp, por ejemplo). Solo lo abre su cuenta de Google:</p>
       <input type="text" id="se-link" readonly></div>
-      <div class="sh-f"><button class="btn" id="se-copy">Copiar el enlace</button>${navigator.share?'<button class="btn" id="se-sh">Mandar el enlace…</button>':''}<span style="flex:1"></span><button class="btn pri" id="se-ok">Hecho</button></div>`;
-    $(".note",sh).textContent=tr("{1} va a recibir un correo de Google con el enlace para abrir «{2}» en su Jinglera. Si quieres, mándale también el enlace tú (por WhatsApp, por ejemplo): solo funciona con su cuenta de Google.", to, x.name);
+      <div class="sh-f"><button class="btn" id="se-copy">Copiar el enlace</button>${navigator.share?'<button class="btn" id="se-sh">Mandar el enlace…</button>':''}<span style="flex:1"></span><button class="btn" id="se-ok">Hecho</button></div>`;
+    $(".note",sh).textContent=tr("«{1}» ya está compartido con {2}. Ahora mándale el enlace para que lo abra en su Jinglera.", x.name, to);
+    $("#se-mail",sh).onclick=()=>openUrl(mobile ? mailto : gmailUrl, !mobile);
+    const mt=$("#se-mailto",sh); if(mt) mt.onclick=()=>openUrl(mailto, false);
     const li=$("#se-link",sh); li.value=link;
     $("#se-copy",sh).onclick=async()=>{ try{ await navigator.clipboard.writeText(link); toast(tr("Enlace copiado")); }catch(e){ li.select(); } };
-    const ss=$("#se-sh",sh); if(ss) ss.onclick=()=>navigator.share({ title:x.name, text:tr("Te he enviado el show «{1}» para Jinglera:", x.name), url:link }).catch(()=>{});
+    const ss=$("#se-sh",sh); if(ss) ss.onclick=()=>navigator.share({ title:subject, text:tr("Te he enviado el show «{1}» para Jinglera:", x.name), url:link }).catch(()=>{});
     $("#se-ok",sh).onclick=close;
   }, "small");
 }
 /* Opened from the link of a show someone sent: #recibir=<Drive file id> */
-let receiveId="";
+let receiveId="", receiveName="";
 function takeReceiveLink(){
   const m=/[#&]recibir=([\w-]{2,200})/.exec(location.hash||""); if(!m) return false;
-  receiveId=m[1]; try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
+  receiveId=m[1]; receiveName="";
+  { const n=/[#&]show=([^&]{1,300})/.exec(location.hash||""); if(n) try{ receiveName=decodeURIComponent(n[1]).slice(0,80); }catch(e){} } try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
   return GDRIVE_OK;
 }
 function receiveSheet(){
   const id=receiveId; if(!id) return;
   openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Te han enviado un show</h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0">Para abrirlo, entra con la cuenta de Google a la que te lo enviaron. Google te enseñará el show: tócalo y pulsa «Seleccionar». Se añade como un show nuevo, sin tocar lo tuyo.</p></div>
+    sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
+      <ol class="steps"><li>Entra con tu cuenta de Google: la del correo donde te llegó el enlace.</li><li></li><li>El show se añade a tu Jinglera como uno nuevo, sin tocar lo tuyo.</li></ol></div>
       <div class="sh-f"><button class="btn" id="rv-x">Ahora no</button><span style="flex:1"></span><button class="btn pri" id="rv-go" data-google>Abrir el show</button></div>`;
+    $("h2",sh).textContent = receiveName ? tr("Te han enviado el show «{1}»", receiveName) : tr("Te han enviado un show");
+    $(".steps li:nth-child(2)",sh).textContent = tr("Google te enseña el archivo{1}: tócalo y pulsa «Seleccionar». Es su forma de confirmar que quieres abrirlo en Jinglera.", receiveName ? " «"+receiveName+".zip»" : "");
     $("#rv-x",sh).onclick=()=>{ close(); receiveId=""; if(needModeChoice()) modeSheet(); };
     $("#rv-go",sh).onclick=()=>{ close(); receiveShow(id); };
   }, "small");
@@ -5226,6 +5261,7 @@ function showStartSheet(){
       <div class="ws-new"><label for="ws-name"><b>Crea tu show</b></label><input type="text" id="ws-name" maxlength="80" placeholder="Por ejemplo: La mañana"><button class="btn pri" id="ws-create">Crear el show</button></div>
       ${others.length?'<p class="note" style="margin:4px 0 0">…o abre uno de tus shows:</p><div class="pagelist" id="ws-l"></div>':''}
       <button class="wcard" id="ws-file"><i>${ICON.wfile}</i><b>Abrir un show que te han pasado</b><span>Un archivo de show o una copia de Jinglera (.zip).</span></button>
+      ${canOfferInstall()?`<button class="wcard" id="ws-inst"><i>${ICON.install}</i><b>Instalar Jinglera en este dispositivo</b><span>Con su icono, en su propia ventana y sin conexión.</span></button>`:''}
     </div><div class="sh-f"><span style="flex:1"></span><button class="btn" id="ws-x">Ahora no</button></div>`;
     const inp=$("#ws-name",sh), ph=placeholder();
     if(ph && ph.name!==tr("Mi show")) inp.value=ph.name;
@@ -5239,6 +5275,7 @@ function showStartSheet(){
       r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><button class="btn pri">Abrir</button>';
       r.querySelector(".t").textContent=x.name; r.querySelector(".s").textContent=tr("{1} panel(es)", x.pages.length);
       r.querySelector("button").onclick=()=>{ close(); openShowById(x.id); }; l.appendChild(r); }
+    { const wi=$("#ws-inst",sh); if(wi) wi.onclick=()=>installEntry(); }
     $("#ws-file",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
     $("#ws-x",sh).onclick=close;
     if(!matchMedia("(pointer:coarse)").matches) setTimeout(()=>inp.focus(), 50);
@@ -5253,11 +5290,12 @@ function modeSheet(){
     sh.id="modesheet";
     sh.innerHTML=`<div class="sh-h"><h2>Bienvenido a Jinglera</h2></div><div class="sh-b"><p class="note" style="font-size:14px;margin:0">¿Dónde guardamos tus jingles?</p>
       <button class="wcard pri" id="md-cloud" data-google><i>${ICON.wdrive}</i><b>En tu Google Drive</b><span>Recomendado. Tus paneles, ajustes y audios, al día en todos tus dispositivos.</span></button>
-      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button><p class="note legal" style="margin:0;font-size:12px"><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
+      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button>${canOfferInstall()?`<button class="wcard" id="md-inst"><i>${ICON.install}</i><b>Instalar Jinglera en este dispositivo</b><span>Con su icono, en su propia ventana y sin conexión.</span></button>`:''}<p class="note legal" style="margin:0;font-size:12px"><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
     $("#md-cloud",sh).onclick=async()=>{ close(); DEV.mode="cloud"; persistDev();
       const ok=await connectGoogle();
       if(!ok || !GD.signedIn){ DEV.mode=""; persistDev(); return modeSheet(); }
       whenIdle(maybeWelcome); };
+    { const mi=$("#md-inst",sh); if(mi) mi.onclick=()=>installEntry(); }
     $("#md-local",sh).onclick=()=>{ close(); DEV.mode="local"; DEV.gStore=false; persistDev(); maybeWelcome(); };
   }, "small");
 }

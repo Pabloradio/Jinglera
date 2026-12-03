@@ -652,7 +652,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.30.1";
+const APP_VERSION = "0.30.2";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -3831,6 +3831,18 @@ async function newerElsewhere(savedBy){
   }
   return true;
 }
+/* «Check for updates»: looks for a new version now and installs it (after saving what is pending) */
+async function checkUpdates(){
+  if(!navigator.onLine){ toast(tr("No hay conexión a internet."), true); return; }
+  let reg=null; try{ reg=PWA_OK && navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); }catch(e){}
+  if(!reg){ toast(tr("Tienes la versión {1}. Las versiones nuevas llegan al volver a cargar la página.", APP_VERSION)); return; }
+  showProgress(tr("Buscando una versión nueva…"));
+  let found=false; try{ found=await waitNewVersion(reg, 10000, 60000); } finally { hideProgress(); }
+  if(found && reg.waiting){
+    try{ if(dirty) await saveRemote(); }catch(e){}
+    showProgress(tr("Actualizando Jinglera a la versión nueva…")); updating=true; reg.waiting.postMessage("skipWaiting"); setTimeout(()=>location.reload(), 4000);
+  } else toast(tr("Tienes la última versión ({1}).", APP_VERSION));
+}
 /* At start-up: if a new version is waiting (or is being downloaded), it is installed before syncing anything */
 async function updateFirst(){
   if(!PWA_OK || !navigator.serviceWorker || !navigator.serviceWorker.controller || !navigator.onLine) return false;
@@ -3977,19 +3989,20 @@ async function deleteShow(x){
 function showMenu(anchor){
   const o=openShow(), rec=(DEV.recentShows||[]).filter(id=>id!==DEV.openShow).map(id=>S.shows.find(s=>s.id===id)).filter(Boolean).slice(0,5);
   popMenu(anchor, o ? tr("Show: «{1}»", o.name) : tr("Ningún show abierto"), [
-    { label:tr("Nuevo show…"), run:newShowDlg },
-    { label:tr("Abrir un show…"), run:()=>showsSheet() },
-    ...(o ? [{ label:tr("Cerrar el show"), run:closeShow }, { label:tr("Cambiar el nombre del show…"), run:()=>renameShowDlg(o) }] : []),
+    { label:tr("Shows"), sub:[
+      { label:tr("Abrir un show…"), run:()=>showsSheet() },
+      { label:tr("Nuevo show…"), run:newShowDlg },
+      ...(o ? [{ label:tr("Cambiar el nombre del show…"), run:()=>renameShowDlg(o) }, { label:tr("Cerrar el show"), run:closeShow }] : []),
+      "-",
+      ...(o ? [{ label:tr("Compartir este show…"), run:()=>shareSheet() }] : []),
+      ...(o && GDRIVE_OK ? [{ label:tr("Enviar este show a una persona…"), run:()=>sendShowDlg() }] : []),
+      { label:tr("Abrir un show desde un archivo…"), run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } } ] },
     ...(rec.length ? [{ label:tr("Recientes"), sub:rec.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) }] : []),
-    "-",
-    ...(o ? [{ label:tr("Compartir este show…"), run:()=>shareSheet() }] : []),
-    ...(o && GDRIVE_OK ? [{ label:tr("Enviar este show a una persona…"), run:()=>sendShowDlg() }] : []),
-    { label:tr("Abrir un show desde un archivo…"), run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } },
     "-",
     { label:tr("Fonoteca"), run:()=>librarySheet() },
     { label:tr("Tus jingles: dónde se guardan y copias…"), run:()=>dataSheet() },
     { label:tr("Ajustes"), run:()=>settingsSheet() },
-    { label:tr("Ayuda"), run:()=>settingsSheet("ayu") }
+    { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("ayu") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates } ] }
   ]);
 }
 /* All the shows: open, rename, duplicate, delete */
@@ -4932,7 +4945,7 @@ function settingsSheet(tab="rep"){
         <div class="row"><span class="lb">Restaurar los ajustes<span class="hint">Vuelven todos los ajustes generales a sus valores por defecto. Los paneles, los jingles y sus ajustes propios no cambian.</span></span><div class="ctl"><button class="btn" id="s-reset">Restaurar…</button></div></div>
         <div class="row"><span class="lb">Borrar los datos de este navegador<span class="hint">No toca Drive ni la carpeta. Tras borrar, se vuelve a cargar todo desde el origen.</span></span><div class="ctl"><button class="btn danger" id="s-wipe">Borrar…</button></div></div>
         </div></details>`,
-      ayu:()=>`<div class="grp"><div class="row"><span class="lb">Apoya Jinglera<span class="hint">Jinglera es gratis y sin publicidad. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantenerla y a seguir mejorándola.</span></span><div class="ctl"><button class="btn pri" id="s-kofi">Apoyar en Ko-fi ♥</button></div></div>
+      ayu:()=>`<div class="grp"><div class="row"><span class="lb">Versión ${APP_VERSION}<span class="hint">Jinglera se actualiza sola; aquí puedes buscar una versión nueva sin esperar.</span></span><div class="ctl"><button class="btn" id="s-upd">Comprobar actualizaciones</button></div></div></div><div class="grp"><div class="row"><span class="lb">Apoya Jinglera<span class="hint">Jinglera es gratis y sin publicidad. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantenerla y a seguir mejorándola.</span></span><div class="ctl"><button class="btn pri" id="s-kofi">Apoyar en Ko-fi ♥</button></div></div>
         <div class="row"><span class="lb">Efectos de sonido gratis<span class="hint">20 efectos creados para Jinglera, de uso libre (dominio público, CC0), también para emitir. Se añaden en un panel nuevo.</span></span><div class="ctl"><button class="btn" id="s-sfx">Añadir…</button></div></div></div>
       <div class="grp note" style="font-size:13.5px;line-height:1.6">
         <h3>Uso</h3>
@@ -5017,6 +5030,7 @@ function settingsSheet(tab="rep"){
         $("#s-unign",sh).disabled = !S.ignored.length;
         $("#s-unign",sh).onclick=()=>{ S.ignored=[]; touch(); close(); if(provider&&provider.scan) syncNow({toast:true}); };
         const kf=$("#s-kofi",sh); if(kf) kf.onclick=()=>openDonate();
+        const su=$("#s-upd",sh); if(su) su.onclick=()=>{ close(); checkUpdates(); };
         const sf=$("#s-sfx",sh); if(sf) sf.onclick=()=>{ close(); loadSfxPack(); };
         const si=$("#s-install",sh); if(si) si.onclick=()=>{ close(); installApp(); };
         $("#s-zip",sh).onclick=exportZip; $("#s-bundle",sh).onclick=exportBundle; $("#s-app",sh).onclick=exportApp;

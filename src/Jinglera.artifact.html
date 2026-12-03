@@ -654,7 +654,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.31.3";
+const APP_VERSION = "0.31.4";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -2856,19 +2856,21 @@ async function openPicker(title, accept, exts, multiple, id){
   const done=pickHint(title);
   try{
     if(window.showOpenFilePicker && !IN_FRAME){
-      try{ const hs=await window.showOpenFilePicker({ id, multiple, types:[{ description:title, accept:{ [accept]:exts } }] }); return await Promise.all(hs.map(h=>h.getFile())); }
+      try{ const hs=await window.showOpenFilePicker({ id, multiple, types:[{ description:title, accept:Object.fromEntries(accept.split(",").map(m=>[m.trim(), exts])) }] }); return await Promise.all(hs.map(h=>h.getFile())); }
       catch(e){ if(e && e.name==="AbortError") return []; }
     }
     return await new Promise(res=>{ const i=document.createElement("input"); i.type="file"; i.accept=accept+","+exts.join(","); i.multiple=multiple;
       i.onchange=()=>res([...i.files]); i.addEventListener("cancel", ()=>res([])); i.click(); });
   } finally { done(); }
 }
-async function pickCopyFile(title){ const fs=await openPicker(title || tr("Abrir una copia o un show (.zip)"), "application/zip,application/json", [".zip",".json"], false, "jinglera-zip"); return fs[0]||null; }
+async function pickCopyFile(title){ const fs=await openPicker(title || tr("Abrir una copia o un show (.zip)"), "application/zip,application/json,text/plain", [".zip",".json",".txt"], false, "jinglera-zip"); return fs[0]||null; }
 /* Opens a .zip: a full backup (replaces everything, with a prior copy and undo), a shared show (added to yours)
    or any .zip with audio (loaded to the Fonoteca; subfolders can become panels) */
 async function openCopyFile(file){
   file = file || await pickCopyFile(); if(!file) return;
-  if(/\.json$/i.test(file.name||"") || /json/.test(file.type||"")) return openShowJson(file);
+  let isZip=false; try{ const h=new Uint8Array(await file.slice(0,4).arrayBuffer()); isZip = h[0]===0x50 && h[1]===0x4b && h[2]===3 && h[3]===4; }catch(e){}
+  if(!isZip && (/\.json$/i.test(file.name||"") || /json/.test(file.type||""))) return openShowJson(file);
+  if(!isZip && /\.txt$/i.test(file.name||"")){ toast(tr("Este archivo no es un show de Jinglera"), true); return; }
   let entries;
   showProgress(tr("Abriendo la copia…"));
   try{ entries = await readZip(file); }catch(e){ hideProgress(); toast(tr("No se pudo abrir la copia: {1}", errMsg(e)), true); return; }
@@ -4096,7 +4098,16 @@ function pageChecks(box, checked, pages){
 }
 /* Share a show: a .zip with its panels and their audio. «Compartir…» hands it to the system share sheet
    (WhatsApp, Telegram, mail, AirDrop…) where the browser allows sharing that file; otherwise it is saved to send as an attachment */
-const canShareZip = () => { try{ return !!(navigator.canShare && navigator.canShare({ files:[new File([""], "show.zip", { type:"application/zip" })] })); }catch(e){ return false; } };
+const canShareZip = () => { try{ return !!(navigator.canShare && (navigator.canShare({ files:[new File([""], "show.zip", { type:"application/zip" })] }) || navigator.canShare({ files:[new File([""], "show.jinglera.txt", { type:"text/plain" })] }))); }catch(e){ return false; } };
+/* Chrome on Android does not share .zip files: the show goes as «name.jinglera.txt» (the same bytes); Jinglera recognises it by its content */
+const SHOW_TXT = ".jinglera.txt";
+function shareableShow(zip, name){
+  const z=new File([zip], name, { type:"application/zip" });
+  try{ if(navigator.canShare && navigator.canShare({ files:[z] })) return z; }catch(e){}
+  const t=new File([zip], stripExt(name)+SHOW_TXT, { type:"text/plain" });
+  try{ if(navigator.canShare && navigator.canShare({ files:[t] })) return t; }catch(e){}
+  return null;
+}
 function shareSheet(){
   const sh0=openShow(); if(!sh0){ toast(tr("Abre un show para compartirlo"), true); return; }
   const send=canShareZip();
@@ -4144,9 +4155,10 @@ async function buildShowZip(pages, sx){
   return { zip, name, miss };
 }
 async function sharePanelsOut(zip, name, how){
-  if(how==="send"){ const f=new File([zip], name, { type:"application/zip" });
-    if(navigator.canShare && navigator.canShare({ files:[f] })){
-      const share=()=>navigator.share({ files:[f], title:stripExt(name) });
+  if(how==="send"){ const f=shareableShow(zip, name);
+    if(f){
+      const note=tr("Show de Jinglera «{1}». Para abrirlo: mantén pulsado el archivo → Compartir → Jinglera, o en Jinglera: logo → Shows → «Abrir un show desde un archivo…».", stripExt(name));
+      const share=()=>navigator.share({ files:[f], title:stripExt(name), text:note });
       try{ await share(); return; }
       catch(e){
         if(e && e.name==="AbortError") return;

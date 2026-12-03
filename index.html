@@ -129,6 +129,7 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
 .libbtn{flex:none}
 .top .brand{cursor:pointer;border-radius:10px;padding:4px 6px;margin-left:-6px}
 .top .brand:hover{background:var(--panel2)}
+.top .brand.upd .logo{position:relative}.top .brand.upd .logo::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
 .top .brand::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--muted);margin-left:2px}
 @media (max-width:640px){.top .brand{padding:4px 0;margin-left:0;gap:3px}.top .brand::after{margin-left:0}.pagename .arrow{display:none}.pagename .pnum{display:none}}
 .noshow{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--muted)}
@@ -644,7 +645,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.31.0";
+const APP_VERSION = "0.31.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -694,7 +695,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { knownShows:[], knownAudios:[], knownAt:{}, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -3856,10 +3857,19 @@ async function updateFirst(){
   }catch(e){}
   return false;
 }
+/* A new version is ready: a dot on the logo, «Update now» at the top of its menu and a notice that does not wait for other notices.
+   If the app goes to the background with nothing playing, it updates by itself */
+let updReg=null;
 function offerUpdate(reg){
-  whenQuiet(()=>UI.banner(esc(tr("Hay una versión nueva de Jinglera.")), [
-    [tr("Actualizar"), async()=>{ UI.banner(null); updating=true; try{ if(dirty) await saveRemote(); }catch(e){} if(reg.waiting) reg.waiting.postMessage("skipWaiting"); else location.reload(); }, true],
-    [tr("Más tarde"), ()=>UI.banner(null)]]));
+  const first=!updReg; updReg=reg;
+  const b=document.querySelector(".top .brand"); if(b) b.classList.add("upd");
+  if(first) toast(tr("Hay una versión nueva de Jinglera."), false, { label:tr("Actualizar"), fn:applyUpdate });
+}
+async function applyUpdate(){
+  updating=true; showProgress(tr("Actualizando Jinglera a la versión nueva…"));
+  try{ if(dirty) await saveRemote(); }catch(e){}
+  if(updReg && updReg.waiting) updReg.waiting.postMessage("skipWaiting"); else location.reload();
+  setTimeout(()=>location.reload(), 4000);
 }
 if(PWA_OK){
   navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(updating) location.reload(); });
@@ -3992,6 +4002,7 @@ async function deleteShow(x){
 function showMenu(anchor){
   const o=openShow(), rec=(DEV.recentShows||[]).filter(id=>id!==DEV.openShow).map(id=>S.shows.find(s=>s.id===id)).filter(Boolean).slice(0,5);
   popMenu(anchor, o ? tr("Show: «{1}»", o.name) : tr("Ningún show abierto"), [
+    ...(updReg && updReg.waiting ? [{ label:"✦ "+tr("Actualizar a la versión nueva"), run:applyUpdate }, "-"] : []),
     { label:tr("Shows"), sub:[
       { label:tr("Abrir un show…"), run:()=>showsSheet() },
       { label:tr("Nuevo show…"), run:newShowDlg },
@@ -4004,7 +4015,7 @@ function showMenu(anchor){
     { label:tr("Fonoteca"), run:()=>librarySheet() },
     { label:tr("Tus jingles: dónde se guardan…"), run:()=>dataSheet() },
     { label:tr("Ajustes"), run:()=>settingsSheet() },
-    { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("ayu") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates } ] }
+    { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("ayu") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
   ]);
 }
 /* All the shows: open, rename, duplicate, delete */
@@ -5380,6 +5391,7 @@ async function boot(){
   preloadAround();
   if(fromBundle) toast("Jingles cargados desde el archivo");
   if(await updateFirst()) return;   // the new version reloads the page before anything is synced
+  if(DEV.lastVer!==APP_VERSION){ if(DEV.lastVer) setTimeout(()=>toast(tr("Jinglera se ha actualizado a la versión {1}.", APP_VERSION)), 1500); DEV.lastVer=APP_VERSION; persistDev(); }
   const gotLink=takeReceiveLink();   // a show someone sent: it goes before the welcome
   await connectSource(false);
   if(IDB.stuck){ UI.banner(esc(tr("Este navegador no deja usar la memoria de la app. Cierra las demás pestañas o ventanas de Jinglera y vuelve a cargar.")), [["Volver a cargar", ()=>location.reload(), true]]); return; }
@@ -5392,6 +5404,7 @@ async function boot(){
 }
 window.addEventListener("beforeunload", e=>{ if(dirty && provider && provider.writePanel){ e.preventDefault(); e.returnValue=""; } });
 document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState==="hidden" && updReg && updReg.waiting && !dirty && !saving && !Audio_.anyPlaying()){ updating=true; updReg.waiting.postMessage("skipWaiting"); }
   if(document.visibilityState==="hidden" && dirty && set().autosave) saveRemote();
   if(document.visibilityState==="visible" && PWA_OK && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r && r.update()).catch(()=>{});
   if(document.visibilityState==="visible"){ if(provider && provider.web && !GD.signedIn) onGoogleExpired(); else if(provider && provider.web && (netDown || status.state==="err")) reconnectQuiet(); else softSync(true); }

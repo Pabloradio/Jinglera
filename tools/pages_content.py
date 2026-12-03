@@ -12,7 +12,7 @@ GHUB = {"es": "es", "pt": "pt", "fr": "fr", "de": "de"}   # GitHub docs language
 C = {}
 
 C["es"] = dict(
-  updated="Última actualización: 2 de diciembre de 2026",
+  updated="Última actualización: 3 de diciembre de 2026",
   nav_open="Abrir Jinglera", nav_about="Qué es Jinglera", nav_priv="Privacidad", nav_terms="Condiciones del servicio", nav_contact="Contacto", lang_label="Idioma",
   note="",
   # about
@@ -74,7 +74,7 @@ C["es"] = dict(
 )
 
 C["en"] = dict(
-  updated="Last updated: December 1, 2026",
+  updated="Last updated: December 3, 2026",
   nav_open="Open Jinglera", nav_about="What is Jinglera", nav_priv="Privacy", nav_terms="Terms of Service", nav_contact="Contact", lang_label="Language",
   note="This is a translation. If it differs from the <a href='{ES}'>Spanish version</a>, the Spanish version prevails.",
   a_title="Jinglera · Jingle cart wall for radio",
@@ -133,7 +133,7 @@ C["en"] = dict(
 )
 
 C["pt"] = dict(
-  updated="Última atualização: 1 de dezembro de 2026",
+  updated="Última atualização: 3 de dezembro de 2026",
   nav_open="Abrir o Jinglera", nav_about="O que é o Jinglera", nav_priv="Privacidade", nav_terms="Termos de serviço", nav_contact="Contato", lang_label="Idioma",
   note="Esta é uma tradução. Se divergir da <a href='{ES}'>versão em espanhol</a>, prevalece a versão em espanhol.",
   a_title="Jinglera · Botoneira de vinhetas para rádio",
@@ -192,7 +192,7 @@ C["pt"] = dict(
 )
 
 C["fr"] = dict(
-  updated="Dernière mise à jour : 1er décembre 2026",
+  updated="Dernière mise à jour : 3 décembre 2026",
   nav_open="Ouvrir Jinglera", nav_about="Qu'est-ce que Jinglera", nav_priv="Confidentialité", nav_terms="Conditions d'utilisation", nav_contact="Contact", lang_label="Langue",
   note="Ceci est une traduction. En cas de divergence avec la <a href='{ES}'>version espagnole</a>, la version espagnole prévaut.",
   a_title="Jinglera · Cartouchière de jingles pour la radio",
@@ -251,7 +251,7 @@ C["fr"] = dict(
 )
 
 C["it"] = dict(
-  updated="Ultimo aggiornamento: 1º dicembre 2026",
+  updated="Ultimo aggiornamento: 3 dicembre 2026",
   nav_open="Apri Jinglera", nav_about="Cos'è Jinglera", nav_priv="Privacy", nav_terms="Termini di servizio", nav_contact="Contatti", lang_label="Lingua",
   note="Questa è una traduzione. In caso di discrepanza con la <a href='{ES}'>versione spagnola</a>, prevale la versione spagnola.",
   a_title="Jinglera · Pulsantiera di jingle per la radio",
@@ -310,7 +310,7 @@ C["it"] = dict(
 )
 
 C["de"] = dict(
-  updated="Zuletzt aktualisiert: 1. Dezember 2026",
+  updated="Zuletzt aktualisiert: 3. Dezember 2026",
   nav_open="Jinglera öffnen", nav_about="Was ist Jinglera", nav_priv="Datenschutz", nav_terms="Nutzungsbedingungen", nav_contact="Kontakt", lang_label="Sprache",
   note="Dies ist eine Übersetzung. Bei Abweichungen von der <a href='{ES}'>spanischen Fassung</a> gilt die spanische Fassung.",
   a_title="Jinglera · Jingle-Player für das Radio",
@@ -369,7 +369,7 @@ C["de"] = dict(
 )
 
 C["ca"] = dict(
-  updated="Darrera actualització: 1 de desembre de 2026",
+  updated="Darrera actualització: 3 de desembre de 2026",
   nav_open="Obre Jinglera", nav_about="Què és Jinglera", nav_priv="Privadesa", nav_terms="Condicions del servei", nav_contact="Contacte", lang_label="Idioma",
   note="Aquesta és una traducció. Si difereix de la <a href='{ES}'>versió en castellà</a>, preval la versió en castellà.",
   a_title="Jinglera · Botonera de jingles per a la ràdio",
@@ -428,7 +428,7 @@ C["ca"] = dict(
 )
 
 C["gl"] = dict(
-  updated="Última actualización: 1 de decembro de 2026",
+  updated="Última actualización: 3 de decembro de 2026",
   nav_open="Abrir Jinglera", nav_about="Que é Jinglera", nav_priv="Privacidade", nav_terms="Condicións do servizo", nav_contact="Contacto", lang_label="Idioma",
   note="Esta é unha tradución. Se difire da <a href='{ES}'>versión en castelán</a>, prevalece a versión en castelán.",
   a_title="Jinglera · Botoeira de cuñas para a radio",
@@ -487,7 +487,7 @@ C["gl"] = dict(
 )
 
 C["eu"] = dict(
-  updated="Azken eguneraketa: 2026ko abenduaren 1a",
+  updated="Azken eguneraketa: 2026ko abenduaren 3a",
   nav_open="Ireki Jinglera", nav_about="Zer da Jinglera", nav_priv="Pribatutasuna", nav_terms="Zerbitzu-baldintzak", nav_contact="Harremanetarako", lang_label="Hizkuntza",
   note="Itzulpen bat da hau. <a href='{ES}'>Gaztelaniazko bertsioarekin</a> bat ez badator, gaztelaniazkoak du lehentasuna.",
   a_title="Jinglera · Irratirako jingle-botoiera",
@@ -648,7 +648,7 @@ SUM_NOTE = {
 # ---------------- Polish (added in 0.23.0) ----------------
 LANGS.append("pl"); NAMES["pl"] = "Polski"; GHL["pl"] = "pl"
 C["pl"] = dict(
-  updated="Ostatnia aktualizacja: 1 grudnia 2026",
+  updated="Ostatnia aktualizacja: 3 grudnia 2026",
   nav_open="Otwórz Jinglerę", nav_about="Czym jest Jinglera", nav_priv="Prywatność", nav_terms="Warunki korzystania", nav_contact="Kontakt", lang_label="Język",
   note="To jest tłumaczenie. W razie rozbieżności z <a href='{ES}'>wersją hiszpańską</a> obowiązuje wersja hiszpańska.",
   a_title="Jinglera · Panel dżingli dla radia",
@@ -720,3 +720,19 @@ EXTRA["pl"] = dict(
 IP = {
  "es": ("Propiedad intelectual", "Jinglera (su código, diseño, textos e imágenes) es obra de Juan Pablo Jiménez Carranza, que conserva todos los derechos. Puedes usar la app, pero no copiar, modificar, distribuir ni publicar su código, ni crear otras obras a partir de él, sin su autorización por escrito. Que el código pueda verse en el navegador o en un repositorio público no concede ninguna licencia. Se exceptúan el codificador MP3 (con su propia licencia, indicada arriba) y el paquete de efectos de sonido gratuito (dominio público, CC0)."),
 }
+
+# «Send a show to a person» (0.29): what is shared and with whom
+SEND = {
+ "es": "<b>Enviar un show a otra persona</b> (solo si lo usas). La app guarda el show en tu carpeta «Jinglera» de Drive y lo comparte, con permiso de solo lectura, con el correo que escribes; Google le envía un aviso con tu mensaje. Ese correo solo se envía a Google y se recuerda en tu navegador para la próxima vez. Puedes dejar de compartir o borrar el show en tu Drive (Jinglera › Shows enviados).",
+ "en": "<b>Sending a show to someone</b> (only if you use it). The app saves the show in your «Jinglera» folder in Drive and shares it, read-only, with the email address you type; Google sends them a notice with your message. That address is only sent to Google and is remembered in your browser for next time. You can stop sharing or delete the show in your Drive (Jinglera › Shows enviados).",
+ "pt": "<b>Enviar um show a outra pessoa</b> (só se você usar). O app guarda o show na sua pasta «Jinglera» do Drive e o compartilha, somente leitura, com o e-mail que você digitar; o Google envia a essa pessoa um aviso com a sua mensagem. Esse e-mail só é enviado ao Google e fica lembrado no seu navegador para a próxima vez. Você pode deixar de compartilhar ou apagar o show no seu Drive (Jinglera › Shows enviados).",
+ "fr": "<b>Envoyer un show à quelqu'un</b> (seulement si vous l'utilisez). L'app enregistre le show dans votre dossier « Jinglera » de Drive et le partage, en lecture seule, avec l'adresse e-mail que vous saisissez ; Google lui envoie une notification avec votre message. Cette adresse n'est envoyée qu'à Google et reste mémorisée dans votre navigateur pour la prochaine fois. Vous pouvez arrêter le partage ou supprimer le show dans votre Drive (Jinglera › Shows enviados).",
+ "it": "<b>Inviare uno show a un'altra persona</b> (solo se lo usi). L'app salva lo show nella tua cartella «Jinglera» di Drive e lo condivide, in sola lettura, con l'indirizzo email che scrivi; Google le invia un avviso con il tuo messaggio. Quell'indirizzo viene inviato solo a Google e resta memorizzato nel browser per la volta successiva. Puoi interrompere la condivisione o eliminare lo show nel tuo Drive (Jinglera › Shows enviados).",
+ "de": "<b>Eine Show an jemanden senden</b> (nur wenn du es nutzt). Die App speichert die Show in deinem Drive-Ordner „Jinglera“ und teilt sie schreibgeschützt mit der E-Mail-Adresse, die du eingibst; Google schickt der Person eine Benachrichtigung mit deiner Nachricht. Diese Adresse geht nur an Google und wird für das nächste Mal in deinem Browser gespeichert. Du kannst die Freigabe beenden oder die Show in deinem Drive löschen (Jinglera › Shows enviados).",
+ "ca": "<b>Enviar un show a una altra persona</b> (només si ho fas servir). L'app desa el show a la teva carpeta «Jinglera» de Drive i el comparteix, només de lectura, amb el correu que escrius; Google li envia un avís amb el teu missatge. Aquest correu només s'envia a Google i es recorda al navegador per a la propera vegada. Pots deixar de compartir o esborrar el show al teu Drive (Jinglera › Shows enviados).",
+ "gl": "<b>Enviar un show a outra persoa</b> (só se o usas). A app garda o show no teu cartafol «Jinglera» de Drive e compárteo, só de lectura, co correo que escribes; Google envíalle un aviso coa túa mensaxe. Ese correo só se envía a Google e lémbrase no navegador para a próxima vez. Podes deixar de compartir ou borrar o show no teu Drive (Jinglera › Shows enviados).",
+ "eu": "<b>Show bat beste pertsona bati bidaltzea</b> (erabiltzen baduzu bakarrik). Aplikazioak show-a zure Driveko «Jinglera» karpetan gordetzen du eta idazten duzun helbide elektronikoarekin partekatzen du, irakurtzeko soilik; Googlek abisu bat bidaltzen dio zure mezuarekin. Helbide hori Googleri bakarrik bidaltzen zaio, eta nabigatzailean gogoratzen da hurrengorako. Partekatzeari utz diezaiokezu edo show-a ezaba dezakezu zure Driven (Jinglera › Shows enviados).",
+ "pl": "<b>Wysyłanie show innej osobie</b> (tylko jeśli z tego korzystasz). Aplikacja zapisuje show w Twoim folderze „Jinglera” na Dysku i udostępnia go tylko do odczytu na wpisany przez Ciebie adres e-mail; Google wysyła tej osobie powiadomienie z Twoją wiadomością. Ten adres trafia wyłącznie do Google i jest zapamiętywany w przeglądarce na następny raz. Możesz wyłączyć udostępnianie lub usunąć show na swoim Dysku (Jinglera › Shows enviados).",
+}
+for _l, _t in SEND.items():
+    if _l in C: C[_l]["p1"] = C[_l]["p1"] + [_t]

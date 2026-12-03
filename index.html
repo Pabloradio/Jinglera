@@ -302,6 +302,7 @@ body.arranging .tile[data-id]:nth-child(2n){animation-delay:.14s}
 .welcome p{margin:0;color:var(--muted);line-height:1.5}
 .note a,.grp a{color:var(--accent)}
 .welcome .acts{display:flex;flex-direction:column;gap:8px}
+.fld{display:grid;gap:6px} .fld b{font-size:14px}
 .ws-new{display:grid;gap:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
 .ws-new label b{font-size:15px}
 .wcard{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;cursor:pointer}
@@ -638,7 +639,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.28.1";
+const APP_VERSION = "0.29.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -688,7 +689,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { openShow:"", recentShows:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -809,6 +810,21 @@ const GD = (() => {
     });
   }
   async function chooseFolder(){ await signIn(); return pickFolder(); }
+  /* A show someone sent you: Google only lets the app open it once you pick it (drive.file), so the picker opens on that file */
+  async function chooseShared(id){
+    await signIn(); await prepare();
+    return new Promise((res,rej)=>{
+      try{
+        const P=window.google.picker; const view=new P.DocsView(P.ViewId.DOCS);
+        if(typeof view.setFileIds==="function") view.setFileIds(id);
+        else { if(typeof view.setOwnedByMe==="function") view.setOwnedByMe(false); view.setMimeTypes("application/zip,application/x-zip-compressed"); }
+        const picker=new P.PickerBuilder().addView(view).setTitle(tr("Toca el show y pulsa «Seleccionar»"))
+          .setOAuthToken(token).setDeveloperKey(GOOGLE.apiKey).setAppId(GOOGLE.appId).setLocale(LANG)
+          .setCallback(d=>{ if(d.action===P.Action.PICKED) res((d.docs||[])[0]||null); else if(d.action===P.Action.CANCEL) res(null); }).build();
+        picker.setVisible(true);
+      }catch(e){ rej(e); }
+    });
+  }
   function signOut(){
     try{ if(token && window.google && window.google.accounts) window.google.accounts.oauth2.revoke(token, ()=>{}); }catch(e){}
     clearTimeout(expT); token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
@@ -821,7 +837,7 @@ const GD = (() => {
   }
   function expire(){ clearTimeout(expT); const was=!!token; token=null; expires=0; if(was) setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); },0); try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
   setTimeout(armExp,0);
-  return { prepare, signIn, chooseAudio, chooseFolder, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
+  return { prepare, signIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
 /* Google Drive from the web: the app only sees its own Jinglera folder and the files you pick in the picker */
 function authError(){ const e=new Error(tr("Hay que volver a conectar con Google Drive")); e.auth=true; return e; }
@@ -1019,7 +1035,7 @@ async function fromGoogleDrive(onPicked){
   if(!DEV.pickerOk){
     const ok = await confirmDlg("Selector de Google Drive",
       "Vas a ver el selector de archivos de Google Drive. Google lo sirve desde docs.google.com, por eso la primera vez el navegador puede pedirte que permitas sus cookies: pulsa «Permitir cookies» y luego «Permitir». Solo sirve para que el selector sepa qué cuenta de Google usas; la app no ve nada más."
-      + (/Android|iPhone|iPad/i.test(navigator.userAgent) ? " En el móvil también puedes elegir archivos de Drive con «Añadir desde este dispositivo»: el selector del teléfono incluye Google Drive." : ""),
+      + (/Android|iPhone|iPad/i.test(navigator.userAgent) ? " "+tr("En él puedes marcar varios audios o carpetas enteras.") : ""),
       "Continuar", "Cancelar");
     if(!ok) return [];
     DEV.pickerOk=true; persistDev();
@@ -3749,6 +3765,7 @@ function showMenu(anchor){
     ...(rec.length ? ["-", ...rec.map(x=>({ label:"↻ "+x.name, run:()=>openShowById(x.id) }))] : []),
     "-",
     ...(o ? [{ label:tr("Compartir este show…"), run:()=>shareSheet() }] : []),
+    ...(o && GDRIVE_OK ? [{ label:tr("Enviar este show a una persona…"), run:()=>sendShowDlg() }] : []),
     { label:tr("Abrir un show desde un archivo…"), run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } },
     "-",
     { label:tr("Fonoteca"), run:()=>librarySheet() },
@@ -3813,6 +3830,12 @@ function shareSheet(){
   }, "small");
 }
 async function sharePanels(pages, how){
+  const { zip, name, miss } = await buildShowZip(pages);
+  if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el archivo.", miss), true);
+  return sharePanelsOut(zip, name, how);
+}
+/* The .zip of a show: the chosen panels, their audio and copia.json («jinglera-show») */
+async function buildShowZip(pages){
   showProgress(tr("Preparando los paneles…"));
   let zip, name, miss=0;
   try{
@@ -3833,7 +3856,9 @@ async function sharePanels(pages, how){
     zip=await makeZip(files);
     name=(openShow() ? openShow().name : pages.length===1 ? pages[0].name : tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
   } finally { hideProgress(); }
-  if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el archivo.", miss), true);
+  return { zip, name, miss };
+}
+async function sharePanelsOut(zip, name, how){
   if(how==="send"){ const f=new File([zip], name, { type:"application/zip" });
     if(navigator.canShare && navigator.canShare({ files:[f] })){
       const share=()=>navigator.share({ files:[f], title:stripExt(name) });
@@ -3849,6 +3874,118 @@ async function sharePanels(pages, how){
   await saveFile(name, zip);
   toast(tr("Guardado «{1}»: envíalo como adjunto a quien quieras.", name));
 }
+/* ---------- Send a show to a person, through Google Drive (no server of ours) ----------
+   The .zip is saved in the sender's Drive (Jinglera › Shows enviados) and shared with the recipient's Google account only.
+   Google emails them; the note carries a link to Jinglera (#recibir=<id>) that opens Google's picker on that file:
+   one tap on «Seleccionar» and the show is theirs. Recent recipients stay on this device only. */
+const DRIVE_API="https://www.googleapis.com/drive/v3/files", DRIVE_UP="https://www.googleapis.com/upload/drive/v3/files";
+const receiveLink = id => (GDRIVE_OK ? location.origin+location.pathname : "https://pabloradio.github.io/Jinglera/")+"#recibir="+encodeURIComponent(id);
+async function driveUploadNew(meta, blob, mime){
+  const b="jg"+uid();
+  const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: "+mime+"\r\n\r\n", blob, "\r\n--"+b+"--"]);
+  if(blob.size <= 4*1024*1024) return (await gfetch(DRIVE_UP+"?uploadType=multipart&fields=id,name", { method:"POST", headers:{ "Content-Type":"multipart/related; boundary="+b }, body })).json();
+  const init=await gfetch(DRIVE_UP+"?uploadType=resumable&fields=id,name", { method:"POST", headers:{ "Content-Type":"application/json; charset=UTF-8", "X-Upload-Content-Type":mime }, body:JSON.stringify(meta) });
+  const loc=init.headers.get("Location"); if(!loc) throw new Error(tr("Google Drive no aceptó la subida"));
+  const r=await fetch(loc, { method:"PUT", headers:{ "Content-Type":mime }, body:blob }); if(!r.ok) throw new Error("Google Drive "+r.status);
+  return r.json();
+}
+async function sentFolder(){
+  const FOLDER="application/vnd.google-apps.folder";
+  const find=async qq=>((await (await gfetch(DRIVE_API+"?q="+encodeURIComponent(qq+" and mimeType = '"+FOLDER+"' and trashed = false")+"&fields=files(id)&spaces=drive")).json()).files||[])[0];
+  const f=await find("appProperties has { key='jinglera' and value='sent' }"); if(f) return f.id;
+  const root=await find("appProperties has { key='jinglera' and value='root' }");
+  return (await (await gfetch(DRIVE_API+"?fields=id", { method:"POST", headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ name:tr("Shows enviados"), mimeType:FOLDER, parents:[root ? root.id : "root"], appProperties:{ jinglera:"sent" } }) })).json()).id;
+}
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function sendShowDlg(){
+  const x=openShow(); if(!x){ toast(tr("Abre un show para enviarlo"), true); return; }
+  if(!GDRIVE_OK){ toast(tr("Enviar a una persona funciona en la app web: pabloradio.github.io/Jinglera"), true); return; }
+  openSheet((sh, close)=>{
+    sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
+      <p class="note" style="margin:0">Se guarda en tu Google Drive y se comparte solo con esa persona. Google le avisa por correo con un enlace: al abrirlo, el show entra en su Jinglera como un show nuevo, sin tocar lo suyo.</p>
+      <label class="fld"><b>Correo de Google de quien lo recibe</b><input type="text" inputmode="email" autocomplete="email" id="se-to" list="se-rec" placeholder="nombre@gmail.com" maxlength="200"></label><datalist id="se-rec"></datalist>
+      <label class="fld"><b>Mensaje (opcional)</b><input type="text" id="se-msg" maxlength="300"></label>
+      <div class="pagelist" id="se-l"></div></div>
+      <div class="sh-f"><button class="btn" id="se-x">Cancelar</button><span style="flex:1"></span><button class="btn pri" id="se-go">Enviar</button></div>`;
+    $("h2",sh).textContent=tr("Enviar el show «{1}»", x.name);
+    const dl=$("#se-rec",sh); for(const e of DEV.sendTo||[]){ const o=document.createElement("option"); o.value=e; dl.appendChild(o); }
+    const to=$("#se-to",sh); if((DEV.sendTo||[]).length===1) to.value=DEV.sendTo[0];
+    const ids=pageChecks($("#se-l",sh), new Set(PV().map(p=>p.id)), PV());
+    $("#se-x",sh).onclick=close;
+    const go=()=>{ const em=to.value.trim();
+      if(!EMAIL_RE.test(em)){ toast(tr("Escribe un correo válido"), true); to.focus(); return; }
+      const sel=PV().filter(p=>ids().includes(p.id)); if(!sel.length){ toast("Marca al menos un panel", true); return; }
+      close(); sendShow(x, sel, em, $("#se-msg",sh).value.trim()); };
+    $("#se-go",sh).onclick=go; to.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } };
+    if(!matchMedia("(pointer:coarse)").matches) setTimeout(()=>to.focus(), 50);
+  }, "small");
+}
+async function sendShow(x, pages, to, msg){
+  // first thing in the tap: Google may need to open its window to sign in
+  try{ await GD.signIn(); }catch(e){ toast(tr("No se pudo conectar con Google: {1}", errMsg(e)), true); return; }
+  const { zip, name, miss } = await buildShowZip(pages);
+  showProgress(tr("Enviando «{1}» a {2}…", x.name, to));
+  let link="";
+  try{
+    const f=await driveUploadNew({ name, mimeType:"application/zip", parents:[await sentFolder()], appProperties:{ jinglera:"show" }, description:tr("Show de Jinglera") }, zip, "application/zip");
+    link=receiveLink(f.id);
+    const note=[msg, tr("Te envío el show «{1}» para Jinglera. Para abrirlo en tu Jinglera, entra en este enlace con esta misma cuenta de Google: {2}", x.name, link)].filter(Boolean).join("\n\n");
+    await gfetch(DRIVE_API+"/"+encodeURIComponent(f.id)+"/permissions?sendNotificationEmail=true&emailMessage="+encodeURIComponent(note)+"&fields=id",
+      { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ type:"user", role:"reader", emailAddress:to }) });
+  }catch(e){
+    hideProgress();
+    const m=errMsg(e);
+    toast(/invalidSharingRequest|not.*google account|no.*cuenta|400/i.test(m) && link ? tr("Google no deja compartirlo con {1}: ¿tiene cuenta de Google? Puedes enviarle este enlace tú, pero solo lo abrirá una cuenta con acceso.", to) : tr("No se pudo enviar: {1}", m), true);
+    return;
+  }
+  hideProgress();
+  DEV.sendTo=[to, ...(DEV.sendTo||[]).filter(e=>e!==to)].slice(0,8); persistDev();
+  if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el show.", miss), true);
+  openSheet((sh, close)=>{
+    sh.innerHTML=`<div class="sh-h"><h2>Show enviado</h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0"></p>
+      <input type="text" id="se-link" readonly></div>
+      <div class="sh-f"><button class="btn" id="se-copy">Copiar el enlace</button>${navigator.share?'<button class="btn" id="se-sh">Mandar el enlace…</button>':''}<span style="flex:1"></span><button class="btn pri" id="se-ok">Hecho</button></div>`;
+    $(".note",sh).textContent=tr("{1} va a recibir un correo de Google con el enlace para abrir «{2}» en su Jinglera. Si quieres, mándale también el enlace tú (por WhatsApp, por ejemplo): solo funciona con su cuenta de Google.", to, x.name);
+    const li=$("#se-link",sh); li.value=link;
+    $("#se-copy",sh).onclick=async()=>{ try{ await navigator.clipboard.writeText(link); toast(tr("Enlace copiado")); }catch(e){ li.select(); } };
+    const ss=$("#se-sh",sh); if(ss) ss.onclick=()=>navigator.share({ title:x.name, text:tr("Te he enviado el show «{1}» para Jinglera:", x.name), url:link }).catch(()=>{});
+    $("#se-ok",sh).onclick=close;
+  }, "small");
+}
+/* Opened from the link of a show someone sent: #recibir=<Drive file id> */
+let receiveId="";
+function takeReceiveLink(){
+  const m=/[#&]recibir=([\w-]{2,200})/.exec(location.hash||""); if(!m) return false;
+  receiveId=m[1]; try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
+  return GDRIVE_OK;
+}
+function receiveSheet(){
+  const id=receiveId; if(!id) return;
+  openSheet((sh, close)=>{
+    sh.innerHTML=`<div class="sh-h"><h2>Te han enviado un show</h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0">Para abrirlo, entra con la cuenta de Google a la que te lo enviaron. Google te enseñará el show: tócalo y pulsa «Seleccionar». Se añade como un show nuevo, sin tocar lo tuyo.</p></div>
+      <div class="sh-f"><button class="btn" id="rv-x">Ahora no</button><span style="flex:1"></span><button class="btn pri" id="rv-go" data-google>Abrir el show</button></div>`;
+    $("#rv-x",sh).onclick=()=>{ close(); receiveId=""; if(needModeChoice()) modeSheet(); };
+    $("#rv-go",sh).onclick=()=>{ close(); receiveShow(id); };
+  }, "small");
+}
+async function receiveShow(id){
+  const fetchShow=async fid=>{
+    try{ const m=await (await gfetch(DRIVE_API+"/"+encodeURIComponent(fid)+"?fields=name,mimeType,size")).json();
+      const b=await (await gfetch(DRIVE_API+"/"+encodeURIComponent(fid)+"?alt=media")).blob();
+      return new File([b], m.name||"show.zip", { type:"application/zip" }); }catch(e){ if(e && e.auth) throw e; return null; } };
+  try{
+    await GD.signIn();
+    showProgress(tr("Abriendo el show…")); let f=await fetchShow(id); hideProgress();
+    if(!f){ DEV.pickerOk=true; persistDev();
+      const d=await GD.chooseShared(id); if(!d) return;
+      showProgress(tr("Abriendo el show…")); f=await fetchShow(d.id); hideProgress(); }
+    if(!f){ toast(tr("No se pudo abrir el show con la cuenta {1}: ábrelo con la cuenta de Google a la que te lo enviaron.", GD.email||"—"), true); return; }
+    receiveId="";
+    await openCopyFile(f);
+  }catch(e){ hideProgress(); toast(tr("No se pudo abrir el show: {1}", errMsg(e)), true); }
+  finally{ if(needModeChoice()) whenIdle(modeSheet); }
+}
 /* Opens a shared show: its panels and audio are added to yours (as new ones; nothing you have changes) */
 async function importShow(j, byPath){
   const st=normalizeState(Object.assign({ settings:{} }, j.state||{}, { version:2 }));
@@ -3862,6 +3999,8 @@ async function importShow(j, byPath){
     "Abrir", "Cancelar", openShow() ? tr("Añadir sus paneles al show abierto («{1}») en vez de abrirlo aparte", openShow().name) : "");
   if(!ok) return;
   checkpoint(tr("Abrir el show «{1}»", setName));
+  // a first start: the empty show made automatically is replaced by this one instead of staying next to it
+  const blank = S.shows.length===1 && !S.audios.length && S.shows[0].pages.length===1 && !S.shows[0].pages[0].tiles.length ? S.shows[0] : null;
   const idOf=new Map();
   for(const a of audios){
     const b=blobOf[a.id];
@@ -3882,7 +4021,8 @@ async function importShow(j, byPath){
     target.pages.push(np); added.push(np);
   }
   if(!target.pages.length) target.pages.push(newPage(tr("Panel {1}",1)));
-  if(!into){ DEV.openShow=target.id; rememberShow(target.id); persistDev(); }
+  if(!into){ if(blank && blank!==target){ S.shows=S.shows.filter(x=>x!==blank); DEV.recentShows=(DEV.recentShows||[]).filter(i=>i!==blank.id); if(target.name===setName+" (2)" && blank.name===setName) target.name=setName; }
+    DEV.openShow=target.id; rememberShow(target.id); persistDev(); }
   cur=Math.max(0, PV().indexOf(added[0])); persistLocal(); render(true);
   if(provider && provider.addFile) await healOrphans();
   touch(); render(); preloadAround();
@@ -4467,7 +4607,7 @@ function settingsSheet(tab="rep"){
         </div></details>`,
       pag:()=>`<div class="grp"><h3>Shows</h3>
         <div class="row"><span class="lb">Shows<span class="hint">Cada show es una botonera completa (sus paneles con sus jingles): cada DJ o programa puede tener el suyo. La Fonoteca es común a todos. También desde el logo de arriba a la izquierda.</span></span><div class="ctl"><button class="btn pri" id="s-sets">Shows…</button><button class="btn" id="s-newshow">Nuevo show…</button></div></div>
-        <div class="row"><span class="lb">Compartir este show<span class="hint">Por WhatsApp, Telegram, correo… o guardando el archivo. Quien lo reciba lo abre en su Jinglera y se le añade como un show nuevo, sin tocar lo suyo.</span></span><div class="ctl"><button class="btn" id="s-share">Compartir…</button><button class="btn" id="s-import">Abrir un show…</button></div></div>
+        <div class="row"><span class="lb">Compartir este show<span class="hint">Por WhatsApp, Telegram, correo… o guardando el archivo. Quien lo reciba lo abre en su Jinglera y se le añade como un show nuevo, sin tocar lo suyo. «Enviar a una persona» se lo hace llegar directamente a su cuenta de Google.</span></span><div class="ctl"><button class="btn" id="s-share">Compartir…</button>${GDRIVE_OK?'<button class="btn" id="s-send">Enviar a una persona…</button>':''}<button class="btn" id="s-import">Abrir un show…</button></div></div>
         </div>
         <div class="grp"><h3>Paneles de este show</h3><div class="pagelist" id="s-pl"></div><div><button class="btn" id="s-addp">+ Nuevo panel</button></div></div>
         <details class="more"><summary>Empezar de nuevo</summary>
@@ -4620,6 +4760,7 @@ function settingsSheet(tab="rep"){
         $("#s-sets",sh).onclick=()=>{ close(); showsSheet(); };
         $("#s-newshow",sh).onclick=()=>{ close(); newShowDlg(); };
         $("#s-share",sh).onclick=()=>{ close(); shareSheet(); };
+        { const sn=$("#s-send",sh); if(sn) sn.onclick=()=>{ close(); sendShowDlg(); }; }
         $("#s-import",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
         $("#s-uni",sh).onclick=()=>unisonGuide();
         $("#s-norm",sh).onclick=async()=>{ const ks=audioGroups().map(g=>g.k); if(!ks.length){ toast("La Fonoteca está vacía"); return; }
@@ -4781,7 +4922,7 @@ async function clearStaleMissing(){
   if(n){ persistLocal(); render(); }
 }
 const isAllEmpty = () => !S.audios.length;
-function maybeWelcome(){ if(isAllEmpty()) showWelcome(); }
+function maybeWelcome(){ if(isAllEmpty() && !receiveId) showWelcome(); }
 function showWelcome(manual){ if(!manual && needModeChoice()) return modeSheet(); if(manual) addSheet(PV()[cur]); else showStartSheet(); }
 /* Welcome, step 1: the show (create one with its name, or open one). Step 2 is adding its jingles (addSheet with start) */
 function showStartSheet(){
@@ -4961,10 +5102,12 @@ async function boot(){
   preloadAround();
   if(fromBundle) toast("Jingles cargados desde el archivo");
   if(await updateFirst()) return;   // the new version reloads the page before anything is synced
+  const gotLink=takeReceiveLink();   // a show someone sent: it goes before the welcome
   await connectSource(false);
   if(IDB.stuck){ UI.banner(esc(tr("Este navegador no deja usar la memoria de la app. Cierra las demás pestañas o ventanas de Jinglera y vuelve a cargar.")), [["Volver a cargar", ()=>location.reload(), true]]); return; }
   await takeSharedInbox(); inboxReady=true;
-  if(needModeChoice()) modeSheet(); else if(!openInbox()) maybeWelcome();
+  if(gotLink) receiveSheet();
+  else if(needModeChoice()) modeSheet(); else if(!openInbox()) maybeWelcome();
   setTimeout(maybeOfferInstall, 4000);
   setTimeout(maybeAskSupport, 90000);
   setTimeout(maybeOfferMp3, 45000);
@@ -4989,5 +5132,6 @@ async function softSync(force){
   finally{ polling=false; }
 }
 setInterval(()=>softSync(), 15000);
+window.addEventListener("hashchange", ()=>{ if(takeReceiveLink()) whenIdle(receiveSheet); });
 boot();
 </script></body></html>

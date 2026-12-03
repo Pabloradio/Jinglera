@@ -36,6 +36,10 @@ button{font:inherit;color:inherit}
 
 /* ---------- top bar ---------- */
 .top{display:flex;align-items:center;gap:8px;padding-block:max(8px,env(safe-area-inset-top,0px)) 6px;min-height:52px}
+.top .brand .bt{overflow:hidden;text-overflow:ellipsis;max-width:min(34vw,320px);text-transform:none;letter-spacing:0}
+.top .brand .bt.app{text-transform:uppercase;letter-spacing:.02em}
+.pagename .pn .shn{display:none}
+@media (max-width:640px){.pagename .pn{line-height:1.15}.pagename .pn .shn{display:block;font-size:11px;font-weight:600;color:var(--accent,#e8590c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;margin:0 auto}}
 .brand{font-family:var(--font-d);font-weight:700;letter-spacing:.02em;font-size:15px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);transition:background .15s,box-shadow .15s}
 .brand .dot.live{background:var(--onair);box-shadow:0 0 0 4px color-mix(in srgb,var(--onair) 25%,transparent)}
@@ -321,6 +325,7 @@ details.adv summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px
 .pl-row{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
 .pl-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .pl-row .s{color:var(--muted);font-size:12px}
+.pl-row.shrow{flex-wrap:wrap}.pl-row.shrow .t{flex:1 1 60%}.pl-row.shrow .br{flex-basis:100%;height:0}.pl-row.shrow .btn{padding:5px 10px}
 @media (max-width:640px){.libbtn .lbl{display:none}.chip span{display:none}.chip{padding:0 10px}.vol{display:none}.brand .bt{display:none}.stop{padding:0 14px}.stop .lbl{display:none}}
 @media (prefers-reduced-motion:reduce){.track.anim{transition:none}.tile{transition:none}}
 </style></head><body><div id="app"></div><!-- MP3 encoder: LAME (lamejs 1.2.1, LGPL-3.0) · lame.sourceforge.net · github.com/zhuker/lamejs --><script id="jg-lame" type="text/plain">function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
@@ -639,7 +644,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.30.0";
+const APP_VERSION = "0.30.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -1876,6 +1881,7 @@ async function syncNow(opts={}){
     const sameOrigin = S._origin===origin;
     const prevSnap = snapS();
     const scan = await provider.scan();
+    if(scan.panel && await newerElsewhere(scan.panel.savedBy)){ setStatus("err", tr("Hace falta actualizar Jinglera")); return; }
     const remote = scan.panel ? normalizeState(scan.panel) : null;
     let layout;
     if(direction==="pull"){ if(!remote) toast("No hay disposición guardada en "+whereName()+"; se mantiene la de este dispositivo"); layout = remote || S; }
@@ -2349,6 +2355,40 @@ function placeInPanel(a, page){
   let fp=freePos(page); if(fp<0){ ensureRoom(page); fp=freePos(page); }
   if(fp<0){ toast(tr("El panel «{1}» está lleno ({2} casillas).", page.name, MAX_TILES), true); return null; }
   const t=newTile(a, fp); page.tiles.push(t); return t;
+}
+/* Choose audio of the Fonoteca for an empty tile (the first goes in that tile, the rest in the next free ones) */
+function pickFromLibrary(page, pos){
+  const sel=[]; let q="";
+  openSheet((sh, close)=>{
+    sh.innerHTML=`<div class="sh-h"><h2>Añadir desde la Fonoteca</h2></div><div class="sh-b">
+      <input type="text" id="pf-q" placeholder="Buscar…" autocomplete="off" style="width:100%">
+      <div class="pagelist" id="pf-l" style="max-height:50vh;overflow:auto"></div></div>
+      <div class="sh-f"><span class="note" id="pf-n" style="flex:1"></span><button class="btn" id="pf-x">Cancelar</button><button class="btn pri" id="pf-ok" disabled>Añadir</button></div>`;
+    const l=$("#pf-l",sh), ok=$("#pf-ok",sh), n=$("#pf-n",sh);
+    const used=new Set(page.tiles.map(t=>t.audio));
+    const draw=()=>{ l.innerHTML=""; const qq=q.toLowerCase();
+      const list=S.audios.filter(a=>!qq || (a.name||a.file||"").toLowerCase().includes(qq)).sort((a,b)=>(a.name||a.file||"").localeCompare(b.name||b.file||"", LANG)).slice(0,300);
+      if(!list.length) l.innerHTML='<div class="note">No hay audios con ese nombre.</div>';
+      for(const a of list){ const r=document.createElement("label"); r.className="pl-row"; r.style.cursor="pointer";
+        r.innerHTML='<input type="checkbox"><span class="t" data-notr></span><span class="s"></span>';
+        r.querySelector(".t").textContent=a.name||a.file; r.querySelector(".s").textContent=used.has(a.id)?tr("ya en este panel"):"";
+        const cb=r.querySelector("input"); cb.checked=sel.includes(a.id);
+        cb.onchange=()=>{ const i=sel.indexOf(a.id); if(cb.checked && i<0) sel.push(a.id); if(!cb.checked && i>=0) sel.splice(i,1); upd(); };
+        l.appendChild(r); } };
+    const upd=()=>{ ok.disabled=!sel.length; n.textContent=sel.length ? tr("{1} elegido(s)", sel.length) : ""; };
+    $("#pf-q",sh).oninput=e=>{ q=e.target.value.trim(); draw(); };
+    $("#pf-x",sh).onclick=close;
+    ok.onclick=()=>{ close();
+      checkpoint(tr("Añadir desde la Fonoteca a «{1}»", page.name));
+      let k=0;
+      for(const id of sel){ const a=audioById(id); if(!a) continue;
+        let fp = k===0 && !page.tiles.some(t=>t.pos===pos) && pos<capOf(page) ? pos : freePos(page, pos);
+        if(fp<0){ ensureRoom(page); fp=freePos(page, pos); }
+        if(fp<0){ toast(tr("El panel «{1}» está lleno ({2} casillas).", page.name, MAX_TILES), true); break; }
+        page.tiles.push(newTile(a, fp)); k++; }
+      if(k){ touch(); render(); preloadAround(); toast(tr("{1} audio(s) añadidos desde la Fonoteca", k), false, { label:"Deshacer", fn:undo }); } };
+    draw(); upd(); setTimeout(()=>$("#pf-q",sh).focus(),50);
+  }, "small");
 }
 async function libraryToPanel(id, page){
   page=page||PV()[cur];
@@ -3036,7 +3076,7 @@ function renderStatus(){
   const c=$("#st"); if(!c) return;
   c.className="chip "+(status.state==="ok"?"ok":status.state==="busy"?"busy":status.state==="err"?"err":"");
   const sh=openShow();
-  c.innerHTML='<i></i><span></span>'; $("span",c).textContent = (sh ? "«"+sh.name+"» · " : "") + status.text + (dirty && status.state==="ok" ? " · sin guardar" : "");
+  c.innerHTML='<i></i><span></span>'; $("span",c).textContent = status.text + (dirty && status.state==="ok" ? " · sin guardar" : "");
   const sb=$("#savebtn"); if(sb){ sb.hidden = set().autosave || !provider || !provider.writePanel; sb.classList.toggle("hl", dirty); }
 }
 function applySettings(){
@@ -3127,7 +3167,8 @@ const UI = (() => {
   function renderChrome(){
     const V=PV(), p=V[cur];
     const pn=$("#pn"); pn.innerHTML="";
-    if(!p){ pn.textContent=tr("Ningún show abierto"); tabs.innerHTML=""; $("#prevp").disabled=$("#nextp").disabled=true; renderStatus(); return; } pn.append(document.createTextNode(p.name)); const s=document.createElement("span"); s.className="pnum"; s.textContent=(cur+1)+"/"+V.length; pn.append(s);
+    { const bt=$(".top .brand .bt"), o=openShow(); if(bt){ bt.textContent = o ? o.name : "Jinglera"; bt.classList.toggle("app", !o); bt.setAttribute("data-notr",""); bt.parentNode.title = o ? tr("Show: «{1}»", o.name)+" · "+tr("Shows y menú") : tr("Shows y menú"); } }
+    if(!p){ pn.textContent=tr("Ningún show abierto"); tabs.innerHTML=""; $("#prevp").disabled=$("#nextp").disabled=true; renderStatus(); return; } { const o=openShow(); if(o){ const sn=document.createElement("span"); sn.className="shn"; sn.textContent=o.name; pn.append(sn); } } pn.append(document.createTextNode(p.name)); const s=document.createElement("span"); s.className="pnum"; s.textContent=(cur+1)+"/"+V.length; pn.append(s);
     $("#prevp").disabled = cur===0; $("#nextp").disabled = cur===V.length-1;
     $("#prevp").style.opacity = cur===0?.35:1; $("#nextp").style.opacity = cur===V.length-1?.35:1;
     tabs.innerHTML="";
@@ -3452,8 +3493,9 @@ const Gestures = (() => {
       if(info.id && arranging){ tileSheet(info.id); }
       else if(info.id){ if(set().trigger==="up"){ const ft=findTile(info.id); if(ft && !ft.t.missing) fireTile(ft.t); else if(ft) tileSheet(ft.t.id); } }
       else { const pi=+info.tEl.dataset.pi, pos=+info.tEl.dataset.pos, put=fs=>fs.length&&addAudioFiles(PV()[pi], fs, pos);
-        if(!GDRIVE_OK) pickFiles(true).then(put);
-        else popMenu(info.tEl, "", [ { label:"Añadir desde este dispositivo…", run: async()=>put(await pickFiles(true)) }, { label:"Añadir desde Google Drive…", run: async()=>put(await fromGoogleDrive()) } ]); }
+        if(!GDRIVE_OK && !S.audios.length) pickFiles(true).then(put);
+        else if(!GDRIVE_OK) popMenu(info.tEl, "", [ { label:"Añadir desde la Fonoteca…", run:()=>pickFromLibrary(PV()[pi], pos) }, { label:"Añadir desde este dispositivo…", run: async()=>put(await pickFiles(true)) } ]);
+        else popMenu(info.tEl, "", [ ...(S.audios.length ? [{ label:"Añadir desde la Fonoteca…", run:()=>pickFromLibrary(PV()[pi], pos) }] : []), { label:"Añadir desde este dispositivo…", run: async()=>put(await pickFiles(true)) }, { label:"Añadir desde Google Drive…", run: async()=>put(await fromGoogleDrive()) } ]); }
     }
   }
   function onCancel(e){
@@ -3757,17 +3799,36 @@ async function installApp(){
   installPrompt=null; updateInstallBtn();
   if(!r || r.outcome!=="accepted"){ DEV.installAskAt=Date.now(); persistDev(); }
 }
-/* At start-up: if a new version is waiting (or arrives within 2.5 s), it is installed before syncing anything */
+/* Asks the server for a new version: false at once if there is none; if there is, waits for it to download (up to «dl» ms) */
+function waitNewVersion(reg, check, dl){
+  return new Promise(res=>{
+    if(reg.waiting) return res(true);
+    let t=setTimeout(()=>res(false), check);
+    const watch=w=>{ if(!w) return; clearTimeout(t); t=setTimeout(()=>res(!!reg.waiting), dl);
+      w.addEventListener("statechange", ()=>{ if(w.state==="installed"){ clearTimeout(t); res(true); } else if(w.state==="redundant"){ clearTimeout(t); res(false); } }); };
+    reg.addEventListener("updatefound", ()=>watch(reg.installing));
+    reg.update().then(()=>{ if(reg.installing) watch(reg.installing); else if(reg.waiting){ clearTimeout(t); res(true); } else { clearTimeout(t); res(false); } }).catch(()=>{ clearTimeout(t); res(false); });
+  });
+}
+/* Another device saved with a newer Jinglera: this one updates before saving anything over it */
+const verNum = v => { const m=/(\d+)\.(\d+)\.(\d+)/.exec(String(v||"")); return m ? (+m[1])*1e6+(+m[2])*1e3+(+m[3]) : 0; };
+let forcedUpdate=false;
+async function newerElsewhere(savedBy){
+  if(verNum(savedBy) <= verNum(APP_VERSION)) return false;
+  if(!forcedUpdate){ forcedUpdate=true;
+    let reg=null; try{ reg=PWA_OK && navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); }catch(e){}
+    showProgress(tr("Actualizando Jinglera a la versión nueva…"));
+    if(reg && await waitNewVersion(reg, 8000, 40000) && reg.waiting){ updating=true; reg.waiting.postMessage("skipWaiting"); setTimeout(()=>location.reload(), 4000); }
+    else { hideProgress(); UI.banner(esc(tr("Otro dispositivo usa una versión más nueva de Jinglera. Vuelve a cargar la página para actualizarla; mientras tanto, este dispositivo no guarda nada en {1}.", whereName())), [[tr("Volver a cargar"), ()=>location.reload(), true]]); }
+  }
+  return true;
+}
+/* At start-up: if a new version is waiting (or is being downloaded), it is installed before syncing anything */
 async function updateFirst(){
   if(!PWA_OK || !navigator.serviceWorker || !navigator.serviceWorker.controller || !navigator.onLine) return false;
   try{
     const reg=await navigator.serviceWorker.getRegistration(); if(!reg) return false;
-    const ready = await new Promise(res=>{
-      if(reg.waiting) return res(true);
-      const t=setTimeout(()=>res(false), 2500);
-      reg.addEventListener("updatefound", ()=>{ const w=reg.installing; if(w) w.addEventListener("statechange", ()=>{ if(w.state==="installed"){ clearTimeout(t); res(true); } }); });
-      reg.update().catch(()=>{ clearTimeout(t); res(false); });
-    });
+    const ready = await waitNewVersion(reg, 4000, 25000);
     if(ready && reg.waiting){ showProgress(tr("Actualizando Jinglera a la versión nueva…")); updating=true; reg.waiting.postMessage("skipWaiting"); setTimeout(()=>location.reload(), 4000); return true; }
   }catch(e){}
   return false;
@@ -3911,7 +3972,7 @@ function showMenu(anchor){
     { label:tr("Nuevo show…"), run:newShowDlg },
     { label:tr("Abrir un show…"), run:()=>showsSheet() },
     ...(o ? [{ label:tr("Cerrar el show"), run:closeShow }, { label:tr("Cambiar el nombre del show…"), run:()=>renameShowDlg(o) }] : []),
-    ...(rec.length ? ["-", ...rec.map(x=>({ label:"↻ "+x.name, run:()=>openShowById(x.id) }))] : []),
+    ...(rec.length ? [{ label:tr("Recientes"), sub:rec.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) }] : []),
     "-",
     ...(o ? [{ label:tr("Compartir este show…"), run:()=>shareSheet() }] : []),
     ...(o && GDRIVE_OK ? [{ label:tr("Enviar este show a una persona…"), run:()=>sendShowDlg() }] : []),
@@ -3933,8 +3994,8 @@ function showsSheet(){
     const draw=()=>{ l.innerHTML="";
       if(!S.shows.length) l.innerHTML='<div class="note">Todavía no hay ningún show.</div>';
       for(const x of order){ if(!S.shows.includes(x)) continue;
-        const r=document.createElement("div"); r.className="pl-row"+(openShow()===x?" on":"");
-        r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="ren">Nombre</button><button class="btn" data-a="dup">Duplicar</button>'+(GDRIVE_OK?'<button class="btn" data-a="send">Enviar…</button>':'')+'<button class="btn danger" data-a="del">Eliminar</button>';
+        const r=document.createElement("div"); r.className="pl-row shrow"+(openShow()===x?" on":"");
+        r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><i class="br"></i><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="ren">Nombre</button><button class="btn" data-a="dup">Duplicar</button>'+(GDRIVE_OK?'<button class="btn" data-a="send">Enviar…</button>':'')+'<button class="btn danger" data-a="del">Eliminar</button>';
         r.querySelector(".t").textContent = x.name+(openShow()===x ? " · "+tr("abierto") : "");
         r.querySelector(".s").textContent = tr("{1} panel(es)", x.pages.length);
         if(openShow()===x) r.querySelector('[data-a=open]').disabled=true;
@@ -4637,8 +4698,9 @@ function popMenu(anchor, title, items, titleIsData){
       plus.onclick=()=>{ it.inc(1); steppers.forEach(f=>f()); };
       m.appendChild(row); continue;
     }
-    const b=document.createElement("button"); b.textContent=it.label; b.setAttribute("role","menuitem"); if(it.danger) b.className="danger"; if(it.disabled) b.disabled=true;
-    b.onclick=()=>{ close(); it.run(); }; m.appendChild(b);
+    const b=document.createElement("button"); b.textContent=it.label+(it.sub?" ›":""); b.setAttribute("role","menuitem"); if(it.danger) b.className="danger"; if(it.disabled) b.disabled=true;
+    if(it.sub) b.className="sub";
+    b.onclick=()=>{ close(); if(it.sub) popMenu(anchor, it.label, [{ label:"‹ "+tr("Atrás"), run:()=>popMenu(anchor, title, items, titleIsData) }, "-", ...it.sub]); else it.run(); }; m.appendChild(b);
   }
   // the menu opens when the long press is released: ignore that first pointerup
   scrim.addEventListener("pointerdown", close);
@@ -5314,13 +5376,14 @@ async function boot(){
 window.addEventListener("beforeunload", e=>{ if(dirty && provider && provider.writePanel){ e.preventDefault(); e.returnValue=""; } });
 document.addEventListener("visibilitychange", ()=>{
   if(document.visibilityState==="hidden" && dirty && set().autosave) saveRemote();
+  if(document.visibilityState==="visible" && PWA_OK && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r && r.update()).catch(()=>{});
   if(document.visibilityState==="visible"){ if(provider && provider.web && !GD.signedIn) onGoogleExpired(); else if(provider && provider.web && (netDown || status.state==="err")) reconnectQuiet(); else softSync(true); }
 });
 /* With Google Drive: checks every 15 s (and when changing panel or returning to the app) whether another device has saved changes, and fetches them */
 let polling=false, lastPoll=0;
 async function softSync(force){
   if(polling || !provider || !provider.web || !provider.stamp || !GD.signedIn) return;
-  if(document.visibilityState!=="visible" || dirty || saving || DEV.pending || arranging || document.querySelector(".scrim,.ghost,.menu")) return;
+  if(document.visibilityState!=="visible" || dirty || saving || arranging || document.querySelector(".scrim,.ghost,.menu")) return;
   if(!force && Date.now()-lastPoll<4000) return;
   polling=true; lastPoll=Date.now();
   try{

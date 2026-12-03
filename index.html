@@ -639,7 +639,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.29.3";
+const APP_VERSION = "0.29.4";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -716,7 +716,8 @@ const HAS_FSA = typeof window.showDirectoryPicker==="function";
 const GOOGLE = { clientId:"994890002977-ddmbg1k7uetm4aqnkcgsgpiqse0ch551.apps.googleusercontent.com", apiKey:"AIzaSyDuz1dqwVei11Bps0N_20v5cqGqn0e8K60", appId:"994890002977" };
 const GDRIVE_OK = !IN_FRAME && (location.protocol==="https:" || location.hostname==="localhost");
 const GD = (() => {
-  let token=null, expires=0, tokenClient=null, email="", ready=null;
+  let token=null, expires=0, tokenClient=null, email="", ready=null, askConsent=false;
+  const DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
   try{ const k=JSON.parse(localStorage.getItem("jinglera-gtok")||"null"); if(k && k.e>Date.now()+60000){ token=k.t; expires=k.e; } }catch(e){}
   let expT=0; const armExp = () => { clearTimeout(expT); if(token) expT=setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); }, Math.max(1000, expires-30000-Date.now())); };
   const keepTok = () => { armExp(); try{ localStorage.setItem("jinglera-gtok", JSON.stringify({ t:token, e:expires })); }catch(e){} };
@@ -745,11 +746,17 @@ const GD = (() => {
     return new Promise((res,rej)=>{
       tokenClient.callback = async r=>{
         if(r.error){ return rej(new Error(r.error_description||r.error)); }
+        // Google lets people untick the Drive permission: without it nothing can be saved or loaded, so explain and ask again
+        let granted=true; try{ const o=window.google.accounts.oauth2; if(o.hasGrantedAllScopes) granted=o.hasGrantedAllScopes(r, DRIVE_SCOPE); }catch(e){}
+        if(!granted){ askConsent=true;
+          if(await confirmDlg(tr("Falta el permiso de Google Drive"), tr("Google ha conectado tu cuenta, pero sin el permiso para tus archivos de Jinglera en Drive, y sin él no se puede guardar ni cargar nada. En la ventana de Google marca la casilla de Google Drive («Ver, editar, crear y eliminar solo los archivos específicos de Google Drive que uses con esta aplicación») y pulsa «Continuar». La app solo ve su carpeta Jinglera y los archivos que tú eliges."), tr("Reintentar"), tr("Cancelar"))) return open();
+          const er=new Error(tr("Falta el permiso de Google Drive")); er.quiet=true; return rej(er); }
+        askConsent=false;
         token=r.access_token; expires=Date.now()+(+r.expires_in||3600)*1000; keepTok();
         try{ const u=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{ headers:{ Authorization:"Bearer "+token } }); if(u.ok){ email=(await u.json()).email||""; DEV.gEmail=email; persistDev(); } }catch(e){}
         res(token);
       };
-      const open = () => tokenClient.requestAccessToken({ prompt: DEV.gEmail ? "" : "select_account", login_hint: DEV.gEmail||undefined });
+      const open = () => tokenClient.requestAccessToken({ prompt: askConsent ? "consent" : DEV.gEmail ? "" : "select_account", login_hint: DEV.gEmail||undefined });
       tokenClient.error_callback = async e=>{
         const t = e && e.type;
         // The browser blocked Google's window: explain how to allow it; «Reintentar» is a new tap, so the window can open
@@ -855,9 +862,10 @@ const GD = (() => {
     try{ const u=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{ headers:{ Authorization:"Bearer "+token } }); if(u.ok){ email=(await u.json()).email||""; DEV.gEmail=email; persistDev(); } }catch(e){}
     return email;
   }
+  function needConsent(){ askConsent=true; expire(); }
   function expire(){ clearTimeout(expT); const was=!!token; token=null; expires=0; if(was) setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); },0); try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
   setTimeout(armExp,0);
-  return { prepare, signIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
+  return { prepare, signIn, needConsent, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
 /* How to allow Google's sign-in window, for the browser in use */
 function popupHelp(){
@@ -877,6 +885,8 @@ async function gfetch(url, opts={}){
   catch(e){ netDown=true; throw new Error(tr("Sin conexión con Google Drive")); }
   netDown=false;
   if(r.status===401){ GD.expire(); throw authError(); }
+  // A session without the Drive permission (unticked in Google's window): connect again asking for it
+  if(r.status===403){ let m=""; try{ m=(await r.clone().json()).error.message||""; }catch(_){} if(/insufficient.*scope/i.test(m)){ GD.needConsent(); throw authError(); } }
   if(!r.ok){ let m=""; try{ m=(await r.json()).error.message; }catch(_){} throw new Error("Google Drive "+r.status+(m?": "+m:"")); }
   return r;
 }

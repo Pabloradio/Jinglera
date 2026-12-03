@@ -646,7 +646,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.31.2";
+const APP_VERSION = "0.31.3";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -4026,7 +4026,7 @@ function showMenu(anchor){
       { label:tr("Nuevo show…"), run:newShowDlg },
       ...(o ? [{ label:tr("Cambiar el nombre del show…"), run:()=>renameShowDlg(o) }, { label:tr("Cerrar el show"), run:closeShow }] : []),
       "-",
-      ...(o ? [GDRIVE_OK ? { label:tr("Enviar este show…"), run:()=>sendShowDlg() } : { label:tr("Compartir este show…"), run:()=>shareSheet() }] : []),
+      ...(o ? [{ label:tr("Enviar este show…"), run:()=>sendShowDlg() }] : []),
       { label:tr("Abrir un show desde un archivo…"), run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } } ] },
     ...(rec.length ? [{ label:tr("Recientes"), sub:rec.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) }] : []),
     "-",
@@ -4048,7 +4048,7 @@ function showsSheet(){
       if(!S.shows.length) l.innerHTML='<div class="note">Todavía no hay ningún show.</div>';
       for(const x of order){ if(!S.shows.includes(x)) continue;
         const r=document.createElement("div"); r.className="pl-row shrow"+(openShow()===x?" on":"");
-        r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><i class="br"></i><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="ren">Nombre</button><button class="btn" data-a="dup">Duplicar</button>'+(GDRIVE_OK?'<button class="btn" data-a="send">Enviar…</button>':'')+'<button class="btn danger" data-a="del">Eliminar</button>';
+        r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><i class="br"></i><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="ren">Nombre</button><button class="btn" data-a="dup">Duplicar</button>'+'<button class="btn" data-a="send">Enviar…</button>'+'<button class="btn danger" data-a="del">Eliminar</button>';
         r.querySelector(".t").textContent = x.name+(openShow()===x ? " · "+tr("abierto") : "");
         r.querySelector(".s").textContent = tr("{1} panel(es)", x.pages.length);
         if(openShow()===x) r.querySelector('[data-a=open]').disabled=true;
@@ -4177,26 +4177,40 @@ async function sentFolder(){
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function sendShowDlg(sx){
   const x=sx||openShow(); if(!x){ toast(tr("Abre un show para enviarlo"), true); return; }
-  if(!GDRIVE_OK){ toast(tr("Enviar a una persona funciona en la app web: jinglera.com"), true); return; }
+  const PG = x===openShow() ? PV() : x.pages, share=canShareZip();
+  openSheet((sh, close)=>{
+    sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
+      ${GDRIVE_OK?`<button class="wcard pri" id="sv-g" data-google><i>${ICON.wdrive}</i><b>A su cuenta de Google</b><span>Le llega un enlace que abre el show en su Jinglera. Necesitáis cuenta de Google los dos (Gmail u otra).</span></button>`:''}
+      <button class="wcard${GDRIVE_OK?'':' pri'}" id="sv-app"><i>${ICON.wfile}</i><b>${share?"Por WhatsApp, Telegram, correo…":"Como archivo (.zip)"}</b><span>${share?"Se envía el archivo del show con sus audios. Quien lo recibe lo abre en su Jinglera, con o sin cuenta de Google.":"Se guarda el archivo del show con sus audios para que lo mandes como adjunto. Quien lo recibe lo abre en su Jinglera, con o sin cuenta de Google."}</span></button>
+      ${share?'<button class="linkbtn" id="sv-dl">…o guardar el archivo (.zip)</button>':''}
+      <p class="note" style="margin:6px 0 0">Paneles que se envían:</p><div class="pagelist" id="sv-l"></div></div>
+      <div class="sh-f"><span style="flex:1"></span><button class="btn" id="sv-x">Cancelar</button></div>`;
+    $("h2",sh).textContent=tr("Enviar el show «{1}»", x.name);
+    const ids=pageChecks($("#sv-l",sh), new Set(PG.map(p=>p.id)), PG);
+    const chosen=()=>{ const sel=PG.filter(p=>ids().includes(p.id)); if(!sel.length) toast("Marca al menos un panel", true); return sel.length ? sel : null; };
+    const asFile=async how=>{ const sel=chosen(); if(!sel) return; close();
+      const { zip, name, miss } = await buildShowZip(sel, x); if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el archivo.", miss), true); if(zip) await sharePanelsOut(zip, name, how); };
+    const g=$("#sv-g",sh); if(g) g.onclick=()=>{ const sel=chosen(); if(!sel) return; close(); sendGoogleDlg(x, sel); };
+    $("#sv-app",sh).onclick=()=>asFile(share ? "send" : "save");
+    const d=$("#sv-dl",sh); if(d) d.onclick=()=>asFile("save");
+    $("#sv-x",sh).onclick=close;
+  }, "small");
+}
+/* To a Google account: shared in Drive with that account only; a link opens it in their Jinglera */
+function sendGoogleDlg(x, PG){
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
       <p class="note" style="margin:0">Se comparte solo con esa cuenta de Google (Gmail u otra) y después se abre tu correo con el mensaje y el enlace ya escritos. Al abrir el enlace, el show entra en su Jinglera como un show nuevo, sin tocar lo suyo.</p>
       <label class="fld"><b>Correo de Google de quien lo recibe</b><input type="text" inputmode="email" autocomplete="email" id="se-to" list="se-rec" placeholder="nombre@gmail.com" maxlength="200"></label><datalist id="se-rec"></datalist>
-      <label class="fld"><b>Mensaje (opcional)</b><input type="text" id="se-msg" maxlength="300"></label>
-      <div class="pagelist" id="se-l"></div></div>
-      <div class="sh-f"><button class="btn" id="se-x">Cancelar</button><button class="linkbtn" id="se-zip">o descargarlo (.zip)</button><span style="flex:1"></span><button class="btn pri" id="se-go">Compartir y escribir el correo</button></div>`;
+      <label class="fld"><b>Mensaje (opcional)</b><input type="text" id="se-msg" maxlength="300"></label></div>
+      <div class="sh-f"><button class="btn" id="se-x">Cancelar</button><span style="flex:1"></span><button class="btn pri" id="se-go">Compartir y escribir el correo</button></div>`;
     $("h2",sh).textContent=tr("Enviar el show «{1}»", x.name);
     const dl=$("#se-rec",sh); for(const e of DEV.sendTo||[]){ const o=document.createElement("option"); o.value=e; dl.appendChild(o); }
     const to=$("#se-to",sh); if((DEV.sendTo||[]).length===1) to.value=DEV.sendTo[0];
-    const PG = x===openShow() ? PV() : x.pages;
-    const ids=pageChecks($("#se-l",sh), new Set(PG.map(p=>p.id)), PG);
     $("#se-x",sh).onclick=close;
     const go=()=>{ const em=to.value.trim();
       if(!EMAIL_RE.test(em)){ toast(tr("Escribe un correo válido"), true); to.focus(); return; }
-      const sel=PG.filter(p=>ids().includes(p.id)); if(!sel.length){ toast("Marca al menos un panel", true); return; }
-      close(); sendShow(x, sel, em, $("#se-msg",sh).value.trim()); };
-    $("#se-zip",sh).onclick=async()=>{ const sel=PG.filter(p=>ids().includes(p.id)); if(!sel.length){ toast("Marca al menos un panel", true); return; } close();
-      const { zip, name, miss } = await buildShowZip(sel, x); if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el archivo.", miss), true); if(zip) await sharePanelsOut(zip, name, "save"); };
+      close(); sendShow(x, PG, em, $("#se-msg",sh).value.trim()); };
     $("#se-go",sh).onclick=go; to.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } };
     if(!matchMedia("(pointer:coarse)").matches) setTimeout(()=>to.focus(), 50);
   }, "small");
@@ -4317,6 +4331,18 @@ async function openShowJson(file){
   if(provider && provider.scan) syncNow();
   toast(todo.length===1 ? tr("Show «{1}» abierto", first.name) : tr("{1} shows recuperados", todo.length), false, { label:"Deshacer", fn:undo });
 }
+/* An audio of your Fonoteca with the same file: same size and same content (fingerprint), or same name and size if its file is not on this device */
+async function sameAudioIn(blob, name){
+  const cands=S.audios.filter(x=>!x.missing && +x.size===blob.size); if(!cands.length) return null;
+  const hash=async b=>{ try{ return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await b.arrayBuffer()))).join(","); }catch(e){ return ""; } };
+  let mine=null;
+  for(const x of cands){
+    const local = x.blobKey ? await IDB.get("blobs", x.blobKey) : null;
+    if(local && local.size===blob.size){ if(mine===null) mine=await hash(blob); if(mine && mine===await hash(local)) return x; continue; }
+    if(x.file===name) return x;   // not on this device: name and size have to do
+  }
+  return null;
+}
 /* Opens a shared show: its panels and audio are added to yours (as new ones; nothing you have changes) */
 async function importShow(j, byPath){
   const st=normalizeState(Object.assign({ settings:{} }, j.state||{}, { version:2 }));
@@ -4332,11 +4358,11 @@ async function importShow(j, byPath){
   checkpoint(tr("Abrir el show «{1}»", setName));
   // a first start: the empty show made automatically is replaced by this one instead of staying next to it
   const blank = S.shows.length===1 && !S.audios.length && S.shows[0].pages.length===1 && !S.shows[0].pages[0].tiles.length ? S.shows[0] : null;
-  const idOf=new Map();
+  const idOf=new Map(); let reused=0;
   for(const a of audios){
     const b=blobOf[a.id];
-    // the same file is already in your Fonoteca (same name and size): it is reused, not copied again
-    const same=S.audios.find(x=>!x.missing && x.file===a.file && x.size===b.size); if(same){ idOf.set(a.id, same.id); continue; }
+    // already in your Fonoteca (same content, or same name and size): reused, not copied again
+    const same=await sameAudioIn(b, a.file); if(same){ idOf.set(a.id, same.id); reused++; continue; }
     const na=newAudio(JSON.parse(JSON.stringify(a))); na.id=uid(); idOf.set(a.id, na.id);
     Object.assign(na, { blobKey:"u:"+uid(), driveId:"", mtime:"", hotkey:"", missing:!!(provider && provider.addFile) });
     await IDB.set("blobs", na.blobKey, new File([b], a.file||"audio", { type:mimeFor(a.file||"") }));
@@ -4357,7 +4383,7 @@ async function importShow(j, byPath){
   cur=Math.max(0, PV().indexOf(added[0])); persistLocal(); render(true);
   if(provider && provider.addFile) await healOrphans();
   touch(); render(); preloadAround();
-  toast(into ? tr("{1} panel(es) añadidos a «{2}»", added.length, target.name) : tr("Show «{1}» abierto: {2} panel(es)", target.name, added.length), false, { label:"Deshacer", fn:undo });
+  toast((into ? tr("{1} panel(es) añadidos a «{2}»", added.length, target.name) : tr("Show «{1}» abierto: {2} panel(es)", target.name, added.length))+(reused ? " · "+tr("{1} audio(s) ya estaban en tu Fonoteca y no se han duplicado", reused) : ""), false, { label:"Deshacer", fn:undo });
 }
 
 /* ------------------------- audio analysis ------------------------- */
@@ -4786,7 +4812,7 @@ function pageCtx(p, anchor){
     { label:"Añadir audios…", run: async()=>{ const fs=await pickFiles(true); if(fs.length) addFiles(p, fs); } },
     { label:"Cuadrícula y más opciones…", run: ()=>pageMenu(p) },
     { label:"Shows…", run: ()=>showsSheet() },
-    { label: GDRIVE_OK ? "Enviar este show…" : "Compartir paneles…", run: ()=> GDRIVE_OK ? sendShowDlg() : shareSheet() },
+    { label:"Enviar este show…", run: ()=>sendShowDlg() },
     "-",
     { label:"Mover panel a la izquierda", disabled:i===0, run: ()=>movePage(p,-1) },
     { label:"Mover panel a la derecha", disabled:i===V.length-1, run: ()=>movePage(p,1) },
@@ -4930,7 +4956,7 @@ function settingsSheet(tab="rep"){
         </div></details>`,
       pag:()=>`<div class="grp"><h3>Shows</h3>
         <div class="row"><span class="lb">Shows<span class="hint">Cada show es una botonera completa (sus paneles con sus jingles): cada DJ o programa puede tener el suyo. La Fonoteca es común a todos. También desde el logo de arriba a la izquierda.</span></span><div class="ctl"><button class="btn pri" id="s-sets">Shows…</button><button class="btn" id="s-newshow">Nuevo show…</button></div></div>
-        <div class="row"><span class="lb">Enviar este show<span class="hint">${GDRIVE_OK?"Escribe el correo de quien lo recibe: Google le avisa con un enlace y, al abrirlo, el show entra en su Jinglera como un show nuevo, sin tocar lo suyo.":"Guarda el show en un archivo (.zip) para enviarlo como quieras. Quien lo reciba lo abre en su Jinglera."}</span></span><div class="ctl">${GDRIVE_OK?'<button class="btn" id="s-send">Enviar…</button>':'<button class="btn" id="s-share">Compartir…</button>'}<button class="btn" id="s-import">Abrir un show…</button></div></div>
+        <div class="row"><span class="lb">Enviar este show<span class="hint">A una cuenta de Google (le llega un enlace que lo abre en su Jinglera), por WhatsApp y otras apps, o como archivo. Quien lo recibe lo añade como un show nuevo, sin tocar lo suyo.</span></span><div class="ctl"><button class="btn" id="s-send">Enviar…</button><button class="btn" id="s-import">Abrir un show…</button></div></div>
         </div>
         <div class="grp"><h3>Paneles de este show</h3><div class="pagelist" id="s-pl"></div><div><button class="btn" id="s-addp">+ Nuevo panel</button></div></div>
         <details class="more"><summary>Empezar de nuevo</summary>

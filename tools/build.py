@@ -18,7 +18,7 @@ CSP = "; ".join([
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com " + G,
     "worker-src 'self' blob:",
-    "connect-src 'self' https://pabloradio.github.io " + G,
+    "connect-src 'self' https://jinglera.com " + G,
     "frame-src https://accounts.google.com https://docs.google.com https://drive.google.com " + G,
     "img-src 'self' data: blob: " + G,
     "media-src 'self' blob: data:",

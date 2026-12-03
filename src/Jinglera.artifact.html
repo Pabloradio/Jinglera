@@ -647,7 +647,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.29.2";
+const APP_VERSION = "0.29.3";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -3582,7 +3582,7 @@ document.addEventListener("keydown", e=>{
 
 /* ------------------------- free sound-effects pack ------------------------- */
 /* Original sounds synthesized for Jinglera (CC0), served next to the app: assets/sfx/pack.json + one MP3 per effect */
-const SFX_BASE = IN_FRAME || !/^https?:$/.test(location.protocol) ? "https://pabloradio.github.io/Jinglera/assets/sfx/" : new URL("assets/sfx/", location.href).href;
+const SFX_BASE = IN_FRAME || !/^https?:$/.test(location.protocol) ? "https://jinglera.com/assets/sfx/" : new URL("assets/sfx/", location.href).href;
 async function loadSfxPack(){
   const had=S.pages.find(p=>p.tiles.some(t=>t.pack==="sfx1"));
   if(had){ if(PV().includes(had)) goPage(PV().indexOf(had)); toast(tr("Ya tienes los efectos en el panel «{1}».", had.name)); return; }
@@ -3909,7 +3909,7 @@ async function buildShowZip(pages){
     const state={ version:2, audios, pages:JSON.parse(JSON.stringify(pages)).map(p=>Object.assign(p,{ tiles:p.tiles.filter(t=>ok.has(t.audio)) })) };
     if(openShow()) state.show=openShow().name;
     files.push({ path:top+"copia.json", data:JSON.stringify({ app:"jinglera-show", version:2, savedAt:new Date().toISOString(), by:"Jinglera "+APP_VERSION, state, files:map }) });
-    files.push({ path:top+"LEEME.txt", data:[tr("Show de Jinglera."), tr("Ábrelo en Jinglera: toca el logo de arriba a la izquierda → «Abrir un show desde un archivo…» y elige este .zip. Se añade como un show nuevo, sin cambiar nada de lo que tienes."), "", "https://pabloradio.github.io/Jinglera/"].join("\r\n") });
+    files.push({ path:top+"LEEME.txt", data:[tr("Show de Jinglera."), tr("Ábrelo en Jinglera: toca el logo de arriba a la izquierda → «Abrir un show desde un archivo…» y elige este .zip. Se añade como un show nuevo, sin cambiar nada de lo que tienes."), "", "https://jinglera.com/"].join("\r\n") });
     zip=await makeZip(files);
     name=(openShow() ? openShow().name : pages.length===1 ? pages[0].name : tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
   } finally { hideProgress(); }
@@ -3936,7 +3936,7 @@ async function sharePanelsOut(zip, name, how){
    Google emails them; the note carries a link to Jinglera (#recibir=<id>) that opens Google's picker on that file:
    one tap on «Seleccionar» and the show is theirs. Recent recipients stay on this device only. */
 const DRIVE_API="https://www.googleapis.com/drive/v3/files", DRIVE_UP="https://www.googleapis.com/upload/drive/v3/files";
-const receiveLink = id => (GDRIVE_OK ? location.origin+location.pathname : "https://pabloradio.github.io/Jinglera/")+"#recibir="+encodeURIComponent(id);
+const receiveLink = id => (GDRIVE_OK ? location.origin+location.pathname : "https://jinglera.com/")+"#recibir="+encodeURIComponent(id);
 async function driveUploadNew(meta, blob, mime){
   const b="jg"+uid();
   const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: "+mime+"\r\n\r\n", blob, "\r\n--"+b+"--"]);
@@ -3957,7 +3957,7 @@ async function sentFolder(){
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function sendShowDlg(){
   const x=openShow(); if(!x){ toast(tr("Abre un show para enviarlo"), true); return; }
-  if(!GDRIVE_OK){ toast(tr("Enviar a una persona funciona en la app web: pabloradio.github.io/Jinglera"), true); return; }
+  if(!GDRIVE_OK){ toast(tr("Enviar a una persona funciona en la app web: jinglera.com"), true); return; }
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
       <p class="note" style="margin:0">Se guarda en tu Google Drive y se comparte solo con esa persona. Google le avisa por correo con un enlace: al abrirlo, el show entra en su Jinglera como un show nuevo, sin tocar lo suyo.</p>
@@ -4746,12 +4746,12 @@ function settingsSheet(tab="rep"){
         <h3>Carpetas</h3>
         <div>Dentro de la carpeta Jinglera están la subcarpeta Fonoteca, con todos tus audios, y jinglera.json, con los paneles, los shows y los ajustes. Con Google Drive, los audios se añaden desde la app: Google no deja que la app vea los que copies tú directamente a esa carpeta. Con una carpeta del ordenador, los audios que copies a Fonoteca aparecen en la app al sincronizar.</div>
         <h3>Créditos</h3>
-        <div><a href="https://pabloradio.github.io/Jinglera/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></div>
+        <div><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></div>
         <div data-notr>© 2026 Juan Pablo Jiménez Carranza.</div><div>Todos los derechos reservados.</div>
         <div>Efectos de sonido del paquete gratuito: creados para Jinglera y dedicados al dominio público (CC0).</div>
         <div>Codificación MP3: LAME (lamejs 1.2.1, licencia LGPL-3.0), lame.sourceforge.net. Va como bloque independiente dentro del archivo.</div>
         <h3>Sin Claude</h3>
-        <div>Abre la app en pabloradio.github.io/Jinglera: desde ahí puedes cargar audios de tu Google Drive. Para trabajar sin conexión, descarga la copia completa (.zip) en Ajustes → Datos, descomprímela y abre Jinglera.html con Edge o Chrome; elige esa carpeta con «Abrir carpeta» y la app trabajará con ella.</div>
+        <div>Abre la app en jinglera.com: desde ahí puedes cargar audios de tu Google Drive. Para trabajar sin conexión, descarga la copia completa (.zip) en Ajustes → Datos, descomprímela y abre Jinglera.html con Edge o Chrome; elige esa carpeta con «Abrir carpeta» y la app trabajará con ella.</div>
         </div>`
     };
     const SECS=["rep","pan","pag","man","datos","ayu"];
@@ -5021,7 +5021,7 @@ function modeSheet(){
     sh.id="modesheet";
     sh.innerHTML=`<div class="sh-h"><h2>Bienvenido a Jinglera</h2></div><div class="sh-b"><p class="note" style="font-size:14px;margin:0">¿Dónde guardamos tus jingles?</p>
       <button class="wcard pri" id="md-cloud" data-google><i>${ICON.wdrive}</i><b>En tu Google Drive</b><span>Recomendado. Tus paneles, ajustes y audios, al día en todos tus dispositivos.</span></button>
-      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button><p class="note legal" style="margin:0;font-size:12px"><a href="https://pabloradio.github.io/Jinglera/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://pabloradio.github.io/Jinglera/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://pabloradio.github.io/Jinglera/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
+      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button><p class="note legal" style="margin:0;font-size:12px"><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
     $("#md-cloud",sh).onclick=async()=>{ close(); DEV.mode="cloud"; persistDev();
       const ok=await connectGoogle();
       if(!ok || !GD.signedIn){ DEV.mode=""; persistDev(); return modeSheet(); }

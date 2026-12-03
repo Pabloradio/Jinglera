@@ -13,7 +13,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = {"about": "acerca.html", "priv": "privacidad.html", "terms": "condiciones.html"}
-SITE = "https://pabloradio.github.io/Jinglera/"
+SITE = "https://jinglera.com/"
 
 CSS = """:root{--bg:#f6f7f9;--fg:#14171c;--muted:#5d6572;--line:#dfe3e9;--accent:#e8590c;--card:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1014;--fg:#e8ecf1;--muted:#8b95a3;--line:#2a323d;--accent:#ff7a2f;--card:#161b22}}

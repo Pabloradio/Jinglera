@@ -4,8 +4,8 @@ A jingle cart wall for radio, built for touch screens: panels of pads that play 
 
 It is a single web page with no external dependencies. It works in any modern browser (Edge or Chrome to work with folders on disk) and keeps playing from the device's own storage if the connection drops.
 
-- App: https://pabloradio.github.io/Jinglera/
-- About page: https://pabloradio.github.io/Jinglera/acerca.html
+- App: https://jinglera.com/ (the old address https://pabloradio.github.io/Jinglera/ redirects here; GitHub Pages custom domain, `CNAME` file — do not delete it)
+- About page: https://jinglera.com/acerca.html
 - Privacy policy and terms of service: `privacidad.html`, `condiciones.html` (and their translations in the language folders)
 
 ## Repository layout

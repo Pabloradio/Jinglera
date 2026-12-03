@@ -644,7 +644,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.30.2";
+const APP_VERSION = "0.31.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -694,7 +694,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { knownShows:[], knownAudios:[], openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { knownShows:[], knownAudios:[], knownAt:{}, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -912,7 +912,7 @@ function GDriveProvider(){
   const API="https://www.googleapis.com/drive/v3/files", UP="https://www.googleapis.com/upload/drive/v3/files";
   const FIELDS="id,name,mimeType,size,modifiedTime,parents,trashed";
   const FOLDER="application/vnd.google-apps.folder";
-  const P = { kind:"drive", web:true, label:"Google Drive · "+ROOT_NAME, rootId:DEV.gRootId||"", fonoId:DEV.gFonoId||"", panelIds:[] };
+  const P = { kind:"drive", web:true, label:"Guardado en Google Drive", rootId:DEV.gRootId||"", fonoId:DEV.gFonoId||"", panelIds:[] };
   const q = v => "'"+String(v).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'";
   const meta = f => ({ name:f.name, id:f.id, size:+f.size||0, mtime:f.modifiedTime||"" });
   async function list(query){
@@ -1104,7 +1104,7 @@ function onGoogleExpired(){
   setStatus("err", tr("Toca para conectar con Google Drive")); googleBanner();
 }
 function offlineBanner(){
-  setStatus("err", tr("Sin conexión"));
+  setStatus("err", tr("Sin subir (sin conexión)"));
   UI.banner(esc(tr("Sin conexión a internet. Tus jingles siguen sonando desde este dispositivo y los cambios se guardan aquí; en cuanto vuelva la conexión, Jinglera los sube sola.")), []);
 }
 /* The network came back (or it is worth trying again): sync quietly, without asking anything if nothing changed */
@@ -1792,11 +1792,11 @@ function refreshAudio(a){ for(const p of PV()) for(const t of p.tiles) if(t.audi
    trashFile(audio)
    writePanel(json) */
 
-const LocalProvider = { kind:"local", label:"En este navegador", writePanel:null, origin:async()=>"local" };
+const LocalProvider = { kind:"local", label:"Solo en este dispositivo", writePanel:null, origin:async()=>"local" };
 
 /* ---------- Disk folder (Chrome / Edge, File System Access) ---------- */
 function FolderProvider(root){
-  const P = { kind:"folder", label:"Carpeta · "+root.name, root };
+  const P = { kind:"folder", label:"Guardado en la carpeta «"+root.name+"»", root };
   async function* entries(dir){ for await (const e of dir.values()) yield e; }
   let fonoName="";
   async function fono(make){
@@ -1911,7 +1911,8 @@ async function syncNow(opts={}){
       }
     }
     if(layout!==S && layout!==remote && hasContent(S) && layoutSig(layout)!==layoutSig(S)) await backupLocal(tr("Antes de juntar los cambios de {1}", whereName()));
-    if(layout!==S && layout!==remote && mergeStates.dropped && mergeStates.dropped.length) toast(tr("Show(s) eliminados en otro dispositivo: {1}. Hay una copia en Ajustes → Datos → Copias.", mergeStates.dropped.join(", ")));
+    if(layout!==S && layout!==remote && mergeStates.dropped && mergeStates.dropped.length) toast(tr("Show(s) eliminados en otro dispositivo: {1}. Si hace falta, están en «Recuperar una versión anterior».", mergeStates.dropped.join(", ")));
+    if(layout!==S && layout!==remote && mergeStates.conflicts && mergeStates.conflicts.length) toast(tr("«{1}» se cambió en dos dispositivos a la vez: se queda la versión más reciente y la otra se guarda como «{2}».", mergeStates.conflicts[0][0], mergeStates.conflicts[0][1]), false, { label:tr("Ver shows"), fn:()=>showsSheet() });
     if(layout===remote && layoutSig(remote)!==layoutSig(S)) await backupLocal(direction==="pull" ? "Antes de traer la disposición de "+whereName() : "Sustituida por la de "+whereName()+" al sincronizar");
     const merged = merge(layout, scan, provider.kind);
     merged._origin = origin;
@@ -1978,15 +1979,25 @@ async function gcBlobs(){
    «created elsewhere» (add it) from «deleted elsewhere» (drop it) and «created here» from «deleted here». */
 const isBlankShow = x => !!x && (x.pages||[]).length<=1 && !((x.pages||[])[0]||{tiles:[]}).tiles.length;
 function mergeStates(local, remote){
-  const kS=new Set(DEV.knownShows||[]), kA=new Set(DEV.knownAudios||[]), pol=set().conflict;
+  const kS=new Set(DEV.knownShows||[]), kA=new Set(DEV.knownAudios||[]), kAt=DEV.knownAt||{};
   const newer = (remote.updatedAt||0) >= (local.updatedAt||0) ? remote : local;
   const out = JSON.parse(JSON.stringify(newer));   // settings and the rest: from the newest
   const cl = x => JSON.parse(JSON.stringify(x));
   // shows
   const L=new Map((local.shows||[]).map(x=>[x.id,x])), R=new Map((remote.shows||[]).map(x=>[x.id,x]));
-  const ids=[...R.keys(), ...[...L.keys()].filter(id=>!R.has(id))], shows=[]; mergeStates.dropped=[];
+  const ids=[...R.keys(), ...[...L.keys()].filter(id=>!R.has(id))], shows=[]; mergeStates.dropped=[]; mergeStates.conflicts=[];
+  const sig = x => JSON.stringify([x.name, (x.pages||[]).map(p=>[p.name,p.rows,p.cols,(p.tiles||[]).map(t=>[t.pos,t.audio,t.pinned]).sort()])]);
   for(const id of ids){ const l=L.get(id), r=R.get(id);
-    if(l && r) shows.push(cl(pol==="remote" ? r : pol==="local" ? l : (r.updatedAt||0) >= (l.updatedAt||0) ? r : l));
+    if(l && r){
+      const win = (r.updatedAt||0) >= (l.updatedAt||0) ? r : l, lose = win===r ? l : r;
+      shows.push(cl(win));
+      // both changed since this device last synced, and differently: nothing is lost, the other version stays as a copy
+      const base=kAt[id];
+      if(base!=null && (l.updatedAt||0)>base && (r.updatedAt||0)>base && sig(l)!==sig(r)){
+        const c=cl(lose); c.id=uid(); c.name=tr("{1} (copia de {2})", lose.name, lose===l ? tr("este dispositivo") : tr("otro dispositivo")); c.updatedAt=Date.now();
+        for(const p of c.pages||[]){ p.id=uid(); for(const t of p.tiles||[]) t.id=uid(); }
+        shows.push(c); mergeStates.conflicts.push([win.name, c.name]); }
+    }
     else if(r){ if(!kS.has(id)) shows.push(cl(r)); }            // known but gone here: deleted on this device
     else if(!kS.has(id)) shows.push(cl(l));                     // new on this device
     else mergeStates.dropped.push(l.name);                      // deleted on another device
@@ -2009,7 +2020,7 @@ function mergeStates(local, remote){
   return out;
 }
 /* What this device and the cloud agree on, after a sync or a save */
-function markKnown(st){ st=st||S; DEV.knownShows=(st.shows||[]).map(x=>x.id); DEV.knownAudios=(st.audios||[]).map(a=>a.id); persistDev(); }
+function markKnown(st){ st=st||S; DEV.knownShows=(st.shows||[]).map(x=>x.id); DEV.knownAudios=(st.audios||[]).map(a=>a.id); DEV.knownAt=Object.fromEntries((st.shows||[]).map(x=>[x.id, x.updatedAt||0])); persistDev(); }
 function unionStates(remote, local){
   const r=JSON.parse(JSON.stringify(remote)), l=JSON.parse(JSON.stringify(local));
   const ids=new Set(r.audios.map(a=>a.id)); for(const a of l.audios||[]) if(!ids.has(a.id)){ if(/^d:/.test(a.blobKey||"")) a.missing=true; r.audios.push(a); }
@@ -3076,7 +3087,7 @@ function renderStatus(){
   const c=$("#st"); if(!c) return;
   c.className="chip "+(status.state==="ok"?"ok":status.state==="busy"?"busy":status.state==="err"?"err":"");
   const sh=openShow();
-  c.innerHTML='<i></i><span></span>'; $("span",c).textContent = status.text + (dirty && status.state==="ok" ? " · sin guardar" : "");
+  c.innerHTML='<i></i><span></span>'; $("span",c).textContent = provider && provider.web && (DEV.pending || dirty) && (netDown || !navigator.onLine) ? tr("Sin subir (sin conexión)") : status.text + (dirty && status.state==="ok" && !set().autosave ? " · "+tr("sin guardar") : "");
   const sb=$("#savebtn"); if(sb){ sb.hidden = set().autosave || !provider || !provider.writePanel; sb.classList.toggle("hl", dirty); }
 }
 function applySettings(){
@@ -3138,7 +3149,7 @@ const UI = (() => {
     longPress($("#undobtn"), ()=>popMenu($("#undobtn"), "Historial", [
       { label: hist.length ? "Deshacer: "+hist[hist.length-1].label : "Nada que deshacer", disabled:!hist.length, run:undo },
       { label: redoSt.length ? "Rehacer: "+redoSt[redoSt.length-1].label : "Nada que rehacer", disabled:!redoSt.length, run:redo },
-      { label: "Recuperar una copia…", run:()=>backupsSheet() }
+      { label: "Recuperar una versión anterior…", run:()=>backupsSheet() }
     ]), ()=>undo());
     $("#redobtn").onclick=()=>redo();
     bindSwipeZone($("#swz"));
@@ -3986,13 +3997,12 @@ function showMenu(anchor){
       { label:tr("Nuevo show…"), run:newShowDlg },
       ...(o ? [{ label:tr("Cambiar el nombre del show…"), run:()=>renameShowDlg(o) }, { label:tr("Cerrar el show"), run:closeShow }] : []),
       "-",
-      ...(o ? [{ label:tr("Compartir este show…"), run:()=>shareSheet() }] : []),
-      ...(o && GDRIVE_OK ? [{ label:tr("Enviar este show a una persona…"), run:()=>sendShowDlg() }] : []),
+      ...(o ? [GDRIVE_OK ? { label:tr("Enviar este show…"), run:()=>sendShowDlg() } : { label:tr("Compartir este show…"), run:()=>shareSheet() }] : []),
       { label:tr("Abrir un show desde un archivo…"), run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } } ] },
     ...(rec.length ? [{ label:tr("Recientes"), sub:rec.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) }] : []),
     "-",
     { label:tr("Fonoteca"), run:()=>librarySheet() },
-    { label:tr("Tus jingles: dónde se guardan y copias…"), run:()=>dataSheet() },
+    { label:tr("Tus jingles: dónde se guardan…"), run:()=>dataSheet() },
     { label:tr("Ajustes"), run:()=>settingsSheet() },
     { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("ayu") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates } ] }
   ]);
@@ -4140,11 +4150,11 @@ function sendShowDlg(sx){
   if(!GDRIVE_OK){ toast(tr("Enviar a una persona funciona en la app web: jinglera.com"), true); return; }
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
-      <p class="note" style="margin:0">Se guarda en tu Google Drive y se comparte solo con esa persona. Google le avisa por correo con un enlace: al abrirlo, el show entra en su Jinglera como un show nuevo, sin tocar lo suyo.</p>
+      <p class="note" style="margin:0">Google le avisa por correo con un enlace: al abrirlo, el show entra en su Jinglera como un show nuevo, sin tocar lo suyo. Hace falta que tenga cuenta de Google (Gmail u otra). El show se guarda en tu Drive y solo esa persona puede verlo.</p>
       <label class="fld"><b>Correo de Google de quien lo recibe</b><input type="text" inputmode="email" autocomplete="email" id="se-to" list="se-rec" placeholder="nombre@gmail.com" maxlength="200"></label><datalist id="se-rec"></datalist>
       <label class="fld"><b>Mensaje (opcional)</b><input type="text" id="se-msg" maxlength="300"></label>
       <div class="pagelist" id="se-l"></div></div>
-      <div class="sh-f"><button class="btn" id="se-x">Cancelar</button><span style="flex:1"></span><button class="btn pri" id="se-go">Enviar</button></div>`;
+      <div class="sh-f"><button class="btn" id="se-x">Cancelar</button><button class="linkbtn" id="se-zip">o descargarlo (.zip)</button><span style="flex:1"></span><button class="btn pri" id="se-go">Enviar</button></div>`;
     $("h2",sh).textContent=tr("Enviar el show «{1}»", x.name);
     const dl=$("#se-rec",sh); for(const e of DEV.sendTo||[]){ const o=document.createElement("option"); o.value=e; dl.appendChild(o); }
     const to=$("#se-to",sh); if((DEV.sendTo||[]).length===1) to.value=DEV.sendTo[0];
@@ -4155,6 +4165,8 @@ function sendShowDlg(sx){
       if(!EMAIL_RE.test(em)){ toast(tr("Escribe un correo válido"), true); to.focus(); return; }
       const sel=PG.filter(p=>ids().includes(p.id)); if(!sel.length){ toast("Marca al menos un panel", true); return; }
       close(); sendShow(x, sel, em, $("#se-msg",sh).value.trim()); };
+    $("#se-zip",sh).onclick=async()=>{ const sel=PG.filter(p=>ids().includes(p.id)); if(!sel.length){ toast("Marca al menos un panel", true); return; } close();
+      const { zip, name, miss } = await buildShowZip(sel, x); if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el archivo.", miss), true); if(zip) await sharePanelsOut(zip, name, "save"); };
     $("#se-go",sh).onclick=go; to.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } };
     if(!matchMedia("(pointer:coarse)").matches) setTimeout(()=>to.focus(), 50);
   }, "small");
@@ -4576,19 +4588,15 @@ async function backupsSheet(){
   const list = await backupIndex();
   const haveKeys = new Set((await IDB.keys("blobs"))||[]);
   openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Recuperar una copia</h2></div>
+    sh.innerHTML=`<div class="sh-h"><h2>Recuperar una versión anterior</h2></div>
       <div class="sh-b">
-        <p class="note" style="font-size:14px;margin:0">Sirven para volver atrás si algo sale mal, incluso después de cerrar la app, cuando ya no se puede deshacer. Elige una y pulsa «Recuperar»: tus paneles y la Fonoteca vuelven a como estaban entonces, y lo que tienes ahora se guarda antes como otra copia.</p>
-        <div class="row"><span class="lb">Desde un archivo de copia (.zip)<span class="hint">El que guardaste con «Guardar una copia en un archivo», en este equipo o en otro.</span></span><div class="ctl"><button class="btn" id="bk-open">Abrir archivo…</button></div></div>
-        <h3 style="margin:6px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Copias automáticas de este dispositivo</h3>
-        <p class="note" style="margin:0">La app guarda una sola unos segundos después de cada cambio y antes de sustituir tu disposición. Se quedan las 20 últimas (las de más de 30 días se borran solas); no ocupan casi nada porque no duplican los audios.</p>
+        <p class="note" style="font-size:14px;margin:0">Jinglera guarda sola cómo estaban tus shows antes de cada cambio importante. Si algo sale mal, elige el momento y pulsa «Recuperar»: lo de ahora también se guarda, y se puede deshacer.</p>
         <div id="bk-list" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
-      <div class="sh-f"><button class="btn" id="bk-now">Guardar una copia ahora</button><button class="btn" id="bk-file">Guardar en un archivo…</button><span style="flex:1"></span><button class="btn pri" id="bk-x">Cerrar</button></div>`;
-    $("#bk-file",sh).onclick=()=>exportZip();
+      <div class="sh-f"><button class="btn" id="bk-open">Abrir una copia (.zip)…</button><span style="flex:1"></span><button class="btn pri" id="bk-x">Cerrar</button></div>`;
     $("#bk-open",sh).onclick=()=>{ close(); openCopyFile(); };
     const box=$("#bk-list",sh);
-    if(!list.length){ box.innerHTML='<div class="note">Todavía no hay copias.</div>'; }
+    if(!list.length){ box.innerHTML='<div class="note">Todavía no hay versiones anteriores.</div>'; }
     list.forEach((b,i)=>{
       const n=b.tiles||0;
       const r=document.createElement("div"); r.className="bk-row";
@@ -4596,21 +4604,20 @@ async function backupsSheet(){
       r.querySelector("b").textContent=new Date(b.at).toLocaleString(LANG);
       r.querySelector("span").textContent=tr(b.reason)+" · "+tr("{1} panel(es), {2} jingle(s)", b.pages||0, n);
       r.querySelector("button").onclick=async()=>{
-        if(!await confirmDlg("Recuperar esta copia","Tus paneles y la Fonoteca vuelven a como estaban en esta copia. Lo que tienes ahora se guarda antes como otra copia, y también puedes deshacerlo.","Recuperar","Cancelar")) return;
-        const saved=await IDB.get("kv", b.key); if(!saved){ toast(tr("Esta copia ya no está en este dispositivo."), true); return; }
-        await backupLocal("Antes de restaurar una copia"); checkpoint("Restaurar una copia");
+        if(!await confirmDlg(tr("Recuperar esta versión"), tr("Tus shows y la Fonoteca vuelven a como estaban entonces. Lo de ahora también se guarda y se puede deshacer."),tr("Recuperar"),tr("Cancelar"))) return;
+        const saved=await IDB.get("kv", b.key); if(!saved){ toast(tr("Esta versión ya no está en este dispositivo."), true); return; }
+        await backupLocal("Antes de recuperar una versión"); checkpoint(tr("Recuperar una versión anterior"));
         const keep={ _origin:S._origin };
         S = Object.assign(normalizeState(saved), keep, { updatedAt:Date.now() });
         for(const p of S.pages) for(const t of p.tiles) t._st=S;
         if(!(provider && provider.scan)) for(const a of S.audios) a.missing = !!a.blobKey && !haveKeys.has(a.blobKey);
         cur=clamp(cur,0,PV().length-1); persistLocal(); applySettings(); render(); close();
         const w=document.getElementById("welcome"); if(w) w.remove();
-        if(provider && provider.scan) syncNow({ direction:"push", toast:true }); else { touch(); toast("Copia restaurada", false, { label:"Deshacer", fn:undo }); }
+        if(provider && provider.scan) syncNow({ direction:"push", toast:true }); else { touch(); toast(tr("Versión recuperada"), false, { label:"Deshacer", fn:undo }); }
       };
       box.appendChild(r);
     });
     $("#bk-x",sh).onclick=close;
-    $("#bk-now",sh).onclick=async()=>{ await backupLocal("Copia manual"); close(); backupsSheet(); };
     infoize(sh);
   });
 }
@@ -4634,20 +4641,18 @@ function dataSheet(){
         <div class="grp"><h3>Dónde se guardan</h3>
           <div class="where"><i class="${w.k==="local"?"":status.state==="err"?"err":"ok"}"></i><div><b data-notr></b><span></span></div></div>
           <div class="row"><span class="lb"></span><div class="ctl" id="dd-acts"></div></div>
-          <div class="row"><label for="dd-src">Guardar en<span class="hint">Al cambiar, tus paneles y audios se llevan al nuevo sitio y no se borra nada del anterior. Antes se guarda una copia.</span></label><div class="ctl"><select id="dd-src">${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div></div>
+          <div class="row"><label for="dd-src">Guardar en<span class="hint">Al cambiar, tus shows y audios se llevan al nuevo sitio y no se borra nada del anterior.</span></label><div class="ctl"><select id="dd-src">${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div></div>
         </div>
         <div class="grp"><h3>Añadir jingles</h3>
           <div class="row"><span class="lb">Al panel que estás viendo<span class="hint">${GDRIVE_OK?"Audios o carpetas de este dispositivo o de Google Drive. Para añadirlos sin panel, hazlo desde la Fonoteca.":"Audios o carpetas de este dispositivo. Para añadirlos sin panel, hazlo desde la Fonoteca."}</span></span><div class="ctl"><button class="btn pri" id="dd-add">Añadir…</button></div></div>
         </div>
-        <div class="grp"><h3>Copias de seguridad</h3>
-          <div class="row"><span class="lb">Recuperar una copia<span class="hint">Vuelve a como estaban tus paneles antes de un cambio: desde las copias que la app guarda sola en este dispositivo o desde un archivo de copia.</span></span><div class="ctl"><button class="btn pri" id="dd-bk">Recuperar…</button></div></div>
-          <div class="row"><span class="lb">Guardar una copia en un archivo<span class="hint">Un .zip con tus paneles, la Fonoteca y todos los audios, para guardarlo donde quieras o llevarlo a otro equipo.</span></span><div class="ctl"><button class="btn" id="dd-zip">Guardar…</button></div></div>
+        <div class="grp"><h3>Historial</h3>
+          <div class="row"><span class="lb">Recuperar una versión anterior<span class="hint">Cómo estaban tus shows antes de un cambio, por si algo sale mal.</span></span><div class="ctl"><button class="btn" id="dd-bk">Ver versiones…</button></div></div>
+          <div class="row"><span class="lb">Descargar una copia (.zip)<span class="hint">Un archivo con tus shows, la Fonoteca y todos los audios, para guardarlo donde quieras o llevarlo a otro equipo.</span></span><div class="ctl"><button class="btn" id="dd-zip">Descargar</button></div></div>
         </div>
         ${provider && provider.scan ? `<details class="grp adv"><summary>Si algo no cuadra entre dispositivos</summary>
           <div class="note">Normalmente no hace falta: la app guarda cada cambio y trae lo nuevo al abrirse y al volver a ella.</div>
           <div class="row"><span class="lb">Comprobar ahora</span><div class="ctl"><button class="btn" id="dd-sync">Comprobar</button></div></div>
-          <div class="row"><span class="lb">Quedarme con lo guardado allí<span class="hint">Sustituye lo de este dispositivo (antes se guarda una copia)</span></span><div class="ctl"><button class="btn" id="dd-pull">Recargar</button></div></div>
-          <div class="row"><span class="lb">Quedarme con lo de este dispositivo<span class="hint">Lo guarda allí encima de lo que haya</span></span><div class="ctl"><button class="btn" id="dd-push">Enviar allí</button></div></div>
         </details>` : ""}
       </div>
       <div class="sh-f"><span style="flex:1"></span><button class="btn pri" id="dd-x">Cerrar</button></div>`;
@@ -4673,8 +4678,6 @@ function dataSheet(){
     $("#dd-bk",sh).onclick=()=>{ close(); backupsSheet(); };
     $("#dd-zip",sh).onclick=()=>exportZip();
     const d1=$("#dd-sync",sh); if(d1) d1.onclick=()=>{ close(); syncNow({ toast:true }); };
-    const d2=$("#dd-pull",sh); if(d2) d2.onclick=()=>{ close(); syncNow({ direction:"pull", toast:true }); };
-    const d3=$("#dd-push",sh); if(d3) d3.onclick=()=>{ close(); syncNow({ direction:"push", toast:true }); };
     $("#dd-x",sh).onclick=close;
     infoize(sh);
   });
@@ -4737,7 +4740,7 @@ function pageCtx(p, anchor){
     { label:"Añadir audios…", run: async()=>{ const fs=await pickFiles(true); if(fs.length) addFiles(p, fs); } },
     { label:"Cuadrícula y más opciones…", run: ()=>pageMenu(p) },
     { label:"Shows…", run: ()=>showsSheet() },
-    { label:"Compartir paneles…", run: ()=>shareSheet() },
+    { label: GDRIVE_OK ? "Enviar este show…" : "Compartir paneles…", run: ()=> GDRIVE_OK ? sendShowDlg() : shareSheet() },
     "-",
     { label:"Mover panel a la izquierda", disabled:i===0, run: ()=>movePage(p,-1) },
     { label:"Mover panel a la derecha", disabled:i===V.length-1, run: ()=>movePage(p,1) },
@@ -4881,7 +4884,7 @@ function settingsSheet(tab="rep"){
         </div></details>`,
       pag:()=>`<div class="grp"><h3>Shows</h3>
         <div class="row"><span class="lb">Shows<span class="hint">Cada show es una botonera completa (sus paneles con sus jingles): cada DJ o programa puede tener el suyo. La Fonoteca es común a todos. También desde el logo de arriba a la izquierda.</span></span><div class="ctl"><button class="btn pri" id="s-sets">Shows…</button><button class="btn" id="s-newshow">Nuevo show…</button></div></div>
-        <div class="row"><span class="lb">Compartir este show<span class="hint">Por WhatsApp, Telegram, correo… o guardando el archivo. Quien lo reciba lo abre en su Jinglera y se le añade como un show nuevo, sin tocar lo suyo. «Enviar a una persona» se lo hace llegar directamente a su cuenta de Google.</span></span><div class="ctl"><button class="btn" id="s-share">Compartir…</button>${GDRIVE_OK?'<button class="btn" id="s-send">Enviar a una persona…</button>':''}<button class="btn" id="s-import">Abrir un show…</button></div></div>
+        <div class="row"><span class="lb">Enviar este show<span class="hint">${GDRIVE_OK?"Escribe el correo de quien lo recibe: Google le avisa con un enlace y, al abrirlo, el show entra en su Jinglera como un show nuevo, sin tocar lo suyo.":"Guarda el show en un archivo (.zip) para enviarlo como quieras. Quien lo reciba lo abre en su Jinglera."}</span></span><div class="ctl">${GDRIVE_OK?'<button class="btn" id="s-send">Enviar…</button>':'<button class="btn" id="s-share">Compartir…</button>'}<button class="btn" id="s-import">Abrir un show…</button></div></div>
         </div>
         <div class="grp"><h3>Paneles de este show</h3><div class="pagelist" id="s-pl"></div><div><button class="btn" id="s-addp">+ Nuevo panel</button></div></div>
         <details class="more"><summary>Empezar de nuevo</summary>
@@ -4906,8 +4909,8 @@ function settingsSheet(tab="rep"){
         <div class="grp"><h3>Dónde se guardan</h3>
         <div class="row"><span class="lb" id="s-where" data-notr></span><div class="ctl"><button class="btn pri" id="s-data">Tus jingles…</button></div></div>
         </div>
-        <div class="grp"><h3>Copias de seguridad</h3>
-        <div class="row"><span class="lb">Recuperar una copia<span class="hint">Copias que la app guarda sola en este dispositivo después de cada cambio, o un archivo de copia (.zip)</span></span><div class="ctl"><button class="btn" id="s-bk">Recuperar…</button></div></div>
+        <div class="grp"><h3>Historial y copia</h3>
+        <div class="row"><span class="lb">Recuperar una versión anterior<span class="hint">Cómo estaban tus shows antes de un cambio, por si algo sale mal</span></span><div class="ctl"><button class="btn" id="s-bk">Ver versiones…</button></div></div>
         <div class="row"><span class="lb">Copia completa (.zip)<span class="hint">Tus paneles, la Fonoteca y todos los audios, más la app. Sirve de copia de seguridad (ábrela con «Abrir una copia») y para usar la app sin conexión: descomprime y abre Jinglera.html.</span></span><div class="ctl"><button class="btn pri" id="s-zip">Descargar .zip</button></div></div>
         ${!installPrompt && safariInstallHelp() ? `<div class="row"><span class="lb">Instalar Jinglera en este dispositivo<span class="hint">${esc(safariInstallHelp())}</span></span></div>` : ""}
         ${installPrompt && !isStandalone() ? `<div class="row"><span class="lb">Instalar Jinglera en este dispositivo<span class="hint">Con su icono, en su propia ventana y funcionando sin conexión. Se actualiza sola.</span></span><div class="ctl"><button class="btn pri" id="s-install">Instalar</button></div></div>` : ""}
@@ -4921,7 +4924,7 @@ function settingsSheet(tab="rep"){
         <div class="grp"><h3>Guardado y sincronización</h3>
         ${chk("autosave","Guardado automático","Si lo desactivas, aparece un botón Guardar arriba")}
         ${num("autosaveDelayMs","Esperar antes de guardar (ms)","Agrupa varios cambios seguidos en un solo guardado",300,60000,100)}
-        ${sel("conflict","Si la disposición guardada y la de este dispositivo no coinciden","Pasa cuando este dispositivo tiene cambios sin enviar y, mientras tanto, la disposición guardada también ha cambiado (por ejemplo, desde otro dispositivo). Si no hay cambios sin enviar, siempre se trae la más reciente.",[["newest","Preguntarme"],["remote","Usar siempre la guardada"],["local","Usar siempre la de este dispositivo"]])}
+        ${""&&sel("conflict","Si la disposición guardada y la de este dispositivo no coinciden","Pasa cuando este dispositivo tiene cambios sin enviar y, mientras tanto, la disposición guardada también ha cambiado (por ejemplo, desde otro dispositivo). Si no hay cambios sin enviar, siempre se trae la más reciente.",[["newest","Preguntarme"],["remote","Usar siempre la guardada"],["local","Usar siempre la de este dispositivo"]])}
         <div class="row"><label for="s-uplocal">Si este dispositivo tiene shows o audios que no están en Drive o en la carpeta<span class="hint">Por ejemplo, al conectar este dispositivo a otra cuenta o a una carpeta vacía. Es una opción de este dispositivo.</span></label><div class="ctl"><select id="s-uplocal"><option value="ask">Preguntarme</option><option value="yes">Subirlos</option><option value="no">Empezar sin nada allí</option></select></div></div>
         ${sel("missing","Si un audio desaparece de su carpeta","",[["keep","Mantener la casilla marcada"],["remove","Quitar la casilla"]])}
         ${sel("preload","Audios preparados en memoria","Preparados = suenan al instante",[["adjacent","Panel actual y vecinos"],["all","Todos los paneles"],["page","Solo el panel actual"]])}
@@ -5034,7 +5037,7 @@ function settingsSheet(tab="rep"){
       if(true){ /* pag */
         $("#s-sets",sh).onclick=()=>{ close(); showsSheet(); };
         $("#s-newshow",sh).onclick=()=>{ close(); newShowDlg(); };
-        $("#s-share",sh).onclick=()=>{ close(); shareSheet(); };
+        { const ss=$("#s-share",sh); if(ss) ss.onclick=()=>{ close(); shareSheet(); }; }
         { const sn=$("#s-send",sh); if(sn) sn.onclick=()=>{ close(); sendShowDlg(); }; }
         $("#s-import",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
         $("#s-uni",sh).onclick=()=>unisonGuide();

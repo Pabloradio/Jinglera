@@ -67,9 +67,7 @@
           "name": "file",
           "accept": [
             "application/zip",
-            ".zip",
-            "text/plain",
-            ".txt"
+            ".zip"
           ]
         }
       ]

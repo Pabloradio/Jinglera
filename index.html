@@ -284,6 +284,7 @@ ol.crules{display:flex;flex-direction:column;gap:6px}
 .crule .cr-t{flex:1;min-width:0}
 .crule .cr-num{width:62px;margin:0 4px}.crule .cr-txt{width:110px;margin:0 4px}
 .crule .cr-n{color:var(--muted);font-size:12px;white-space:nowrap}
+.crule .cr-mv{display:flex;gap:2px;flex:none}.crule .cr-mv .ib{width:28px;height:28px;min-width:0;padding:0;font-size:14px}
 .trust{border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--panel));border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
 .trust b{color:var(--ok)}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.5}
@@ -655,7 +656,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.33.0";
+const APP_VERSION = "0.33.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -1395,7 +1396,8 @@ function findTile(id){ for(const p of S.pages){ const t=p.tiles.find(t=>t.id===i
 function normalizeState(s){
   s.settings = Object.assign({...DEFAULT_SETTINGS}, s.settings||{});
   { const def=DEFAULT_SETTINGS.colorRules, got=Array.isArray(s.settings.colorRules) ? s.settings.colorRules : [];
-    s.settings.colorRules = def.map(d=>{ const g=got.find(x=>x && x.k===d.k) || {};
+    const order=[...got.filter(x=>x && def.some(d=>d.k===x.k)).map(x=>x.k), ...def.map(d=>d.k)].filter((k,i,a)=>a.indexOf(k)===i);
+    s.settings.colorRules = order.map(k=>def.find(d=>d.k===k)).map(d=>{ const g=got.find(x=>x && x.k===d.k) || {};
       return { k:d.k, on:g.on===true, c:/^#[0-9a-f]{6}$/i.test(g.c||"") ? g.c : d.c, ...(d.n!=null ? { n:Math.min(3600, Math.max(1, +g.n||d.n)) } : {}), ...(d.q!=null ? { q:String(g.q||"").slice(0,40) } : {}) }; }); }
   delete s.settings.scriptUrl; delete s.settings.scriptKey;
   // 0.12: defaults change to «On touch» and «Cut»; whoever still had the old untouched ones gets the new ones
@@ -4576,7 +4578,9 @@ function drawColorRules(box){
     for(const r of rules){
       const row=document.createElement("label"); row.className="crule"+(r.on?" on":"");
       const parts=tr(COLOR_RULE_LABEL[r.k]).split(/(\{n\}|\{q\})/);
-      row.innerHTML='<input type="checkbox" class="cr-on"><input type="color" class="cr-c"><span class="cr-t"></span><span class="cr-n"></span>';
+      row.innerHTML='<input type="checkbox" class="cr-on"><input type="color" class="cr-c"><span class="cr-t"></span><span class="cr-n"></span><span class="cr-mv"><button type="button" class="ib" data-d="-1" aria-label="Subir">↑</button><button type="button" class="ib" data-d="1" aria-label="Bajar">↓</button></span>';
+      const i0=rules.indexOf(r); row.querySelector('[data-d="-1"]').disabled = i0===0; row.querySelector('[data-d="1"]').disabled = i0===rules.length-1;
+      row.querySelector(".cr-mv").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; e.preventDefault(); const i=rules.indexOf(r), j=i+(+b.dataset.d); if(j<0||j>=rules.length) return; rules.splice(i,1); rules.splice(j,0,r); save(); };
       const t=row.querySelector(".cr-t");
       for(const p of parts){
         if(p==="{n}"){ const i=document.createElement("input"); i.type="number"; i.min=1; i.max=3600; i.value=r.n; i.className="cr-num"; i.onchange=()=>{ r.n=Math.min(3600,Math.max(1,+i.value||1)); i.value=r.n; save(); }; t.appendChild(i); }
@@ -4654,17 +4658,17 @@ function tileSheet(id){
           <div class="row"><label for="te-vol">Volumen<span class="hint" id="te-volv"></span></label><div class="ctl"><input type="range" id="te-vol" min="0" max="2" step="0.01"></div></div>
           <div class="row"><label for="te-norm">Normalizar<span class="hint">Ajusta el volumen de este audio al nivel elegido en Ajustes (${st.normTarget} LUFS), sin pasar de −1 dB en los picos. En Ajustes eliges si se hace al reproducir (una ganancia, sin tocar el archivo) o creando un archivo normalizado.</span></label><div class="ctl"><span class="note" id="te-normv" data-notr></span><button class="btn" id="te-norm">Normalizar</button><button class="btn" id="te-normx">Quitar</button></div></div>
           <div class="row"><label for="te-ts">Empezar en (s)<span class="hint">«Primer golpe» busca dónde entra el ritmo, para saltarse un platillo creciente o un barrido inicial. Pruébalo con ▶: si no acierta, escribe el segundo exacto o vuelve a 0.</span></label><div class="ctl"><input type="number" id="te-ts" min="0" step="0.01"><button class="btn" id="te-hit">Primer golpe</button></div></div>
+          <div class="row"><label for="te-loop">Repetir en bucle</label><div class="ctl"><input type="checkbox" id="te-loop"></div></div>
+          <div class="row"><label for="te-duck">Bajar el volumen de los demás mientras suena (ducking)<span class="hint">Para acapellas y voces: si ya suena otro audio, no lo corta, sino que suena encima y lo baja (${st.duckDb} dB, se cambia en Ajustes) hasta que termina.</span></label><div class="ctl"><input type="checkbox" id="te-duck"></div></div>
           <div class="row"><label for="te-te">Terminar en (s)<span class="hint">0 = hasta el final</span></label><div class="ctl"><input type="number" id="te-te" min="0" step="0.1"></div></div>
           <div class="row"><label for="te-fi">Fundido de entrada (ms)</label><div class="ctl"><input type="number" id="te-fi" min="0" step="50"></div></div>
           <div class="row"><label for="te-fo">Fundido al parar (ms)<span class="hint">0 = el general (${st.stopFadeMs} ms)</span></label><div class="ctl"><input type="number" id="te-fo" min="0" step="50"></div></div>
-          <div class="row"><label for="te-loop">Repetir en bucle</label><div class="ctl"><input type="checkbox" id="te-loop"></div></div>
         </div>
         <div class="grp"><h3>Comportamiento</h3>
           <div class="row"><label for="te-retap">Al tocarlo mientras suena</label><div class="ctl"><select id="te-retap">
             <option value="">Como en Ajustes</option><option value="stop">Parar</option><option value="restart">Volver a empezar</option><option value="ignore">No hacer nada</option><option value="overlap">Lanzar otra vez encima</option></select></div></div>
           <div class="row"><label for="te-mix">Con otros jingles<span class="hint">«Mezclar siempre» sirve para efectos o camas que no deben cortar ni ser cortados</span></label><div class="ctl"><select id="te-mix">
             <option value="">Como en Ajustes</option><option value="always">Mezclar siempre</option></select></div></div>
-          <div class="row"><label for="te-duck">Bajar el volumen de los demás mientras suena (ducking)<span class="hint">Para acapellas y voces: si ya suena otro audio, no lo corta, sino que suena encima y lo baja (${st.duckDb} dB, se cambia en Ajustes) hasta que termina.</span></label><div class="ctl"><input type="checkbox" id="te-duck"></div></div>
           <div class="row"><label for="te-key">Tecla de atajo<span class="hint">Pulsa una tecla en el recuadro</span></label><div class="ctl"><input type="text" id="te-key" style="width:90px" maxlength="1" placeholder="—"><button class="btn" id="te-keyx">Quitar</button></div></div>
         </div>
         <div class="grp"><h3>Esta casilla</h3>
@@ -5037,7 +5041,7 @@ function settingsSheet(tab="rep"){
         ${chk("pulse","Mover la casilla mientras suena","La casilla late con el sonido, como cuando se pulsa, para ver de un vistazo qué está sonando")}
         </div>
         <div class="grp"><h3>Colores automáticos</h3>
-        <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Si uno encaja en varios, manda el primero de la lista.</p>
+        <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Si uno encaja en varios, manda el que esté más arriba: ordénalos con ↑ ↓.</p>
         <div id="s-crules" class="crules"></div>
         </div>
         <div class="grp"><h3>Casillas</h3>

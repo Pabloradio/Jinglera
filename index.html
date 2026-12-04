@@ -277,7 +277,14 @@ body.swz-off .swipezone{display:none}
 .gridlabel.on{display:block}
 .gridlabel.no{background:var(--onair);color:#fff}
 pre.code{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.45;overflow:auto;max-height:40vh;margin:0;white-space:pre;-webkit-user-select:text;user-select:text}
-ol.trust{border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--panel));border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+ol.crules{display:flex;flex-direction:column;gap:6px}
+.crule{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;cursor:pointer;font-size:14px}
+.crule:not(.on){opacity:.75}
+.crule .cr-c{width:30px;height:26px;border:0;padding:0;background:none;cursor:pointer;flex:none}
+.crule .cr-t{flex:1;min-width:0}
+.crule .cr-num{width:62px;margin:0 4px}.crule .cr-txt{width:110px;margin:0 4px}
+.crule .cr-n{color:var(--muted);font-size:12px;white-space:nowrap}
+.trust{border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--panel));border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
 .trust b{color:var(--ok)}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.5}
 body.arranging .tile[data-id]{animation:jig .28s ease-in-out infinite alternate}
@@ -648,7 +655,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.32.1";
+const APP_VERSION = "0.33.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -681,7 +688,9 @@ const DEFAULT_SETTINGS = {
   tileShape:"square",      // "square" | "fill" | "4:3" | "3:2" | "16:9" | "3:4"
   tileRadius:12,
   hotkeys:true,
-  fnKeys:true,             // F1–F12 fire tiles 1–12 of the panel on screen
+  fnKeys:true,
+  // automatic colours for jingles without a colour of their own; the first rule that matches wins
+  colorRules:[{k:"short",on:false,c:"#e67700",n:5},{k:"long",on:false,c:"#1864ab",n:60},{k:"acap",on:false,c:"#862e9c"},{k:"loop",on:false,c:"#2b8a3e"},{k:"name",on:false,c:"#c92a2a",q:""}],             // F1–F12 fire tiles 1–12 of the panel on screen
   startFS:true,            // go full screen with the first tap or key
   escStops:true,
   autosave:true,
@@ -1385,6 +1394,9 @@ function movePage(p, d){
 function findTile(id){ for(const p of S.pages){ const t=p.tiles.find(t=>t.id===id); if(t) return {p,t}; } return null; }
 function normalizeState(s){
   s.settings = Object.assign({...DEFAULT_SETTINGS}, s.settings||{});
+  { const def=DEFAULT_SETTINGS.colorRules, got=Array.isArray(s.settings.colorRules) ? s.settings.colorRules : [];
+    s.settings.colorRules = def.map(d=>{ const g=got.find(x=>x && x.k===d.k) || {};
+      return { k:d.k, on:g.on===true, c:/^#[0-9a-f]{6}$/i.test(g.c||"") ? g.c : d.c, ...(d.n!=null ? { n:Math.min(3600, Math.max(1, +g.n||d.n)) } : {}), ...(d.q!=null ? { q:String(g.q||"").slice(0,40) } : {}) }; }); }
   delete s.settings.scriptUrl; delete s.settings.scriptKey;
   // 0.12: defaults change to «On touch» and «Cut»; whoever still had the old untouched ones gets the new ones
   if(!(s.settings.rev>=2)){ if(s.settings.trigger==="up") s.settings.trigger="down"; if(s.settings.others==="crossfade") s.settings.others="cut"; s.settings.rev=2; }
@@ -3206,7 +3218,7 @@ const UI = (() => {
   }
   function tileHTML(t){
     const st=set();
-    const c = t.color || COLORS[(hash(t.file||t.id))%COLORS.length];
+    const c = tileColor(t);
     const dur = tileDur(t);
     const badges = [t.loop?'<span class="badge">BUCLE</span>':"", t.mix==="always"?'<span class="badge">MEZCLA</span>':"", t.duck?'<span class="badge">DUCKING</span>':""].join("");
     const corner = (st.tileNumbers?`<span class="tno" data-notr>${t.pos+1}</span>`:"")+(t.pinned?`<span class="pin" title="Fija en esta casilla">${ICON.pin}</span>`:"")+(t.hotkey&&st.hotkeys?`<span class="key">${esc(t.hotkey.toUpperCase())}</span>`:"");
@@ -3273,7 +3285,7 @@ const UI = (() => {
         const t=at.get(pos);
         const d=document.createElement("div"); d.className="tile"; d.dataset.pi=pi; d.dataset.pos=pos; d.tabIndex=-1;
         if(t){
-          d.dataset.id=t.id; const c=t.color||COLORS[hash(t.file||t.id)%COLORS.length];
+          d.dataset.id=t.id; const c=tileColor(t);
           d.style.setProperty("--c", c); d.style.setProperty("--tc", textColorFor(c));
           d.innerHTML=tileHTML(t); if(t.missing){ d.classList.add("missing"); d.dataset.missing=tr("Falta el archivo"); } if(loadingKeys.has(t.blobKey)) d.classList.add("loading");
           tileEls.set(t.id, d);
@@ -4557,6 +4569,45 @@ function firstHitAt(buf){
   let i0=(f0-1)*fr; while(i0<(f0+1)*fr && Math.abs(mono[i0])<m*0.25) i0++;
   return Math.max(0, i0/sr-0.004);
 }
+function drawColorRules(box){
+  const rules=set().colorRules;
+  const count=()=>{ const n=new Map(); for(const a of S.audios){ if(a.color) continue; const r=ruleFor(a); if(r) n.set(r.k,(n.get(r.k)||0)+1); } return n; };
+  const draw=()=>{ const n=count(); box.innerHTML="";
+    for(const r of rules){
+      const row=document.createElement("label"); row.className="crule"+(r.on?" on":"");
+      const parts=tr(COLOR_RULE_LABEL[r.k]).split(/(\{n\}|\{q\})/);
+      row.innerHTML='<input type="checkbox" class="cr-on"><input type="color" class="cr-c"><span class="cr-t"></span><span class="cr-n"></span>';
+      const t=row.querySelector(".cr-t");
+      for(const p of parts){
+        if(p==="{n}"){ const i=document.createElement("input"); i.type="number"; i.min=1; i.max=3600; i.value=r.n; i.className="cr-num"; i.onchange=()=>{ r.n=Math.min(3600,Math.max(1,+i.value||1)); i.value=r.n; save(); }; t.appendChild(i); }
+        else if(p==="{q}"){ const i=document.createElement("input"); i.type="text"; i.maxLength=40; i.value=r.q||""; i.placeholder=tr("cuña"); i.className="cr-txt"; i.onchange=()=>{ r.q=i.value.trim(); if(r.q && !r.on){ r.on=true; } save(); }; t.appendChild(i); }
+        else t.appendChild(document.createTextNode(p));
+      }
+      row.querySelector(".cr-on").checked=r.on; row.querySelector(".cr-c").value=r.c;
+      row.querySelector(".cr-n").textContent = r.on ? tr("{1} jingle(s)", n.get(r.k)||0) : "";
+      row.querySelector(".cr-on").onchange=e=>{ r.on=e.target.checked; save(); };
+      row.querySelector(".cr-c").oninput=e=>{ r.c=e.target.value; render(); };
+      row.querySelector(".cr-c").onchange=e=>{ r.c=e.target.value; save(); };
+      box.appendChild(row);
+    } };
+  const save=()=>{ touch({ keepShowDate:true }); render(); draw(); };
+  draw();
+}
+/* Automatic colours by category (Settings → Display): for jingles without a colour of their own */
+const COLOR_RULE_LABEL = { short:"Cortos: menos de {n} s", long:"Largos: más de {n} s", acap:"Acapellas (con ducking o «acapella» en el nombre)", loop:"En bucle", name:"Con «{q}» en el nombre" };
+function ruleFor(t){
+  const d=t.duration||0, len=d ? Math.max(0, (t.trimEnd>0?t.trimEnd:d)-(t.trimStart||0)) : 0, nm=((t.name||"")+" "+(t.file||"")).toLowerCase();
+  for(const r of set().colorRules||[]){ if(!r.on) continue;
+    if(r.k==="short" && len>0 && len<r.n) return r;
+    if(r.k==="long" && len>r.n) return r;
+    if(r.k==="acap" && (t.duck || ACAPELLA_RE.test(nm))) return r;
+    if(r.k==="loop" && t.loop) return r;
+    if(r.k==="name" && r.q && nm.includes(r.q.toLowerCase())) return r; }
+  return null;
+}
+/* The colour a tile shows: its own, else the first automatic rule it matches, else one from its file name */
+function tileColor(t){ if(t.color) return t.color; const r=ruleFor(t); if(r) return r.c; const k=t.file||t.id||""; let h=0; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))|0; return COLORS[Math.abs(h)%COLORS.length]; }
+const ruleLabel = r => tr(COLOR_RULE_LABEL[r.k]).replace("{n}", r.n).replace("{q}", r.q||"…");
 /* New audio whose name says it is an a cappella: offer ducking (and normalize it if that is set) */
 let newTilesQ=[], newTilesT=0;
 function onNewTiles(as){
@@ -4638,7 +4689,10 @@ function tileSheet(id){
     COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="sw"+(a.color===c?" on":""); b.style.background=c; b.dataset.c=c; b.title=c; sw.appendChild(b); });
     const custom=document.createElement("input"); custom.type="color"; custom.value=a.color||"#1864ab"; custom.title="Otro color"; custom.style.cssText="width:30px;height:30px;border:0;padding:0;background:none"; sw.appendChild(custom);
     sw.addEventListener("click", e=>{ const b=e.target.closest(".sw"); if(!b) return; a.color=b.dataset.c; sw.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===b)); render(); });
-    custom.addEventListener("input", ()=>{ a.color=custom.value; sw.querySelectorAll(".sw").forEach(x=>x.classList.remove("on")); render(); });
+    custom.addEventListener("input", ()=>{ a.color=custom.value; sw.querySelectorAll(".sw").forEach(x=>x.classList.remove("on")); render(); why(); });
+    const whyEl=document.createElement("div"); whyEl.id="te-why"; whyEl.className="note"; whyEl.style.cssText="margin-top:4px;font-size:12px"; sw.after(whyEl);
+    const why=()=>{ const r=!a.color && ruleFor(a); whyEl.textContent = r ? tr("Automático: «{1}» (Ajustes → Pantalla → Colores automáticos).", ruleLabel(r)) : ""; };
+    sw.addEventListener("click", ()=>setTimeout(why,0)); why();
     const vol=$("#te-vol",sh), volv=$("#te-volv",sh);
     const showVol=()=>{ const v=+vol.value; volv.textContent = v<=0.0001 ? "silencio" : (20*Math.log10(v)>=0?"+":"")+(20*Math.log10(v)).toFixed(1)+" dB"; };
     vol.value=a.vol; showVol(); vol.oninput=()=>{ a.vol=+vol.value; showVol(); };
@@ -4982,6 +5036,10 @@ function settingsSheet(tab="rep"){
         <div class="row"><label for="s-fontScale">Tamaño del texto<span class="hint" id="s-fsv"></span></label><div class="ctl"><input type="range" id="s-fontScale" data-k="fontScale" data-num="1" min="0.6" max="2" step="0.05"></div></div>
         ${chk("pulse","Mover la casilla mientras suena","La casilla late con el sonido, como cuando se pulsa, para ver de un vistazo qué está sonando")}
         </div>
+        <div class="grp"><h3>Colores automáticos</h3>
+        <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Si uno encaja en varios, manda el primero de la lista.</p>
+        <div id="s-crules" class="crules"></div>
+        </div>
         <div class="grp"><h3>Casillas</h3>
         ${sel("layout","Distribución","«Ajustar al espacio» reparte las casillas para que sean lo más grandes posible en cada pantalla: cuantas menos casillas, más grandes",[["auto","Ajustar al espacio"],["fixed","Filas y columnas fijas"]])}
         ${num("rows","Filas","Filas × columnas = número de casillas de cada panel",1,20,1)}${num("cols","Columnas","",1,20,1)}
@@ -5145,6 +5203,7 @@ function settingsSheet(tab="rep"){
         $("#s-unign",sh).disabled = !S.ignored.length;
         $("#s-unign",sh).onclick=()=>{ S.ignored=[]; touch(); close(); if(provider&&provider.scan) syncNow({toast:true}); };
         const kf=$("#s-kofi",sh); if(kf) kf.onclick=()=>openDonate();
+        const cr=$("#s-crules",sh); if(cr) drawColorRules(cr);
         const su=$("#s-upd",sh); if(su) su.onclick=()=>{ close(); checkUpdates(); };
         const sf=$("#s-sfx",sh); if(sf) sf.onclick=()=>{ close(); loadSfxPack(); };
         const si=$("#s-install",sh); if(si) si.onclick=()=>{ close(); installApp(); };

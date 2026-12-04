@@ -280,19 +280,23 @@ body.swz-off .swipezone{display:none}
 .gridlabel.no{background:var(--onair);color:#fff}
 pre.code{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.45;overflow:auto;max-height:40vh;margin:0;white-space:pre;-webkit-user-select:text;user-select:text}
 ol.crules{display:flex;flex-direction:column;gap:6px}
-.crule{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;background:var(--panel)}
-.crule .cr-drag{cursor:grab;touch-action:none;user-select:none;color:var(--muted);font-size:18px;padding:0 2px;flex:none}
+.crule{display:grid;grid-template-columns:auto auto minmax(110px,150px) 1fr auto;grid-template-areas:"drag on name conds end";align-items:center;gap:6px 8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;background:var(--panel)}
+.crule:not(.on) .cr-name,.crule:not(.on) .cr-conds{opacity:.6}
+.crule .cr-drag{grid-area:drag;cursor:grab;touch-action:none;user-select:none;color:var(--muted);font-size:18px;padding:0 2px}
+.crule .cr-on{grid-area:on}
 .crule.dragging{box-shadow:0 6px 18px rgba(0,0,0,.25);position:relative;z-index:2}.crule.dragging .cr-drag{cursor:grabbing}
-.crule .cr-del{color:var(--onair)}
-.crule:not(.on){opacity:.75}
-.crule .cr-c{width:30px;height:26px;border:0;padding:0;background:none;cursor:pointer;flex:none}
-.crule .cr-t{flex:1;min-width:0;border:0;background:none;text-align:left;padding:2px 0;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column}
-.crule .cr-t b{font-weight:600}.crule .cr-t span{color:var(--muted);font-size:12px}
-.cg-dur{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cg-dur input{width:80px}
-.cg-chk{display:flex;align-items:center;gap:8px;font-weight:400;padding:3px 0}
-.crule .cr-num{width:62px;margin:0 4px}.crule .cr-txt{width:110px;margin:0 4px}
-.crule .cr-n{color:var(--muted);font-size:12px;white-space:nowrap}
-.crule .cr-mv{display:flex;gap:2px;flex:none}.crule .cr-mv .ib{width:28px;height:28px;min-width:0;padding:0;font-size:14px}
+.crule .cr-name{grid-area:name;width:100%;min-width:0;font-weight:600}
+.crule .cr-conds{grid-area:conds;display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.crule .cr-cond{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.crule .cr-sel{width:auto;max-width:175px}.crule .cr-num{width:58px}.crule .cr-txt{width:100px}
+.crule .cr-y{color:var(--muted);font-weight:600}
+.crule .cr-cx{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 2px}
+.crule .cr-more{font-size:13px;white-space:nowrap}
+.crule .cr-end{grid-area:end;display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.crule .cr-c{width:34px;height:28px;border:0;padding:0;background:none;cursor:pointer}
+.crule .cr-n{color:var(--muted);font-size:12px;white-space:nowrap;min-width:26px;text-align:right}
+.crule .ib{width:28px;height:28px;min-width:0;padding:0;font-size:14px}.crule .cr-del{color:var(--onair)}
+@media (max-width:640px){.crule{grid-template-columns:auto auto 1fr auto;grid-template-areas:"drag on name end" "conds conds conds conds"}.crule .cr-conds{padding-left:2px}.crule .cr-end .ib[data-d]{display:none}}
 .trust{border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--panel));border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
 .trust b{color:var(--ok)}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.5}
@@ -670,12 +674,14 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.34.0";
+const APP_VERSION = "0.34.2";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
 const COLORS = ["#c92a2a","#d9480f","#e67700","#5c940d","#2b8a3e","#087f5b","#0b7285","#1864ab","#364fc7","#5f3dc4","#862e9c","#a61e4d","#495057","#212529"];
 
+/* Conditions of a colour category: [type, how it reads in the list] */
+const COND_TYPES = [["name","el nombre contiene"],["between","dura entre"],["more","dura más de"],["less","dura menos de"],["acap","es una acapella"],["loop","está en bucle"],["duck","tiene ducking"]];
 const DEFAULT_SETTINGS = {
   trigger:"down",          // "down" = plays on touch (lowest latency), "up" = on finger release
   others:"crossfade",      // when firing another one: "crossfade" (fade out) | "cut" | "mix"
@@ -705,7 +711,7 @@ const DEFAULT_SETTINGS = {
   hotkeys:true,
   fnKeys:true,
   // automatic colours for jingles without a colour of their own; the first rule that matches wins
-  colorRules:[{id:"short",name:"Cortos",on:false,c:"#e67700",max:5},{id:"long",name:"Largos",on:false,c:"#1864ab",min:60},{id:"acap",name:"Acapellas",on:false,c:"#862e9c",acap:true}],             // F1–F12 fire tiles 1–12 of the panel on screen
+  colorRules:[{id:"short",name:"Cortos",on:false,c:"#e67700",conds:[{t:"less",a:5}]},{id:"long",name:"Largos",on:false,c:"#1864ab",conds:[{t:"more",a:60}]},{id:"acap",name:"Acapellas",on:false,c:"#862e9c",conds:[{t:"acap"}]}],             // F1–F12 fire tiles 1–12 of the panel on screen
   startFS:true,            // go full screen with the first tap or key
   escStops:true,
   autosave:true,
@@ -1412,15 +1418,20 @@ function normalizeState(s){
   { const src=Array.isArray(s.settings.colorRules) ? s.settings.colorRules : DEFAULT_SETTINGS.colorRules, seen=new Set();
     const secs=v=>{ const n=+v; return isFinite(n) && n>0 ? Math.min(36000, Math.round(n*10)/10) : null; };
     s.settings.colorRules = src.filter(x=>x && typeof x==="object").slice(0,30).map((g,i)=>{
-      // 0.33.0–0.33.2 had fixed types: turned into the same criteria
+      // 0.33 (fixed types) and 0.34 (min/max/q/flags) are turned into conditions
       const old={ short:{ name:"Cortos", max:g.n||5 }, long:{ name:"Largos", min:g.n||60 }, acap:{ name:"Acapellas", acap:true }, loop:{ name:"En bucle", loop:true }, duck:{ name:"Con ducking", duck:true }, name:{ name:g.q ? "«"+g.q+"»" : "", q:g.q||"" } }[g.k];
       const r=Object.assign({}, g, old||{});
+      let conds=Array.isArray(r.conds) ? r.conds : null;
+      if(!conds){ conds=[]; const mn=secs(r.min), mx=secs(r.max);
+        if(mn!=null && mx!=null) conds.push({ t:"between", a:mn, b:mx }); else if(mn!=null) conds.push({ t:"more", a:mn }); else if(mx!=null) conds.push({ t:"less", a:mx });
+        if(r.q) conds.push({ t:"name", q:r.q }); for(const f of ["acap","loop","duck"]) if(r[f]===true) conds.push({ t:f }); }
+      conds=conds.filter(c=>c && COND_TYPES.some(k=>k[0]===c.t)).slice(0,4).map(c=>{ const o={ t:c.t };
+        if(c.t==="name") o.q=String(c.q||"").slice(0,40);
+        if(c.t==="between"||c.t==="more"||c.t==="less"){ const a=secs(c.a); if(a!=null) o.a=a; }
+        if(c.t==="between"){ const b=secs(c.b); if(b!=null) o.b=b; }
+        return o; });
       let id=typeof r.id==="string" && r.id ? r.id.slice(0,24) : (g.k||"cat"); while(seen.has(id)) id+="-"+i; seen.add(id);
-      const o={ id, name:String(r.name||"").slice(0,40), on:r.on===true, c:/^#[0-9a-f]{6}$/i.test(r.c||"") ? r.c : "#868e96" };
-      const mn=secs(r.min), mx=secs(r.max); if(mn!=null) o.min=mn; if(mx!=null) o.max=mx;
-      const q=String(r.q||"").trim().slice(0,40); if(q) o.q=q;
-      for(const f of ["acap","loop","duck"]) if(r[f]===true) o[f]=true;
-      return o; }); }
+      return { id, name:String(r.name||"").slice(0,40), on:r.on===true, c:/^#[0-9a-f]{6}$/i.test(r.c||"") ? r.c : "#868e96", conds:conds.length ? conds : [{ t:"between" }] }; }); }
   delete s.settings.scriptUrl; delete s.settings.scriptKey;
   // 0.12: defaults change to «On touch» and «Cut»; whoever still had the old untouched ones gets the new ones
   if(!(s.settings.rev>=2)){ if(s.settings.trigger==="up") s.settings.trigger="down"; if(s.settings.others==="crossfade") s.settings.others="cut"; s.settings.rev=2; }
@@ -4593,55 +4604,40 @@ function firstHitAt(buf){
   let i0=(f0-1)*fr; while(i0<(f0+1)*fr && Math.abs(mono[i0])<m*0.25) i0++;
   return Math.max(0, i0/sr-0.004);
 }
-/* Create or edit a category: its name, its criteria and its colour */
-function colorRuleDlg(r, onSave){
-  const isNew=!r; r = r ? r : { id:"cat-"+uid().slice(0,6), name:"", on:true, c:(()=>{ const used=new Set((set().colorRules||[]).map(x=>x.c)); return COLORS.find(x=>!used.has(x)) || COLORS[0]; })() };
-  openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>${isNew?"Nueva categoría":"Categoría"}</h2></div><div class="sh-b">
-      <label class="fld"><b>Nombre</b><input type="text" id="cg-name" maxlength="40" placeholder="Por ejemplo: Medianos"></label>
-      <div class="fld"><b>Duración</b><span class="cg-dur">desde <input type="number" id="cg-min" min="0" step="0.5" placeholder="—"> hasta <input type="number" id="cg-max" min="0" step="0.5" placeholder="—"> segundos</span><span class="note">Deja vacío lo que no quieras limitar. Cuenta lo que suena, ya recortado.</span></div>
-      <label class="fld"><b>Con esta palabra en el nombre</b><input type="text" id="cg-q" maxlength="40" placeholder="Por ejemplo: cuña"></label>
-      <div class="fld"><b>Y además</b><label class="cg-chk"><input type="checkbox" id="cg-acap"> Acapellas (con ducking o «acapella» en el nombre)</label><label class="cg-chk"><input type="checkbox" id="cg-loop"> En bucle</label><label class="cg-chk"><input type="checkbox" id="cg-duck"> Con ducking</label></div>
-      <div class="fld"><b>Color</b><input type="color" id="cg-c"></div>
-      <p class="note" id="cg-prev" style="margin:0"></p></div>
-      <div class="sh-f"><button class="btn" id="cg-x">Cancelar</button><span style="flex:1"></span><button class="btn pri" id="cg-ok">${isNew?"Crear":"Guardar"}</button></div>`;
-    const $$=id=>$("#"+id,sh);
-    $$("cg-name").value=r.name||""; $$("cg-min").value=r.min??""; $$("cg-max").value=r.max??""; $$("cg-q").value=r.q||"";
-    $$("cg-acap").checked=!!r.acap; $$("cg-loop").checked=!!r.loop; $$("cg-duck").checked=!!r.duck; $$("cg-c").value=r.c;
-    const read=()=>{ const num=v=>{ const n=parseFloat(String(v).replace(",", ".")); return isFinite(n) && n>0 ? Math.round(n*10)/10 : null; };
-      const o={ id:r.id, name:$$("cg-name").value.trim().slice(0,40), on:r.on!==false, c:$$("cg-c").value };
-      const mn=num($$("cg-min").value), mx=num($$("cg-max").value); if(mn!=null) o.min=mn; if(mx!=null) o.max=mx;
-      const q=$$("cg-q").value.trim(); if(q) o.q=q.slice(0,40);
-      for(const f of ["acap","loop","duck"]) if($$("cg-"+f).checked) o[f]=true;
-      return o; };
-    const prev=()=>{ const o=read(); const n=ruleHasCriteria(o) ? S.audios.filter(a=>ruleMatches(o, a)).length : 0;
-      $$("cg-prev").textContent = ruleHasCriteria(o) ? tr("{1}: {2} jingle(s) de tu Fonoteca.", ruleSummary(o), n) : tr("Elige al menos un criterio."); };
-    sh.addEventListener("input", prev); sh.addEventListener("change", prev); prev();
-    $$("cg-x").onclick=close;
-    $$("cg-ok").onclick=()=>{ const o=read(); if(o.min!=null && o.max!=null && o.min>o.max){ toast(tr("«Desde» no puede ser mayor que «hasta»."), true); return; }
-      if(!ruleHasCriteria(o)){ toast(tr("Elige al menos un criterio."), true); return; }
-      close(); onSave(o, isNew); };
-    if(isNew) setTimeout(()=>$$("cg-name").focus(), 50);
-  }, "small");
-}
+/* The categories, edited in the list itself: name, condition, «and» condition…, colour */
 function drawColorRules(box){
   const rules=set().colorRules;
-  const count=()=>{ const n=new Map(); for(const a of S.audios){ if(a.color) continue; const r=ruleFor(a); if(r) n.set(r.id,(n.get(r.id)||0)+1); } return n; };
-  const save=()=>{ touch({ keepShowDate:true }); render(); draw(); };
-  const edit=r=>colorRuleDlg(r, (o, isNew)=>{ if(isNew) rules.push(o); else rules.splice(rules.indexOf(r), 1, o); save(); });
-  const draw=()=>{ const n=count(); box.innerHTML="";
+  let saveT=0; const save=(now)=>{ clearTimeout(saveT); const go=()=>{ touch({ keepShowDate:true }); render(); counts(); }; if(now) go(); else saveT=setTimeout(go, 400); };
+  const counts=()=>{ const n=new Map(); for(const a of S.audios){ if(a.color) continue; const r=ruleFor(a); if(r) n.set(r.id,(n.get(r.id)||0)+1); }
+    box.querySelectorAll(".crule").forEach(row=>{ const r=rules.find(x=>x.id===row.dataset.id); const el=row.querySelector(".cr-n"); if(r && el) el.textContent = r.on ? (n.get(r.id)||0)+" ♪" : ""; if(r && el) el.title=tr("{1} jingle(s)", n.get(r.id)||0); }); };
+  const numIn=(v, on)=>{ const i=document.createElement("input"); i.type="number"; i.min=0; i.step=0.5; i.className="cr-num"; i.value=v??""; i.oninput=()=>{ const x=parseFloat(String(i.value).replace(",", ".")); on(isFinite(x) && x>0 ? Math.round(x*10)/10 : null); }; return i; };
+  const condEl=(r, c)=>{
+    const w=document.createElement("span"); w.className="cr-cond";
+    const sel=document.createElement("select"); sel.className="cr-sel";
+    for(const [k,l] of COND_TYPES){ const o=document.createElement("option"); o.value=k; o.textContent=tr(l); sel.appendChild(o); }
+    sel.value=c.t; w.appendChild(sel);
+    const fill=()=>{ while(w.childNodes.length>1) w.lastChild.remove();
+      if(c.t==="name"){ const i=document.createElement("input"); i.type="text"; i.maxLength=40; i.className="cr-txt"; i.placeholder=tr("cuña"); i.value=c.q||""; i.oninput=()=>{ c.q=i.value.trim(); save(); }; w.appendChild(i); }
+      else if(c.t==="between"){ w.appendChild(numIn(c.a, v=>{ if(v==null) delete c.a; else c.a=v; save(); })); w.appendChild(document.createTextNode(" "+tr("y")+" ")); w.appendChild(numIn(c.b, v=>{ if(v==null) delete c.b; else c.b=v; save(); })); w.appendChild(document.createTextNode(" s")); }
+      else if(c.t==="more"||c.t==="less"){ w.appendChild(numIn(c.a, v=>{ if(v==null) delete c.a; else c.a=v; save(); })); w.appendChild(document.createTextNode(" s")); }
+      if(r.conds.length>1){ const x=document.createElement("button"); x.type="button"; x.className="cr-cx"; x.textContent="×"; x.title=tr("Quitar esta condición"); x.onclick=()=>{ r.conds.splice(r.conds.indexOf(c),1); save(true); draw(); }; w.appendChild(x); } };
+    sel.onchange=()=>{ c.t=sel.value; delete c.q; delete c.a; delete c.b; fill(); save(); const f=w.querySelector("input"); if(f) f.focus(); };
+    fill(); return w; };
+  const draw=()=>{ box.innerHTML="";
     for(const r of rules){
       const row=document.createElement("div"); row.className="crule"+(r.on?" on":""); row.dataset.id=r.id;
-      row.innerHTML='<span class="cr-drag" title="Arrastra para cambiar el orden" aria-hidden="true">⠿</span><input type="checkbox" class="cr-on" aria-label="Activar"><input type="color" class="cr-c" aria-label="Color"><button type="button" class="cr-t"><b data-notr></b><span data-notr></span></button><span class="cr-n"></span><span class="cr-mv"><button type="button" class="ib" data-d="-1" aria-label="Subir">↑</button><button type="button" class="ib" data-d="1" aria-label="Bajar">↓</button><button type="button" class="ib cr-ed" aria-label="Editar la categoría" title="Editar la categoría">✎</button><button type="button" class="ib cr-del" aria-label="Eliminar la categoría" title="Eliminar la categoría">×</button></span>';
-      row.querySelector(".cr-t b").textContent = r.name || ruleSummary(r);
-      row.querySelector(".cr-t span").textContent = r.name ? ruleSummary(r) : "";
-      row.querySelector(".cr-t").onclick=()=>edit(r); row.querySelector(".cr-ed").onclick=()=>edit(r);
-      const on=row.querySelector(".cr-on"); on.checked=r.on; on.onchange=()=>{ r.on=on.checked; save(); };
-      const cc=row.querySelector(".cr-c"); cc.value=r.c; cc.oninput=()=>{ r.c=cc.value; render(); }; cc.onchange=()=>{ r.c=cc.value; save(); };
-      row.querySelector(".cr-n").textContent = r.on ? tr("{1} jingle(s)", n.get(r.id)||0) : "";
+      row.innerHTML='<span class="cr-drag" title="Arrastra para cambiar el orden" aria-hidden="true">⠿</span><input type="checkbox" class="cr-on" aria-label="Activar"><input type="text" class="cr-name" maxlength="40" aria-label="Nombre de la categoría"><span class="cr-conds"></span><span class="cr-end"><span class="cr-n"></span><input type="color" class="cr-c" aria-label="Color"><button type="button" class="ib" data-d="-1" aria-label="Subir">↑</button><button type="button" class="ib" data-d="1" aria-label="Bajar">↓</button><button type="button" class="ib cr-del" aria-label="Eliminar la categoría" title="Eliminar la categoría">×</button></span>';
+      const nm=row.querySelector(".cr-name"); nm.value=r.name||""; nm.placeholder=tr("Nombre"); nm.oninput=()=>{ r.name=nm.value.trim(); save(); };
+      const cw=row.querySelector(".cr-conds");
+      r.conds.forEach((c,k)=>{ if(k){ const y=document.createElement("span"); y.className="cr-y"; y.textContent=tr("y"); cw.appendChild(y); } cw.appendChild(condEl(r,c)); });
+      if(r.conds.length<4){ const more=document.createElement("button"); more.type="button"; more.className="linkbtn cr-more"; more.textContent=tr("+ y…"); more.title=tr("Añadir otra condición");
+        more.onclick=()=>{ const used=new Set(r.conds.map(c=>c.t)); r.conds.push({ t:COND_TYPES.map(k=>k[0]).find(k=>!used.has(k)) || "name" }); draw(); const sels=box.querySelectorAll('.crule[data-id="'+r.id+'"] .cr-sel'); if(sels.length) sels[sels.length-1].focus(); };
+        cw.appendChild(more); }
+      const on=row.querySelector(".cr-on"); on.checked=r.on; on.onchange=()=>{ r.on=on.checked; row.classList.toggle("on", r.on); save(true); };
+      const cc=row.querySelector(".cr-c"); cc.value=r.c; cc.oninput=()=>{ r.c=cc.value; render(); }; cc.onchange=()=>{ r.c=cc.value; save(true); };
       const i0=rules.indexOf(r); row.querySelector('[data-d="-1"]').disabled = i0===0; row.querySelector('[data-d="1"]').disabled = i0===rules.length-1;
-      row.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ const i=rules.indexOf(r), j=i+(+b.dataset.d); if(j<0||j>=rules.length) return; rules.splice(i,1); rules.splice(j,0,r); save(); });
-      row.querySelector(".cr-del").onclick=()=>{ rules.splice(rules.indexOf(r),1); save(); toast(tr("Categoría eliminada"), false, { label:tr("Deshacer"), fn:()=>{ rules.splice(Math.min(i0,rules.length),0,r); save(); } }); };
+      row.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ const i=rules.indexOf(r), j=i+(+b.dataset.d); if(j<0||j>=rules.length) return; rules.splice(i,1); rules.splice(j,0,r); save(true); draw(); });
+      row.querySelector(".cr-del").onclick=()=>{ rules.splice(rules.indexOf(r),1); save(true); draw(); toast(tr("Categoría eliminada"), false, { label:tr("Deshacer"), fn:()=>{ rules.splice(Math.min(i0,rules.length),0,r); save(true); draw(); } }); };
       // drag the handle (mouse or finger): the row follows and the others make room
       const h=row.querySelector(".cr-drag");
       h.onpointerdown=e=>{ e.preventDefault(); row.classList.add("dragging");
@@ -4649,42 +4645,44 @@ function drawColorRules(box){
           if(before){ if(row.nextSibling!==before) box.insertBefore(row, before); } else if(box.lastElementChild!==row) box.appendChild(row); };
         const up=()=>{ window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); row.classList.remove("dragging");
           const ids=[...box.querySelectorAll(".crule")].map(x=>x.dataset.id); const before=rules.map(x=>x.id).join();
-          rules.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id)); if(rules.map(x=>x.id).join()!==before) save(); };
+          rules.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id)); if(rules.map(x=>x.id).join()!==before){ save(true); draw(); } };
         window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up); };
       box.appendChild(row);
     }
     if(!rules.length){ const e=document.createElement("div"); e.className="note"; e.textContent=tr("No hay categorías: crea una con «+ Nueva categoría»."); box.appendChild(e); }
+    counts();
   };
   const add=document.createElement("button"); add.type="button"; add.className="btn"; add.textContent=tr("+ Nueva categoría"); add.style.alignSelf="flex-start";
-  add.onclick=()=>edit(null);
+  add.onclick=()=>{ const used=new Set(rules.map(x=>x.c)); const r={ id:"cat-"+uid().slice(0,6), name:"", on:true, c:COLORS.find(x=>!used.has(x)) || COLORS[rules.length%COLORS.length], conds:[{ t:"between" }] };
+    rules.push(r); save(true); draw(); const n=box.querySelector('.crule[data-id="'+r.id+'"] .cr-name'); if(n) n.focus(); };
   box.after(add);
   draw();
 }
 /* Automatic colours by category (Settings → Display): for jingles without a colour of their own */
-/* A category matches when the jingle meets all its criteria (a category with none matches nothing) */
-const ruleHasCriteria = r => r.min!=null || r.max!=null || !!r.q || r.acap || r.loop || r.duck;
+/* A category matches when the jingle meets all its conditions; an empty condition (no text, no seconds) does not count */
+const condReady = c => c.t==="name" ? !!c.q : c.t==="between" ? (c.a!=null || c.b!=null) : (c.t==="more"||c.t==="less") ? c.a!=null : true;
+const ruleHasCriteria = r => (r.conds||[]).some(condReady);
 function ruleMatches(r, t){
-  if(!ruleHasCriteria(r)) return false;
+  const cs=(r.conds||[]).filter(condReady); if(!cs.length) return false;
   const d=t.duration||0, len=d ? Math.max(0, (t.trimEnd>0?t.trimEnd:d)-(t.trimStart||0)) : 0, nm=((t.name||"")+" "+(t.file||"")).toLowerCase();
-  if((r.min!=null || r.max!=null) && !len) return false;
-  if(r.min!=null && len<r.min) return false;
-  if(r.max!=null && len>r.max) return false;
-  if(r.q && !nm.includes(r.q.toLowerCase())) return false;
-  if(r.acap && !(t.duck || ACAPELLA_RE.test(nm))) return false;
-  if(r.loop && !t.loop) return false;
-  if(r.duck && !t.duck) return false;
-  return true;
+  return cs.every(c=>{
+    if(c.t==="name") return nm.includes(c.q.toLowerCase());
+    if(c.t==="between") return len>0 && (c.a==null || len>=c.a) && (c.b==null || len<=c.b);
+    if(c.t==="more") return len>c.a;
+    if(c.t==="less") return len>0 && len<c.a;
+    if(c.t==="acap") return t.duck || ACAPELLA_RE.test(nm);
+    if(c.t==="loop") return !!t.loop;
+    if(c.t==="duck") return !!t.duck;
+    return false; });
 }
 function ruleFor(t){ for(const r of set().colorRules||[]) if(r.on && ruleMatches(r, t)) return r; return null; }
-/* «de 5 a 20 s · con «cuña» en el nombre · acapellas» */
 function ruleSummary(r){
-  const p=[], n=v=>String(v).replace(".", ",");
-  if(r.min!=null && r.max!=null) p.push(tr("de {1} a {2} s", n(r.min), n(r.max)));
-  else if(r.min!=null) p.push(tr("desde {1} s", n(r.min)));
-  else if(r.max!=null) p.push(tr("hasta {1} s", n(r.max)));
-  if(r.q) p.push(tr("con «{1}» en el nombre", r.q));
-  if(r.acap) p.push(tr("acapellas")); if(r.loop) p.push(tr("en bucle")); if(r.duck) p.push(tr("con ducking"));
-  return p.length ? p.join(" · ") : tr("sin criterios: toca ✎ para elegirlos");
+  const n=v=>String(v).replace(".", ",");
+  const p=(r.conds||[]).filter(condReady).map(c=> c.t==="name" ? tr("con «{1}» en el nombre", c.q)
+    : c.t==="between" ? (c.a!=null && c.b!=null ? tr("de {1} a {2} s", n(c.a), n(c.b)) : c.a!=null ? tr("desde {1} s", n(c.a)) : tr("hasta {1} s", n(c.b)))
+    : c.t==="more" ? tr("más de {1} s", n(c.a)) : c.t==="less" ? tr("menos de {1} s", n(c.a))
+    : c.t==="acap" ? tr("acapellas") : c.t==="loop" ? tr("en bucle") : tr("con ducking"));
+  return p.join(" · ");
 }
 const ruleLabel = r => r.name || ruleSummary(r);
 /* The colour a tile shows: its own, else the first automatic rule it matches, else one from its file name */
@@ -5118,7 +5116,7 @@ function settingsSheet(tab="rep"){
         ${chk("pulse","Mover la casilla mientras suena","La casilla late con el sonido, como cuando se pulsa, para ver de un vistazo qué está sonando")}
         </div>
         <div class="grp"><h3>Colores automáticos</h3>
-        <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Crea las tuyas con tus criterios (duración, una palabra del nombre, acapellas…). Si un jingle encaja en varias, manda la que esté más arriba: ordénalas arrastrando ⠿ o con ↑ ↓.</p>
+        <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Escribe el nombre y elige las condiciones; las que dejes vacías no cuentan. Si un jingle encaja en varias, manda la que esté más arriba: ordénalas arrastrando ⠿ o con ↑ ↓.</p>
         <div id="s-crules" class="crules"></div>
         </div>
         <div class="grp"><h3>Casillas</h3>

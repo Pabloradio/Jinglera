@@ -648,7 +648,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.32.0";
+const APP_VERSION = "0.32.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -700,7 +700,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -1425,6 +1425,7 @@ function normalizeState(s){
   const sids=new Set();
   s.shows = (Array.isArray(s.shows)?s.shows:[]).filter(x=>x && typeof x==="object").slice(0, 500).map(x=>{
     const o={ id:str(x.id,64)||uid(), name:str(x.name,80)||"Show", updatedAt:num(x.updatedAt,0,1e15,0), pages:cleanPages(x.pages) };
+    if(x.openedAt) o.openedAt=num(x.openedAt,0,1e15,0);
     if(!o.pages.length) o.pages.push(newPage(tr("Panel {1}",1)));
     return o; }).filter(x=>!sids.has(x.id) && sids.add(x.id));
   // S.pages: the panels of the show open on this device (not saved: they are inside their show)
@@ -1441,7 +1442,7 @@ function normalizeState(s){
 let saveTimer = null;
 function touch(opts={}){
   S.updatedAt = Date.now();
-  { const x=openShow(); if(x) x.updatedAt=S.updatedAt; }
+  if(!opts.keepShowDate){ const x=openShow(); if(x) x.updatedAt=S.updatedAt; }
   persistLocal(); scheduleAutoBackup();
   if(opts.noRemote || !provider || !provider.writePanel) return;
   dirty = true; if(!DEV.pending){ DEV.pending=true; persistDev(); } renderStatus();
@@ -1996,7 +1997,7 @@ function mergeStates(local, remote){
   for(const id of ids){ const l=L.get(id), r=R.get(id);
     if(l && r){
       const win = (r.updatedAt||0) >= (l.updatedAt||0) ? r : l, lose = win===r ? l : r;
-      shows.push(cl(win));
+      { const w=cl(win), oa=Math.max(l.openedAt||0, r.openedAt||0); if(oa) w.openedAt=oa; shows.push(w); }
       // both changed since this device last synced, and differently: nothing is lost, the other version stays as a copy
       const base=kAt[id];
       if(base!=null && (l.updatedAt||0)>base && (r.updatedAt||0)>base && sig(l)!==sig(r)){
@@ -3789,7 +3790,7 @@ function maybeAskSupport(){
 /* Only on the published web: the browser offers «Install»; a service worker (sw.js) keeps the app offline
    and fetches new versions in the background. Switching to a new version never happens while audio plays. */
 const PWA_OK = !IN_FRAME && "serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost");
-const isStandalone = () => { try{ return matchMedia("(display-mode: standalone)").matches || navigator.standalone===true; }catch(e){ return false; } };
+const isStandalone = () => { try{ return ["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(m=>matchMedia("(display-mode: "+m+")").matches) || navigator.standalone===true; }catch(e){ return false; } };
 let installPrompt=null, installOffered=false, updating=false;
 /* Waits until nothing plays, no dialog is open and no other notice is shown */
 function whenQuiet(fn){
@@ -3799,7 +3800,7 @@ function whenQuiet(fn){
   w();
 }
 window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installPrompt=e; updateInstallBtn(); maybeOfferInstall(); });
-window.addEventListener("appinstalled", ()=>{ installPrompt=null; updateInstallBtn(); toast(tr("Jinglera está instalada: la tienes con su icono y se abre en su propia ventana.")); });
+window.addEventListener("appinstalled", ()=>{ installPrompt=null; DEV.appInstalled=true; persistDev(); updateInstallBtn(); toast(tr("Jinglera está instalada: la tienes con su icono y se abre en su propia ventana.")); });
 /* Safari (iPhone, iPad, Mac) has no install prompt: the app explains the two taps instead */
 function safariInstallHelp(){
   if(!PWA_OK || isStandalone()) return "";
@@ -3822,7 +3823,19 @@ function maybeOfferInstall(){
       [[tr("Instalar"), installApp, true], [tr("Ahora no"), ()=>{ DEV.installAskAt=Date.now(); persistDev(); UI.banner(null); }]]); });
 }
 /* «Install Jinglera»: the browser's own prompt when there is one; if not, how to do it in this browser */
-const canOfferInstall = () => PWA_OK && !isStandalone();
+/* Offered only when it can be done: Chrome/Edge give their prompt only if the app is not installed (and installing is allowed);
+   Safari and Firefox give none, so there the steps are shown (they cannot tell whether it is installed) */
+const canOfferInstall = () => PWA_OK && !isStandalone() && !DEV.appInstalled && (!!installPrompt || !!safariInstallHelp() || /Firefox/.test(navigator.userAgent) && /Android/.test(navigator.userAgent));
+/* Already installed on this device (asked to the browser where it can tell) */
+if(PWA_OK && navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a=>{ if(a && a.length && !DEV.appInstalled){ DEV.appInstalled=true; persistDev(); updateInstallBtn(); } }).catch(()=>{});
+/* The install cards of the start screens appear as soon as the browser offers installing (that can come a few seconds later) */
+function fillInstallSlots(){
+  document.querySelectorAll(".inst-slot").forEach(sl=>{
+    if(!canOfferInstall()){ sl.innerHTML=""; return; }
+    if(sl.firstChild) return;
+    sl.innerHTML=`<button class="wcard" data-nofs><i>${ICON.install}</i><b>Instalar Jinglera en este dispositivo</b><span>Con su icono, en su propia ventana y sin conexión.</span></button>`;
+    sl.firstChild.onclick=()=>installEntry(); });
+}
 function installHelpText(){
   const ua=navigator.userAgent;
   return safariInstallHelp()
@@ -3923,7 +3936,7 @@ async function lockKeys(){ try{ if(navigator.keyboard && navigator.keyboard.lock
 /* «Start in full screen»: browsers only allow it from a tap or a key, so the first one does it */
 if(!IN_FRAME && document.fullscreenEnabled){
   const first=e=>{ if(e.type==="keydown" && e.key==="Escape") return;
-    if(e.target && e.target.closest && e.target.closest("[data-google],a,input,select,textarea")) return;
+    if(e.target && e.target.closest && e.target.closest("[data-google],[data-nofs],a,input,select,textarea")) return;
     document.removeEventListener("pointerup", first, true); document.removeEventListener("keydown", first, true);
     if(S && set().startFS && !document.fullscreenElement) toggleFS(); };
   document.addEventListener("pointerup", first, true); document.addEventListener("keydown", first, true);
@@ -3984,7 +3997,7 @@ function fireTile(t){
   return Audio_.play(t);
 }
 /* Install button next to the volume: shown whenever this browser can install the app */
-function updateInstallBtn(){ const b=document.getElementById("instbtn"); if(b) b.hidden = !PWA_OK || isStandalone() || !(installPrompt || safariInstallHelp()); }
+function updateInstallBtn(){ const b=document.getElementById("instbtn"); if(b) b.hidden = !canOfferInstall(); fillInstallSlots(); }
 function installButton(){
   if(installPrompt) return installApp();
   const h=safariInstallHelp(); if(!h) return;
@@ -3995,7 +4008,14 @@ function installButton(){
 /* ------------------------------ shows ------------------------------ */
 /* A show is a layout: its panels with their jingles (a DJ's, a programme's). The Fonoteca is shared by every show.
    Each device has one show open (or none); the recent ones are listed in the menu of the logo. */
-function rememberShow(id){ DEV.recentShows=[id, ...(DEV.recentShows||[]).filter(x=>x!==id && S.shows.some(s=>s.id===x))].slice(0,8); }
+function rememberShow(id){ DEV.recentShows=[id, ...(DEV.recentShows||[]).filter(x=>x!==id && S.shows.some(s=>s.id===x))].slice(0,8);
+  // when it was opened travels with the show (Google Drive or folder), so recent shows are the same on every device; it does not count as a change to the show
+  const x=S.shows.find(s=>s.id===id); if(x && Date.now()-(x.openedAt||0)>60000){ x.openedAt=Date.now(); touch({ keepShowDate:true }); } }
+/* Recent shows, newest first: by when they were opened on any device of the account (and, before that existed, on this one) */
+function recentShowList(n){
+  const r=DEV.recentShows||[], pos=id=>{ const i=r.indexOf(id); return i<0 ? 1e9 : i; };
+  return S.shows.filter(x=>x.id!==DEV.openShow && (x.openedAt || r.includes(x.id))).sort((a,b)=>(b.openedAt||0)-(a.openedAt||0) || pos(a.id)-pos(b.id)).slice(0, n||5);
+}
 function openShowById(id, quiet){
   const x=S.shows.find(s=>s.id===id); if(!x) return;
   DEV.openShow=x.id; rememberShow(x.id); persistDev();
@@ -4006,7 +4026,8 @@ function openShowById(id, quiet){
 function ensureOpenShow(){
   if(openShow()) return;
   if(DEV.openShow==="__closed" && S.shows.length) return;   // closed on purpose: the list of shows is offered
-  const id=(DEV.recentShows||[]).find(x=>S.shows.some(s=>s.id===x)) || (S.shows[0]||{}).id;
+  const latest=[...S.shows].filter(x=>x.openedAt).sort((a,b)=>b.openedAt-a.openedAt)[0];
+  const id=(DEV.recentShows||[]).find(x=>S.shows.some(s=>s.id===x)) || (latest||{}).id || (S.shows[0]||{}).id;
   if(id){ DEV.openShow=id; rememberShow(id); persistDev(); return; }
   const x=newShow(tr("Mi show")); S.shows.push(x); DEV.openShow=x.id; rememberShow(x.id); persistDev(); persistLocal();
 }
@@ -4043,7 +4064,7 @@ async function deleteShow(x){
 }
 /* The menu of the logo: the open show, new / open / close, the recent ones */
 function showMenu(anchor){
-  const o=openShow(), rec=(DEV.recentShows||[]).filter(id=>id!==DEV.openShow).map(id=>S.shows.find(s=>s.id===id)).filter(Boolean).slice(0,5);
+  const o=openShow(), rec=recentShowList(5);
   popMenu(anchor, o ? tr("Show: «{1}»", o.name) : tr("Ningún show abierto"), [
     ...(updReg && updReg.waiting ? [{ label:"✦ "+tr("Actualizar a la versión nueva"), run:applyUpdate }, "-"] : []),
     { label:tr("Shows"), sub:[
@@ -4053,12 +4074,12 @@ function showMenu(anchor){
       "-",
       ...(o ? [{ label:tr("Enviar este show…"), run:()=>sendShowDlg() }] : []),
       { label:tr("Abrir un show desde un archivo…"), run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } } ] },
-    ...(rec.length ? [{ label:tr("Recientes"), sub:rec.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) }] : []),
+    { label:tr("Recientes"), sub: rec.length ? rec.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) : [{ label:tr("Todavía no hay shows recientes"), disabled:true, run:()=>{} }] },
     "-",
     { label:tr("Fonoteca"), run:()=>librarySheet() },
     { label:tr("Tus jingles: dónde se guardan…"), run:()=>dataSheet() },
     { label:tr("Ajustes"), run:()=>settingsSheet() },
-    ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), run:installEntry }] : []),
+    ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), run:installEntry, nofs:true }] : []),
     { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("ayu") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
   ]);
 }
@@ -4068,7 +4089,7 @@ function showsSheet(){
     sh.innerHTML=`<div class="sh-h"><h2>Shows</h2></div><div class="sh-b"><p class="note" style="margin:0">Cada show es una botonera completa (sus paneles con sus jingles), por ejemplo la de un programa o la de un DJ. La Fonoteca es común a todos los shows. Cada dispositivo abre el show que quieras.</p><div class="pagelist" id="ss-l"></div></div>
       <div class="sh-f"><button class="btn" id="ss-imp">Abrir desde un archivo…</button>${provider && provider.web && provider.showsFolder ? '<button class="btn" id="ss-drive" data-google>Carpeta Shows de Drive…</button>' : ''}<span style="flex:1"></span><button class="btn" id="ss-new">+ Nuevo show</button><button class="btn pri" id="ss-ok">Hecho</button></div>`;
     const l=$("#ss-l",sh);
-    const order=[...S.shows].sort((a,b)=>{ const r=DEV.recentShows||[]; const ia=r.indexOf(a.id), ib=r.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib) || a.name.localeCompare(b.name, LANG); });
+    const order=[...S.shows].sort((a,b)=>{ const r=DEV.recentShows||[]; const ia=r.indexOf(a.id), ib=r.indexOf(b.id); return (b.openedAt||0)-(a.openedAt||0) || (ia<0?999:ia)-(ib<0?999:ib) || a.name.localeCompare(b.name, LANG); });
     const draw=()=>{ l.innerHTML="";
       if(!S.shows.length) l.innerHTML='<div class="note">Todavía no hay ningún show.</div>';
       for(const x of order){ if(!S.shows.includes(x)) continue;
@@ -4812,7 +4833,7 @@ function popMenu(anchor, title, items, titleIsData){
       m.appendChild(row); continue;
     }
     const b=document.createElement("button"); b.textContent=it.label+(it.sub?" ›":""); b.setAttribute("role","menuitem"); if(it.danger) b.className="danger"; if(it.disabled) b.disabled=true;
-    if(it.sub) b.className="sub";
+    if(it.sub) b.className="sub"; if(it.nofs) b.setAttribute("data-nofs","");
     b.onclick=()=>{ close(); if(it.sub) popMenu(anchor, it.label, [{ label:"‹ "+tr("Atrás"), run:()=>popMenu(anchor, title, items, titleIsData) }, "-", ...it.sub]); else it.run(); }; m.appendChild(b);
   }
   // the menu opens when the long press is released: ignore that first pointerup
@@ -5314,7 +5335,7 @@ function showStartSheet(){
       <div class="ws-new"><label for="ws-name"><b>Crea tu show</b></label><input type="text" id="ws-name" maxlength="80" placeholder="Por ejemplo: La mañana"><button class="btn pri" id="ws-create">Crear el show</button></div>
       ${others.length?'<p class="note" style="margin:4px 0 0">…o abre uno de tus shows:</p><div class="pagelist" id="ws-l"></div>':''}
       <button class="wcard" id="ws-file"><i>${ICON.wfile}</i><b>Abrir un show que te han pasado</b><span>Un archivo de show o una copia de Jinglera (.zip).</span></button>
-      ${canOfferInstall()?`<button class="wcard" id="ws-inst"><i>${ICON.install}</i><b>Instalar Jinglera en este dispositivo</b><span>Con su icono, en su propia ventana y sin conexión.</span></button>`:''}
+      <div class="inst-slot"></div>
     </div><div class="sh-f"><span style="flex:1"></span><button class="btn" id="ws-x">Ahora no</button></div>`;
     const inp=$("#ws-name",sh), ph=placeholder();
     if(ph && ph.name!==tr("Mi show")) inp.value=ph.name;
@@ -5328,7 +5349,7 @@ function showStartSheet(){
       r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><button class="btn pri">Abrir</button>';
       r.querySelector(".t").textContent=x.name; r.querySelector(".s").textContent=tr("{1} panel(es)", x.pages.length);
       r.querySelector("button").onclick=()=>{ close(); openShowById(x.id); }; l.appendChild(r); }
-    { const wi=$("#ws-inst",sh); if(wi) wi.onclick=()=>installEntry(); }
+    fillInstallSlots();
     $("#ws-file",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
     $("#ws-x",sh).onclick=close;
     if(!matchMedia("(pointer:coarse)").matches) setTimeout(()=>inp.focus(), 50);
@@ -5343,12 +5364,12 @@ function modeSheet(){
     sh.id="modesheet";
     sh.innerHTML=`<div class="sh-h"><h2>Bienvenido a Jinglera</h2></div><div class="sh-b"><div class="trust"><b>Tus audios son solo tuyos.</b> Jinglera no los guarda en ningún servidor propio: se quedan en tu Google Drive o en este dispositivo, y solo se comparten si tú lo decides.</div><p class="note" style="font-size:14px;margin:0">¿Dónde quieres guardar tus jingles?</p>
       <button class="wcard pri" id="md-cloud" data-google><i>${ICON.wdrive}</i><b>En tu Google Drive</b><span>Recomendado. Tus paneles, ajustes y audios, al día en todos tus dispositivos.</span></button>
-      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button>${canOfferInstall()?`<button class="wcard" id="md-inst"><i>${ICON.install}</i><b>Instalar Jinglera en este dispositivo</b><span>Con su icono, en su propia ventana y sin conexión.</span></button>`:''}<p class="note legal" style="margin:0;font-size:12px"><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
+      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button><div class="inst-slot"></div><p class="note legal" style="margin:0;font-size:12px"><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
     $("#md-cloud",sh).onclick=async()=>{ close(); DEV.mode="cloud"; persistDev();
       const ok=await connectGoogle();
       if(!ok || !GD.signedIn){ DEV.mode=""; persistDev(); return modeSheet(); }
       whenIdle(maybeWelcome); };
-    { const mi=$("#md-inst",sh); if(mi) mi.onclick=()=>installEntry(); }
+    fillInstallSlots();
     $("#md-local",sh).onclick=()=>{ close(); DEV.mode="local"; DEV.gStore=false; persistDev(); maybeWelcome(); };
   }, "small");
 }

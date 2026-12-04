@@ -83,5 +83,11 @@
       },
       "launch_type": "single-client"
     }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://jinglera.com/manifest.webmanifest"
+    }
   ]
 }

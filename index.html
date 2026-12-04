@@ -284,7 +284,10 @@ ol.crules{display:flex;flex-direction:column;gap:6px}
 .crule .cr-del{color:var(--onair)}
 .crule:not(.on){opacity:.75}
 .crule .cr-c{width:30px;height:26px;border:0;padding:0;background:none;cursor:pointer;flex:none}
-.crule .cr-t{flex:1;min-width:0}
+.crule .cr-t{flex:1;min-width:0;border:0;background:none;text-align:left;padding:2px 0;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column}
+.crule .cr-t b{font-weight:600}.crule .cr-t span{color:var(--muted);font-size:12px}
+.cg-dur{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cg-dur input{width:80px}
+.cg-chk{display:flex;align-items:center;gap:8px;font-weight:400;padding:3px 0}
 .crule .cr-num{width:62px;margin:0 4px}.crule .cr-txt{width:110px;margin:0 4px}
 .crule .cr-n{color:var(--muted);font-size:12px;white-space:nowrap}
 .crule .cr-mv{display:flex;gap:2px;flex:none}.crule .cr-mv .ib{width:28px;height:28px;min-width:0;padding:0;font-size:14px}
@@ -659,13 +662,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.33.2";
+const APP_VERSION = "0.34.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
 const COLORS = ["#c92a2a","#d9480f","#e67700","#5c940d","#2b8a3e","#087f5b","#0b7285","#1864ab","#364fc7","#5f3dc4","#862e9c","#a61e4d","#495057","#212529"];
 
-const COLOR_RULE_TYPES = ["short","long","acap","loop","duck","name"];
 const DEFAULT_SETTINGS = {
   trigger:"down",          // "down" = plays on touch (lowest latency), "up" = on finger release
   others:"crossfade",      // when firing another one: "crossfade" (fade out) | "cut" | "mix"
@@ -695,7 +697,7 @@ const DEFAULT_SETTINGS = {
   hotkeys:true,
   fnKeys:true,
   // automatic colours for jingles without a colour of their own; the first rule that matches wins
-  colorRules:[{k:"short",on:false,c:"#e67700",n:5},{k:"long",on:false,c:"#1864ab",n:60},{k:"acap",on:false,c:"#862e9c"},{k:"loop",on:false,c:"#2b8a3e"},{k:"name",on:false,c:"#c92a2a",q:""}],             // F1–F12 fire tiles 1–12 of the panel on screen
+  colorRules:[{id:"short",name:"Cortos",on:false,c:"#e67700",max:5},{id:"long",name:"Largos",on:false,c:"#1864ab",min:60},{id:"acap",name:"Acapellas",on:false,c:"#862e9c",acap:true}],             // F1–F12 fire tiles 1–12 of the panel on screen
   startFS:true,            // go full screen with the first tap or key
   escStops:true,
   autosave:true,
@@ -1400,10 +1402,17 @@ function findTile(id){ for(const p of S.pages){ const t=p.tiles.find(t=>t.id===i
 function normalizeState(s){
   s.settings = Object.assign({...DEFAULT_SETTINGS}, s.settings||{});
   { const src=Array.isArray(s.settings.colorRules) ? s.settings.colorRules : DEFAULT_SETTINGS.colorRules, seen=new Set();
-    s.settings.colorRules = src.filter(x=>x && typeof x==="object" && COLOR_RULE_TYPES.includes(x.k)).slice(0,30).map((g,i)=>{
-      let id=typeof g.id==="string" && g.id ? g.id.slice(0,24) : g.k; while(seen.has(id)) id+="-"+i; seen.add(id);
-      return { id, k:g.k, on:g.on===true, c:/^#[0-9a-f]{6}$/i.test(g.c||"") ? g.c : "#868e96",
-        ...(g.k==="short"||g.k==="long" ? { n:Math.min(3600, Math.max(1, +g.n || (g.k==="short"?5:60))) } : {}), ...(g.k==="name" ? { q:String(g.q||"").slice(0,40) } : {}) }; }); }
+    const secs=v=>{ const n=+v; return isFinite(n) && n>0 ? Math.min(36000, Math.round(n*10)/10) : null; };
+    s.settings.colorRules = src.filter(x=>x && typeof x==="object").slice(0,30).map((g,i)=>{
+      // 0.33.0–0.33.2 had fixed types: turned into the same criteria
+      const old={ short:{ name:"Cortos", max:g.n||5 }, long:{ name:"Largos", min:g.n||60 }, acap:{ name:"Acapellas", acap:true }, loop:{ name:"En bucle", loop:true }, duck:{ name:"Con ducking", duck:true }, name:{ name:g.q ? "«"+g.q+"»" : "", q:g.q||"" } }[g.k];
+      const r=Object.assign({}, g, old||{});
+      let id=typeof r.id==="string" && r.id ? r.id.slice(0,24) : (g.k||"cat"); while(seen.has(id)) id+="-"+i; seen.add(id);
+      const o={ id, name:String(r.name||"").slice(0,40), on:r.on===true, c:/^#[0-9a-f]{6}$/i.test(r.c||"") ? r.c : "#868e96" };
+      const mn=secs(r.min), mx=secs(r.max); if(mn!=null) o.min=mn; if(mx!=null) o.max=mx;
+      const q=String(r.q||"").trim().slice(0,40); if(q) o.q=q;
+      for(const f of ["acap","loop","duck"]) if(r[f]===true) o[f]=true;
+      return o; }); }
   delete s.settings.scriptUrl; delete s.settings.scriptKey;
   // 0.12: defaults change to «On touch» and «Cut»; whoever still had the old untouched ones gets the new ones
   if(!(s.settings.rev>=2)){ if(s.settings.trigger==="up") s.settings.trigger="down"; if(s.settings.others==="crossfade") s.settings.others="cut"; s.settings.rev=2; }
@@ -4576,20 +4585,49 @@ function firstHitAt(buf){
   let i0=(f0-1)*fr; while(i0<(f0+1)*fr && Math.abs(mono[i0])<m*0.25) i0++;
   return Math.max(0, i0/sr-0.004);
 }
+/* Create or edit a category: its name, its criteria and its colour */
+function colorRuleDlg(r, onSave){
+  const isNew=!r; r = r ? r : { id:"cat-"+uid().slice(0,6), name:"", on:true, c:(()=>{ const used=new Set((set().colorRules||[]).map(x=>x.c)); return COLORS.find(x=>!used.has(x)) || COLORS[0]; })() };
+  openSheet((sh, close)=>{
+    sh.innerHTML=`<div class="sh-h"><h2>${isNew?"Nueva categoría":"Categoría"}</h2></div><div class="sh-b">
+      <label class="fld"><b>Nombre</b><input type="text" id="cg-name" maxlength="40" placeholder="Por ejemplo: Medianos"></label>
+      <div class="fld"><b>Duración</b><span class="cg-dur">desde <input type="number" id="cg-min" min="0" step="0.5" placeholder="—"> hasta <input type="number" id="cg-max" min="0" step="0.5" placeholder="—"> segundos</span><span class="note">Deja vacío lo que no quieras limitar. Cuenta lo que suena, ya recortado.</span></div>
+      <label class="fld"><b>Con esta palabra en el nombre</b><input type="text" id="cg-q" maxlength="40" placeholder="Por ejemplo: cuña"></label>
+      <div class="fld"><b>Y además</b><label class="cg-chk"><input type="checkbox" id="cg-acap"> Acapellas (con ducking o «acapella» en el nombre)</label><label class="cg-chk"><input type="checkbox" id="cg-loop"> En bucle</label><label class="cg-chk"><input type="checkbox" id="cg-duck"> Con ducking</label></div>
+      <div class="fld"><b>Color</b><input type="color" id="cg-c"></div>
+      <p class="note" id="cg-prev" style="margin:0"></p></div>
+      <div class="sh-f"><button class="btn" id="cg-x">Cancelar</button><span style="flex:1"></span><button class="btn pri" id="cg-ok">${isNew?"Crear":"Guardar"}</button></div>`;
+    const $$=id=>$("#"+id,sh);
+    $$("cg-name").value=r.name||""; $$("cg-min").value=r.min??""; $$("cg-max").value=r.max??""; $$("cg-q").value=r.q||"";
+    $$("cg-acap").checked=!!r.acap; $$("cg-loop").checked=!!r.loop; $$("cg-duck").checked=!!r.duck; $$("cg-c").value=r.c;
+    const read=()=>{ const num=v=>{ const n=parseFloat(String(v).replace(",", ".")); return isFinite(n) && n>0 ? Math.round(n*10)/10 : null; };
+      const o={ id:r.id, name:$$("cg-name").value.trim().slice(0,40), on:r.on!==false, c:$$("cg-c").value };
+      const mn=num($$("cg-min").value), mx=num($$("cg-max").value); if(mn!=null) o.min=mn; if(mx!=null) o.max=mx;
+      const q=$$("cg-q").value.trim(); if(q) o.q=q.slice(0,40);
+      for(const f of ["acap","loop","duck"]) if($$("cg-"+f).checked) o[f]=true;
+      return o; };
+    const prev=()=>{ const o=read(); const n=ruleHasCriteria(o) ? S.audios.filter(a=>ruleMatches(o, a)).length : 0;
+      $$("cg-prev").textContent = ruleHasCriteria(o) ? tr("{1}: {2} jingle(s) de tu Fonoteca.", ruleSummary(o), n) : tr("Elige al menos un criterio."); };
+    sh.addEventListener("input", prev); sh.addEventListener("change", prev); prev();
+    $$("cg-x").onclick=close;
+    $$("cg-ok").onclick=()=>{ const o=read(); if(o.min!=null && o.max!=null && o.min>o.max){ toast(tr("«Desde» no puede ser mayor que «hasta»."), true); return; }
+      if(!ruleHasCriteria(o)){ toast(tr("Elige al menos un criterio."), true); return; }
+      close(); onSave(o, isNew); };
+    if(isNew) setTimeout(()=>$$("cg-name").focus(), 50);
+  }, "small");
+}
 function drawColorRules(box){
   const rules=set().colorRules;
   const count=()=>{ const n=new Map(); for(const a of S.audios){ if(a.color) continue; const r=ruleFor(a); if(r) n.set(r.id,(n.get(r.id)||0)+1); } return n; };
   const save=()=>{ touch({ keepShowDate:true }); render(); draw(); };
+  const edit=r=>colorRuleDlg(r, (o, isNew)=>{ if(isNew) rules.push(o); else rules.splice(rules.indexOf(r), 1, o); save(); });
   const draw=()=>{ const n=count(); box.innerHTML="";
     for(const r of rules){
       const row=document.createElement("div"); row.className="crule"+(r.on?" on":""); row.dataset.id=r.id;
-      row.innerHTML='<span class="cr-drag" title="Arrastra para cambiar el orden" aria-hidden="true">⠿</span><input type="checkbox" class="cr-on"><input type="color" class="cr-c"><span class="cr-t"></span><span class="cr-n"></span><span class="cr-mv"><button type="button" class="ib" data-d="-1" aria-label="Subir">↑</button><button type="button" class="ib" data-d="1" aria-label="Bajar">↓</button><button type="button" class="ib cr-del" aria-label="Eliminar la categoría" title="Eliminar la categoría">×</button></span>';
-      const t=row.querySelector(".cr-t");
-      for(const p of tr(COLOR_RULE_LABEL[r.k]).split(/(\{n\}|\{q\})/)){
-        if(p==="{n}"){ const i=document.createElement("input"); i.type="number"; i.min=1; i.max=3600; i.value=r.n; i.className="cr-num"; i.onchange=()=>{ r.n=Math.min(3600,Math.max(1,+i.value||1)); save(); }; t.appendChild(i); }
-        else if(p==="{q}"){ const i=document.createElement("input"); i.type="text"; i.maxLength=40; i.value=r.q||""; i.placeholder=tr("cuña"); i.className="cr-txt"; i.onchange=()=>{ r.q=i.value.trim(); if(r.q) r.on=true; save(); }; t.appendChild(i); }
-        else t.appendChild(document.createTextNode(p));
-      }
+      row.innerHTML='<span class="cr-drag" title="Arrastra para cambiar el orden" aria-hidden="true">⠿</span><input type="checkbox" class="cr-on" aria-label="Activar"><input type="color" class="cr-c" aria-label="Color"><button type="button" class="cr-t"><b data-notr></b><span data-notr></span></button><span class="cr-n"></span><span class="cr-mv"><button type="button" class="ib" data-d="-1" aria-label="Subir">↑</button><button type="button" class="ib" data-d="1" aria-label="Bajar">↓</button><button type="button" class="ib cr-ed" aria-label="Editar la categoría" title="Editar la categoría">✎</button><button type="button" class="ib cr-del" aria-label="Eliminar la categoría" title="Eliminar la categoría">×</button></span>';
+      row.querySelector(".cr-t b").textContent = r.name || ruleSummary(r);
+      row.querySelector(".cr-t span").textContent = r.name ? ruleSummary(r) : "";
+      row.querySelector(".cr-t").onclick=()=>edit(r); row.querySelector(".cr-ed").onclick=()=>edit(r);
       const on=row.querySelector(".cr-on"); on.checked=r.on; on.onchange=()=>{ r.on=on.checked; save(); };
       const cc=row.querySelector(".cr-c"); cc.value=r.c; cc.oninput=()=>{ r.c=cc.value; render(); }; cc.onchange=()=>{ r.c=cc.value; save(); };
       row.querySelector(".cr-n").textContent = r.on ? tr("{1} jingle(s)", n.get(r.id)||0) : "";
@@ -4610,29 +4648,39 @@ function drawColorRules(box){
     if(!rules.length){ const e=document.createElement("div"); e.className="note"; e.textContent=tr("No hay categorías: crea una con «+ Nueva categoría»."); box.appendChild(e); }
   };
   const add=document.createElement("button"); add.type="button"; add.className="btn"; add.textContent=tr("+ Nueva categoría"); add.style.alignSelf="flex-start";
-  add.onclick=()=>popMenu(add, tr("Nueva categoría"), COLOR_RULE_TYPES.map(k=>({ label:tr(COLOR_RULE_LABEL[k]).replace("{n}", k==="short"?5:60).replace("{q}","…"), run:()=>{
-    const used=new Set(rules.map(x=>x.c)), c=COLORS.find(x=>!used.has(x)) || COLORS[rules.length%COLORS.length];
-    const r={ id:k+"-"+uid().slice(0,6), k, on:k!=="name", c, ...(k==="short"?{n:5}:k==="long"?{n:60}:{}), ...(k==="name"?{q:""}:{}) };
-    rules.push(r); save(); if(k==="name"){ const inp=box.querySelector('.crule[data-id="'+r.id+'"] .cr-txt'); if(inp) inp.focus(); } } })));
+  add.onclick=()=>edit(null);
   box.after(add);
   draw();
 }
 /* Automatic colours by category (Settings → Display): for jingles without a colour of their own */
-const COLOR_RULE_LABEL = { short:"Cortos: menos de {n} s", long:"Largos: más de {n} s", acap:"Acapellas (con ducking o «acapella» en el nombre)", loop:"En bucle", duck:"Con ducking", name:"Con «{q}» en el nombre" };
-function ruleFor(t){
+/* A category matches when the jingle meets all its criteria (a category with none matches nothing) */
+const ruleHasCriteria = r => r.min!=null || r.max!=null || !!r.q || r.acap || r.loop || r.duck;
+function ruleMatches(r, t){
+  if(!ruleHasCriteria(r)) return false;
   const d=t.duration||0, len=d ? Math.max(0, (t.trimEnd>0?t.trimEnd:d)-(t.trimStart||0)) : 0, nm=((t.name||"")+" "+(t.file||"")).toLowerCase();
-  for(const r of set().colorRules||[]){ if(!r.on) continue;
-    if(r.k==="short" && len>0 && len<r.n) return r;
-    if(r.k==="long" && len>r.n) return r;
-    if(r.k==="acap" && (t.duck || ACAPELLA_RE.test(nm))) return r;
-    if(r.k==="loop" && t.loop) return r;
-    if(r.k==="duck" && t.duck) return r;
-    if(r.k==="name" && r.q && nm.includes(r.q.toLowerCase())) return r; }
-  return null;
+  if((r.min!=null || r.max!=null) && !len) return false;
+  if(r.min!=null && len<r.min) return false;
+  if(r.max!=null && len>r.max) return false;
+  if(r.q && !nm.includes(r.q.toLowerCase())) return false;
+  if(r.acap && !(t.duck || ACAPELLA_RE.test(nm))) return false;
+  if(r.loop && !t.loop) return false;
+  if(r.duck && !t.duck) return false;
+  return true;
 }
+function ruleFor(t){ for(const r of set().colorRules||[]) if(r.on && ruleMatches(r, t)) return r; return null; }
+/* «de 5 a 20 s · con «cuña» en el nombre · acapellas» */
+function ruleSummary(r){
+  const p=[], n=v=>String(v).replace(".", ",");
+  if(r.min!=null && r.max!=null) p.push(tr("de {1} a {2} s", n(r.min), n(r.max)));
+  else if(r.min!=null) p.push(tr("desde {1} s", n(r.min)));
+  else if(r.max!=null) p.push(tr("hasta {1} s", n(r.max)));
+  if(r.q) p.push(tr("con «{1}» en el nombre", r.q));
+  if(r.acap) p.push(tr("acapellas")); if(r.loop) p.push(tr("en bucle")); if(r.duck) p.push(tr("con ducking"));
+  return p.length ? p.join(" · ") : tr("sin criterios: toca ✎ para elegirlos");
+}
+const ruleLabel = r => r.name || ruleSummary(r);
 /* The colour a tile shows: its own, else the first automatic rule it matches, else one from its file name */
 function tileColor(t){ if(t.color) return t.color; const r=ruleFor(t); if(r) return r.c; const k=t.file||t.id||""; let h=0; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))|0; return COLORS[Math.abs(h)%COLORS.length]; }
-const ruleLabel = r => tr(COLOR_RULE_LABEL[r.k]).replace("{n}", r.n).replace("{q}", r.q||"…");
 /* New audio whose name says it is an a cappella: offer ducking (and normalize it if that is set) */
 let newTilesQ=[], newTilesT=0;
 function onNewTiles(as){
@@ -5062,7 +5110,7 @@ function settingsSheet(tab="rep"){
         ${chk("pulse","Mover la casilla mientras suena","La casilla late con el sonido, como cuando se pulsa, para ver de un vistazo qué está sonando")}
         </div>
         <div class="grp"><h3>Colores automáticos</h3>
-        <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Si uno encaja en varios, manda el que esté más arriba: ordénalos arrastrando ⠿ o con ↑ ↓.</p>
+        <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Crea las tuyas con tus criterios (duración, una palabra del nombre, acapellas…). Si un jingle encaja en varias, manda la que esté más arriba: ordénalas arrastrando ⠿ o con ↑ ↓.</p>
         <div id="s-crules" class="crules"></div>
         </div>
         <div class="grp"><h3>Casillas</h3>

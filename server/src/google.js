@@ -44,7 +44,9 @@ export async function exchangeCode(env, code) {
 export function decodeIdToken(idToken, clientId) {
   try {
     const part = String(idToken).split('.')[1];
-    const json = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (part.length % 4)) % 4)));
+    const bin = atob(part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (part.length % 4)) % 4));
+    // The payload is UTF-8 JSON: decode the bytes, not the binary string (names like «Jiménez»).
+    const json = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
     const issOk = json.iss === 'https://accounts.google.com' || json.iss === 'accounts.google.com';
     if (!issOk || json.aud !== clientId || !json.sub || json.exp * 1000 < Date.now()) throw 0;
     if (!json.email || json.email_verified !== true) throw new GoogleError('email_not_verified', 400);

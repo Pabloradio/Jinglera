@@ -96,6 +96,12 @@ describe('Google session', () => {
     expect(r.cookie).not.toContain(s.id_hash);
   });
 
+  it('keeps accents and other non-ASCII letters in names', async () => {
+    const r = await signIn('u1', 'p@x.com', 'Pablo Jiménez Ñandú');
+    expect(r.data.name).toBe('Pablo Jiménez Ñandú');
+    expect((await env.DB.prepare('SELECT name FROM users').first()).name).toBe('Pablo Jiménez Ñandú');
+  });
+
   it('gives a new access token with the cookie, and 401 without it', async () => {
     const { cookie } = await signIn('u1');
     const r = await call('/auth/token', { method: 'POST', cookie });

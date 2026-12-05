@@ -1,7 +1,11 @@
 // A simulated Google (OAuth + Drive) for the tests. Accounts and files live in memory.
 import { env } from 'cloudflare:test';
 
-const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '');
+const b64 = (o) => {
+  let bin = '';
+  for (const b of new TextEncoder().encode(JSON.stringify(o))) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
 export const SCOPES = 'https://www.googleapis.com/auth/drive.file openid https://www.googleapis.com/auth/userinfo.email';
 
 export function makeGoogle() {

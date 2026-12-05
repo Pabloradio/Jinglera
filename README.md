@@ -8,6 +8,8 @@ It is a single web page with no external dependencies. It works in any modern br
 - About page: https://jinglera.com/acerca.html
 - Privacy policy and terms of service: `privacidad.html`, `condiciones.html` (and their translations in the language folders)
 
+For how the app works inside and why, read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Tests: [`tests/README.md`](tests/README.md).
+
 ## Repository layout
 
 | Path | What it is |
@@ -20,6 +22,8 @@ It is a single web page with no external dependencies. It works in any modern br
 | `tools/merge_i18n.py` | Inserts the translations into `src/` (between `/*I18N-START*/` and `/*I18N-END*/`). |
 | `tools/history/` | One-off migration scripts used for past versions (kept for reference, comments in Spanish; not meant to be run again). |
 | `acerca.html`, `privacidad.html`, `condiciones.html` | About page, privacy policy and terms (Spanish). Other languages live in `en/`, `pt/`, `fr/`, `it/`, `de/`, `ca/`, `gl/`, `eu/`. The Spanish pages send visitors whose browser uses another language to their version. |
+| `docs/ARCHITECTURE.md` | How the app works, decisions and planned work. |
+| `tests/` | End-to-end tests (Playwright, simulated Google Drive). |
 | `assets/` | Logo (SVG and PNG) and screenshots. |
 | `assets/sfx/` | Free sound-effects pack (`pack.json` + MP3s): original sounds synthesized by `tools/sfx/make_sfx.py`, released under CC0. |
 | `raiz-pabloradio.github.io/` | Copy of the files served from the domain root (repository `Pabloradio/pabloradio.github.io`). |
@@ -77,7 +81,7 @@ python3 tools/build.py
 - Pads per panel: at most 20 × 20 = 400. When a panel is full, further audio stays only in the Fonoteca.
 - Audio longer than 5 minutes is played streamed from the stored file (a media element routed into the same mixer), so memory stays constant whatever its length; adding audio over 15 minutes shows a notice.
 - Sharing a show: a `.zip` (panels + their audio + `copia.json` with `app: "jinglera-show"`). «Compartir…» uses the Web Share API when `navigator.canShare` accepts the file (otherwise it is saved). Receiving: the manifest's `share_target` (Android: «Share → Jinglera»; the service worker keeps the file in the `jg-inbox` cache and opens `./?shared=1`) and `file_handlers` (installed app on a computer: «Open with → Jinglera», via `launchQueue`).
-- Sending a show to a person (no server of ours): the `.zip` is uploaded to the sender's Drive (`Jinglera/Shows enviados`, `appProperties jinglera='sent'`) and shared read-only with the recipient's email (`permissions.create`, Google's notification email carries a `#recibir=<fileId>` link). The recipient's app first tries to read the file and, since `drive.file` only allows files picked by the user, opens Google's picker on that file (`DocsView.setFileIds`, falling back to «shared with me»). Recent recipients are kept only in `DEV.sendTo`.
+- Sending a show to a person (no server of ours): the `.zip` is uploaded to the sender's Drive (`Jinglera/Shows enviados`, `appProperties jinglera='sent'`), shared read-only with the recipient's Google account, and the sender's own email app opens with the message and the link (`#recibir=<id>&show=<name>`); the recipient confirms the file in Google's picker. See `docs/ARCHITECTURE.md`.
 - Settings are ordered by how often they are used: each section shows the everyday options and folds the rest into «Más opciones» (progressive disclosure); the search also looks inside the folded parts.
 - The transport (play/pause button and position bar, left of the volume) acts on the last jingle started: pause keeps the voice, seek restarts its buffer source at the new offset (`Audio_.pause`, `resume`, `seek`, `posOf`); streamed audio uses the media element's own position.
 - Decoded audio lives in memory within a budget (≈256 MB on phones, up to 768 MB on computers); the least recently used is dropped.
@@ -95,7 +99,7 @@ python3 tools/build.py
 - Everything read from Drive, folders or backup files is validated (`normalizeState`): types, lengths, colours, numeric ranges.
 - Backup `.zip` files are read lazily with limits (entries, sizes, decompression ratio) to resist malformed or malicious archives.
 - «Delete this browser's data» also ends the stored Google session.
-- The Google API key in the code is public by design: it must be restricted in Google Cloud to the site's origin and to the Picker API.
+- The Google API key in the code is public by design (Picker only); it is restricted to the Drive and Picker APIs. A «Websites» restriction breaks the Picker.
 
 ## Languages
 

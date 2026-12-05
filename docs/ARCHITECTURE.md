@@ -1,0 +1,133 @@
+# Jinglera — architecture
+
+How the app is built, why it is built that way, and what is planned. Read this before changing anything;
+keep it current when you change something (decisions and reasons, not a changelog — git history is the changelog).
+
+## 1. Product in one paragraph
+Jinglera is a jingle cart wall for radio presenters and DJs: panels of pads that play the moment you touch them.
+A **show** is one cart wall (a programme, a DJ set): its **panels** hold **tiles** (pads), and each tile points to an **audio**
+of the **Fonoteca** (the library shared by every show). Users keep everything in their own Google Drive, in a folder of their
+computer, or only in the browser. There is no Jinglera server today: the app runs entirely in the browser.
+
+### Glossary (UI word → code word)
+| UI (Spanish) | Code | Meaning |
+| --- | --- | --- |
+| Fonoteca | `S.audios`, library | every audio, shared by all shows |
+| show | `S.shows[]` | one cart wall: `{id, name, updatedAt, openedAt, pages}` |
+| panel | page (`p`, `pages`) | one grid of tiles inside a show |
+| casilla | tile (`Tile`) | a pad: `{id, pos, audio, pinned}`; everything else is read from its audio |
+| jingle / audio | audio (`a`) | file + how it sounds and looks (volume, trim, fades, loop, ducking, colour, hotkey…) |
+| Tus jingles | storage / provider | where everything is saved (Drive, folder, browser) |
+
+## 2. Runtime pieces
+- **One HTML page** (`index.html`, built from `src/Jinglera.artifact.html`): CSS, the app script, the MP3 encoder (lamejs) and the
+  translations, all inline. No framework, no dependencies loaded at runtime except Google's scripts, and only for users who choose Drive.
+- **Service worker** (`sw.js`, generated): caches the app for offline use; a new `APP_VERSION` means a new cache and an update.
+- **Manifest** (`manifest.webmanifest`): installable app, Android «Share → Jinglera» (`share_target`), «Open with» for `.zip` (`file_handlers`).
+- **Legal pages** in 10 languages, generated from `tools/pages_content.py`.
+- **GitHub Pages** serves the repository root at https://jinglera.com (`CNAME`). Pushing to `main` publishes.
+
+## 3. Map of `src/Jinglera.artifact.html`
+The script is one file split into sections marked `/* ---- name ---- */`, in this order:
+
+| Section | What it does |
+| --- | --- |
+| constants, `DEFAULT_SETTINGS`, `DEVICE_DEFAULTS` | settings saved with the account vs. preferences of this device (`DEV`, localStorage) |
+| utils, IndexedDB | helpers; `IDB` stores audio blobs, the local copy of the state and the version history |
+| Google Drive (web) | `GD`: sign-in (Google Identity Services, 1-hour tokens), Picker, `gfetch`; `GDriveProvider` |
+| translations (`idiomas`) | `tr()`, the DOM translator, the inline I18N block |
+| state | the data model and `normalizeState` (validation and every migration of old formats) |
+| persistence | `touch()` (every change), `persistLocal`, `saveRemote`, automatic snapshots |
+| audio | `Audio_`: Web Audio mixer, voices, fades, ducking, streaming of long files, decode budget |
+| providers | `LocalProvider` (browser), `FolderProvider` (disk folder, File System Access) |
+| sync/merge | `syncNow`, `mergeStates` (show by show), `merge` (layout ↔ files in the Fonoteca folder) |
+| actions, gap engine, undo, Fonoteca, MP3, export | editing, moving tiles, history, library sheet, MP3 conversion, backups and .zip |
+| UI, gestures, file drop, keyboard | rendering the board, touch/mouse handling, F1–F12, drag and drop |
+| PWA, fullscreen, in unison, shows, audio analysis, tile editor | install/update, keyboard lock, synchronised starts, shows/sending/receiving, loudness/onset, tile options |
+| status / «Tus jingles», page menu, settings | storage sheet, version history, settings (sections: sound, display, shows, controls, data, help) |
+| sources/boot | `connectSource`, `boot()`: update first, then connect storage, then welcome screens |
+
+## 4. Data model (persisted — see «Rules» in CLAUDE.md)
+`jinglera.json`, `version: 3`:
+- `settings`: everything that travels with the account (sound, display, controls, `colorRules`…). Defaults in `DEFAULT_SETTINGS`.
+- `audios`: the Fonoteca. Each audio: file (`file`, `size`, `driveId`, `blobKey`), name, colour, volume, trim, fades, loop, mix, ducking, normalisation, hotkey.
+- `shows`: `{id, name, updatedAt, openedAt, pages:[{id, name, rows, cols, tiles:[{id, pos, audio, pinned}]}]}`.
+- `ignored`, `savedBy` (app version that saved it), `updatedAt`.
+
+Per device only (`DEV`, localStorage): open show, recent shows, Google session hints, what this device last saw in the cloud
+(`knownShows`, `knownAudios`, `knownAt`), install/update state.
+
+Every format change goes through `normalizeState`, which validates types, lengths and ranges and converts older formats
+(version 1/2 layouts, old colour-rule formats…). Never rename persisted names without a migration there.
+
+## 5. Storage
+Providers share one interface: `origin`, `scan`, `fetchFile`, `addFile`, `trashFile`, `writePanel`, `writeShows`, `stamp`.
+- **Google Drive** (`drive.file` scope): a `Jinglera` folder with `Fonoteca/` (audio files), `Shows/` (one readable `.json`
+  per show, for people to see or open by hand), `Shows enviados/` (shows sent to others) and `jinglera.json`. Folders are
+  found by `appProperties` (`jinglera: root | fonoteca | shows | sent`), so renaming or moving them does not lose them.
+  With `drive.file` the app only sees what it created or what the user picked in Google's picker.
+- **Disk folder** (Chrome/Edge): the same layout on disk; deleted files go to `_papelera/`.
+- **Browser only**: IndexedDB.
+
+The device always keeps a local copy (audio blobs and state) so jingles play without a network and changes made offline are
+uploaded later. The status chip says which situation applies: «Guardado en Google Drive», «Sin subir (sin conexión)», «Solo en este dispositivo».
+
+## 6. Sync between devices (why it is built this way)
+- **Merged show by show, never the whole state** (`mergeStates`). Earlier versions kept the newest whole state, and a device
+  that had not seen a show could erase it (it happened). Each show and each audio is merged on its own.
+- **Three-way:** `DEV.knownShows/knownAudios/knownAt` remember what this device last saw in the cloud, to tell «created
+  elsewhere» (add) from «deleted elsewhere» (drop, with a local snapshot) and to detect a real conflict.
+- **Conflicts without questions:** the same show changed on two devices since they last synced keeps the newest and saves
+  the other as «X (copia de …)». No dialog: the app is used live on air.
+- **Save never overwrites blindly:** `saveRemote` checks the cloud's timestamp first; if another device saved, it merges first.
+- **Polling:** every 15 s, on returning to the app and on changing panel (`softSync`).
+- **Versions:** `jinglera.json` records `savedBy`; an older Jinglera that finds a newer one's save updates itself and saves nothing.
+- `openedAt` travels with each show so recent shows follow the account; opening a show does not count as changing it.
+
+## 7. Google integration
+- Sign-in: Google Identity Services token model (popup, 1-hour access token, no refresh token in the browser). When it
+  expires the app asks for one tap («Conectar»). Blocked popups, a missing Drive permission and lost taps are handled
+  (`popupHelp`, `needConsent`, the «Continuar» dialog).
+- Picker: adding audio from Drive, opening files of the Shows folder, receiving a show (`setFileIds`).
+- The API key is only for the Picker; it is restricted to the Drive and Picker APIs (not to websites: the Picker rejects that).
+- Sending a show to a person: the `.zip` goes to the sender's `Shows enviados`, is shared read-only with the recipient's Google
+  account, and the sender's own email app opens with the message and a link (`#recibir=<id>&show=<name>`). The recipient
+  opens the link, signs in and confirms the file in Google's picker (required by `drive.file`).
+
+## 8. Updates and installation
+- `updateFirst()` at start-up installs a waiting/new version before syncing anything; returning to the app checks again;
+  «Comprobar actualizaciones» does it on demand; an open app shows a notice, a dot on the logo and an item in its menu,
+  and updates itself when it goes to the background with nothing playing.
+- Install is offered only when the browser allows it (or as steps in Safari/Firefox), never once installed.
+- Apps installed from the old address (pabloradio.github.io/Jinglera) cannot update (the redirect breaks their service worker):
+  they must be reinstalled from jinglera.com.
+
+## 9. Building, publishing, testing
+- `python3 tools/build.py` → `index.html` + `sw.js` (and the Content-Security-Policy). `python3 tools/build_pages.py` → legal pages.
+- Release: bump `APP_VERSION`, build, `./tests/run.sh`, commit to `main`, push; GitHub Pages publishes in about a minute.
+- Tests: `tests/` (Playwright, simulated Drive). See `tests/README.md`. Real Google flows (sign-in windows, the real picker,
+  emails) must still be tried by hand.
+
+## 10. Decisions and their reasons
+| Decision | Why |
+| --- | --- |
+| No server so far | zero running cost, user data stays in the user's own Drive; the price is the hourly Google reconnect and the picker step when receiving |
+| `drive.file` scope only | the broader Drive scopes are «restricted» by Google and need a paid yearly security audit |
+| Merge per show, conflicts kept as copies | never lose work, never interrupt a live show with a question |
+| Fail safe on cost | any server must run on free plans that stop instead of charging (see CLAUDE.md) |
+| Spanish UI texts as translation keys | one place to write texts; translations applied at runtime |
+| One HTML file | the app started as a Claude artifact and must still build into one file for offline copies; see debt |
+
+## 11. Technical debt and planned work
+1. **A few identifiers still in Spanish** (settings section ids `rep/pan/pag/man/datos/ayu`, `fono*`, section comments
+   `idiomas/deshacer/cuenta`, the `copia.json`/`jinglera-copia` file format, the `#recibir=` link). Plan: rename to English,
+   keep reading the old names (files and links already out there).
+2. **Split the single file into modules** (data model and merge, audio engine, translations, Drive, sync, UI…), in phases,
+   with the build still producing one `index.html`. Reasons: any developer can find their way, tests per module, several
+   threads/agents can work in parallel. Do it with the tests as a safety net, one module at a time.
+3. **Cloudflare server** (`server/`, free Workers + D1, no R2): keep the Google session without hourly reconnects
+   (authorization code + refresh token kept encrypted server-side), an inbox so a sent show appears in the recipient's app,
+   and delivery without the picker step (streamed from the sender's Drive, never stored). Must degrade to today's behaviour
+   when it is unavailable or over its daily free quota.
+4. **New sound-effects pack**: CC0 sounds from Freesound, chosen by the owner.
+5. **Translations** of the texts added since 0.25.1, when the owner resumes them.

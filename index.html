@@ -666,7 +666,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.34.3";
+const APP_VERSION = "0.35.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -722,7 +722,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gFonoId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gLibraryId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -936,11 +936,14 @@ async function gfetch(url, opts={}){
   if(!r.ok){ let m=""; try{ m=(await r.json()).error.message; }catch(_){} throw new Error("Google Drive "+r.status+(m?": "+m:"")); }
   return r;
 }
+/* Drive appProperties that mark Jinglera's folders and files. These values are stored in users' Drives:
+   never change them («fonoteca» is the Library folder's tag from before the code was in English) */
+const DRIVE_TAG = { root:"root", library:"fonoteca", shows:"shows", show:"show", sent:"sent" };
 function GDriveProvider(){
   const API="https://www.googleapis.com/drive/v3/files", UP="https://www.googleapis.com/upload/drive/v3/files";
   const FIELDS="id,name,mimeType,size,modifiedTime,parents,trashed";
   const FOLDER="application/vnd.google-apps.folder";
-  const P = { kind:"drive", web:true, label:"Guardado en Google Drive", rootId:DEV.gRootId||"", fonoId:DEV.gFonoId||"", panelIds:[] };
+  const P = { kind:"drive", web:true, label:"Guardado en Google Drive", rootId:DEV.gRootId||"", libraryId:DEV.gLibraryId||"", panelIds:[] };
   const q = v => "'"+String(v).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'";
   const meta = f => ({ name:f.name, id:f.id, size:+f.size||0, mtime:f.modifiedTime||"" });
   async function list(query){
@@ -975,14 +978,14 @@ function GDriveProvider(){
   }
   P.origin = async () => "gdrive:"+(await ensureRoot());
   /* The Fonoteca folder, inside Jinglera: marked by the app, so it is found whatever its name */
-  async function findFono(make){
+  async function findLibrary(make){
     await ensureRoot();
-    if(P.fonoId && P._fonoOk) return P.fonoId;
-    const f=await list(q(P.rootId)+" in parents and mimeType = '"+FOLDER+"' and appProperties has { key='jinglera' and value='fonoteca' } and trashed = false");
-    if(f.length) P.fonoId=f[0].id;
-    else if(make) P.fonoId=(await create({ name:tr("Fonoteca"), mimeType:FOLDER, parents:[P.rootId], appProperties:{ jinglera:"fonoteca" } })).id;
+    if(P.libraryId && P._libraryOk) return P.libraryId;
+    const f=await list(q(P.rootId)+" in parents and mimeType = '"+FOLDER+"' and appProperties has { key='jinglera' and value='"+DRIVE_TAG.library+"' } and trashed = false");
+    if(f.length) P.libraryId=f[0].id;
+    else if(make) P.libraryId=(await create({ name:tr("Fonoteca"), mimeType:FOLDER, parents:[P.rootId], appProperties:{ jinglera:DRIVE_TAG.library } })).id;
     else return "";
-    P._fonoOk=true; DEV.gFonoId=P.fonoId; persistDev(); return P.fonoId;
+    P._libraryOk=true; DEV.gLibraryId=P.libraryId; persistDev(); return P.libraryId;
   }
   P.scan = async () => {
     await ensureRoot();
@@ -991,22 +994,21 @@ function GDriveProvider(){
     P.panelIds = panels.map(f=>f.id); P.lastStamp = panels.length ? String(panels[0].modifiedTime||"") : "";
     let panel=null;
     if(panels.length){ try{ panel = await (await gfetch(API+"/"+encodeURIComponent(panels[0].id)+"?alt=media")).json(); }catch(e){ if(e.auth) throw e; console.warn("jinglera.json", e); } }
-    const fono=await findFono(false);
-    const files = fono ? (await list(q(fono)+" in parents and trashed = false and mimeType != '"+FOLDER+"'")).filter(f=>isAudioName(f.name) || /^audio\//.test(f.mimeType||"")).map(meta) : [];
+    const libDir=await findLibrary(false);
+    const files = libDir ? (await list(q(libDir)+" in parents and trashed = false and mimeType != '"+FOLDER+"'")).filter(f=>isAudioName(f.name) || /^audio\//.test(f.mimeType||"")).map(meta) : [];
     return { files, panel };
   };
   P.fetchFile = async (a) => new Blob([await (await gfetch(API+"/"+encodeURIComponent(a.driveId)+"?alt=media")).blob()], { type:mimeFor(a.file) });
   P.addFile = async (blob, name) => {
-    const fono=await findFono(true);
+    const libDir=await findLibrary(true);
     if(blob && blob._gdoc){
       // picked in Google Drive: copied inside Drive, without uploading it again (the original stays where it is)
-      try{ return meta(await (await gfetch(API+"/"+encodeURIComponent(blob._gdoc)+"/copy?fields="+FIELDS, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ name, parents:[fono] }) })).json()); }
+      try{ return meta(await (await gfetch(API+"/"+encodeURIComponent(blob._gdoc)+"/copy?fields="+FIELDS, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ name, parents:[libDir] }) })).json()); }
       catch(e){ if(e.auth) throw e; }
     }
-    return meta(await upload({ name, parents:[fono] }, blob, mimeFor(name)));
+    return meta(await upload({ name, parents:[libDir] }, blob, mimeFor(name)));
   };
   P.trashFile = async (a) => { if(a.driveId) await patch(a.driveId, { trashed:true }); };
-  P.fonoFolder = () => P.fonoId || "";
   /* Where the Jinglera folder is: "" if it is in My Drive, or "Folder › " / "… › Folder › " */
   P.where = async () => {
     await ensureRoot();
@@ -1179,7 +1181,7 @@ async function fromGoogleDrive(onPicked){
   }
 }
 
-/* ------------------------------- idiomas ------------------------------- */
+/* ------------------------------ languages ------------------------------ */
 /* Texts are written in Spanish in the code. A translator walks the screen and replaces each text
    with its version in the chosen language; texts with variable data («Quitado «X»») are matched by pattern.
    Anything marked with data-notr (jingle and panel names) is never translated. */
@@ -1844,12 +1846,12 @@ const LocalProvider = { kind:"local", label:"Solo en este dispositivo", writePan
 function FolderProvider(root){
   const P = { kind:"folder", label:"Guardado en la carpeta «"+root.name+"»", root };
   async function* entries(dir){ for await (const e of dir.values()) yield e; }
-  let fonoName="";
-  async function fono(make){
-    if(fonoName){ try{ return await root.getDirectoryHandle(fonoName, { create:!!make }); }catch(e){} }
-    for(const n of [tr("Fonoteca"), "Fonoteca"]){ try{ const d=await root.getDirectoryHandle(n); fonoName=n; return d; }catch(e){} }
+  let libraryName="";
+  async function libraryDir(make){
+    if(libraryName){ try{ return await root.getDirectoryHandle(libraryName, { create:!!make }); }catch(e){} }
+    for(const n of [tr("Fonoteca"), "Fonoteca"]){ try{ const d=await root.getDirectoryHandle(n); libraryName=n; return d; }catch(e){} }
     if(!make) return null;
-    fonoName=tr("Fonoteca"); return root.getDirectoryHandle(fonoName, { create:true });
+    libraryName=tr("Fonoteca"); return root.getDirectoryHandle(libraryName, { create:true });
   }
   async function uniqueName(dir, name){
     let n=name, i=2; const base=stripExt(name), ext=name.slice(base.length);
@@ -1860,14 +1862,14 @@ function FolderProvider(root){
   P.scan = async () => {
     let panel=null;
     for await (const e of entries(root)) if(e.kind==="file" && e.name==="jinglera.json"){ try{ panel = JSON.parse(await (await e.getFile()).text()); }catch(err){ toast("jinglera.json de la carpeta no es válido", true); } }
-    const files=[], d=await fono(false);
+    const files=[], d=await libraryDir(false);
     if(d) for await (const f of entries(d)) if(f.kind==="file" && isAudioName(f.name)){ const file=await f.getFile(); files.push({ name:f.name, id:"", size:file.size, mtime:String(file.lastModified) }); }
     return { files, panel };
   };
-  P.fetchFile = async (a) => { const d=await fono(false); if(!d) throw new Error(tr("No encuentro la carpeta Fonoteca")); return (await d.getFileHandle(a.file)).getFile(); };
-  P.addFile = async (blob, name) => { const d=await fono(true); const n=await uniqueName(d, name); const fh=await writeFile(d, n, blob); const f=await fh.getFile(); return { name:n, id:"", size:f.size, mtime:String(f.lastModified) }; };
+  P.fetchFile = async (a) => { const d=await libraryDir(false); if(!d) throw new Error(tr("No encuentro la carpeta Fonoteca")); return (await d.getFileHandle(a.file)).getFile(); };
+  P.addFile = async (blob, name) => { const d=await libraryDir(true); const n=await uniqueName(d, name); const fh=await writeFile(d, n, blob); const f=await fh.getFile(); return { name:n, id:"", size:f.size, mtime:String(f.lastModified) }; };
   P.trashFile = async (a) => {
-    try{ const d=await fono(false); const fh=await d.getFileHandle(a.file); const file=await fh.getFile();
+    try{ const d=await libraryDir(false); const fh=await d.getFileHandle(a.file); const file=await fh.getFile();
       const bin=await root.getDirectoryHandle("_papelera",{create:true}); const n=await uniqueName(bin, a.file); await writeFile(bin, n, file); await d.removeEntry(a.file); }catch(e){ console.warn(e); }
   };
   P.writePanel = async (json) => { await writeFile(root, "jinglera.json", new Blob([json],{type:"application/json"})); };
@@ -2333,7 +2335,7 @@ function commitOp(src, tg){
   if(tg && tg.page!==src.page) apply(tg.page, r.B);
   return true;
 }
-/* ------------------------------ deshacer ------------------------------ */
+/* -------------------------------- undo -------------------------------- */
 const hist=[], redoSt=[];
 const sessionAdded=new Set(), sessionDeleted=new Set();
 const pendingTrash=new Map();
@@ -2829,15 +2831,15 @@ async function exportZip(){
 ["JINGLERA "+APP_VERSION, "", tr("1. Descomprime esta carpeta donde quieras (por ejemplo en Documentos)."), tr("2. Abre Jinglera.html con Edge o Chrome (doble clic)."),
    tr("3. Pulsa «Abrir carpeta Jinglera» y elige ESTA carpeta (la que contiene jinglera.json)."), "   "+tr("Todos los audios están en la subcarpeta Fonoteca. Los que copies allí aparecen en la Fonoteca de la app."), "",
    tr("Si tu navegador no permite abrir carpetas (Firefox), usa «Importar carpeta»: los audios se guardan dentro del navegador."), ""].join("\r\n") });
-  const used = new Set(), map = {}, fono = top+tr("Fonoteca")+"/";
+  const used = new Set(), map = {}, libDir = top+tr("Fonoteca")+"/";
   for(const {a,blob} of out){
     if(Object.values(map).includes(a.blobKey)) continue;   // duplicates share the file
     const f=a.file||((a.name||"jingle")+".mp3");
-    let path = fono+f; let i=2; while(used.has(path)){ path=fono+stripExt(f)+" ("+(i++)+")"+f.slice(stripExt(f).length); } used.add(path);
+    let path = libDir+f; let i=2; while(used.has(path)){ path=libDir+stripExt(f)+" ("+(i++)+")"+f.slice(stripExt(f).length); } used.add(path);
     files.push({ path, data: blob }); map[path]=a.blobKey;
   }
-  // copia.json lets this same .zip be opened as an exact backup (positions, colours, settings and Library)
-  files.push({ path: top+"copia.json", data: JSON.stringify({ app:"jinglera-copia", version:1, savedAt:new Date().toISOString(), state:JSON.parse(JSON.stringify(S)), files:map }) });
+  // backup.json lets this same .zip be opened as an exact backup (positions, colours, settings and Library)
+  files.push({ path: top+"backup.json", data: JSON.stringify({ app:"jinglera-backup", version:1, savedAt:new Date().toISOString(), state:JSON.parse(JSON.stringify(S)), files:map }) });
   const zip = await makeZip(files);
   const d=new Date(), pad=n=>String(n).padStart(2,"0");
   await saveFile("Jinglera-copia-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".zip", zip);
@@ -2911,10 +2913,11 @@ async function openCopyFile(file){
   try{ entries = await readZip(file); }catch(e){ hideProgress(); toast(tr("No se pudo abrir la copia: {1}", errMsg(e)), true); return; }
   hideProgress();
   const byPath = new Map(entries.map(x=>[x.path,x.blob]));
-  const cj = entries.find(x=>/(^|\/)copia\.json$/.test(x.path));
+  // backup.json / show.json; «copia.json» is the name used before 0.35
+  const cj = entries.find(x=>/(^|\/)(backup|show|copia)\.json$/.test(x.path));
   let j=null; if(cj){ try{ j=JSON.parse(await cj.blob.text()); }catch(e){} }
   if(j && j.app==="jinglera-show"){ await importShow(j, byPath); return; }
-  if(!(j && j.app==="jinglera-copia" && j.state && (j.state.version===2 || j.state.version===3))){
+  if(!(j && (j.app==="jinglera-backup" || j.app==="jinglera-copia") && j.state && (j.state.version===2 || j.state.version===3))){
     // not a Jinglera backup: its audio goes to the Fonoteca (folders → panels, if you want)
     const loose=entries.filter(x=>isAudioName(x.path.split("/").pop())).map(x=>{ const parts=x.path.split("/"); const f=new File([x.blob], parts.pop(), { type:mimeFor(x.path) }); f._sub=parts.length ? parts[parts.length-1] : ""; return f; });
     if(!loose.length){ toast("No he encontrado audios en esa carpeta", true); return; }
@@ -3547,7 +3550,7 @@ const Gestures = (() => {
       }
     }
     if(info.cancelled || info.moved) return;
-    // toque simple
+    // simple tap
     if(info.tEl){
       if(info.id && arranging){ tileSheet(info.id); }
       else if(info.id){ if(set().trigger==="up"){ const ft=findTile(info.id); if(ft && !ft.t.missing) fireTile(ft.t); else if(ft) tileSheet(ft.t.id); } }
@@ -4120,7 +4123,7 @@ function showMenu(anchor){
     { label:tr("Tus jingles: dónde se guardan…"), run:()=>dataSheet() },
     { label:tr("Ajustes"), run:()=>settingsSheet() },
     ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), run:installEntry, nofs:true }] : []),
-    { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("ayu") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
+    { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("help") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
   ]);
 }
 /* All the shows: open, rename, duplicate, delete */
@@ -4196,7 +4199,7 @@ async function sharePanels(pages, how){
   if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el archivo.", miss), true);
   return sharePanelsOut(zip, name, how);
 }
-/* The .zip of a show: the chosen panels, their audio and copia.json («jinglera-show») */
+/* The .zip of a show: the chosen panels, their audio and show.json («jinglera-show») */
 async function buildShowZip(pages, sx){
   const SX = sx || openShow();
   showProgress(tr("Preparando los paneles…"));
@@ -4214,7 +4217,7 @@ async function buildShowZip(pages, sx){
     const ok=new Set(audios.map(a=>a.id));
     const state={ version:2, audios, pages:JSON.parse(JSON.stringify(pages)).map(p=>Object.assign(p,{ tiles:p.tiles.filter(t=>ok.has(t.audio)) })) };
     if(SX) state.show=SX.name;
-    files.push({ path:top+"copia.json", data:JSON.stringify({ app:"jinglera-show", version:2, savedAt:new Date().toISOString(), by:"Jinglera "+APP_VERSION, state, files:map }) });
+    files.push({ path:top+"show.json", data:JSON.stringify({ app:"jinglera-show", version:2, savedAt:new Date().toISOString(), by:"Jinglera "+APP_VERSION, state, files:map }) });
     files.push({ path:top+"LEEME.txt", data:[tr("Show de Jinglera."), tr("Ábrelo en Jinglera: toca el logo de arriba a la izquierda → «Abrir un show desde un archivo…» y elige este .zip. Se añade como un show nuevo, sin cambiar nada de lo que tienes."), "", "https://jinglera.com/"].join("\r\n") });
     zip=await makeZip(files);
     name=(SX ? SX.name : pages.length===1 ? pages[0].name : tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
@@ -4239,10 +4242,10 @@ async function sharePanelsOut(zip, name, how){
 }
 /* ---------- Send a show to a person, through Google Drive (no server of ours) ----------
    The .zip is saved in the sender's Drive (Jinglera › Shows enviados) and shared with the recipient's Google account only.
-   Google emails them; the note carries a link to Jinglera (#recibir=<id>) that opens Google's picker on that file:
+   Google emails them; the note carries a link to Jinglera (#receive=<id>) that opens Google's picker on that file:
    one tap on «Seleccionar» and the show is theirs. Recent recipients stay on this device only. */
 const DRIVE_API="https://www.googleapis.com/drive/v3/files", DRIVE_UP="https://www.googleapis.com/upload/drive/v3/files";
-const receiveLink = (id, name) => (GDRIVE_OK ? location.origin+location.pathname : "https://jinglera.com/")+"#recibir="+encodeURIComponent(id)+(name ? "&show="+encodeURIComponent(String(name).slice(0,80)) : "");
+const receiveLink = (id, name) => (GDRIVE_OK ? location.origin+location.pathname : "https://jinglera.com/")+"#receive="+encodeURIComponent(id)+(name ? "&show="+encodeURIComponent(String(name).slice(0,80)) : "");
 async function driveUploadNew(meta, blob, mime){
   const b="jg"+uid();
   const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: "+mime+"\r\n\r\n", blob, "\r\n--"+b+"--"]);
@@ -4345,10 +4348,10 @@ async function sendShow(x, pages, to, msg){
     $("#se-ok",sh).onclick=close;
   }, "small");
 }
-/* Opened from the link of a show someone sent: #recibir=<Drive file id> */
+/* Opened from the link of a show someone sent: #receive=<Drive file id> */
 let receiveId="", receiveName="";
 function takeReceiveLink(){
-  const m=/[#&]recibir=([\w-]{2,200})/.exec(location.hash||""); if(!m) return false;
+  const m=/[#&](?:receive|recibir)=([\w-]{2,200})/.exec(location.hash||""); if(!m) return false;   // «recibir» = links sent before 0.35
   receiveId=m[1]; receiveName="";
   { const n=/[#&]show=([^&]{1,300})/.exec(location.hash||""); if(n) try{ receiveName=decodeURIComponent(n[1]).slice(0,80); }catch(e){} } try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
   return GDRIVE_OK;
@@ -4805,7 +4808,7 @@ function tileSheet(id){
   });
 }
 
-/* ------------------------------ cuenta ------------------------------ */
+/* ------------------------------ account ------------------------------ */
 function accountText(){
   if(!provider || provider.kind==="local") return "Ninguna cuenta: los datos están solo en este navegador";
   if(provider.kind==="folder") return "Carpeta «"+provider.root.name+"» de este ordenador";
@@ -5046,14 +5049,14 @@ function pageMenu(p){
 }
 
 /* ------------------------------ settings ----------------------------- */
-function settingsSheet(tab="rep"){
+function settingsSheet(tab="sound"){
   const st=set();
   openSheet((sh, close)=>{
     sh.innerHTML=`
       <div class="sh-h"><h2>Ajustes</h2><span class="note">v${APP_VERSION}</span></div>
       <div class="stabs">
-        <button class="stab" data-t="rep">Sonido</button><button class="stab" data-t="pan">Pantalla</button><button class="stab" data-t="pag">Shows y paneles</button>
-        <button class="stab" data-t="man">Manejo</button><button class="stab" data-t="datos">Datos</button><button class="stab" data-t="ayu">Ayuda</button>
+        <button class="stab" data-t="sound">Sonido</button><button class="stab" data-t="display">Pantalla</button><button class="stab" data-t="shows">Shows y paneles</button>
+        <button class="stab" data-t="controls">Manejo</button><button class="stab" data-t="data">Datos</button><button class="stab" data-t="help">Ayuda</button>
       </div>
       <div class="ssearch"><input type="search" id="s-q" placeholder="Buscar en los ajustes…" autocomplete="off" aria-label="Buscar en los ajustes"></div>
       <div class="sh-b" id="sbody"></div>
@@ -5066,7 +5069,7 @@ function settingsSheet(tab="rep"){
     const chk=(k,label,hint)=>`<div class="row"><label for="s-${k}">${label}${hint?`<span class="hint">${hint}</span>`:""}</label><div class="ctl"><input type="checkbox" id="s-${k}" data-k="${k}"></div></div>`;
     const tabs={
       // Ordered by how often each thing is used; what is set once and forgotten goes into «Más opciones»
-      rep:()=>`
+      sound:()=>`
         <div class="grp"><h3>Salida de audio</h3>
         <div class="row"><label for="s-sink">Dispositivo<span class="hint" id="s-lat"></span></label><div class="ctl"><select id="s-sink"><option value="">Predeterminado del sistema</option></select><button class="btn" id="s-sinkscan">Buscar</button></div></div>
         </div>
@@ -5102,7 +5105,7 @@ function settingsSheet(tab="rep"){
         <div class="grp"><h3>Salida de audio</h3>
         ${chk("keepAlive","Mantener la salida de audio despierta","Evita que el primer jingle tras un silencio largo llegue tarde o cortado")}
         </div></details>`,
-      pan:()=>`
+      display:()=>`
         <div class="grp"><h3>Aspecto</h3>
         ${sel("theme","Tema","",[["auto","Como el sistema"],["dark","Oscuro"],["light","Claro"]])}
         <div class="row"><label for="s-fontScale">Tamaño del texto<span class="hint" id="s-fsv"></span></label><div class="ctl"><input type="range" id="s-fontScale" data-k="fontScale" data-num="1" min="0.6" max="2" step="0.05"></div></div>
@@ -5131,7 +5134,7 @@ function settingsSheet(tab="rep"){
         ${sel("showHandles","Tiradores para cambiar filas y columnas","Siempre visibles junto a la cuadrícula. El punto de la esquina cambia filas y columnas a la vez",[["all","Derecha, abajo y esquina"],["corner","Solo el punto de la esquina"],["none","Ninguno (solo al organizar)"]])}
         ${chk("showEmptyPlus","Mostrar «+» en las casillas vacías")}
         </div></details>`,
-      pag:()=>`<div class="grp"><h3>Shows</h3>
+      shows:()=>`<div class="grp"><h3>Shows</h3>
         <div class="row"><span class="lb">Shows<span class="hint">Cada show es una botonera completa (sus paneles con sus jingles): cada DJ o programa puede tener el suyo. La Fonoteca es común a todos. También desde el logo de arriba a la izquierda.</span></span><div class="ctl"><button class="btn pri" id="s-sets">Shows…</button><button class="btn" id="s-newshow">Nuevo show…</button></div></div>
         <div class="row"><span class="lb">Enviar este show<span class="hint">A una cuenta de Google (le llega un enlace que lo abre en su Jinglera), por WhatsApp y otras apps, o como archivo. Quien lo recibe lo añade como un show nuevo, sin tocar lo suyo.</span></span><div class="ctl"><button class="btn" id="s-send">Enviar…</button><button class="btn" id="s-import">Abrir un show…</button></div></div>
         </div>
@@ -5141,7 +5144,7 @@ function settingsSheet(tab="rep"){
         <div class="row"><span class="lb">Vaciar los paneles<span class="hint">Todos los jingles pasan a la Fonoteca. Los archivos no se tocan. Se puede deshacer.</span></span><div class="ctl"><button class="btn" id="s-empty">Vaciar…</button></div></div>
         <div class="row"><span class="lb">Vaciar paneles y Fonoteca<span class="hint">Quita todos los jingles de los paneles y de la Fonoteca. Los archivos que subió la app van a la papelera; los demás se quedan donde están, ocultos. Se puede deshacer.</span></span><div class="ctl"><button class="btn danger" id="s-emptyall">Vaciar…</button></div></div>
         </div></details>`,
-      man:()=>`
+      controls:()=>`
         <div class="grp"><h3>Gestos</h3>
         ${num("longPressMs","Pulsación larga para mover (ms)","Mantén pulsado, arrastra y suelta. Si sueltas sin mover se abren los ajustes de la casilla.",200,2000,50)}
         ${chk("confirmDelete","Pedir confirmación al quitar")}
@@ -5155,7 +5158,7 @@ function settingsSheet(tab="rep"){
         <div class="grp"><h3>Huecos</h3>
         ${sel("gapMode","Comportamiento de los huecos","Qué pasa con los demás jingles al mover, quitar o insertar",[["separators","Separadores: se compacta hasta el siguiente hueco"],["fixed","Fijos: cada jingle conserva su sitio"],["list","Lista continua: se desplaza todo el panel"]])}
         </div>`,
-      datos:()=>`
+      data:()=>`
         <div class="grp"><h3>Dónde se guardan</h3>
         <div class="row"><span class="lb" id="s-where" data-notr></span><div class="ctl"><button class="btn pri" id="s-data">Tus jingles…</button></div></div>
         </div>
@@ -5190,7 +5193,7 @@ function settingsSheet(tab="rep"){
         <div class="row"><span class="lb">Restaurar los ajustes<span class="hint">Vuelven todos los ajustes generales a sus valores por defecto. Los paneles, los jingles y sus ajustes propios no cambian.</span></span><div class="ctl"><button class="btn" id="s-reset">Restaurar…</button></div></div>
         <div class="row"><span class="lb">Borrar los datos de este navegador<span class="hint">No toca Drive ni la carpeta. Tras borrar, se vuelve a cargar todo desde el origen.</span></span><div class="ctl"><button class="btn danger" id="s-wipe">Borrar…</button></div></div>
         </div></details>`,
-      ayu:()=>`<div class="grp"><div class="row"><span class="lb">Versión ${APP_VERSION}<span class="hint">Jinglera se actualiza sola; aquí puedes buscar una versión nueva sin esperar.</span></span><div class="ctl"><button class="btn" id="s-upd">Comprobar actualizaciones</button></div></div></div><div class="grp"><div class="row"><span class="lb">Apoya Jinglera<span class="hint">Jinglera es gratis y sin publicidad. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantenerla y a seguir mejorándola.</span></span><div class="ctl"><button class="btn pri" id="s-kofi">Apoyar en Ko-fi ♥</button></div></div>
+      help:()=>`<div class="grp"><div class="row"><span class="lb">Versión ${APP_VERSION}<span class="hint">Jinglera se actualiza sola; aquí puedes buscar una versión nueva sin esperar.</span></span><div class="ctl"><button class="btn" id="s-upd">Comprobar actualizaciones</button></div></div></div><div class="grp"><div class="row"><span class="lb">Apoya Jinglera<span class="hint">Jinglera es gratis y sin publicidad. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantenerla y a seguir mejorándola.</span></span><div class="ctl"><button class="btn pri" id="s-kofi">Apoyar en Ko-fi ♥</button></div></div>
         <div class="row"><span class="lb">Efectos de sonido gratis<span class="hint">20 efectos creados para Jinglera, de uso libre (dominio público, CC0), también para emitir. Se añaden en un panel nuevo.</span></span><div class="ctl"><button class="btn" id="s-sfx">Añadir…</button></div></div></div>
       <div class="grp note" style="font-size:13.5px;line-height:1.6">
         <h3>Uso</h3>
@@ -5224,7 +5227,7 @@ function settingsSheet(tab="rep"){
         <div>Abre la app en jinglera.com: desde ahí puedes cargar audios de tu Google Drive. Para trabajar sin conexión, descarga la copia completa (.zip) en Ajustes → Datos, descomprímela y abre Jinglera.html con Edge o Chrome; elige esa carpeta con «Abrir carpeta» y la app trabajará con ella.</div>
         </div>`
     };
-    const SECS=["rep","pan","pag","man","datos","ayu"];
+    const SECS=["sound","display","shows","controls","data","help"];
     function show(t){
       sh.querySelectorAll(".stab").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
       body.innerHTML=SECS.map(k=>'<section class="ssec" data-sec="'+k+'">'+tabs[k]()+'</section>').join("");
@@ -5382,10 +5385,10 @@ function importFolderInput(){
     }
     if(!audio.length){ toast("No he encontrado audios en esa carpeta", true); return; }
     if(!(panel && (panel.version===2 || panel.version===3))){ await addAudioFiles("lib", audio); return; }   // just a folder of audio
-    const fono=audio.filter(f=>/^fonoteca$/i.test(f._sub) || f._sub===tr("Fonoteca"));
-    const scan={ files:fono.map(f=>({ name:f.name, id:"", size:f.size, mtime:String(f.lastModified) })) };
+    const libDir=audio.filter(f=>/^fonoteca$/i.test(f._sub) || f._sub===tr("Fonoteca"));
+    const scan={ files:libDir.map(f=>({ name:f.name, id:"", size:f.size, mtime:String(f.lastModified) })) };
     const merged = merge(normalizeState(panel), scan, "folder");
-    for(const f of fono) await IDB.set("blobs", blobKeyFor("folder", { name:f.name, size:f.size, mtime:String(f.lastModified) }), f);
+    for(const f of libDir) await IDB.set("blobs", blobKeyFor("folder", { name:f.name, size:f.size, mtime:String(f.lastModified) }), f);
     await backupLocal("Antes de importar una carpeta"); checkpoint("Importar una carpeta");
     S=merged; S._origin="local"; DEV.source="local"; persistDev(); provider=LocalProvider; setStatus("ok", provider.label);
     for(const a of S.audios) a.missing=false;
@@ -5615,6 +5618,7 @@ async function importBundleIfAny(){
 }
 async function boot(){
   try{ const d=await IDB.get("kv","device"); if(d) DEV=Object.assign({...DEVICE_DEFAULTS}, d); }catch(e){}
+  if(DEV.gFonoId){ if(!DEV.gLibraryId) DEV.gLibraryId=DEV.gFonoId; delete DEV.gFonoId; }   // stored as «gFonoId» before 0.35
   if(!DEV.mode && DEV.gStore) DEV.mode="cloud";
   if(!DEV.mode && DEV.source==="folder") DEV.mode="local";
   setupI18n(detectLang(DEV.lang)); startI18n();

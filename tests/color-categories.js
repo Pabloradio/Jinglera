@@ -14,7 +14,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.evaluate(()=>{ const [a,b2,c]=S.audios; a.duration=3; b2.duration=12; b2.name='Cuña verano'; c.duration=25; c.name='Cuña otoño'; render(); });
   if(label==='ordenador'){ const mig=await page.evaluate(()=>normalizeState({ version:3, settings:{ colorRules:[{id:'m',name:'Medianos',on:true,c:'#5c940d',min:5,max:20,q:'cuña'},{k:'short',on:true,c:'#e67700',n:4}] }, audios:[], shows:[] }).settings.colorRules.map(r=>r.name+': '+JSON.stringify(r.conds)).join(' | '));
     ok(/Medianos: \[\{"t":"between","a":5,"b":20\},\{"t":"name","q":"cuña"\}\]/.test(mig) && /Cortos: \[\{"t":"less","a":4\}\]/.test(mig), 'las de antes se convierten: '+mig); }
-  await page.evaluate(()=>settingsSheet('pan')); await page.waitForTimeout(500);
+  await page.evaluate(()=>settingsSheet('display')); await page.waitForTimeout(500);
   await page.click('text=+ Nueva categoría'); await page.waitForTimeout(200);
   const row=page.locator('#s-crules .crule').last();
   await row.locator('.cr-name').fill('Cuñas medianas');

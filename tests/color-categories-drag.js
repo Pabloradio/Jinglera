@@ -12,7 +12,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'E.wav']);
   await page.waitForFunction(()=>S.pages[0].tiles.length===1); await page.waitForTimeout(1200);
   await page.evaluate(()=>{ S.audios[0].name='Cuña verano'; render(); });
-  await page.evaluate(()=>settingsSheet('pan')); await page.waitForTimeout(500);
+  await page.evaluate(()=>settingsSheet('display')); await page.waitForTimeout(500);
   const names=()=>page.$$eval('#s-crules .crule', e=>e.map(x=>x.dataset.id.split('-')[0]).join(','));
   // delete «En bucle»
   await page.locator('#s-crules .crule[data-id="long"] .cr-del').click(); await page.waitForTimeout(150);

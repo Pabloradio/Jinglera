@@ -40,6 +40,7 @@ emails) must still be tried by hand on jinglera.com.
 | `update-notices` | update notice while the app is open, update on demand, «se ha actualizado» |
 | `install-and-recents` | «Instalar» only when possible, its first tap, recent shows shared through the account |
 | `keys-fullscreen-rightclick` | F1–F12, full screen on the first tap, «your audio is yours» notice, right click |
+| `old-names-compat` | links, .zip files and device settings from before 0.35 (Spanish names) still work |
 | `no-duplicate-audio` | audio of a received show already in the Fonoteca is reused |
 | `color-categories` | automatic colour categories: editing in the list, conditions, old formats converted |
 | `color-categories-drag` | creating, deleting and dragging categories (mouse and touch) |

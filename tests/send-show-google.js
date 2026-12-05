@@ -49,7 +49,7 @@ const pickerInit=()=>{ delete window.showOpenFilePicker; localStorage.setItem('j
   const zipf=[...drive.files.values()].find(f=>/\.zip$/.test(f.name)), sent=[...drive.files.values()].find(f=>f.appProperties.jinglera==='sent'), root=[...drive.files.values()].find(f=>f.appProperties.jinglera==='root');
   ok(zipf && sent && zipf.parents[0]===sent.id && sent.parents[0]===root.id && sent.name==='Shows enviados', 'en el Drive de A: Jinglera › Shows enviados › La mañana.zip');
   const p=perms[0];
-  ok(p && p.id===zipf.id && p.body.emailAddress==='colega@gmail.com' && p.body.role==='reader' && p.notify==='false' && link.includes('#recibir='+zipf.id+'&show='),
+  ok(p && p.id===zipf.id && p.body.emailAddress==='colega@gmail.com' && p.body.role==='reader' && p.notify==='false' && link.includes('#receive='+zipf.id+'&show='),
     'compartido solo con colega@gmail.com (lectura), sin el aviso de Google en texto plano; enlace: '+link);
   ok(await A.evaluate(()=>DEV.sendTo[0]==='colega@gmail.com'), 'A recuerda el destinatario (solo en este dispositivo)');
   // ---- B opens the link (Google only lets the app read the file once it is picked)

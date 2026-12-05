@@ -91,7 +91,7 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 - Picker: adding audio from Drive, opening files of the Shows folder, receiving a show (`setFileIds`).
 - The API key is only for the Picker; it is restricted to the Drive and Picker APIs (not to websites: the Picker rejects that).
 - Sending a show to a person: the `.zip` goes to the sender's `Shows enviados`, is shared read-only with the recipient's Google
-  account, and the sender's own email app opens with the message and a link (`#recibir=<id>&show=<name>`). The recipient
+  account, and the sender's own email app opens with the message and a link (`#receive=<id>&show=<name>`; links sent before 0.35 use `#recibir=` and still work). The recipient
   opens the link, signs in and confirms the file in Google's picker (required by `drive.file`).
 
 ## 8. Updates and installation
@@ -116,18 +116,16 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 | Merge per show, conflicts kept as copies | never lose work, never interrupt a live show with a question |
 | Fail safe on cost | any server must run on free plans that stop instead of charging (see CLAUDE.md) |
 | Spanish UI texts as translation keys | one place to write texts; translations applied at runtime |
+| English names in code, old names still read | the code is for any developer; users' files, links and device settings from before 0.35 (`copia.json`, `jinglera-copia`, `#recibir=`, `gFonoId`) keep working. The Drive tag `fonoteca` (`DRIVE_TAG.library`) stays as it is: it is stored in users' Drives |
 | One HTML file | the app started as a Claude artifact and must still build into one file for offline copies; see debt |
 
 ## 11. Technical debt and planned work
-1. **A few identifiers still in Spanish** (settings section ids `rep/pan/pag/man/datos/ayu`, `fono*`, section comments
-   `idiomas/deshacer/cuenta`, the `copia.json`/`jinglera-copia` file format, the `#recibir=` link). Plan: rename to English,
-   keep reading the old names (files and links already out there).
-2. **Split the single file into modules** (data model and merge, audio engine, translations, Drive, sync, UI…), in phases,
+1. **Split the single file into modules** (data model and merge, audio engine, translations, Drive, sync, UI…), in phases,
    with the build still producing one `index.html`. Reasons: any developer can find their way, tests per module, several
    threads/agents can work in parallel. Do it with the tests as a safety net, one module at a time.
-3. **Cloudflare server** (`server/`, free Workers + D1, no R2): keep the Google session without hourly reconnects
+2. **Cloudflare server** (`server/`, free Workers + D1, no R2): keep the Google session without hourly reconnects
    (authorization code + refresh token kept encrypted server-side), an inbox so a sent show appears in the recipient's app,
    and delivery without the picker step (streamed from the sender's Drive, never stored). Must degrade to today's behaviour
    when it is unavailable or over its daily free quota.
-4. **New sound-effects pack**: CC0 sounds from Freesound, chosen by the owner.
-5. **Translations** of the texts added since 0.25.1, when the owner resumes them.
+3. **New sound-effects pack**: CC0 sounds from Freesound, chosen by the owner.
+4. **Translations** of the texts added since 0.25.1, when the owner resumes them.

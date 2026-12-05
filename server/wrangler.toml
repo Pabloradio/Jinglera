@@ -1,0 +1,24 @@
+# Jinglera API (api.jinglera.com). Free plans only: Workers Free + D1. Never enable Workers Paid or R2.
+# Secrets (set in Cloudflare, never here): GOOGLE_CLIENT_SECRET, TOKEN_KEY, EMAIL_PEPPER. See README.md.
+name = "jinglera-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "api.jinglera.com", custom_domain = true }]
+
+[vars]
+ALLOWED_ORIGINS = "https://jinglera.com"
+GOOGLE_CLIENT_ID = "994890002977-ddmbg1k7uetm4aqnkcgsgpiqse0ch551.apps.googleusercontent.com"
+APP_URL = "https://jinglera.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jinglera"
+# No database_id: the first deploy creates the database (Wrangler automatic provisioning).
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[observability]
+enabled = true

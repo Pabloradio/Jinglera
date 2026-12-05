@@ -1,0 +1,81 @@
+# Tests the Cloudflare server on every change to server/, and publishes it when the change reaches main.
+# Repository secrets used (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID — to publish; GOOGLE_CLIENT_SECRET — copied to the Worker.
+# TOKEN_KEY and EMAIL_PEPPER are generated here the first time, straight into Cloudflare; nobody sees them.
+name: Server
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/server.yml']
+  pull_request:
+    paths: ['server/**', '.github/workflows/server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: npm ci
+      - run: npm test
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: server } }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
+      - name: Stop if Cloudflare is not set up yet
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID missing: not publishing."
+            exit 1
+          fi
+      - run: npm ci
+      - name: Publish the Worker
+        run: npx wrangler deploy
+      - name: Apply database migrations
+        run: npx wrangler d1 migrations apply jinglera --remote
+      - name: Generate the encryption keys the first time (never printed)
+        run: |
+          have=$(npx wrangler secret list --format json 2>/dev/null || echo '[]')
+          for name in TOKEN_KEY EMAIL_PEPPER; do
+            if ! echo "$have" | grep -q "\"$name\""; then
+              openssl rand -base64 32 | npx wrangler secret put "$name" > /dev/null
+              echo "$name created"
+            fi
+          done
+      - name: Copy the Google client secret to the Worker
+        env:
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -n "$GOOGLE_CLIENT_SECRET" ]; then
+            printf '%s' "$GOOGLE_CLIENT_SECRET" | npx wrangler secret put GOOGLE_CLIENT_SECRET > /dev/null
+            echo "GOOGLE_CLIENT_SECRET updated"
+          else
+            echo "::warning::GOOGLE_CLIENT_SECRET missing: sign-in will not work until it is set."
+          fi
+      - name: Check the server answers
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS https://api.jinglera.com/health; then exit 0; fi
+            sleep 10
+          done
+          echo "::warning::api.jinglera.com/health did not answer yet (DNS can take a few minutes)."

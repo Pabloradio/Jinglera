@@ -24,6 +24,7 @@ For how the app works inside and why, read [`docs/ARCHITECTURE.md`](docs/ARCHITE
 | `acerca.html`, `privacidad.html`, `condiciones.html` | About page, privacy policy and terms (Spanish). Other languages live in `en/`, `pt/`, `fr/`, `it/`, `de/`, `ca/`, `gl/`, `eu/`. The Spanish pages send visitors whose browser uses another language to their version. |
 | `docs/ARCHITECTURE.md` | How the app works, decisions and planned work. |
 | `tests/` | End-to-end tests (Playwright, simulated Google Drive). |
+| `server/` | Cloudflare Worker for `api.jinglera.com` (Google session, inbox, delivery). See `server/README.md`. |
 | `assets/` | Logo (SVG and PNG) and screenshots. |
 | `assets/sfx/` | Free sound-effects pack (`pack.json` + MP3s): original sounds synthesized by `tools/sfx/make_sfx.py`, released under CC0. |
 | `raiz-pabloradio.github.io/` | Copy of the files served from the domain root (repository `Pabloradio/pabloradio.github.io`). |

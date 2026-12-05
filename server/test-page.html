@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jinglera · prueba del servidor</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2em auto; padding: 0 1em; }
+  button { font: inherit; margin: .2em .3em .2em 0; padding: .4em .8em; }
+  input { font: inherit; padding: .3em; width: 22em; }
+  pre { background: #f4f4f4; padding: 1em; white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>Prueba del servidor de Jinglera</h1>
+<p>Página solo para probar <code>api.jinglera.com</code>. No es la app y no toca tus jingles.</p>
+<p>
+  <button id="signin">1. Conectar con Google</button>
+  <button id="token">2. Permiso nuevo sin ventana</button>
+  <button id="drive">3. Probar el permiso en Drive</button>
+</p>
+<p>
+  <input id="fileId" placeholder="Id de un .zip de «Shows enviados» (opcional)">
+  <input id="to" placeholder="Correo de quien lo recibe">
+  <br><button id="send">Enviar al buzón</button>
+  <button id="inbox">Ver mi buzón</button>
+  <button id="link">Crear enlace de descarga</button>
+</p>
+<p>
+  <button id="logout">Cerrar sesión</button>
+  <button id="deleteme">Borrar mis datos del servidor</button>
+</p>
+<pre id="out">Pulsa «Conectar con Google».</pre>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+const API = 'https://api.jinglera.com';
+const CLIENT_ID = '994890002977-ddmbg1k7uetm4aqnkcgsgpiqse0ch551.apps.googleusercontent.com';
+const SCOPE = 'https://www.googleapis.com/auth/drive.file openid email profile';
+const out = document.getElementById('out');
+let accessToken = null;
+
+function show(label, data) {
+  // Never print a whole token on screen.
+  const safe = JSON.parse(JSON.stringify(data, (k, v) => (k === 'accessToken' && v ? v.slice(0, 8) + '…' : v)));
+  out.textContent = label + '\n' + JSON.stringify(safe, null, 2) + '\n\n' + out.textContent;
+}
+
+async function api(path, { method = 'GET', body } = {}) {
+  const t0 = performance.now();
+  const res = await fetch(API + path, {
+    method, credentials: 'include',
+    headers: { 'X-Jinglera': '1', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const type = res.headers.get('Content-Type') || '';
+  const data = type.includes('json') ? await res.json() : { bytes: (await res.arrayBuffer()).byteLength, type };
+  if (data.accessToken) accessToken = data.accessToken;
+  show(`${method} ${path} → ${res.status} (${Math.round(performance.now() - t0)} ms)`, data);
+  return data;
+}
+
+document.getElementById('signin').onclick = () => {
+  const client = google.accounts.oauth2.initCodeClient({
+    client_id: CLIENT_ID, scope: SCOPE, ux_mode: 'popup', select_account: true,
+    callback: (r) => r.code ? api('/auth/google', { method: 'POST', body: { code: r.code } }) : show('Google', r),
+  });
+  client.requestCode();
+};
+document.getElementById('token').onclick = () => api('/auth/token', { method: 'POST' });
+document.getElementById('drive').onclick = async () => {
+  if (!accessToken) return show('Drive', { error: 'conecta primero' });
+  const res = await fetch('https://www.googleapis.com/drive/v3/about?fields=user(displayName)', { headers: { Authorization: 'Bearer ' + accessToken } });
+  show('Drive con el permiso → ' + res.status, await res.json());
+};
+document.getElementById('send').onclick = () => api('/inbox', { method: 'POST', body: {
+  to: document.getElementById('to').value, fileId: document.getElementById('fileId').value, show: 'Prueba', message: 'Prueba del servidor' } });
+document.getElementById('inbox').onclick = async () => {
+  const d = await api('/inbox');
+  if (d.items && d.items[0]) await api(`/inbox/${d.items[0].id}/file`);
+};
+document.getElementById('link').onclick = async () => {
+  const d = await api('/links', { method: 'POST', body: { fileId: document.getElementById('fileId').value, show: 'Prueba' } });
+  if (d.token) await api('/links/' + d.token);
+};
+document.getElementById('logout').onclick = () => api('/auth/logout', { method: 'POST' });
+document.getElementById('deleteme').onclick = () => api('/me', { method: 'DELETE' });
+</script>
+</body>
+</html>

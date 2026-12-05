@@ -26,6 +26,8 @@ computer, or only in the browser. There is no Jinglera server today: the app run
 - **Manifest** (`manifest.webmanifest`): installable app, Android «Share → Jinglera» (`share_target`), «Open with» for `.zip` (`file_handlers`).
 - **Legal pages** in 10 languages, generated from `tools/pages_content.py`.
 - **GitHub Pages** serves the repository root at https://jinglera.com (`CNAME`). Pushing to `main` publishes.
+- **Server** (`server/`, being built; the app does not use it yet): a Cloudflare Worker + D1 at `api.jinglera.com`,
+  published by `.github/workflows/server.yml`. See §11 and `server/README.md`.
 
 ## 3. Map of `src/Jinglera.artifact.html`
 The script is one file split into sections marked `/* ---- name ---- */`, in this order:
@@ -111,7 +113,7 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 ## 10. Decisions and their reasons
 | Decision | Why |
 | --- | --- |
-| No server so far | zero running cost, user data stays in the user's own Drive; the price is the hourly Google reconnect and the picker step when receiving |
+| No server in the app so far | zero running cost, user data stays in the user's own Drive; the price is the hourly Google reconnect and the picker step when receiving |
 | `drive.file` scope only | the broader Drive scopes are «restricted» by Google and need a paid yearly security audit |
 | Merge per show, conflicts kept as copies | never lose work, never interrupt a live show with a question |
 | Fail safe on cost | any server must run on free plans that stop instead of charging (see CLAUDE.md) |
@@ -123,9 +125,20 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 1. **Split the single file into modules** (data model and merge, audio engine, translations, Drive, sync, UI…), in phases,
    with the build still producing one `index.html`. Reasons: any developer can find their way, tests per module, several
    threads/agents can work in parallel. Do it with the tests as a safety net, one module at a time.
-2. **Cloudflare server** (`server/`, free Workers + D1, no R2): keep the Google session without hourly reconnects
-   (authorization code + refresh token kept encrypted server-side), an inbox so a sent show appears in the recipient's app,
-   and delivery without the picker step (streamed from the sender's Drive, never stored). Must degrade to today's behaviour
-   when it is unavailable or over its daily free quota.
+2. **Cloudflare server** (`server/`, free Workers + D1, no R2). Built and tested locally; not yet published, and the app
+   does not use it yet (it changes only once the server works). What it does and why:
+   - **Session:** the app will sign in with Google's popup in *code* mode and give the code to the server, which keeps
+     the refresh token encrypted (AES-GCM, key in Cloudflare secrets, bound to the user id) and sets an `HttpOnly;
+     Secure; SameSite=Lax` cookie on `api.jinglera.com` (same site as jinglera.com, so Safari keeps it). The app asks
+     the server for a new 1-hour token and keeps calling Drive itself: the server sees very little traffic and no audio.
+   - **Inbox and delivery:** a sent show is an inbox row addressed to an HMAC of the recipient's email (no email is
+     stored in clear); the `.zip` stays in the sender's Drive and is streamed with the sender's permission when the
+     recipient downloads it (`drive.file` allows it: the app created the file). Download links for people without
+     Google work the same way, with an unguessable token stored only as a hash.
+   - **Fail safe:** free plans stop instead of charging; daily per-user limits; rows expire (sessions 90 days unused,
+     inbox and links 7 days, users 180 days idle). If the server is down or out of quota the app must fall back to
+     today's behaviour (hourly reconnect, picker step).
+   - **Why not more:** the server never stores audio or shows (no R2, no bills, little personal data); sharing live
+     shows between people would need a different design.
 3. **New sound-effects pack**: CC0 sounds from Freesound, chosen by the owner.
 4. **Translations** of the texts added since 0.25.1, when the owner resumes them.

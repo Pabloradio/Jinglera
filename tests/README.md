@@ -1,0 +1,47 @@
+# Tests
+
+End-to-end tests that drive the real app (`index.html`, built from `src/`) in Chromium with Playwright.
+Each test starts a small local web server on its own port, opens the app, does what a user would do and prints one line per check:
+`OK  …` or `FAIL …`, and at the end `ERRORES: ninguno` (or the page errors seen).
+
+## Running
+```sh
+python3 tools/build.py          # the tests use the built index.html
+./tests/run.sh                  # all of them (a few minutes)
+./tests/run.sh shows-across-devices send-show-google   # some
+```
+Needs Node.js and Playwright with Chromium (`require('playwright')`). The audio files used by the tests are generated
+by `tests/fixtures/make.js` the first time (`run.sh` does it). Screenshots and downloads go to `tests/out/` (ignored by git).
+
+## Google Drive without Google
+`lib/gmock.js` is a small in-memory imitation of the Drive REST API (files, folders, `appProperties`, uploads, copies, permissions)
+plus stand-ins for Google's sign-in and picker scripts. Tests that need Drive call `route(context)` and work offline.
+It is not Google: it does not check permissions or quotas, and its multipart parser mangles non-ASCII names in uploads
+(`Cuñas` arrives as `CuÃ±as`) — that is the mock, not the app. Things only a real account can show (the real picker, sign-in windows,
+emails) must still be tried by hand on jinglera.com.
+
+## What each test covers
+| Test | Covers |
+| --- | --- |
+| `local-and-folder` | local mode and a disk folder: Fonoteca, duplicates, shows, sharing/import, backup .zip, drag and drop |
+| `drive-basics` | Drive layout (Jinglera/Fonoteca, Shows, jinglera.json), two devices, copies, delete + undo |
+| `drive-join-devices` | a device with its own content meets a Drive with another's: ask, «Juntar los dos» |
+| `drive-picker-entry-points` | the Drive picker from every «add» entry point, folders and multi-select |
+| `shows-across-devices` | shows merged one by one between devices, Shows folder, recovering from an older jinglera.json |
+| `conflicts-status-versions` | same show changed on two devices (newest kept + copy), status texts, version history |
+| `older-version-guard` | an older Jinglera never saves over what a newer one saved |
+| `offline-reconnect` | losing and getting back the network |
+| `google-popup-blocked` | Google's window blocked by the browser, the «Continuar» tap |
+| `google-drive-permission` | a Google session without the Drive permission |
+| `send-show-google` | «Enviar este show…» to a Google account, the email, receiving through the link |
+| `settings-and-sharing` | Settings structure and search, sharing a show as a file, Android «Share → Jinglera» |
+| `show-name-menus-library` | show name in the top bar, Shows window, Recent submenu, empty tile → Fonoteca |
+| `logo-menu-check-updates` | logo menu submenus, «Comprobar actualizaciones» |
+| `update-notices` | update notice while the app is open, update on demand, «se ha actualizado» |
+| `install-and-recents` | «Instalar» only when possible, its first tap, recent shows shared through the account |
+| `keys-fullscreen-rightclick` | F1–F12, full screen on the first tap, «your audio is yours» notice, right click |
+| `no-duplicate-audio` | audio of a received show already in the Fonoteca is reused |
+| `color-categories` | automatic colour categories: editing in the list, conditions, old formats converted |
+| `color-categories-drag` | creating, deleting and dragging categories (mouse and touch) |
+
+When you change behaviour on purpose, update the test that checks it; when you add a feature, add a test for it.

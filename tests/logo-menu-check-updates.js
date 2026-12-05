@@ -1,0 +1,30 @@
+// 0.30.2: logo menu with submenus; «Check for updates»
+const { chromium } = require('playwright'); const fs=require('fs');
+const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/', D=path.join(__dirname,'fixtures')+'/'; fs.mkdirSync(SP,{recursive:true});
+const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
+let swExtra='';
+(async()=>{
+  const srv=require('http').createServer((q,r)=>{ try{ let p=q.url.split('?')[0]; if(p.endsWith('/')) p+='index.html';
+    r.setHeader('content-type', p.endsWith('.js')?'text/javascript':p.endsWith('.webmanifest')?'application/manifest+json':p.endsWith('.png')?'image/png':'text/html; charset=utf-8'); r.setHeader('cache-control','no-store');
+    let body=fs.readFileSync(ROOT+p); if(p==='/sw.js') body=Buffer.concat([body, Buffer.from(swExtra)]); r.end(body); }catch(e){ r.statusCode=404; r.end(); } }).listen(8795);
+  const b=await chromium.launch(); const errs=[];
+  const ctx=await b.newContext({ viewport:{width:1280,height:800}, locale:'es-ES' });
+  const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(e.message));
+  await page.goto('http://localhost:8795/'); await page.waitForTimeout(800); await page.click('#md-local'); await page.waitForTimeout(200); await page.click('#ws-x');
+  await page.reload(); await page.waitForTimeout(1500); await page.evaluate(()=>document.querySelectorAll('.scrim').forEach(x=>x.remove()));
+  await page.evaluate(()=>{ for(const n of ['Tarde','Noche']){ const x=newShow(n); S.shows.push(x); rememberShow(x.id); } render(); });
+  await page.click('.top .brand'); const m1=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
+  await page.screenshot({path:SP+'v302-menu.png'});
+  await page.click('.menu button:has-text("Shows ›")'); const m2=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
+  await page.screenshot({path:SP+'v302-menu-shows.png'});
+  ok(m1[0]==='Shows ›' && m1.includes('Recientes ›') && m1.includes('Ayuda ›'), 'menú del logo: '+m1.join(' · '));
+  ok(m2[0]==='‹ Atrás' && m2.includes('Abrir un show…') && m2.includes('Nuevo show…') && m2.includes('Enviar este show…'), 'Shows ›: '+m2.join(' · '));
+  await page.click('.menu button:has-text("Atrás")'); await page.click('.menu button:has-text("Ayuda ›")'); await page.click('.menu button:has-text("Comprobar actualizaciones")');
+  await page.waitForSelector('.toast', {timeout:15000}); const t1=await page.textContent('.toast');
+  ok(t1.includes('última versión ('+(await page.evaluate(()=>APP_VERSION))+')'), 'sin versión nueva: «'+t1.trim()+'»');
+  swExtra='\n// v-next'; await page.evaluate(()=>document.querySelectorAll('.toast').forEach(x=>x.remove()));
+  const nav=page.waitForNavigation({timeout:20000}).then(()=>true).catch(()=>false);
+  await page.evaluate(()=>checkUpdates()); const reloaded=await nav;
+  ok(reloaded, 'con versión nueva: se instala y la app se vuelve a cargar');
+  console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
+})();

@@ -666,7 +666,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.34.2";
+const APP_VERSION = "0.34.3";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -3975,7 +3975,8 @@ async function lockKeys(){ try{ if(navigator.keyboard && navigator.keyboard.lock
 /* «Start in full screen»: browsers only allow it from a tap or a key, so the first one does it */
 if(!IN_FRAME && document.fullscreenEnabled){
   const first=e=>{ if(e.type==="keydown" && e.key==="Escape") return;
-    if(e.target && e.target.closest && e.target.closest("[data-google],[data-nofs],a,input,select,textarea")) return;
+    // only a tap that needs nothing else from the browser: buttons, windows and menus may need that same tap (Google, files, sharing, installing)
+    if(e.target && e.target.closest && e.target.closest("[data-google],[data-nofs],.scrim,.menu,button,a,input,select,textarea,label")) return;
     document.removeEventListener("pointerup", first, true); document.removeEventListener("keydown", first, true);
     if(S && set().startFS && !document.fullscreenElement) toggleFS(); };
   document.addEventListener("pointerup", first, true); document.addEventListener("keydown", first, true);

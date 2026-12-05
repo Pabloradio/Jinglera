@@ -1,0 +1,33 @@
+// 0.32: F1–F12, start in full screen, «your audio is yours», right click on a tile
+const { chromium } = require('playwright'); const fs=require('fs');
+const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/', D=path.join(__dirname,'fixtures')+'/'; fs.mkdirSync(SP,{recursive:true});
+const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
+(async()=>{
+  const srv=require('http').createServer((q,r)=>{ try{ let p=q.url.split('?')[0]; if(p.endsWith('/')) p+='index.html'; r.setHeader('content-type','text/html; charset=utf-8'); r.end(fs.readFileSync(ROOT+p)); }catch(e){ r.statusCode=404; r.end(); } }).listen(8801);
+  const b=await chromium.launch(); const errs=[];
+  const ctx=await b.newContext({ viewport:{width:1280,height:800}, serviceWorkers:'block', locale:'es-ES' }); await ctx.addInitScript(()=>{ delete window.showOpenFilePicker; window.__fs=0; Element.prototype.requestFullscreen=function(){ window.__fs++; return Promise.resolve(); }; });
+  const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(e.message));
+  await page.goto('http://localhost:8801/'); await page.waitForTimeout(700);
+  const tr=await page.textContent('.trust'); ok(/no los guarda en ningún servidor propio/.test(tr), 'primera pantalla: «'+tr+'»');
+  await page.screenshot({path:SP+'v32-inicio.png'});
+  await page.click('#md-local'); await page.waitForTimeout(300);
+  const fs0=await page.evaluate(()=>window.__fs);
+  await page.click('#ws-x'); await page.evaluate(()=>{ set().detectAcapella=false; });
+  const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'Base.wav',D+'E.wav',D+'Flojo.wav']);
+  await page.waitForFunction(()=>S.pages[0].tiles.length===3); await page.waitForTimeout(800);
+  await page.locator('.page[data-pi="0"] .tile').nth(5).click(); await page.waitForTimeout(200); await page.keyboard.press('Escape').catch(()=>{}); await page.evaluate(()=>document.querySelectorAll('.menuscrim,.menu').forEach(x=>x.remove()));
+  ok(fs0===0 && await page.evaluate(()=>window.__fs)===1, 'la pantalla completa no gasta los toques de botones (bienvenida); se pone con el primer toque en el panel');
+  await page.evaluate(()=>{ window.__fired=[]; const o=fireTile; window.fireTile=t=>{ window.__fired.push(t.pos+1); return o(t); }; });
+  const prevented=await page.evaluate(()=>{ const r=[]; for(const k of ['F1','F3','F5','F12']){ const e=new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}); document.dispatchEvent(e); r.push(k+':'+e.defaultPrevented); } return r; });
+  const fired=await page.evaluate(()=>window.__fired);
+  ok(fired.join(',')==='1,3' && prevented.every(x=>/true$/.test(x)), 'F1 y F3 lanzan las casillas 1 y 3 ('+fired+'); F5 y F12 no recargan ni abren nada: '+prevented.join(' '));
+  await page.evaluate(()=>Audio_.stopAll(0));
+  await page.locator('.page[data-pi="0"] .tile').first().click({button:'right'}); await page.waitForTimeout(300);
+  const h=await page.$('.scrim h2') ? await page.textContent('.scrim h2') : '';
+  ok(!!h, 'botón derecho en una casilla: se abren sus opciones («'+h+'»)');
+  await page.evaluate(()=>document.querySelectorAll('.scrim').forEach(x=>x.remove()));
+  await page.locator('.page[data-pi="0"] .tile').nth(6).click({button:'right'}); await page.waitForTimeout(200);
+  const m=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
+  ok(m.includes('Añadir desde la Fonoteca…'), 'botón derecho en una casilla vacía: '+m.join(' · '));
+  console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
+})();

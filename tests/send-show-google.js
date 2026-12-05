@@ -1,0 +1,68 @@
+// 0.29: send a show to a person through Drive; the recipient opens the link and the show comes in
+const { chromium, devices } = require('playwright'); const fs=require('fs');
+const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/', D=path.join(__dirname,'fixtures')+'/'; fs.mkdirSync(SP,{recursive:true});
+const { drive, route, FOLDER } = require('./lib/gmock.js');
+const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
+const perms=[];
+const pickerInit=()=>{ delete window.showOpenFilePicker; localStorage.setItem('jinglera-gtok', JSON.stringify({ t:'TOKEN', e:Date.now()+3600e3 }));
+  window.__fileIds=null;
+  const B=function(){ const self=this; this.cb=null; this.addView=()=>self; this.enableFeature=()=>self; ['setOAuthToken','setDeveloperKey','setAppId','setLocale','setTitle','setOrigin'].forEach(k=>this[k]=()=>self);
+    this.setCallback=c=>{ self.cb=c; return self; }; this.build=()=>({ setVisible:()=>setTimeout(()=>self.cb({ action:'picked', docs:window.__fileIds?[{ id:window.__fileIds, name:'show.zip' }]:[] }), 50) }); };
+  const V=function(){ const s=this; ['setIncludeFolders','setSelectFolderEnabled','setMimeTypes','setParent','setMode','setOwnedByMe'].forEach(k=>this[k]=()=>s); this.setFileIds=id=>{ window.__fileIds=id; return s; }; };
+  Object.defineProperty(window,'google',{ configurable:true, get(){ return window.__g; }, set(v){ window.__g=v; if(v) v.picker={ PickerBuilder:B, DocsView:V, ViewId:{DOCS:'docs',FOLDERS:'folders'}, Feature:{MULTISELECT_ENABLED:'multi'}, Action:{PICKED:'picked',CANCEL:'cancel'} }; } });
+  window.google={}; };
+(async()=>{
+  const srv=require('http').createServer((q,r)=>{ try{ let p=q.url.split('?')[0]; if(p.endsWith('/')) p+='index.html'; r.setHeader('content-type','text/html; charset=utf-8'); r.end(fs.readFileSync(ROOT+p)); }catch(e){ r.statusCode=404; r.end(); } }).listen(8788);
+  const b=await chromium.launch(); const errs=[];
+  const mk=async(name, opt)=>{ const ctx=await b.newContext({ viewport:{width:1280,height:800}, serviceWorkers:'block', locale:'es-ES', ...(opt||{}) }); await route(ctx);
+    await ctx.route(/\/drive\/v3\/files\/[^/]+\/permissions/, async r=>{ const u=new URL(r.request().url()); perms.push({ id:u.pathname.split('/')[4], body:JSON.parse(r.request().postData()), notify:u.searchParams.get('sendNotificationEmail'), msg:u.searchParams.get('emailMessage') }); r.fulfill({ status:200, contentType:'application/json', body:'{"id":"p1"}' }); });
+    await ctx.addInitScript(pickerInit);
+    const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(name+': '+e.message)); return [ctx,page]; };
+  // ---- A sends
+  const [ca,A]=await mk('A');
+  await A.goto('http://localhost:8788/'); await A.waitForTimeout(500);
+  await A.evaluate(async()=>{ DEV.mode='cloud'; DEV.gStore=true; DEV.source='auto'; persistDev(); document.querySelectorAll('.scrim').forEach(x=>x.remove()); await connectSource(true); });
+  await A.waitForTimeout(600); await A.evaluate(()=>{ document.querySelectorAll('.scrim').forEach(x=>x.remove()); set().detectAcapella=false; });
+  const [fc]=await Promise.all([A.waitForEvent('filechooser'), A.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'Base.wav',D+'E.wav']);
+  await A.waitForFunction(()=>S.pages[0].tiles.length===2 && S.audios.every(a=>a.driveId), null, {timeout:15000});
+  await A.evaluate(()=>{ openShow().name='La mañana'; touch(); });
+  await A.click('.top .brand'); await A.click('.menu button:has-text("Shows ›")'); const menu=await A.$$eval('.menu button', e=>e.map(x=>x.textContent));
+  ok(menu.includes('Enviar este show…') && !menu.includes('Compartir este show…'), 'menú del logo → Shows: «Enviar este show…» (un solo modo de compartir): '+menu.join(' · '));
+  await A.click('.menu button:has-text("Enviar este show")'); await A.waitForTimeout(200);
+  const opts=await A.$$eval('.scrim .wcard b, .scrim .linkbtn', e=>e.map(x=>x.textContent));
+  ok(opts[0]==='A su cuenta de Google' && opts.length>=2, 'ventana «Enviar»: '+opts.join(' · '));
+  await A.screenshot({path:SP+'v313-enviar.png'});
+  await A.click('#sv-g'); await A.waitForTimeout(200);
+  await A.screenshot({path:SP+'v29-enviar.png'});
+  await A.fill('#se-to','no-es-un-correo'); await A.click('#se-go'); await A.waitForTimeout(150);
+  ok(!!(await A.$('#se-to')), 'un correo mal escrito no se envía');
+  await A.fill('#se-to','colega@gmail.com'); await A.fill('#se-msg','Para el programa del lunes'); await A.click('#se-go');
+  await A.waitForSelector('.scrim h2:has-text("Falta enviarle el correo")', {timeout:15000});
+  await A.screenshot({path:SP+'v312-enviado.png'});
+  const link=await A.inputValue('#se-link');
+  let gmailUrl=''; await ca.route('https://mail.google.com/**', r=>{ gmailUrl=r.request().url(); r.fulfill({ status:200, contentType:'text/html', body:'ok' }); });
+  const [gm]=await Promise.all([ca.waitForEvent('page'), A.click('#se-mail')]); await gm.waitForLoadState().catch(()=>{}); await A.waitForTimeout(300);
+  const gu=new URL(gmailUrl||'http://x/'); const body=gu.searchParams.get('body')||'';
+  ok(gu.hostname==='mail.google.com' && gu.searchParams.get('to')==='colega@gmail.com' && body.includes(link) && body.includes('Para el programa del lunes') && /Seleccionar/.test(body), 'se abre Gmail con el correo escrito: «'+(gu.searchParams.get('su'))+'» · '+body.replace(/\n/g,' ⏎ ').slice(0,260));
+  await gm.close();
+  console.log('NAMES', [...drive.files.values()].map(f=>f.name+'@'+f.parents+'#'+JSON.stringify(f.appProperties)).join(' | '));
+  const zipf=[...drive.files.values()].find(f=>/\.zip$/.test(f.name)), sent=[...drive.files.values()].find(f=>f.appProperties.jinglera==='sent'), root=[...drive.files.values()].find(f=>f.appProperties.jinglera==='root');
+  ok(zipf && sent && zipf.parents[0]===sent.id && sent.parents[0]===root.id && sent.name==='Shows enviados', 'en el Drive de A: Jinglera › Shows enviados › La mañana.zip');
+  const p=perms[0];
+  ok(p && p.id===zipf.id && p.body.emailAddress==='colega@gmail.com' && p.body.role==='reader' && p.notify==='false' && link.includes('#recibir='+zipf.id+'&show='),
+    'compartido solo con colega@gmail.com (lectura), sin el aviso de Google en texto plano; enlace: '+link);
+  ok(await A.evaluate(()=>DEV.sendTo[0]==='colega@gmail.com'), 'A recuerda el destinatario (solo en este dispositivo)');
+  // ---- B opens the link (Google only lets the app read the file once it is picked)
+  const [cb,B]=await mk('B', devices['Pixel 7']);
+  let metaHits=0; await cb.route(new RegExp('/drive/v3/files/'+zipf.id+'(\\?|$)'), r=>{ if(!r.request().url().includes('alt=media') && ++metaHits===1) return r.fulfill({ status:404, contentType:'application/json', body:'{"error":{"message":"File not found"}}' }); return r.fallback(); });
+  await B.goto(link.replace(/^https?:\/\/[^/]+/,'http://localhost:8788')); await B.waitForTimeout(2500); console.log('B', B.url(), await B.$$eval('.scrim h2', e=>e.map(x=>x.textContent)), await B.evaluate(()=>[typeof receiveId, receiveId, location.hash])); await B.waitForSelector('.scrim h2', {timeout:8000});
+  ok((await B.textContent('.scrim h2'))==='Te han enviado el show «La mañana»' && /«La mañana\.zip»/.test(await B.textContent('.steps')) && !/recibir/.test(B.url()), 'B: «'+(await B.textContent('.scrim h2'))+'» con los pasos explicados (y el enlace se limpia de la barra)');
+  await B.screenshot({path:SP+'v29-recibir.png'});
+  await B.click('#rv-go'); await B.waitForSelector('.scrim h2:has-text("Abrir el show")', {timeout:10000});
+  ok(await B.evaluate(id=>window.__fileIds===id, zipf.id), 'el selector de Google se abre ya en ese archivo');
+  await B.click('.scrim [data-a=yes]'); await B.waitForTimeout(1200);
+  const st=await B.evaluate(()=>[S.shows.map(x=>x.name).join(','), openShow()&&openShow().name, openShow()&&openShow().pages[0].tiles.length, S.audios.length]);
+  ok(st[1]==='La mañana' && st[2]===2 && st[3]===2, 'B tiene el show «La mañana» con sus 2 jingles → '+JSON.stringify(st));
+  ok(!!(await B.$('#modesheet')), 'después, como es su primera vez, B elige dónde guardar sus jingles');
+  console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
+})();

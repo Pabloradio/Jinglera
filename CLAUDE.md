@@ -30,6 +30,7 @@ Claude proposes, explains the trade-offs, builds, tests and publishes. Explain a
 - **Private to-do list:** only what needs an answer or an action from the owner, one line each, plus plans he approved. Do not log finished work there (git history and `docs/ARCHITECTURE.md` keep it). Never commit `PENDIENTES.md` (it is in `.gitignore`).
 - **Privacy:** no personal data of the owner in the repository (email, accounts, IDs) beyond the name in the copyright. The owner's email is private.
 - **No surprise bills:** Cloudflare stays on the free plans (Workers, D1); never enable Workers Paid or R2. The Google Cloud project has no billing account. Any design must fail safe (features stop for the day) instead of costing money.
+- **No subagents unless asked:** do the work yourself in the thread. Launch subagents only when the owner asks for it explicitly, or when the task is large and splits into independent parts; each subagent starts from scratch and costs tokens to get oriented.
 - **The real app is https://jinglera.com.** Do not test or develop in the old Claude artifact version (it is outdated and writes an old format to Drive).
 
 ## 5. How to change the app

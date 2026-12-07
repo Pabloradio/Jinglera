@@ -231,6 +231,14 @@ body.tiledrag .tab[data-i]:not(.on){border-style:dashed;border-color:var(--accen
 .stab{border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
 .stab.on{color:var(--fg);border-bottom-color:var(--accent)}
 .grp{display:flex;flex-direction:column;gap:10px}
+.wave{position:relative;height:96px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow:hidden}
+.wave canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair;outline:none}
+.wave canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.wave .wv-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px;font-size:13px;color:var(--muted)}
+.wv-scroll{width:100%;margin:-4px 0 0;accent-color:var(--accent)}
+.wv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wv-bar .btn{height:34px;padding:0 10px}
+.wv-at{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;min-width:70px}
 .grp h3{margin:6px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .row>label,.row>.lb{flex:1 1 200px;min-width:0}
@@ -681,7 +689,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.36.1";
+const APP_VERSION = "0.37.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -1793,6 +1801,18 @@ const Audio_ = (() => {
     v.offset=at; v.dur=Math.max(0.01, v.end-at); v.pausedAt=clamp(abs-at, 0, v.dur);
     UI.onVoices();
   }
+  /* Preview of part of an audio (waveform in the tile editor): one at a time, outside the board's voices */
+  let pvw=null;
+  function stopPreview(){ if(!pvw) return; const x=pvw; pvw=null; try{ x.src.onended=null; x.src.stop(); x.src.disconnect(); x.g.disconnect(); }catch(_){} }
+  function preview(buf, from, to, vol){
+    ensure(); if(ctx.state!=="running") ctx.resume().catch(()=>{});
+    stopPreview(); if(!buf || buf.stream) return null;
+    from=clamp(from, 0, buf.duration); to=clamp(to, from+0.01, buf.duration);
+    const src=ctx.createBufferSource(); src.buffer=buf; const g=ctx.createGain(); g.gain.value=vol??1; src.connect(g).connect(master);
+    const t0=ctx.currentTime, h={ t0, onend:null }; pvw={ src, g };
+    src.onended=()=>{ if(pvw && pvw.src===src) pvw=null; try{ g.disconnect(); }catch(_){} if(h.onend) h.onend(); };
+    src.start(t0, from, to-from); return h;
+  }
   function seek(v, p){
     if(!v || v.stopping) return;
     p=clamp(p, 0, Math.max(0, v.dur-0.05));
@@ -1837,7 +1857,7 @@ const Audio_ = (() => {
   const anyPlaying = () => voices.some(v=>!v.stopping);
   const full = () => used() >= BUDGET*0.9;
   function setProtect(keys){ protect = new Set(keys); }
-  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, posOf, pause, resume, moveStart, seek, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
+  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, posOf, pause, resume, moveStart, preview, stopPreview, seek, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
 })();
 
 function preloadAround(){
@@ -4825,6 +4845,91 @@ function onNewTiles(as){
 }
 const ACAPELLA_RE = /cap+el+a|acap|(^|[^a-z0-9])cap($|[^a-z0-9])/i;
 
+/* ------------------------- waveform (tile editor) ------------------------- */
+/* The whole audio drawn as a waveform: tap or drag to put the cursor, ▶ plays from it, «Marcar inicio» / «Marcar final»
+   set the audio's «Empezar en» / «Terminar en» (trimStart / trimEnd); the two marks can also be dragged.
+   + / − zoom around the cursor to find an exact point; the bar below moves along the zoomed audio. */
+function waveEditor(root, a, onTrim){
+  const box=$("#te-wave",root), cv=$("canvas",box), note=$(".wv-note",box), bar=$("#wv-bar",root), at=$("#wv-at",bar), pl=$("#wv-play",bar), scr=$("#wv-scroll",root);
+  let buf=null, dur=a.duration||0, cur=a.trimStart||0, zoom=1, from=0, peaks=null, peaksKey="", drag=null, raf=0, pv=null;
+  const W=()=>Math.max(100, box.clientWidth), H=()=>cv.clientHeight||96;
+  const span=()=>dur/zoom, xOf=s=>(s-from)/span()*W(), sOf=x=>clamp(from+x/W()*span(), 0, dur);
+  const endOf=()=>a.trimEnd>0 ? Math.min(a.trimEnd, dur) : dur;
+  const fmt=s=>s.toFixed(2)+" s";
+  function setFrom(f){ from=clamp(f, 0, Math.max(0, dur-span())); if(zoom>1){ scr.max=1000; scr.value=Math.round(from/Math.max(1e-6, dur-span())*1000); } peaks=null; }
+  function colours(){ const cs=getComputedStyle(document.documentElement); return { acc:cs.getPropertyValue("--accent").trim()||"#e8590c", fg:cs.getPropertyValue("--fg").trim()||"#14171c", mut:cs.getPropertyValue("--muted").trim()||"#5d6572", ok:cs.getPropertyValue("--ok").trim()||"#2f9e44", air:cs.getPropertyValue("--onair").trim()||"#e03131" }; }
+  /* min/max of every pixel column of the visible part (all channels), kept until the view or the size changes */
+  function computePeaks(w){
+    const n=buf.length, sr=buf.sampleRate, chs=[]; for(let c=0;c<Math.min(2,buf.numberOfChannels);c++) chs.push(buf.getChannelData(c));
+    const out=new Float32Array(w*2), s0=from*sr, per=span()*sr/w;
+    for(let x=0;x<w;x++){ let lo=0, hi=0; const i0=Math.floor(s0+x*per), i1=Math.min(n, Math.max(i0+1, Math.floor(s0+(x+1)*per)));
+      for(const d of chs) for(let i=i0;i<i1;i++){ const v=d[i]; if(v<lo) lo=v; else if(v>hi) hi=v; }
+      out[x*2]=lo; out[x*2+1]=hi; }
+    return out;
+  }
+  function draw(){
+    const w=W(), h=H(), dpr=window.devicePixelRatio||1;
+    if(cv.width!==Math.round(w*dpr) || cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); peaks=null; }
+    const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+    if(!buf) return;
+    const key=w+":"+from+":"+zoom; if(!peaks || peaksKey!==key){ peaks=computePeaks(w); peaksKey=key; }
+    const c=colours(), mid=h/2, s=a.trimStart||0, e=endOf(), xs=xOf(s), xe=xOf(e);
+    for(let x=0;x<w;x++){ const inside=x>=xs && x<=xe; g.fillStyle=inside?c.acc:c.mut; g.globalAlpha=inside?1:.35;
+      const lo=peaks[x*2], hi=peaks[x*2+1]; g.fillRect(x, mid-hi*mid*0.95, 1, Math.max(1,(hi-lo)*mid*0.95)); }
+    g.globalAlpha=1;
+    const mark=(x,col,lbl,right)=>{ if(x<-2||x>w+2) return; g.fillStyle=col; g.fillRect(x-1,0,2,h); g.beginPath(); if(right){ g.moveTo(x,0); g.lineTo(x-9,0); g.lineTo(x,10); } else { g.moveTo(x,0); g.lineTo(x+9,0); g.lineTo(x,10); } g.fill();
+      g.font="600 10px system-ui,sans-serif"; g.textBaseline="bottom"; g.textAlign=right?"right":"left"; g.fillText(lbl, x+(right?-4:4), h-2); };
+    mark(xs, c.ok, tr("Inicio"), false); mark(xe, c.air, tr("Final"), true);
+    const xc=xOf(cur); if(xc>=0 && xc<=w){ g.fillStyle=c.fg; g.fillRect(xc-0.5,0,1,h); }
+    if(pv){ const xp=xOf(pvPos()); if(xp>=0&&xp<=w){ g.fillStyle=c.fg; g.globalAlpha=.6; g.fillRect(xp-1,0,2,h); g.globalAlpha=1; } }
+  }
+  const show=()=>{ at.textContent=fmt(cur); draw(); };
+  function moveCursor(s){ cur=clamp(s,0,dur); if(zoom>1 && (cur<from || cur>from+span())) setFrom(cur-span()/2); if(pv) playFrom(cur); show(); }
+  /* preview: from the cursor to the end mark (to the end of the file if the cursor is past it) */
+  const pvPos=()=>pv ? Math.min(pv.to, pv.from+(Audio_.now()-pv.t0)) : 0;
+  function playFrom(s){
+    const to = s < endOf()-0.02 ? endOf() : dur;
+    const h=Audio_.preview(buf, s, to, (a.vol??1)*(a.norm||1)); if(!h) return;
+    pv={ from:s, to, t0:h.t0 }; pl.textContent=tr("■ Parar"); h.onend=()=>{ if(pv && pv.t0===h.t0){ pv=null; pl.textContent=tr("▶ Desde aquí"); draw(); } };
+    if(!raf) raf=requestAnimationFrame(function tick(){ raf=0; if(!pv || !box.isConnected) return; const p=pvPos(); if(zoom>1 && (p<from || p>from+span())) setFrom(p); draw(); raf=requestAnimationFrame(tick); });
+  }
+  function stopPreview(){ if(pv){ pv=null; Audio_.stopPreview(); } pl.textContent=tr("▶ Desde aquí"); draw(); }
+  pl.onclick=()=>{ if(!buf) return; Audio_.unlock(); if(pv) stopPreview(); else playFrom(cur); };
+  $("#wv-in",bar).onclick=()=>{ if(!buf) return; if(cur>=endOf()-0.01){ toast(tr("El inicio tiene que estar antes del final."), true); return; } a.trimStart=+cur.toFixed(3); onTrim(); show(); };
+  $("#wv-out",bar).onclick=()=>{ if(!buf) return; if(cur<=(a.trimStart||0)+0.01){ toast(tr("El final tiene que estar después del inicio."), true); return; } a.trimEnd = cur>=dur-0.005 ? 0 : +cur.toFixed(3); onTrim(); show(); };
+  const zoomTo=z=>{ const c=cur; zoom=clamp(z,1,256); scr.hidden=zoom<=1; setFrom(c-span()/2); show(); $("#wv-zo",bar).disabled=zoom<=1; };
+  $("#wv-zi",bar).onclick=()=>zoomTo(zoom*2); $("#wv-zo",bar).onclick=()=>zoomTo(zoom/2);
+  scr.oninput=()=>{ from=(+scr.value/1000)*Math.max(0, dur-span()); peaks=null; draw(); };
+  /* pointer: near a mark drags it; anywhere else puts (and drags) the cursor */
+  const xIn=e=>e.clientX-cv.getBoundingClientRect().left;
+  cv.addEventListener("pointerdown", e=>{
+    if(!buf) return; e.preventDefault(); cv.focus();
+    const x=xIn(e), near=Math.abs(x-xOf(a.trimStart||0))<=12 ? "s" : Math.abs(x-xOf(endOf()))<=12 ? "e" : "c";
+    drag={ what:near, id:e.pointerId }; try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    if(near==="c"){ cur=sOf(x); show(); }
+  });
+  cv.addEventListener("pointermove", e=>{
+    if(!drag || e.pointerId!==drag.id) return; const s=sOf(xIn(e));
+    if(drag.what==="c"){ cur=s; at.textContent=fmt(cur); draw(); return; }
+    if(drag.what==="s") a.trimStart=+clamp(s, 0, endOf()-0.01).toFixed(3);
+    else { const v=clamp(s, (a.trimStart||0)+0.01, dur); a.trimEnd = v>=dur-0.005 ? 0 : +v.toFixed(3); }
+    cur = drag.what==="s" ? (a.trimStart||0) : endOf(); onTrim(); show();
+  });
+  const up=e=>{ if(drag && e.pointerId===drag.id){ if(drag.what==="c" && pv) playFrom(cur); drag=null; } };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("keydown", e=>{ if(!buf) return; const st=e.shiftKey?0.1:0.01;
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.preventDefault(); e.stopPropagation(); moveCursor(cur+(e.key==="ArrowLeft"?-st:st)); }
+    else if(e.key===" "){ e.preventDefault(); e.stopPropagation(); pl.click(); } });
+  const ro=new ResizeObserver(()=>{ peaks=null; draw(); }); ro.observe(box);
+  (async()=>{
+    const b=await Audio_.decode(a.blobKey);
+    if(!b){ note.textContent=tr("No hay audio cargado para «{1}»", a.name||a.file); return; }
+    if(b.stream){ note.textContent=tr("En audios de más de 5 minutos no se puede dibujar la onda: escribe los segundos a mano."); return; }
+    buf=b; dur=b.duration; note.hidden=true; bar.querySelectorAll("button").forEach(x=>x.disabled=false); $("#wv-zo",bar).disabled=true; show();
+  })();
+  return { redraw:()=>{ if(!drag) draw(); }, close:()=>{ ro.disconnect(); if(pv){ pv=null; Audio_.stopPreview(); } } };
+}
+
 /* ---------------------------- tile editor ---------------------------- */
 function tileSheet(id){
   const ft=findTile(id); if(!ft) return;
@@ -4845,6 +4950,9 @@ function tileSheet(id){
         <div class="grp"><h3>Sonido</h3>
           <div class="row"><label for="te-vol">Volumen<span class="hint" id="te-volv"></span></label><div class="ctl"><input type="range" id="te-vol" min="0" max="2" step="0.01"></div></div>
           <div class="row"><label for="te-norm">Normalizar<span class="hint">Ajusta el volumen de este audio al nivel elegido en Ajustes (${st.normTarget} LUFS), sin pasar de −1 dB en los picos. En Ajustes eliges si se hace al reproducir (una ganancia, sin tocar el archivo) o creando un archivo normalizado.</span></label><div class="ctl"><span class="note" id="te-normv" data-notr></span><button class="btn" id="te-norm">Normalizar</button><button class="btn" id="te-normx">Quitar</button></div></div>
+          <div class="wave" id="te-wave"><canvas tabindex="0" aria-label="Forma de onda del audio: toca para elegir un punto; ← → para afinar"></canvas><div class="wv-note">Cargando la onda…</div></div>
+          <input type="range" id="wv-scroll" class="wv-scroll" min="0" max="1000" value="0" hidden aria-label="Moverse por el audio ampliado">
+          <div class="wv-bar" id="wv-bar"><button class="btn" id="wv-play" disabled>▶ Desde aquí</button><span class="wv-at" id="wv-at" data-notr>—</span><span style="flex:1"></span><button class="btn" id="wv-zo" disabled title="Alejar" aria-label="Alejar">−</button><button class="btn" id="wv-zi" disabled title="Ampliar" aria-label="Ampliar">+</button><button class="btn" id="wv-in" disabled>Marcar inicio</button><button class="btn" id="wv-out" disabled>Marcar final</button></div>
           <div class="row"><label for="te-ts">Empezar en (s)<span class="hint">«Primer golpe» busca dónde entra el ritmo, para saltarse un platillo creciente o un barrido inicial. Pruébalo con ▶: si no acierta, escribe el segundo exacto o vuelve a 0.</span></label><div class="ctl"><input type="number" id="te-ts" min="0" step="0.01"><button class="btn" id="te-hit">Primer golpe</button></div></div>
           <div class="row"><label for="te-loop">Repetir en bucle</label><div class="ctl"><input type="checkbox" id="te-loop"></div></div>
           <div class="row"><label for="te-duck">Bajar el volumen de los demás mientras suena (ducking)<span class="hint">Para acapellas y voces: si ya suena otro audio, no lo corta, sino que suena encima y lo baja (${st.duckDb} dB, se cambia en Ajustes) hasta que termina.</span></label><div class="ctl"><input type="checkbox" id="te-duck"></div></div>
@@ -4890,6 +4998,8 @@ function tileSheet(id){
     vol.value=a.vol; showVol(); vol.oninput=()=>{ a.vol=+vol.value; showVol(); };
     const num=(sel,key)=>{ const i=$(sel,sh); i.value=a[key]||0; i.oninput=()=>{ a[key]=Math.max(0,+i.value||0); refreshAudio(a); }; };
     num("#te-fi","fadeIn"); num("#te-fo","fadeOut"); num("#te-ts","trimStart"); num("#te-te","trimEnd");
+    const wave=waveEditor(sh, a, ()=>{ $("#te-ts",sh).value=a.trimStart||0; $("#te-te",sh).value=a.trimEnd||0; refreshAudio(a); });
+    $("#te-ts",sh).addEventListener("input", ()=>wave.redraw()); $("#te-te",sh).addEventListener("input", ()=>wave.redraw());
     const lp=$("#te-loop",sh); lp.checked=!!a.loop; lp.onchange=()=>{ a.loop=lp.checked; };
     const rt=$("#te-retap",sh); rt.value=a.retap||""; rt.onchange=()=>a.retap=rt.value;
     const mx=$("#te-mix",sh); mx.value=a.mix||""; mx.onchange=()=>a.mix=mx.value;
@@ -4906,7 +5016,7 @@ function tileSheet(id){
     $("#te-normx",sh).onclick=()=>{ a.norm=0; showNorm(); };
     $("#te-hit",sh).onclick=async()=>{ const b=await Audio_.decode(a.blobKey); if(!b){ toast("No hay audio cargado para «"+(a.name||a.file)+"»", true); return; } if(b.stream){ toast(tr("En audios de más de 5 minutos, escribe el segundo a mano."), true); return; }
       const at=firstHitAt(b); if(at==null){ toast(tr("No he encontrado un golpe claro al principio. Escribe el segundo a mano."), true); return; }
-      const before=a.trimStart||0; a.trimStart=+at.toFixed(3); $("#te-ts",sh).value=a.trimStart; refreshAudio(a);
+      const before=a.trimStart||0; a.trimStart=+at.toFixed(3); $("#te-ts",sh).value=a.trimStart; refreshAudio(a); wave.redraw();
       toast(tr("Empieza ahora en {1} s (antes, {2} s). Pruébalo con ▶.", a.trimStart.toFixed(2), (+before).toFixed(2))); };
     const ky=$("#te-key",sh); ky.value=a.hotkey||"";
     ky.addEventListener("keydown", e=>{ e.preventDefault(); e.stopPropagation(); if(e.key==="Escape"||e.key==="Tab") return; if(e.key.length===1){ a.hotkey=e.key.toLowerCase(); ky.value=a.hotkey;
@@ -4919,8 +5029,8 @@ function tileSheet(id){
     $("#te-pan",sh).onclick=()=>{ close(); panelsDlg([a.id]); };
     $("#te-lib",sh).onclick=()=>{ close(); tileToLibrary(t.id); };
     $("#te-rep",sh).onclick=async()=>{ const fs=await pickFiles(false, tr("Elegir el audio que sustituye a «{1}»", a.name||a.file)); if(fs[0]){ close(); replaceAudio(p,t,fs[0]); } };
-    const dup=$("#te-dup",sh); if(dup) dup.onclick=()=>{ sh._onClose=null; close(); if(JSON.stringify(a)+t.pinned!==before) checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); duplicateAudio(t.id); setTimeout(()=>tileSheet(t.id), 50); };
-    sh._onClose=()=>{ if(JSON.stringify(a)+t.pinned!==before){ checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); touch(); changed(); } };
+    const dup=$("#te-dup",sh); if(dup) dup.onclick=()=>{ sh._onClose=null; wave.close(); close(); if(JSON.stringify(a)+t.pinned!==before) checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); duplicateAudio(t.id); setTimeout(()=>tileSheet(t.id), 50); };
+    sh._onClose=()=>{ wave.close(); if(JSON.stringify(a)+t.pinned!==before){ checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); touch(); changed(); } };
     infoize(sh);
   });
 }

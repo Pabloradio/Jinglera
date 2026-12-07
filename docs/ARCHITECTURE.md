@@ -159,3 +159,6 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
      shows between people would need a different design.
 3. **New sound-effects pack**: CC0 sounds from Freesound, chosen by the owner.
 4. **Translations** of the texts added since 0.25.1, when the owner resumes them.
+5. **Leftovers of the Claude artifact mode:** `HAS_CLAUDE` (downloads through `window.claude`) and the `IN_FRAME` checks
+   still exist, though the app is no longer used inside Claude. Its user-visible texts were removed in 0.35.6; the code
+   can go when nobody needs that mode (owner's decision).

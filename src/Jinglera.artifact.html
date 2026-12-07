@@ -671,10 +671,10 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    JINGLERA — jingle cart wall. Single file, no dependencies.
    Copyright (c) 2026 Juan Pablo Jiménez Carranza. All rights reserved (see LICENSE).
    The MP3 encoder block (lamejs, LGPL-3.0) keeps its own licence.
-   Runs as a Claude artifact (Google Drive through the connector)
-   and as a local file (disk folder or browser storage).
+   Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
+   and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.35.5";
+const APP_VERSION = "0.35.6";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -751,7 +751,7 @@ const HAS_CLAUDE = !!(window.claude && typeof window.claude.use==="function");
 const HAS_FSA = typeof window.showDirectoryPicker==="function";
 
 /* ------------------------- Google Drive (web) ------------------------- */
-/* Only on the published web (https): Google does not allow signing in from a local file, and inside Claude the connector is already there.
+/* Only on the published web (https): Google does not allow signing in from a local file or inside a frame.
    drive.file scope: the app only sees the files the user picks in Google's picker. These values are not secrets:
    Google only accepts them from the origins authorized in the project. */
 const GOOGLE = { clientId:"994890002977-ddmbg1k7uetm4aqnkcgsgpiqse0ch551.apps.googleusercontent.com", apiKey:"AIzaSyDuz1dqwVei11Bps0N_20v5cqGqn0e8K60", appId:"994890002977" };
@@ -1961,7 +1961,7 @@ async function syncNow(opts={}){
         if(up===null){
           const r = await pickDlg(tr("¿Subir lo de este dispositivo a {1}?", whereName()),
             tr("Este dispositivo tiene {1} show(s) y {2} audio(s) que no están en {3}. ¿Los subes allí o empiezas allí sin nada? En los dos casos se guarda antes una copia de lo que tienes aquí.", (S.shows||[]).length, (S.audios||[]).length, whereName()),
-            [tr("Subirlos"), tr("Empezar sin nada")], tr("Hacer siempre lo mismo en este dispositivo (se puede cambiar en Ajustes → Datos y Drive)"));
+            [tr("Subirlos"), tr("Empezar sin nada")], tr("Hacer siempre lo mismo en este dispositivo (se puede cambiar en Ajustes → Datos)"));
           up = r.i===0; if(r.remember){ DEV.uploadLocal = up ? "yes" : "no"; persistDev(); }
         }
         if(!up){ await backupLocal(tr("Antes de empezar sin nada en {1}", whereName())); layout = remote || newState(); }
@@ -2094,13 +2094,6 @@ function unionStates(remote, local){
 }
 function stripVolatile(s){ const c=JSON.parse(JSON.stringify(s||{})); delete c.updatedAt; delete c.savedAt; delete c.savedBy; (c.audios||[]).forEach(a=>{ delete a.duration; }); return c; }
 function driveErrText(e){
-  const c = e && e.code;
-  if(c==="server_not_connected") return "Conecta Google Drive en claude.ai → Ajustes → Conectores";
-  if(c==="needs_reauth") return "Vuelve a conectar Google Drive en claude.ai → Ajustes → Conectores";
-  if(c==="not_in_manifest"||c==="approval_required"||c==="consent_required") return "Falta tu permiso para usar Google Drive · toca para reintentar";
-  if(c==="blocked_by_policy") return "Tu organización bloquea esta herramienta de Drive";
-  if(c==="selection_required") return "Elige qué conexión de Google Drive usar";
-  if(c==="server_unavailable"||c==="upstream_error") return "Drive no responde ahora · toca para reintentar";
   if(e && e.name==="NotAllowedError") return "Sin permiso para la carpeta · toca para reconectar";
   if(e && e.name==="NotFoundError") return "No encuentro la carpeta · toca para elegirla";
   return "Error al sincronizar: "+errMsg(e);
@@ -4737,7 +4730,7 @@ function onNewTiles(as){
     const names=ac.slice(0,4).map(a=>"«"+(a.name||a.file)+"»").join(", ")+(ac.length>4?" …":"");
     const { ok, remember } = await choiceDlg(ac.length===1 ? tr("¿Es una acapella?") : tr("¿Son acapellas?"),
       (ac.length===1 ? tr("Por su nombre, {1} parece una acapella.", names) : tr("Por su nombre, {1} parecen acapellas.", names))+" "+tr("¿Activo «Bajar el volumen de los demás mientras suena» (ducking)? Así, si suena mientras suena otro audio, no lo corta: lo baja de volumen mientras se oye la voz."),
-      tr("Activar ducking"), tr("No"), tr("No volver a preguntarlo (se puede cambiar en Ajustes → Reproducción)"));
+      tr("Activar ducking"), tr("No"), tr("No volver a preguntarlo (se puede cambiar en Ajustes → Sonido)"));
     if(remember){ set().detectAcapella=false; touch(); }
     if(!ok) return;
     checkpoint("Activar ducking");
@@ -5245,7 +5238,7 @@ function settingsSheet(tab="sound"){
         <div><b>Mantener pulsado</b> y arrastrar: mover. Llévala al borde izquierdo o derecho para pasarla a otro panel, o abajo para quitarla. Mantener y soltar sin mover: ajustes de la casilla.</div>
         <div><b>Tocar el nombre del panel</b> (arriba): cambiarle el nombre.</div>
         <div><b>Al unísono</b> (botón del enlace, arriba): tócalo, toca el jingle que debe esperar (por ejemplo, la acapella; se marca con un icono de enlace) y luego el otro (la base): empiezan exactamente a la vez. Si la acapella tiene ducking, la base suena por debajo.</div>
-        <div><b>Bucle</b> (botón de arriba, junto al nombre de la app): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
+        <div><b>Bucle</b> (botón de arriba, junto al nombre del show): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
         <div><b>Ducking</b>: en los ajustes de una casilla, «Bajar el volumen de los demás mientras suena» hace que ese jingle no corte lo que suena, sino que lo baje mientras se oye. Ideal para acapellas y voces.</div>
         <div><b>Fijar una casilla</b> (en sus ajustes): no se mueve cuando otros jingles se desplazan.</div>
         <div><b>Shows</b> (toca el logo de arriba a la izquierda): cada show es una botonera completa, con sus paneles, para un programa o un DJ. Desde ese menú creas, abres y cierras shows, ves los recientes y compartes el show por WhatsApp, Telegram, correo… (un archivo .zip que quien lo recibe abre en su Jinglera). La Fonoteca es común a todos los shows.</div>
@@ -5263,8 +5256,6 @@ function settingsSheet(tab="sound"){
         <div data-notr>© 2026 Juan Pablo Jiménez Carranza.</div><div>Todos los derechos reservados.</div>
         <div>Efectos de sonido del paquete gratuito: creados para Jinglera y dedicados al dominio público (CC0).</div>
         <div>Codificación MP3: LAME (lamejs 1.2.1, licencia LGPL-3.0), lame.sourceforge.net. Va como bloque independiente dentro del archivo.</div>
-        <h3>Sin Claude</h3>
-        <div>Abre la app en jinglera.com: desde ahí puedes cargar audios de tu Google Drive. Para trabajar sin conexión, descarga la copia completa (.zip) en Ajustes → Datos, descomprímela y abre Jinglera.html con Edge o Chrome; elige esa carpeta con «Abrir carpeta» y la app trabajará con ella.</div>
         </div>`
     };
     const SECS=["sound","display","shows","controls","data","help"];
@@ -5401,7 +5392,7 @@ async function chooseFolder(){
     UI.banner(null);
     await syncNow();
     if(status.state==="ok") connectedDlg("Carpeta conectada", tr("«{1}»: tus audios se guardan en su subcarpeta Fonoteca, y los paneles y los ajustes en jinglera.json. Los audios que copies a la subcarpeta Fonoteca aparecen en la app.", h.name));
-  }catch(e){ if(e && e.name==="AbortError") return; toast(IN_FRAME?"Dentro de Claude no se pueden abrir carpetas del disco. Usa la copia local de la app.":"No se pudo abrir la carpeta: "+errMsg(e), true); }
+  }catch(e){ if(e && e.name==="AbortError") return; toast(IN_FRAME?"Aquí no se pueden abrir carpetas del disco. Abre Jinglera en jinglera.com o en la copia descargada.":"No se pudo abrir la carpeta: "+errMsg(e), true); }
 }
 async function reconnectFolder(){
   const h = await IDB.get("kv","folder");

@@ -138,6 +138,7 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 | Spanish UI texts as translation keys | one place to write texts; translations applied at runtime |
 | English names in code, old names still read | the code is for any developer; users' files, links and device settings from before 0.35 (`copia.json`, `jinglera-copia`, `#recibir=`, `gFonoId`) keep working. The Drive tag `fonoteca` (`DRIVE_TAG.library`) stays as it is: it is stored in users' Drives |
 | «Empezar siempre en» (shown while paused) writes the audio's `trimStart` | one start point per audio, the same «Empezar en» of the tile options, so no new persisted field; the time bar counts seconds of the file (from `trimStart`, not from 0) so the number matches «Empezar en» |
+| Moving a tile to another panel: drop it on the panel's name in the bottom bar (resting there opens that panel), or at the board's edges | the bottom bar is where people already see their panels; while dragging, «Quitar del panel» sits at the top so it never covers the names (0.36.1) |
 | One HTML file | the app started as a Claude artifact and must still build into one file for offline copies; see debt |
 
 ## 11. Technical debt and planned work

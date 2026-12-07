@@ -13,9 +13,10 @@ Claude proposes, explains the trade-offs, builds, tests and publishes. Explain a
 1. Read `docs/ARCHITECTURE.md` (how the app works, data model, sync, decisions and why) before changing anything.
 2. Read the owner's private notes in Google Drive with the Drive connector:
    - «Jinglera - PENDIENTES» (a Google Doc): what is waiting for the owner, plans, the list of texts to translate.
-     Edit it in place with the Google Docs connector (`update_doc`). The Drive connector cannot change the content of a file,
-     so keep these notes as Google Docs, not `.md` files (the old «Jinglera - PENDIENTES (antiguo, no usar).md» is obsolete).
-   - «Jinglera - SEGURIDAD.md»: security work (threat list, findings, measures). Security details never go in this repository.
+   - «Jinglera - SEGURIDAD» (a Google Doc): security work (threat list, findings, measures). Security details never go in this repository.
+
+   Edit them in place with the Google Docs connector (`update_doc`). The Drive connector cannot change the content of a file,
+   so keep these notes as Google Docs, not `.md` files (the old «… (antiguo, no usar).md» files are obsolete).
 3. `git pull` before editing: other threads may have published since.
 
 ## 3. How to talk to the owner
@@ -45,7 +46,7 @@ Claude proposes, explains the trade-offs, builds, tests and publishes. Explain a
 ## 6. Threads and hand-offs
 The owner works in several threads of a Claude Code project (for example: app features, Cloudflare server, security review, questions, sound bank).
 Threads do not read each other's conversations: hand work over in writing.
-- Findings or tasks for another thread go to the right document (security → «Jinglera - SEGURIDAD.md»; owner's decisions → «Jinglera - PENDIENTES»; technical facts → `docs/ARCHITECTURE.md`).
+- Findings or tasks for another thread go to the right document (security → «Jinglera - SEGURIDAD»; owner's decisions → «Jinglera - PENDIENTES»; technical facts → `docs/ARCHITECTURE.md`).
 - The owner decides what gets applied and when («aplica los hallazgos 1 a 3 del informe de seguridad»).
 
 ## 7. Where things live
@@ -56,4 +57,4 @@ Threads do not read each other's conversations: hand work over in writing.
 | Automated tests (Playwright) | `tests/` | yes |
 | Cloudflare server | `server/` (planned) | yes (secrets only in Cloudflare) |
 | Owner's to-do list, plans, texts to translate | «Jinglera - PENDIENTES» (Google Doc) in the owner's Drive | no |
-| Security threat list, findings, measures | «Jinglera - SEGURIDAD.md» in the owner's Drive | no |
+| Security threat list, findings, measures | «Jinglera - SEGURIDAD» (Google Doc) in the owner's Drive | no |

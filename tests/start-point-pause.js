@@ -1,0 +1,60 @@
+// 0.36: «Empezar siempre en» next to pause/carry on; the time bar counts from the audio's «Empezar en»
+const { chromium } = require('playwright'); const fs=require('fs');
+const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/', D=path.join(__dirname,'fixtures')+'/'; fs.mkdirSync(SP,{recursive:true});
+const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
+(async()=>{
+  const srv=require('http').createServer((q,r)=>{ try{ let p=q.url.split('?')[0]; if(p.endsWith('/')) p+='index.html'; r.setHeader('content-type','text/html; charset=utf-8'); r.end(fs.readFileSync(ROOT+p)); }catch(e){ r.statusCode=404; r.end(); } }).listen(8812);
+  const b=await chromium.launch(); const errs=[];
+  const ctx=await b.newContext({ viewport:{width:1280,height:800}, serviceWorkers:'block', locale:'es-ES' }); await ctx.addInitScript(()=>{ delete window.showOpenFilePicker; });
+  const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(e.message));
+  await page.goto('http://localhost:8812/'); await page.waitForTimeout(700);
+  await page.click('#md-local'); await page.waitForTimeout(300); await page.click('#ws-x');
+  await page.evaluate(()=>{ set().detectAcapella=false; set().fullscreen=false; });
+  const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'Base.wav']);
+  await page.waitForFunction(()=>S.pages[0].tiles.length===1); await page.waitForTimeout(800);
+  const tile=page.locator('.page[data-pi="0"] .tile').first();
+  const pinVisible=()=>page.isVisible('#tp-pin');
+  await tile.click(); await page.waitForTimeout(900);
+  ok(!(await pinVisible()), 'sonando: la casilla «Empezar siempre en» no se ve');
+  await page.click('#tp-play'); await page.waitForTimeout(200);
+  const box=await page.evaluate(()=>{ const p=document.querySelector('#tp-pin').getBoundingClientRect(), b=document.querySelector('#tp-play').getBoundingClientRect(); return { left:p.right<=b.left+1, text:document.querySelector('#tp-pin').textContent, checked:document.querySelector('#tp-pinc').checked }; });
+  ok(await pinVisible() && box.left && box.text==='Empezar siempre en' && !box.checked, 'en pausa aparece «'+box.text+'», sin marcar, a la izquierda del play/pausa');
+  await page.screenshot({path:SP+'v36-pausa.png'});
+  const at=await page.evaluate(()=>{ const v=Audio_.current(); return v.offset+v.pausedAt; });
+  await page.click('#tp-pinc'); await page.waitForTimeout(200);
+  const r1=await page.evaluate(()=>({ ts:S.audios[0].trimStart, time:document.querySelector('#tp-time').textContent, checked:document.querySelector('#tp-pinc').checked, seek:+document.querySelector('#tp-seek').value }));
+  ok(Math.abs(r1.ts-at)<0.002 && r1.checked, 'marcada: el audio empieza ahora en '+r1.ts+' s (pausado en '+at.toFixed(3)+' s)');
+  ok(r1.time.startsWith(at.toFixed(1)) && /\/ 4\.0$/.test(r1.time) && r1.seek===0, 'el contador empieza en el punto de inicio, no en 0: «'+r1.time+'»');
+  await page.screenshot({path:SP+'v36-marcada.png'});
+  await page.click('#tp-play'); await page.waitForTimeout(500);
+  const r2=await page.evaluate(()=>{ const v=Audio_.current(); return { paused:v.paused, pos:Audio_.posOf(v) }; });
+  ok(!r2.paused && r2.pos>0.2 && !(await pinVisible()), 'continuar sigue desde el mismo sitio y la casilla se oculta');
+  await page.evaluate(()=>Audio_.stopAll(0)); await page.waitForTimeout(300);
+  await tile.click(); await page.waitForTimeout(150);
+  const r3=await page.evaluate(()=>{ const v=Audio_.current(); return { off:v.offset, time:document.querySelector('#tp-time').textContent }; });
+  ok(Math.abs(r3.off-at)<0.002 && parseFloat(r3.time)>=at-0.05, 'al volver a lanzarlo empieza en '+r3.off.toFixed(2)+' s y el contador lo muestra: «'+r3.time+'»');
+  await page.waitForTimeout(500); await page.click('#tp-play'); await page.waitForTimeout(150);
+  ok(!(await page.isChecked('#tp-pinc')), 'en una pausa nueva, en otro punto, la casilla sale sin marcar');
+  await page.evaluate(()=>Audio_.stopAll(0)); await page.waitForTimeout(300);
+  // untick while paused: the previous start point comes back
+  await page.evaluate(()=>{ S.audios[0].trimStart=0; }); await tile.click(); await page.waitForTimeout(800); await page.click('#tp-play'); await page.waitForTimeout(150);
+  const at2=await page.evaluate(()=>{ const v=Audio_.current(); return v.offset+v.pausedAt; });
+  await page.click('#tp-pinc'); await page.waitForTimeout(100); await page.click('#tp-pinc'); await page.waitForTimeout(100);
+  const r4=await page.evaluate(()=>{ const v=Audio_.current(); return { ts:S.audios[0].trimStart, abs:v.offset+v.pausedAt }; });
+  ok(r4.ts===0 && Math.abs(r4.abs-at2)<0.002, 'desmarcar en la misma pausa devuelve el inicio anterior (0) sin mover la posición');
+  await page.click('#tp-pinc'); await page.waitForTimeout(100);
+  await page.evaluate(()=>undo()); await page.waitForTimeout(200);
+  ok(await page.evaluate(()=>S.audios[0].trimStart===0), 'Deshacer quita el punto de inicio');
+  await page.evaluate(()=>Audio_.stopAll(0)); await page.waitForTimeout(300);
+  // persisted: reload and look at the saved state
+  await page.evaluate(()=>{ S.audios[0].trimStart=1.25; touch(); }); await page.waitForTimeout(800);
+  await page.reload(); await page.waitForTimeout(1500);
+  ok(await page.evaluate(()=>S.audios[0].trimStart)===1.25, 'el punto de inicio se guarda y sigue ahí al volver a abrir');
+  // mobile width: the box fits in the transport row
+  await page.setViewportSize({width:390,height:800}); await page.waitForTimeout(300);
+  await page.locator('.page[data-pi="0"] .tile').first().click(); await page.waitForTimeout(500); await page.click('#tp-play'); await page.waitForTimeout(200);
+  const m=await page.evaluate(()=>{ const t=document.querySelector('#tport').getBoundingClientRect(), p=document.querySelector('#tp-pin').getBoundingClientRect(), s=document.querySelector('#tp-seek').getBoundingClientRect(); return { inside:p.left>=t.left-1 && p.right<=t.right+1, seekW:s.width, time:document.querySelector('#tp-time').textContent }; });
+  ok(m.inside && m.seekW>=50, 'en el móvil cabe en la fila de la barra (barra de '+Math.round(m.seekW)+' px), contador «'+m.time+'»');
+  await page.screenshot({path:SP+'v36-movil.png'});
+  console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
+})();

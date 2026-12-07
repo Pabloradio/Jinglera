@@ -47,5 +47,6 @@ emails) must still be tried by hand on jinglera.com.
 | `no-duplicate-audio` | audio of a received show already in the Fonoteca is reused |
 | `color-categories` | automatic colour categories: editing in the list, conditions, old formats converted |
 | `color-categories-drag` | creating, deleting and dragging categories (mouse and touch) |
+| `start-point-pause` | «Empezar siempre en» while paused (sets/unsets the audio's start point, undo, saved), time bar counted from «Empezar en» |
 
 When you change behaviour on purpose, update the test that checks it; when you add a feature, add a test for it.

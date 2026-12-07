@@ -110,6 +110,8 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   `app-VERSION.html` (same content, so git stores it once; the previous one is deleted). The service worker installs that
   address, which the CDN has never served, and refuses to install if it is not its own version (the browser retries at the
   next check; «Comprobar actualizaciones» then says the download failed instead of «you have the latest»).
+  If jinglera.com cannot be reached for the check (offline, or a company network that blocks or intercepts it), it says
+  that too (0.35.4).
   Before 0.35.3 a stale copy could end up inside a new service worker's cache: the device stayed on the old page and
   «Comprobar actualizaciones» said it was up to date. The page now checks at start-up and in «Comprobar actualizaciones»
   that a cache with its own version exists; if not, it deletes the caches, unregisters the worker and loads again from the

@@ -666,7 +666,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.35.3";
+const APP_VERSION = "0.35.4";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -3908,17 +3908,18 @@ async function installApp(){
   if(!r || r.outcome!=="accepted"){ DEV.installAskAt=Date.now(); persistDev(); }
 }
 /* Asks the server for a new version: false at once if there is none; if there is, waits for it to download (up to «dl» ms).
-   updateFailed: the last new version found could not be installed (the browser tries again at the next check) */
-let updateFailed=false;
+   updateFailed: the last new version found could not be installed (the browser tries again at the next check);
+   updateUnreachable: jinglera.com could not be asked at all (no network, or a network that blocks it, as some company ones do) */
+let updateFailed=false, updateUnreachable=false;
 function waitNewVersion(reg, check, dl){
-  updateFailed=false;
+  updateFailed=false; updateUnreachable=false;
   return new Promise(res=>{
     if(reg.waiting) return res(true);
     let t=setTimeout(()=>res(false), check);
     const watch=w=>{ if(!w) return; clearTimeout(t); t=setTimeout(()=>res(!!reg.waiting), dl);
       w.addEventListener("statechange", ()=>{ if(w.state==="installed"){ clearTimeout(t); res(true); } else if(w.state==="redundant"){ clearTimeout(t); updateFailed=true; res(false); } }); };
     reg.addEventListener("updatefound", ()=>watch(reg.installing));
-    reg.update().then(()=>{ if(reg.installing) watch(reg.installing); else if(reg.waiting){ clearTimeout(t); res(true); } else { clearTimeout(t); res(false); } }).catch(()=>{ clearTimeout(t); res(false); });
+    reg.update().then(()=>{ if(reg.installing) watch(reg.installing); else if(reg.waiting){ clearTimeout(t); res(true); } else { clearTimeout(t); res(false); } }).catch(()=>{ clearTimeout(t); updateUnreachable=true; res(false); });
   });
 }
 /* Another device saved with a newer Jinglera: this one updates before saving anything over it */
@@ -3945,7 +3946,8 @@ async function checkUpdates(){
   if(found && reg.waiting){
     try{ if(dirty) await saveRemote(); }catch(e){}
     showProgress(tr("Actualizando Jinglera a la versión nueva…")); updating=true; reg.waiting.postMessage("skipWaiting"); setTimeout(()=>location.reload(), 4000);
-  } else if(updateFailed) toast(tr("Hay una versión nueva, pero no se ha podido descargar. Inténtalo de nuevo en unos minutos."), true);
+  } else if(updateUnreachable) toast(tr("No se ha podido conectar con jinglera.com para buscar versiones nuevas. Si estás en una red de empresa, puede que la bloquee."), true);
+  else if(updateFailed) toast(tr("Hay una versión nueva, pero no se ha podido descargar. Inténtalo de nuevo en unos minutos."), true);
   else toast(tr("Tienes la última versión ({1}).", APP_VERSION));
 }
 /* The installed copy of the app is a different version from its service worker: up to 0.35.2 GitHub's CDN could hand

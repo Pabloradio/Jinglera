@@ -85,6 +85,7 @@ python3 tools/build.py
 - Sending a show to a person (no server of ours): the `.zip` is uploaded to the sender's Drive (`Jinglera/Shows enviados`, `appProperties jinglera='sent'`), shared read-only with the recipient's Google account, and the sender's own email app opens with the message and the link (`#receive=<id>&show=<name>`); the recipient confirms the file in Google's picker. See `docs/ARCHITECTURE.md`.
 - Settings are ordered by how often they are used: each section shows the everyday options and folds the rest into «Más opciones» (progressive disclosure); the search also looks inside the folded parts.
 - The transport (play/pause button and position bar, left of the volume) acts on the last jingle started: pause keeps the voice, seek restarts its buffer source at the new offset (`Audio_.pause`, `resume`, `seek`, `posOf`); streamed audio uses the media element's own position.
+- Audio formats: whatever the browser decodes, plus MP2 (also inside broadcast WAV/BWF), AIFF/AIFC, ADPCM and 64-bit float WAV, RF64, decoded by Jinglera's own code in a worker (`AudioCodecs`; see `docs/ARCHITECTURE.md` §2). Up to 1 hour per file in these formats.
 - Decoded audio lives in memory within a budget (≈256 MB on phones, up to 768 MB on computers); the least recently used is dropped.
 - «In unison»: a waiting tile and the next one tapped start on the same audio-clock instant (`Audio_.playGroup`).
 - At most 32 sounds at once. Undo history: up to 60 steps and ≈40 MB.

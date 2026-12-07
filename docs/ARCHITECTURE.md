@@ -22,6 +22,15 @@ computer, or only in the browser. There is no Jinglera server today: the app run
 ## 2. Runtime pieces
 - **One HTML page** (`index.html`, built from `src/Jinglera.artifact.html`): CSS, the app script, the MP3 encoder (lamejs) and the
   translations, all inline. No framework, no dependencies loaded at runtime except Google's scripts, and only for users who choose Drive.
+- **Audio formats the browser does not decode** (`AudioCodecs`, `Codecs`, before the audio section): MPEG-1/2 Layer II (MP2,
+  common in radio, alone or inside a broadcast WAV/BWF), AIFF/AIFC (Chrome, Edge and Firefox do not read them), WAV with IMA or
+  Microsoft ADPCM, 64-bit float WAV and RF64/BW64. Our own code (no library, no WebAssembly, so the CSP stays as it is), run in
+  a worker built from the function's source so a long file never freezes the board. `Codecs.decode` looks at the bytes first
+  (`sniff`): ordinary files (MP3, PCM WAV, FLAC, AAC, Ogg…) still go to the browser's `decodeAudioData`; MP3 inside a WAV goes
+  to the browser without the WAV wrapper. The original file is kept as it is (Drive, folder, .zip): it is decoded on every
+  device that plays it. Checked against ffmpeg's decoders (MP2 within 1/32768, the rest bit-exact). Not covered: WMA, AC-3,
+  ALAC, CAF; they show «formato … que Jinglera no puede reproducir». These formats cannot be streamed by a media element, so
+  files over 5 minutes in them are decoded whole (more memory) instead of being streamed.
 - **Service worker** (`sw.js`, generated): caches the app for offline use; a new `APP_VERSION` means a new cache and an update.
 - **Manifest** (`manifest.webmanifest`): installable app, Android «Share → Jinglera» (`share_target`), «Open with» for `.zip` (`file_handlers`).
 - **Legal pages** in 10 languages, generated from `tools/pages_content.py`.

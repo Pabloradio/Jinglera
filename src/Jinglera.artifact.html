@@ -694,14 +694,14 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.39.0";
+const APP_VERSION = "0.39.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
 const COLORS = ["#c92a2a","#d9480f","#e67700","#5c940d","#2b8a3e","#087f5b","#0b7285","#1864ab","#364fc7","#5f3dc4","#862e9c","#a61e4d","#495057","#212529"];
 
 /* Conditions of a colour category: [type, how it reads in the list] */
-const COND_TYPES = [["name","el nombre contiene"],["between","dura entre"],["more","dura más de"],["less","dura menos de"],["acap","es una acapella"],["loop","está en bucle"],["duck","tiene ducking"]];
+const COND_TYPES = [["name","el nombre contiene"],["noname","el nombre NO contiene"],["between","dura entre"],["more","dura más de"],["less","dura menos de"],["acap","es una acapella"],["loop","está en bucle"],["duck","tiene ducking"]];
 const DEFAULT_SETTINGS = {
   trigger:"down",          // "down" = plays on touch (lowest latency), "up" = on finger release
   others:"crossfade",      // when firing another one: "crossfade" (fade out) | "cut" | "mix"
@@ -1458,7 +1458,7 @@ function normalizeState(s){
         if(mn!=null && mx!=null) conds.push({ t:"between", a:mn, b:mx }); else if(mn!=null) conds.push({ t:"more", a:mn }); else if(mx!=null) conds.push({ t:"less", a:mx });
         if(r.q) conds.push({ t:"name", q:r.q }); for(const f of ["acap","loop","duck"]) if(r[f]===true) conds.push({ t:f }); }
       conds=conds.filter(c=>c && COND_TYPES.some(k=>k[0]===c.t)).slice(0,4).map(c=>{ const o={ t:c.t };
-        if(c.t==="name") o.q=String(c.q||"").slice(0,40);
+        if(c.t==="name"||c.t==="noname") o.q=String(c.q||"").slice(0,40);
         if(c.t==="between"||c.t==="more"||c.t==="less"){ const a=secs(c.a); if(a!=null) o.a=a; }
         if(c.t==="between"){ const b=secs(c.b); if(b!=null) o.b=b; }
         return o; });
@@ -5245,11 +5245,11 @@ function drawColorRules(box){
     for(const [k,l] of COND_TYPES){ const o=document.createElement("option"); o.value=k; o.textContent=tr(l); sel.appendChild(o); }
     sel.value=c.t; w.appendChild(sel);
     const fill=()=>{ while(w.childNodes.length>1) w.lastChild.remove();
-      if(c.t==="name"){ const i=document.createElement("input"); i.type="text"; i.maxLength=40; i.className="cr-txt"; i.placeholder=tr("cuña"); i.value=c.q||""; i.oninput=()=>{ c.q=i.value.trim(); save(); }; w.appendChild(i); }
+      if(c.t==="name"||c.t==="noname"){ const i=document.createElement("input"); i.type="text"; i.maxLength=40; i.className="cr-txt"; i.placeholder=tr("cuña"); i.value=c.q||""; i.oninput=()=>{ c.q=i.value.trim(); save(); }; w.appendChild(i); }
       else if(c.t==="between"){ w.appendChild(numIn(c.a, v=>{ if(v==null) delete c.a; else c.a=v; save(); })); w.appendChild(document.createTextNode(" "+tr("y")+" ")); w.appendChild(numIn(c.b, v=>{ if(v==null) delete c.b; else c.b=v; save(); })); w.appendChild(document.createTextNode(" s")); }
       else if(c.t==="more"||c.t==="less"){ w.appendChild(numIn(c.a, v=>{ if(v==null) delete c.a; else c.a=v; save(); })); w.appendChild(document.createTextNode(" s")); }
       if(r.conds.length>1){ const x=document.createElement("button"); x.type="button"; x.className="cr-cx"; x.textContent="×"; x.title=tr("Quitar esta condición"); x.onclick=()=>{ r.conds.splice(r.conds.indexOf(c),1); save(true); draw(); }; w.appendChild(x); } };
-    sel.onchange=()=>{ c.t=sel.value; delete c.q; delete c.a; delete c.b; fill(); save(); const f=w.querySelector("input"); if(f) f.focus(); };
+    sel.onchange=()=>{ const txt=(c.t==="name"||c.t==="noname") && (sel.value==="name"||sel.value==="noname"); c.t=sel.value; if(!txt) delete c.q; delete c.a; delete c.b; fill(); save(); const f=w.querySelector("input"); if(f) f.focus(); };
     fill(); return w; };
   const draw=()=>{ box.innerHTML="";
     for(const r of rules){
@@ -5288,13 +5288,14 @@ function drawColorRules(box){
 }
 /* Automatic colours by category (Settings → Display): for jingles without a colour of their own */
 /* A category matches when the jingle meets all its conditions; an empty condition (no text, no seconds) does not count */
-const condReady = c => c.t==="name" ? !!c.q : c.t==="between" ? (c.a!=null || c.b!=null) : (c.t==="more"||c.t==="less") ? c.a!=null : true;
+const condReady = c => (c.t==="name"||c.t==="noname") ? !!c.q : c.t==="between" ? (c.a!=null || c.b!=null) : (c.t==="more"||c.t==="less") ? c.a!=null : true;
 const ruleHasCriteria = r => (r.conds||[]).some(condReady);
 function ruleMatches(r, t){
   const cs=(r.conds||[]).filter(condReady); if(!cs.length) return false;
   const d=t.duration||0, len=d ? Math.max(0, (t.trimEnd>0?t.trimEnd:d)-(t.trimStart||0)) : 0, nm=((t.name||"")+" "+(t.file||"")).toLowerCase();
   return cs.every(c=>{
     if(c.t==="name") return nm.includes(c.q.toLowerCase());
+    if(c.t==="noname") return !nm.includes(c.q.toLowerCase());
     if(c.t==="between") return len>0 && (c.a==null || len>=c.a) && (c.b==null || len<=c.b);
     if(c.t==="more") return len>c.a;
     if(c.t==="less") return len>0 && len<c.a;
@@ -5306,7 +5307,7 @@ function ruleMatches(r, t){
 function ruleFor(t){ for(const r of set().colorRules||[]) if(r.on && ruleMatches(r, t)) return r; return null; }
 function ruleSummary(r){
   const n=v=>String(v).replace(".", ",");
-  const p=(r.conds||[]).filter(condReady).map(c=> c.t==="name" ? tr("con «{1}» en el nombre", c.q)
+  const p=(r.conds||[]).filter(condReady).map(c=> c.t==="name" ? tr("con «{1}» en el nombre", c.q) : c.t==="noname" ? tr("sin «{1}» en el nombre", c.q)
     : c.t==="between" ? (c.a!=null && c.b!=null ? tr("de {1} a {2} s", n(c.a), n(c.b)) : c.a!=null ? tr("desde {1} s", n(c.a)) : tr("hasta {1} s", n(c.b)))
     : c.t==="more" ? tr("más de {1} s", n(c.a)) : c.t==="less" ? tr("menos de {1} s", n(c.a))
     : c.t==="acap" ? tr("acapellas") : c.t==="loop" ? tr("en bucle") : tr("con ducking"));

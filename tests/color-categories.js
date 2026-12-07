@@ -27,6 +27,15 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const mine=await page.evaluate(()=>set().colorRules[set().colorRules.length-1].c);
   await page.evaluate(()=>document.querySelector('#s-crules').scrollIntoView({block:'center'})); await page.waitForTimeout(150); await page.screenshot({path:SP+'v341-'+label+'.png'});
   ok(r[0]==='Cuñas medianas' && r[1]==='[{"t":"between","a":5,"b":20},{"t":"name","q":"cuña"}]' && cols[1]===mine && cols[2]!==mine && cols[0]!==mine, label+': «'+r[0]+'» '+r[1]+' → solo la cuña de 12 s toma su color');
+  // 0.39.1: «el nombre NO contiene»
+  await row2.locator('.cr-sel').nth(1).selectOption('noname'); await page.waitForTimeout(700);
+  const nr=await page.evaluate(()=>{ const x=set().colorRules[set().colorRules.length-1]; return [JSON.stringify(x.conds), x.c, PV()[0].tiles.sort((p,q)=>p.pos-q.pos).map(t=>tileColor(t)), ruleSummary(x)]; });
+  ok(nr[0]==='[{"t":"between","a":5,"b":20},{"t":"noname","q":"cuña"}]' && nr[2][0]!==nr[1] && nr[2][1]!==nr[1] && nr[2][2]!==nr[1] && nr[3]==='de 5 a 20 s · sin «cuña» en el nombre', label+': «NO contiene cuña» conserva el texto, ya no colorea la cuña de 12 s: '+nr[3]);
+  await page.evaluate(()=>{ S.audios[2].name='Promo otoño'; render(); }); await row2.locator('.cr-num').nth(1).fill('30'); await page.waitForTimeout(700);
+  const nr2=await page.evaluate(()=>{ const x=set().colorRules[set().colorRules.length-1]; return [x.c, PV()[0].tiles.sort((p,q)=>p.pos-q.pos).map(t=>({n:t.name, c:tileColor(t)}))]; });
+  const hit=nr2[1].filter(t=>t.c===nr2[0]).map(t=>t.n);
+  ok(hit.length===1 && hit[0]==='Promo otoño', label+': de 5 a 30 s sin «cuña» → solo la promo de 25 s: '+JSON.stringify(hit));
+  if(label==='ordenador'){ const k=await page.evaluate(()=>JSON.stringify(normalizeState({ version:3, settings:{ colorRules:[{id:'n',name:'X',on:true,c:'#5c940d',conds:[{t:'noname',q:'promo'}]}] }, audios:[], shows:[] }).settings.colorRules[0].conds)); ok(k==='[{"t":"noname","q":"promo"}]', 'normalizeState conserva «noname»: '+k); }
   await ctx.close();
   }
   console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();

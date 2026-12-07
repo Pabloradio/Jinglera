@@ -674,7 +674,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.35.6";
+const APP_VERSION = "0.35.7";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -4092,10 +4092,10 @@ function recentShowList(n){
   const r=DEV.recentShows||[], pos=id=>{ const i=r.indexOf(id); return i<0 ? 1e9 : i; };
   return S.shows.filter(x=>x.id!==DEV.openShow && (x.openedAt || r.includes(x.id))).sort((a,b)=>(b.openedAt||0)-(a.openedAt||0) || pos(a.id)-pos(b.id)).slice(0, n||5);
 }
-function openShowById(id, quiet){
+function openShowById(id, quiet, page){
   const x=S.shows.find(s=>s.id===id); if(!x) return;
   DEV.openShow=x.id; rememberShow(x.id); persistDev();
-  unisonCancel(true); cur=0; DEV.lastPage=0; render(true); preloadAround(); fetchMissingBlobs();
+  unisonCancel(true); cur=clamp(page|0, 0, Math.max(0, x.pages.length-1)); DEV.lastPage=cur; render(true); preloadAround(); fetchMissingBlobs();
   if(!quiet) toast(tr("Show «{1}» abierto", x.name));
 }
 /* Every device always works inside a show: the last one used, or a first one if there is none */
@@ -4124,10 +4124,24 @@ async function renameShowDlg(x){
   const n=await promptDlg(tr("Nombre del show"), x.name); if(n==null || !n.trim() || n.trim()===x.name) return;
   checkpoint(tr("Renombrar el show «{1}»", x.name)); x.name=n.trim(); x.updatedAt=Date.now(); touch(); render();
 }
-function duplicateShow(x){
-  checkpoint(tr("Duplicar el show «{1}»", x.name));
-  const y={ id:uid(), name:x.name+" (2)", updatedAt:Date.now(), pages:x.pages.map(p=>({ id:uid(), name:p.name, rows:p.rows, cols:p.cols, tiles:p.tiles.map(t=>new Tile({ pos:t.pos, audio:t.audio, pinned:t.pinned }, S)) })) };
-  S.shows.push(y); touch(); openShowById(y.id, true); toast(tr("Show «{1}» creado como copia: sus jingles son los mismos de la Fonoteca.", y.name));
+/* «Guardar como…»: a copy of the show under another name, opened at once (on the same panel) so that what is changed next
+   goes to the copy and the original stays as it was. Panels and tiles are copied; the audios are not: both shows point to
+   the same audios of the Fonoteca, as every show does (a tile's own settings: «Ajustes propios para esta casilla»). */
+async function saveShowAsDlg(x){
+  const taken=n=>S.shows.some(s=>s.name.toLowerCase()===n.toLowerCase());
+  const base=x.name.replace(/ \(\d+\)$/, ""); let k=2, nm=base+" (2)"; while(taken(nm)) nm=base+" ("+(++k)+")";
+  let title=tr("Guardar el show «{1}» como", x.name);
+  for(;;){
+    const n=await promptDlg(title, nm, tr("Guardar copia")); if(n==null) return;
+    nm=n.trim() || nm; if(!taken(nm)) break;
+    title=tr("Ya hay un show «{1}»: elige otro nombre", nm);
+  }
+  if(!S.shows.includes(x)) return;   // deleted meanwhile (another device)
+  const page = openShow()===x ? cur : 0;
+  checkpoint(tr("Guardar el show «{1}» como «{2}»", x.name, nm));
+  const y={ id:uid(), name:nm, updatedAt:Date.now(), pages:x.pages.map(p=>({ id:uid(), name:p.name, rows:p.rows, cols:p.cols, tiles:p.tiles.map(t=>new Tile({ pos:t.pos, audio:t.audio, pinned:t.pinned }, S)) })) };
+  S.shows.push(y); touch(); openShowById(y.id, true, page);
+  toast(tr("Ahora estás en «{1}». «{2}» queda como estaba.", y.name, x.name));
 }
 async function deleteShow(x){
   if(!await confirmDlg(tr("Eliminar el show «{1}»", x.name), tr("Se eliminan sus {1} panel(es). Los jingles no se borran: siguen en la Fonoteca y en los demás shows. Puedes deshacerlo.", x.pages.length), "Eliminar", "Cancelar")) return;
@@ -4146,7 +4160,7 @@ function showMenu(anchor){
     { label:tr("Shows"), sub:[
       { label:tr("Abrir un show…"), run:()=>showsSheet() },
       { label:tr("Nuevo show…"), run:newShowDlg },
-      ...(o ? [{ label:tr("Cambiar el nombre del show…"), run:()=>renameShowDlg(o) }, { label:tr("Cerrar el show"), run:closeShow }] : []),
+      ...(o ? [{ label:tr("Guardar como…"), run:()=>saveShowAsDlg(o) }, { label:tr("Cambiar el nombre del show…"), run:()=>renameShowDlg(o) }, { label:tr("Cerrar el show"), run:closeShow }] : []),
       "-",
       ...(o ? [{ label:tr("Enviar este show…"), run:()=>sendShowDlg() }] : []),
       { label:tr("Abrir un show desde un archivo…"), run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } } ] },
@@ -4159,7 +4173,7 @@ function showMenu(anchor){
     { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("help") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
   ]);
 }
-/* All the shows: open, rename, duplicate, delete */
+/* All the shows: open, rename, save as (copy), delete */
 function showsSheet(){
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2>Shows</h2></div><div class="sh-b"><p class="note" style="margin:0">Cada show es una botonera completa (sus paneles con sus jingles), por ejemplo la de un programa o la de un DJ. La Fonoteca es común a todos los shows. Cada dispositivo abre el show que quieras.</p><div class="pagelist" id="ss-l"></div></div>
@@ -4170,14 +4184,14 @@ function showsSheet(){
       if(!S.shows.length) l.innerHTML='<div class="note">Todavía no hay ningún show.</div>';
       for(const x of order){ if(!S.shows.includes(x)) continue;
         const r=document.createElement("div"); r.className="pl-row shrow"+(openShow()===x?" on":"");
-        r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><i class="br"></i><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="ren">Nombre</button><button class="btn" data-a="dup">Duplicar</button>'+'<button class="btn" data-a="send">Enviar…</button>'+'<button class="btn danger" data-a="del">Eliminar</button>';
+        r.innerHTML='<span class="t" data-notr></span><span class="s" data-notr></span><i class="br"></i><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="ren">Nombre</button><button class="btn" data-a="dup">Guardar como…</button>'+'<button class="btn" data-a="send">Enviar…</button>'+'<button class="btn danger" data-a="del">Eliminar</button>';
         r.querySelector(".t").textContent = x.name+(openShow()===x ? " · "+tr("abierto") : "");
         r.querySelector(".s").textContent = tr("{1} panel(es)", x.pages.length);
         if(openShow()===x) r.querySelector('[data-a=open]').disabled=true;
         r.addEventListener("click", async e=>{ const b=e.target.closest("[data-a]"); if(!b) return;
           if(b.dataset.a==="open"){ close(); openShowById(x.id); }
           if(b.dataset.a==="ren"){ await renameShowDlg(x); draw(); }
-          if(b.dataset.a==="dup"){ close(); duplicateShow(x); }
+          if(b.dataset.a==="dup"){ close(); saveShowAsDlg(x); }
           if(b.dataset.a==="send"){ close(); sendShowDlg(x); }
           if(b.dataset.a==="del"){ await deleteShow(x); draw(); } });
         l.appendChild(r); }
@@ -5241,7 +5255,7 @@ function settingsSheet(tab="sound"){
         <div><b>Bucle</b> (botón de arriba, junto al nombre del show): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
         <div><b>Ducking</b>: en los ajustes de una casilla, «Bajar el volumen de los demás mientras suena» hace que ese jingle no corte lo que suena, sino que lo baje mientras se oye. Ideal para acapellas y voces.</div>
         <div><b>Fijar una casilla</b> (en sus ajustes): no se mueve cuando otros jingles se desplazan.</div>
-        <div><b>Shows</b> (toca el logo de arriba a la izquierda): cada show es una botonera completa, con sus paneles, para un programa o un DJ. Desde ese menú creas, abres y cierras shows, ves los recientes y compartes el show por WhatsApp, Telegram, correo… (un archivo .zip que quien lo recibe abre en su Jinglera). La Fonoteca es común a todos los shows.</div>
+        <div><b>Shows</b> (toca el logo de arriba a la izquierda): cada show es una botonera completa, con sus paneles, para un programa o un DJ. Desde ese menú creas, abres y cierras shows, guardas una copia con otro nombre para hacer otra versión («Guardar como…»), ves los recientes y compartes el show por WhatsApp, Telegram, correo… (un archivo .zip que quien lo recibe abre en su Jinglera). La Fonoteca es común a todos los shows.</div>
         <div><b>Mantener pulsada la pestaña de un panel</b> (abajo): filas y columnas con + y −, organizar casillas y más opciones.</div>
         <div><b>Organizar casillas</b>: se arrastra sin pulsación larga y nada suena. Los tiradores naranjas del borde derecho e inferior añaden o quitan columnas y filas; pellizcar con dos dedos agranda o achica las casillas.</div>
         <div><b>Franja de deslizar</b> (encima de las pestañas): desliza para cambiar de panel sin tocar las casillas; tocar su tercio izquierdo o derecho va al panel anterior o siguiente. Las pestañas también cambian de panel con un toque.</div>

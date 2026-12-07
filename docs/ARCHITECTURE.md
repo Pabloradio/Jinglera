@@ -133,6 +133,7 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 | No server in the app so far | zero running cost, user data stays in the user's own Drive; the price is the hourly Google reconnect and the picker step when receiving |
 | `drive.file` scope only | the broader Drive scopes are «restricted» by Google and need a paid yearly security audit |
 | Merge per show, conflicts kept as copies | never lose work, never interrupt a live show with a question |
+| «Guardar como…» copies a show's panels and tiles, not its audios | a show is a layout over the shared Fonoteca; copying audios would duplicate files and settings. The copy opens at once on the same panel so the next edits go to it. Changing a jingle's own settings (volume, colour…) still affects every show that uses it, as before; «Ajustes propios para esta casilla» separates one tile |
 | Fail safe on cost | any server must run on free plans that stop instead of charging (see CLAUDE.md) |
 | Spanish UI texts as translation keys | one place to write texts; translations applied at runtime |
 | English names in code, old names still read | the code is for any developer; users' files, links and device settings from before 0.35 (`copia.json`, `jinglera-copia`, `#recibir=`, `gFonoId`) keep working. The Drive tag `fonoteca` (`DRIVE_TAG.library`) stays as it is: it is stored in users' Drives |

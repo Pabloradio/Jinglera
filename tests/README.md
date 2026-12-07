@@ -36,6 +36,7 @@ emails) must still be tried by hand on jinglera.com.
 | `send-show-google` | «Enviar este show…» to a Google account, the email, receiving through the link |
 | `settings-and-sharing` | Settings structure and search, sharing a show as a file, Android «Share → Jinglera» |
 | `show-name-menus-library` | show name in the top bar, Shows window, Recent submenu, empty tile → Fonoteca |
+| `show-save-as` | «Guardar como…» of a show: name asked, copy opened on the same panel, original untouched, repeated name, undo |
 | `logo-menu-check-updates` | logo menu submenus, «Comprobar actualizaciones» |
 | `update-notices` | update notice while the app is open, update on demand, «se ha actualizado» |
 | `update-stale-copy` | a stale page from the CDN during an update: the new version is still installed; a device stuck on an old page repairs itself |

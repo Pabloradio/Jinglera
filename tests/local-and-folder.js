@@ -41,7 +41,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.waitForFunction(n0=>S.audios.length===n0+1, n0, {timeout:8000});
   ok(await page.evaluate(()=>S.audios.some(a=>a.name==='Soltado') && !S.pages.some(p=>p.tiles.some(t=>t.name==='Soltado'))), 'arrastrar a la Fonoteca: se carga a la Fonoteca, sin panel');
   await page.screenshot({path:SP+'v26-fonoteca.png'});
-  await page.evaluate(()=>document.querySelector('.scrim').remove());
+  await page.evaluate(()=>closeDock());
   // tile sheet
   await page.evaluate(()=>tileSheet(S.pages[0].tiles[0].id)); await page.waitForTimeout(200);
   ok(await page.$eval('#te-refs', e=>e.textContent.length>10) && !!(await page.$('#te-pin')), 'ficha: aviso de casillas y «Fijar en esta casilla»');

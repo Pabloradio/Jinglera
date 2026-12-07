@@ -106,6 +106,9 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   expires the app asks for one tap («Conectar»). Blocked popups, a missing Drive permission and lost taps are handled
   (`popupHelp`, `needConsent`, the «Continuar» dialog).
 - Picker: adding audio from Drive, opening files of the Shows folder, receiving a show (`setFileIds`).
+  The Fonoteca search offers «Buscar en Google Drive»: the picker opens with the typed words (`DocsView.setQuery`), so the
+  whole Drive can be searched with `drive.file` (the broader scope would need Google's audit). «Buscar en este dispositivo»
+  opens the system file window (a web page cannot search the disk itself) with a hint to use its search box.
 - The API key is only for the Picker; it is restricted to the Drive and Picker APIs (not to websites: the Picker rejects that).
 - Sending a show to a person: the `.zip` goes to the sender's `Shows enviados`, is shared read-only with the recipient's Google
   account, and the sender's own email app opens with the message and a link (`#receive=<id>&show=<name>`; links sent before 0.35 use `#recibir=` and still work). The recipient

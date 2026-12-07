@@ -156,6 +156,7 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
   font-size:12.5px;font-weight:600;line-height:1.35;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)} }
 .guide{margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .lib-tools{display:flex;gap:8px;flex-wrap:wrap}
+.lib-more{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)} .lib-more span{flex:1 1 100%}
 .lib-drop{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:13px;text-align:center}
 .sheet.dropping .lib-drop{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
 .pickhint{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;background:var(--fg);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
@@ -706,7 +707,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.40.0";
+const APP_VERSION = "0.41.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -854,12 +855,13 @@ const GD = (() => {
       } else open();
     });
   }
-  function pick(){
+  function pick(query){
     return new Promise((res,rej)=>{
       try{
         const P=window.google.picker;
-        const view=new P.DocsView(P.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(true)
-          .setMimeTypes("audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/wave,audio/vnd.wave,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/opus,audio/flac,audio/x-flac,audio/aiff,audio/x-aiff,audio/x-aifc,audio/webm,audio/mp2,audio/x-mp2,audio/mpa,audio/x-mpeg,audio/vnd.wave");
+        const view=new P.DocsView(P.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(true);
+        if(query) view.setQuery(query);   // opens the picker already searching the whole Drive for these words
+        view.setMimeTypes("audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/wave,audio/vnd.wave,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/opus,audio/flac,audio/x-flac,audio/aiff,audio/x-aiff,audio/x-aifc,audio/webm,audio/mp2,audio/x-mp2,audio/mpa,audio/x-mpeg,audio/vnd.wave");
         const picker=new P.PickerBuilder().addView(view).enableFeature(P.Feature.MULTISELECT_ENABLED)
           .setOAuthToken(token).setDeveloperKey(GOOGLE.apiKey).setAppId(GOOGLE.appId).setLocale(LANG)
           .setCallback(d=>{ if(d.action===P.Action.PICKED) res(d.docs||[]); else if(d.action===P.Action.CANCEL) res([]); }).build();
@@ -876,11 +878,11 @@ const GD = (() => {
     return f;
   }
   /* Signs in (if needed), opens the picker and returns the chosen audio as files */
-  async function chooseAudio(onPicked){
+  async function chooseAudio(onPicked, query){
     await signIn();
     await ensureCloud();
     const FOLDER="application/vnd.google-apps.folder", isAud=d=>isAudioName(d.name||"") || /^audio\//.test(d.mimeType||"");
-    const picked=await pick(), folders=picked.filter(d=>d.mimeType===FOLDER);
+    const picked=await pick(query), folders=picked.filter(d=>d.mimeType===FOLDER);
     const docs=picked.filter(d=>d.mimeType!==FOLDER && isAud(d)).map(d=>Object.assign({}, d, { _sub:"" }));
     if(folders.length){
       // One folder: its audio goes to the destination and each subfolder can become a panel. Several: each folder can become a panel
@@ -1211,7 +1213,7 @@ function showProgress(text, frac){
   if(frac!=null) el.querySelector(".bar i").style.width=Math.round(clamp(frac,0,1)*100)+"%";
 }
 function hideProgress(){ const el=document.getElementById("progress"); if(el) el.remove(); }
-async function fromGoogleDrive(onPicked){
+async function fromGoogleDrive(onPicked, query){
   if(!DEV.pickerOk){
     const ok = await confirmDlg("Selector de Google Drive",
       "Vas a ver el selector de archivos de Google Drive. Google lo sirve desde docs.google.com, por eso la primera vez el navegador puede pedirte que permitas sus cookies: pulsa «Permitir cookies» y luego «Permitir». Solo sirve para que el selector sepa qué cuenta de Google usas; la app no ve nada más."
@@ -1220,7 +1222,7 @@ async function fromGoogleDrive(onPicked){
     if(!ok) return [];
     DEV.pickerOk=true; persistDev();
   }
-  try{ return await GD.chooseAudio(onPicked); }
+  try{ return await GD.chooseAudio(onPicked, query); }
   catch(e){
     setStatus("ok", provider ? provider.label : "");
     if(e && e.quiet) {}
@@ -3145,6 +3147,7 @@ function librarySheet(){
       <div class="sh-b">
         <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button><button class="btn" id="lib-sfx" title="20 efectos de sonido de uso libre, en un panel nuevo">Efectos gratis…</button></div>
         <div class="lib-drop" id="lib-drop">Arrastra aquí tus audios (o una carpeta) para cargarlos a la Fonoteca</div>
+        <div class="lib-more" id="lib-more" hidden><span data-notr></span>${GDRIVE_OK?'<button class="btn" id="lib-more-gd" data-google>Buscar en Google Drive</button>':''}<button class="btn" id="lib-more-dev">Buscar en este dispositivo</button></div>
         <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
         <div class="lib-list" id="lib-list"></div>
       </div>
@@ -3244,7 +3247,14 @@ function librarySheet(){
     $("#lib-o",sh).value=sortBy; $("#lib-o",sh).onchange=e=>{ sortBy=e.target.value; DEV.libSort=sortBy; persistDev(); limit=100; draw(); };
     $("#lib-close",sh).onclick=close;
     sh._refresh=draw;   // the board changed (a drop, undo, sync…): the list follows it
-    $("#lib-q",sh).oninput=e=>{ q=e.target.value.trim().toLowerCase(); limit=100; draw(); };
+    // what is not in the Fonoteca yet can be searched for in Google Drive (its picker opens with the words already typed)
+    // or on this device (the system's file window, which has its own search box)
+    const more=$("#lib-more",sh), typed=()=>$("#lib-q",sh).value.trim();
+    const showMore=()=>{ const w=typed(); more.hidden=!w; if(w) $("span",more).textContent=tr("¿No está en la Fonoteca? Busca «{1}» en:", w); };
+    const loadFound=async fs=>{ if(fs && fs.length){ await addAudioFiles("lib", fs); draw(); } };
+    const gdb=$("#lib-more-gd",sh); if(gdb) gdb.onclick=async()=>loadFound(await fromGoogleDrive(null, typed()));
+    $("#lib-more-dev",sh).onclick=async()=>loadFound(await pickFiles(true, tr("Busca «{1}» con la lupa de esta ventana", typed())));
+    $("#lib-q",sh).oninput=e=>{ q=e.target.value.trim().toLowerCase(); limit=100; showMore(); draw(); };
     $("#lib-sel",sh).onclick=()=>{ selMode=true; draw(); };
     $("#lib-add",sh).onclick=()=>addSheet("lib", { after:draw });
     $("#lib-sfx",sh).onclick=()=>loadSfxPack();

@@ -22,7 +22,7 @@ const a2=add({ name:'Suelto 2.wav', mimeType:'audio/wav', data:wav('Base.wav',2)
       window.__feat=[]; const docs=JSON.parse(p);
       const B=function(){ const self=this; this.cb=null; this.addView=()=>self; this.enableFeature=f=>{ window.__feat.push(f); return self; }; ['setOAuthToken','setDeveloperKey','setAppId','setLocale','setTitle','setOrigin'].forEach(k=>this[k]=()=>self);
         this.setCallback=c=>{ self.cb=c; return self; }; this.build=()=>({ setVisible:()=>setTimeout(()=>self.cb({ action:'picked', docs }), 50) }); };
-      const V=function(){ const s=this; ['setIncludeFolders','setSelectFolderEnabled','setMimeTypes','setParent','setMode'].forEach(k=>this[k]=()=>s); };
+      const V=function(){ const s=this; ['setIncludeFolders','setSelectFolderEnabled','setMimeTypes','setParent','setMode'].forEach(k=>this[k]=()=>s); this.setQuery=q=>{ window.__query=q; return s; }; };
       Object.defineProperty(window,'google',{ configurable:true, get(){ return window.__g; }, set(v){ window.__g=v; if(v) v.picker={ PickerBuilder:B, DocsView:V, ViewId:{DOCS:'docs',FOLDERS:'folders'}, Feature:{MULTISELECT_ENABLED:'multi'}, Action:{PICKED:'picked',CANCEL:'cancel'} }; } });
       window.google={};
     }, PICK);
@@ -42,6 +42,12 @@ const a2=add({ name:'Suelto 2.wav', mimeType:'audio/wav', data:wav('Base.wav',2)
   await run('bienvenida', async p=>{ await p.evaluate(()=>showStartSheet()); await p.fill('#ws-name','La mañana'); await p.click('#ws-create'); await p.waitForTimeout(200); await p.click('#ad-gd'); });
   await run('botón Añadir', async p=>{ await p.click('#addbtn'); await p.waitForTimeout(200); await p.click('#ad-gd'); });
   }
+  await run('Fonoteca: buscar en Drive', async p=>{ await p.evaluate(()=>librarySheet()); await p.waitForTimeout(300);
+    const hid0=await p.$eval('#lib-more', e=>e.hidden); await p.fill('#lib-q','Suelto'); await p.waitForTimeout(150);
+    const txt=await p.$eval('#lib-more', e=>e.hidden?'(oculto)':e.textContent);
+    ok(hid0 && /Busca «Suelto» en:/.test(txt) && /Google Drive/.test(txt) && /este dispositivo/.test(txt), 'Fonoteca: al escribir aparece «'+txt+'» (antes oculto: '+hid0+')');
+    await p.click('#lib-more-gd'); await p.waitForTimeout(300);
+    ok(await p.evaluate(()=>window.__query)==='Suelto', 'Fonoteca: el selector de Drive se abre buscando «'+await p.evaluate(()=>window.__query)+'»'); });
   await run('casilla +', async p=>{ await p.locator('.page[data-pi="0"] .tile').nth(2).click(); await p.waitForTimeout(300); console.log('MENU', await p.$$eval('.menu button', e=>e.map(x=>x.textContent)), await p.$$eval('.scrim h2', e=>e.map(x=>x.textContent))); await p.click('.menu button:has-text("Google Drive")'); });
   console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
 })();

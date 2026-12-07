@@ -138,6 +138,10 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
 .transport input[type=range]{flex:1;min-width:60px;accent-color:var(--accent)}
 .transport .tp-time{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:80px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .transport .ib:disabled,.transport input:disabled{opacity:.4;cursor:default}
+.transport .tp-pin{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--fg);white-space:nowrap;cursor:pointer;user-select:none}
+.transport .tp-pin[hidden]{display:none}
+.transport:has(.tp-pin:not([hidden])){flex-basis:490px}
+.transport .tp-pin input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .tile.paused{outline:3px dashed #fff;outline-offset:-3px}
 @media (max-width:640px){ .bottom{flex-wrap:wrap} .transport{order:-1;flex:1 1 100%} }
 #unibtn.on,#loopbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -666,7 +670,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.35.7";
+const APP_VERSION = "0.36.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -1735,14 +1739,14 @@ const Audio_ = (() => {
     const el=new Audio(); el.preload="auto"; el.src=info.url;
     let node; try{ node=ctx.createMediaElementSource(el); }catch(e){ console.warn("stream", e); return false; }
     node.connect(v.g);
-    Object.assign(v, { src:node, el, stream:true });
+    Object.assign(v, { src:node, el, stream:true, end });
     v.finish=()=>{ if(v.done) return; v.done=true; clearInterval(v.timer);
       try{ el.pause(); el.removeAttribute("src"); el.load(); }catch(_){} try{ node.disconnect(); v.g.disconnect(); v.dg.disconnect(); }catch(_){}
       const i=voices.indexOf(v); if(i>=0) voices.splice(i,1); applyDuck(); UI.onVoices(); };
     el.addEventListener("playing", ()=>{ v.start = ctx.currentTime - Math.max(0, el.currentTime - offset); }, { once:true });
-    el.addEventListener("ended", ()=>{ if(v.loop && !v.stopping){ el.currentTime=offset; v.start=ctx.currentTime; el.play().catch(()=>{}); } else v.finish(); });
+    el.addEventListener("ended", ()=>{ if(v.loop && !v.stopping){ el.currentTime=v.offset; v.start=ctx.currentTime; el.play().catch(()=>{}); } else v.finish(); });
     el.addEventListener("error", ()=>v.finish());
-    v.timer=setInterval(()=>{ if(v.done) return; if(el.currentTime >= end-0.03 && !el.paused){ if(v.loop && !v.stopping){ el.currentTime=offset; v.start=ctx.currentTime; } else v.finish(); } }, 40);
+    v.timer=setInterval(()=>{ if(v.done) return; if(el.currentTime >= end-0.03 && !el.paused){ if(v.loop && !v.stopping){ el.currentTime=v.offset; v.start=ctx.currentTime; } else v.finish(); } }, 40);
     try{ el.currentTime=offset; }catch(_){}
     el.play().catch(e=>{ console.warn("stream play", e); v.finish(); });
     voices.push(v); applyDuck(); UI.onVoices();
@@ -1770,6 +1774,13 @@ const Audio_ = (() => {
     const p=v.pausedAt||0; v.paused=false;
     if(v.stream){ try{ v.el.currentTime=v.offset+p; }catch(_){} v.start=ctx.currentTime-p; v.el.play().catch(()=>{}); } else restartAt(v, p);
     applyDuck(); UI.onVoices();
+  }
+  /* A paused voice gets a new start point (in seconds of the file): it carries on from the same place, now counted from there */
+  function moveStart(v, at){
+    if(!v || !v.paused) return;
+    const abs=v.offset+(v.pausedAt||0); at=clamp(at, 0, v.end-0.01);
+    v.offset=at; v.dur=Math.max(0.01, v.end-at); v.pausedAt=clamp(abs-at, 0, v.dur);
+    UI.onVoices();
   }
   function seek(v, p){
     if(!v || v.stopping) return;
@@ -1815,7 +1826,7 @@ const Audio_ = (() => {
   const anyPlaying = () => voices.some(v=>!v.stopping);
   const full = () => used() >= BUDGET*0.9;
   function setProtect(keys){ protect = new Set(keys); }
-  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, posOf, pause, resume, seek, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
+  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, posOf, pause, resume, moveStart, seek, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
 })();
 
 function preloadAround(){
@@ -3187,7 +3198,7 @@ const UI = (() => {
         <button class="ib libbtn" id="addbtn" title="Añadir jingles al panel que estás viendo", Google Drive":""} o una copia">${ICON.addj}<span class="lbl">Añadir</span></button>
         <div class="tabs" id="tabs"></div>
         <button class="ib libbtn" id="instbtn" hidden title="Instalar Jinglera en este dispositivo">${ICON.install}<span class="lbl">Instalar</span></button>
-        <div class="transport" id="tport"><button class="ib" id="tp-play" aria-label="Pausa" title="Pausa" disabled>${ICON.play}</button><input type="range" id="tp-seek" min="0" max="1000" step="1" value="0" aria-label="Posición de la reproducción" title="Arrastra para adelantar o retrasar lo que suena" disabled><span class="tp-time" id="tp-time" data-notr>—</span></div>
+        <div class="transport" id="tport"><label class="tp-pin" id="tp-pin" hidden title="Este audio empezará siempre en el punto donde lo has pausado (en todas sus casillas). Se cambia en las opciones de la casilla → Empezar en."><input type="checkbox" id="tp-pinc"><span>Empezar siempre en</span></label><button class="ib" id="tp-play" aria-label="Pausa" title="Pausa" disabled>${ICON.play}</button><input type="range" id="tp-seek" min="0" max="1000" step="1" value="0" aria-label="Posición de la reproducción" title="Arrastra para adelantar o retrasar lo que suena" disabled><span class="tp-time" id="tp-time" data-notr>—</span></div>
         <label class="vol" title="Volumen general">${ICON.vol}<input type="range" id="mvol" min="0" max="1.5" step="0.01"></label>
         <button class="stop" id="stopall" title="Parar todo (Esc)"><span class="sq"></span><span class="lbl">PARAR</span></button>
       </div>
@@ -3214,6 +3225,7 @@ const UI = (() => {
     $("#st").onclick=()=>{ if(provider && provider.web && !GD.signedIn) connectGoogle(); else dataSheet(); };
     $("#unibtn").onclick=()=>unisonButton();
     $("#tp-play").onclick=()=>{ const v=Audio_.current(); if(!v) return; if(v.paused) Audio_.resume(v); else Audio_.pause(v); updateTransport(); };
+    $("#tp-pinc").onchange=e=>pinStart(e.target.checked);
     const sk=$("#tp-seek");
     sk.addEventListener("input", ()=>{ seeking=true; updateTransport(); });
     sk.addEventListener("change", ()=>{ const v=Audio_.current(); if(v) Audio_.seek(v, (+sk.value/1000)*v.dur); seeking=false; updateTransport(); });
@@ -3409,16 +3421,36 @@ const UI = (() => {
     const lb=$("#loopbtn"); if(lb){ const v=Audio_.current(), on = v ? !!v.loop : Audio_.loopArmed(); lb.classList.toggle("on", on); lb.setAttribute("aria-pressed", on ? "true" : "false"); }
   }
   function onVoices(){ markTabs(); updateTransport(); if(!raf) raf=requestAnimationFrame(tick); }
-  /* Time bar: position of what is playing (the latest one), drag to move it; pause / carry on on its left */
+  /* Time bar: position of what is playing (the latest one), drag to move it; pause / carry on on its left.
+     The time is counted in the file, so an audio with «Empezar en» starts at that second, not at 0. */
   let seeking=false;
+  /* «Empezar siempre en», shown while paused: the pause point becomes the audio's «Empezar en» (trimStart, the same
+     setting as in the tile options, so it applies to every tile of that audio); unticking it while still paused
+     puts back the previous one. v.pinPrev keeps that previous value for the voice. */
+  function pinStart(on){
+    const v=Audio_.current(); if(!v || !v.paused) return;
+    const ft=findTile(v.tileId), a=ft && ft.t.A; if(!a){ updateTransport(); return; }
+    const abs=+(v.offset+(v.pausedAt||0)).toFixed(3);
+    if(on){
+      checkpoint("Empezar siempre en "+abs.toFixed(2)+" s");
+      if(v.pinPrev==null) v.pinPrev=a.trimStart||0; a.trimStart=abs; Audio_.moveStart(v, abs);
+      toast(tr("«{1}» empezará siempre en {2} s", a.name||a.file, abs.toFixed(2)));
+    } else if(v.pinPrev!=null){
+      checkpoint("Quitar «Empezar siempre en»");
+      a.trimStart=v.pinPrev; delete v.pinPrev; Audio_.moveStart(v, a.trimStart);
+    }
+    touch(); refreshAudio(a); updateTransport();
+  }
   function updateTransport(){
     const v=Audio_.current(), b=$("#tp-play"), r=$("#tp-seek"), tt=$("#tp-time"); if(!b) return;
     b.disabled=!v; r.disabled=!v;
+    const pin=$("#tp-pin"), pz=!!(v && v.paused && findTile(v.tileId)); if(pin.hidden===pz) pin.hidden=!pz;
+    if(pz){ const a=findTile(v.tileId).t.A; $("#tp-pinc").checked = v.pinPrev!=null && !(v.pausedAt>0.0005) && a && Math.abs((a.trimStart||0)-v.offset)<0.0005; }
     if(!v){ if(b._st!=="none"){ b._st="none"; b.innerHTML=ICON.play; r.value=0; tt.textContent="—"; } return; }
     const st=v.paused?"play":"pause";
     if(b._st!==st){ b._st=st; b.innerHTML=v.paused?ICON.play:ICON.pause; b.setAttribute("aria-label", v.paused?tr("Continuar"):tr("Pausa")); b.title=v.paused?tr("Continuar"):tr("Pausa"); }
     const p=Audio_.posOf(v); if(!seeking) r.value=Math.round(p/v.dur*1000);
-    const txt=fmtTime(seeking ? (+r.value/1000)*v.dur : p)+" / "+fmtTime(v.dur); if(tt.textContent!==txt) tt.textContent=txt;
+    const txt=fmtTime(v.offset+(seeking ? (+r.value/1000)*v.dur : p))+" / "+fmtTime(v.offset+v.dur); if(tt.textContent!==txt) tt.textContent=txt;
   }
   function tick(){
     raf=0;

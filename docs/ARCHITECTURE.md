@@ -137,6 +137,7 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 | Fail safe on cost | any server must run on free plans that stop instead of charging (see CLAUDE.md) |
 | Spanish UI texts as translation keys | one place to write texts; translations applied at runtime |
 | English names in code, old names still read | the code is for any developer; users' files, links and device settings from before 0.35 (`copia.json`, `jinglera-copia`, `#recibir=`, `gFonoId`) keep working. The Drive tag `fonoteca` (`DRIVE_TAG.library`) stays as it is: it is stored in users' Drives |
+| «Empezar siempre en» (shown while paused) writes the audio's `trimStart` | one start point per audio, the same «Empezar en» of the tile options, so no new persisted field; the time bar counts seconds of the file (from `trimStart`, not from 0) so the number matches «Empezar en» |
 | One HTML file | the app started as a Claude artifact and must still build into one file for offline copies; see debt |
 
 ## 11. Technical debt and planned work

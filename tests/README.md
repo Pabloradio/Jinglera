@@ -47,6 +47,7 @@ emails) must still be tried by hand on jinglera.com.
 | `library-dock` | the Fonoteca as a side panel (computer and phone): dragging audio onto empty/full tiles and panel names, list by panel |
 | `no-duplicate-audio` | audio of a received show already in the Fonoteca is reused |
 | `color-categories` | automatic colour categories: editing in the list, conditions, old formats converted |
+| `audio-formats` | MP2, MP2 inside a broadcast WAV, MPEG-2 low rates, AIFF and ADPCM decoded by Jinglera; ordinary WAV still by the browser; playing, MP3 conversion, unplayable files |
 | `color-categories-drag` | creating, deleting and dragging categories (mouse and touch) |
 | `start-point-pause` | «Empezar siempre en» while paused (sets/unsets the audio's start point, undo, saved), time bar counted from «Empezar en» |
 | `drag-to-panel-tab` | dragging a tile onto a panel's name in the bottom bar, resting there to open it, undo (mouse and touch) |

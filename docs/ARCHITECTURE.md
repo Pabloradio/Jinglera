@@ -105,6 +105,12 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 - `updateFirst()` at start-up installs a waiting/new version before syncing anything; returning to the app checks again;
   «Comprobar actualizaciones» does it on demand; an open app shows a notice, a dot on the logo and an item in its menu,
   and updates itself when it goes to the background with nothing playing.
+- The service worker downloads each file as `file?v=VERSION` (an address GitHub's CDN has never served, so it cannot return
+  an older copy) and refuses to install if `index.html` is not its own version; the browser retries at the next check.
+  Before 0.35.2 a stale copy could end up inside a new service worker's cache: the device stayed on the old page and
+  «Comprobar actualizaciones» said it was up to date. The page now checks at start-up and in «Comprobar actualizaciones»
+  that a cache with its own version exists; if not, it deletes the caches, unregisters the worker and loads again from the
+  network (once every 10 minutes at most).
 - Install is offered only when the browser allows it (or as steps in Safari/Firefox), never once installed.
 - Apps installed from the old address (pabloradio.github.io/Jinglera) cannot update (the redirect breaks their service worker):
   they must be reinstalled from jinglera.com.

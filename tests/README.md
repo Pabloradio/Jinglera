@@ -38,6 +38,7 @@ emails) must still be tried by hand on jinglera.com.
 | `show-name-menus-library` | show name in the top bar, Shows window, Recent submenu, empty tile → Fonoteca |
 | `logo-menu-check-updates` | logo menu submenus, «Comprobar actualizaciones» |
 | `update-notices` | update notice while the app is open, update on demand, «se ha actualizado» |
+| `update-stale-copy` | a stale page from the CDN during an update: the new version is still installed; a device stuck on an old page repairs itself |
 | `install-and-recents` | «Instalar» only when possible, its first tap, recent shows shared through the account |
 | `keys-fullscreen-rightclick` | F1–F12, full screen on the first tap, «your audio is yours» notice, right click |
 | `old-names-compat` | links, .zip files and device settings from before 0.35 (Spanish names) still work |

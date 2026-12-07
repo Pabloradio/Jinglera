@@ -674,7 +674,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.35.1";
+const APP_VERSION = "0.35.2";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -3944,6 +3944,7 @@ async function checkUpdates(){
   if(!navigator.onLine){ toast(tr("No hay conexión a internet."), true); return; }
   let reg=null; try{ reg=PWA_OK && navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); }catch(e){}
   if(!reg){ toast(tr("Tienes la versión {1}. Las versiones nuevas llegan al volver a cargar la página.", APP_VERSION)); return; }
+  if(await repairMismatch(reg)) return;
   showProgress(tr("Buscando una versión nueva…"));
   let found=false; try{ found=await waitNewVersion(reg, 10000, 60000); } finally { hideProgress(); }
   if(found && reg.waiting){
@@ -3951,11 +3952,27 @@ async function checkUpdates(){
     showProgress(tr("Actualizando Jinglera a la versión nueva…")); updating=true; reg.waiting.postMessage("skipWaiting"); setTimeout(()=>location.reload(), 4000);
   } else toast(tr("Tienes la última versión ({1}).", APP_VERSION));
 }
+/* The installed copy of the app is a different version from its service worker: up to 0.35.0 GitHub's CDN could hand
+   the service worker an older page while it installed, and the device stayed on that page with no update ever found.
+   Repair: forget the installed copy and load the app again from the network (at most once every 10 minutes) */
+async function repairMismatch(reg){
+  try{
+    const ks=(await caches.keys()).filter(k=>k.startsWith("jinglera-"));
+    if(!ks.length || ks.includes("jinglera-"+APP_VERSION)) return false;
+    const last=+(sessionStorage.getItem("jg-repairAt")||0); if(Date.now()-last<600000) return false;
+    sessionStorage.setItem("jg-repairAt", String(Date.now()));
+    try{ if(dirty) await saveRemote(); }catch(e){}
+    showProgress(tr("Actualizando Jinglera a la versión nueva…")); updating=true;
+    await Promise.all(ks.map(k=>caches.delete(k))); await reg.unregister();
+    location.reload(); return true;
+  }catch(e){ return false; }
+}
 /* At start-up: if a new version is waiting (or is being downloaded), it is installed before syncing anything */
 async function updateFirst(){
   if(!PWA_OK || !navigator.serviceWorker || !navigator.serviceWorker.controller || !navigator.onLine) return false;
   try{
     const reg=await navigator.serviceWorker.getRegistration(); if(!reg) return false;
+    if(await repairMismatch(reg)) return true;
     const ready = await waitNewVersion(reg, 4000, 25000);
     if(ready && reg.waiting){ showProgress(tr("Actualizando Jinglera a la versión nueva…")); updating=true; reg.waiting.postMessage("skipWaiting"); setTimeout(()=>location.reload(), 4000); return true; }
   }catch(e){}

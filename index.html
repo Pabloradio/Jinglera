@@ -666,7 +666,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs as a Claude artifact (Google Drive through the connector)
    and as a local file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.35.4";
+const APP_VERSION = "0.35.5";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|weba)$/i;
@@ -751,7 +751,9 @@ const GDRIVE_OK = !IN_FRAME && (location.protocol==="https:" || location.hostnam
 const GD = (() => {
   let token=null, expires=0, tokenClient=null, email="", ready=null, askConsent=false;
   /* Only the Drive scope, on purpose: when an app asks for sign-in scopes (openid, email) together with a data scope, Google shows
-     a checkbox per permission and people miss the Drive one. With a single data scope Google asks all-or-nothing, with no checkbox */
+     a checkbox per permission and people miss the Drive one. With a single data scope Google asks all-or-nothing, with no checkbox.
+     include_granted_scopes:false keeps it that way for accounts that granted «openid email» to older versions: by default Google
+     adds the scopes granted before to the request, and the mixed request brings the checkboxes back */
   const DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
   try{ const k=JSON.parse(localStorage.getItem("jinglera-gtok")||"null"); if(k && k.e>Date.now()+60000){ token=k.t; expires=k.e; } }catch(e){}
   let expT=0; const armExp = () => { clearTimeout(expT); if(token) expT=setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); }, Math.max(1000, expires-30000-Date.now())); };
@@ -774,7 +776,7 @@ const GD = (() => {
     if(!GDRIVE_OK) return Promise.reject(new Error("unavailable"));
     if(!ready) ready = Promise.all([loadScript("https://accounts.google.com/gsi/client", ()=>!!(window.google && window.google.accounts && window.google.accounts.oauth2)), loadScript("https://apis.google.com/js/api.js", ()=>!!(window.gapi && window.gapi.load))])
       .then(loadPicker)
-      .then(()=>{ tokenClient = window.google.accounts.oauth2.initTokenClient({ client_id:GOOGLE.clientId, scope:DRIVE_SCOPE, callback:()=>{} }); })
+      .then(()=>{ tokenClient = window.google.accounts.oauth2.initTokenClient({ client_id:GOOGLE.clientId, scope:DRIVE_SCOPE, include_granted_scopes:false, callback:()=>{} }); })
       .catch(e=>{ ready=null; throw e; });
     return ready;
   }

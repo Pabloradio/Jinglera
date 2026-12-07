@@ -3,13 +3,14 @@ const { chromium } = require('playwright'); const fs=require('fs');
 const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/', D=path.join(__dirname,'fixtures')+'/'; fs.mkdirSync(SP,{recursive:true});
 const { drive, add, route, FOLDER } = require('./lib/gmock.js');
 const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
-// a folder «Cuñas» with 2 audios and a subfolder «Efectos» with 1, plus 2 loose audios
+// a folder «Cuñas» with 2 audios and a subfolder «Efectos» with 1, plus 2 loose audios (all different files: the same file is never added twice)
+const wav=(f,n)=>Buffer.concat([fs.readFileSync(D+f), Buffer.alloc(n*2)]);
 const cun=add({ name:'Cuñas', mimeType:FOLDER }); const ef=add({ name:'Efectos', mimeType:FOLDER, parents:[cun.id] });
-add({ name:'C1.wav', mimeType:'audio/wav', parents:[cun.id], data:fs.readFileSync(D+'Base.wav') });
-add({ name:'C2.wav', mimeType:'audio/wav', parents:[cun.id], data:fs.readFileSync(D+'E.wav') });
+add({ name:'C1.wav', mimeType:'audio/wav', parents:[cun.id], data:wav('Base.wav',1) });
+add({ name:'C2.wav', mimeType:'audio/wav', parents:[cun.id], data:wav('E.wav',1) });
 add({ name:'X1.wav', mimeType:'audio/wav', parents:[ef.id], data:fs.readFileSync(D+'Flojo.wav') });
-const a1=add({ name:'Suelto 1.wav', mimeType:'audio/wav', data:fs.readFileSync(D+'E.wav') });
-const a2=add({ name:'Suelto 2.wav', mimeType:'audio/wav', data:fs.readFileSync(D+'Base.wav') });
+const a1=add({ name:'Suelto 1.wav', mimeType:'audio/wav', data:wav('E.wav',2) });
+const a2=add({ name:'Suelto 2.wav', mimeType:'audio/wav', data:wav('Base.wav',2) });
 (async()=>{
   const srv=require('http').createServer((q,r)=>{ try{ let p=q.url.split('?')[0]; if(p.endsWith('/')) p+='index.html'; r.setHeader('content-type','text/html; charset=utf-8'); r.end(fs.readFileSync(ROOT+p)); }catch(e){ r.statusCode=404; r.end(); } }).listen(8787);
   const b=await chromium.launch(); const errs=[];

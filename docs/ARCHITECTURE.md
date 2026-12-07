@@ -52,7 +52,7 @@ The script is one file split into sections marked `/* ---- name ---- */`, in thi
 ## 4. Data model (persisted — see «Rules» in CLAUDE.md)
 `jinglera.json`, `version: 3`:
 - `settings`: everything that travels with the account (sound, display, controls, `colorRules`…). Defaults in `DEFAULT_SETTINGS`.
-- `audios`: the Fonoteca. Each audio: file (`file`, `size`, `driveId`, `blobKey`), name, colour, volume, trim, fades, loop, mix, ducking, normalisation, hotkey.
+- `audios`: the Fonoteca. Each audio: file (`file`, `size`, `driveId`, `blobKey`, `srcHash`), name, colour, volume, trim, fades, loop, mix, ducking, normalisation, hotkey.
 - `shows`: `{id, name, updatedAt, openedAt, pages:[{id, name, rows, cols, tiles:[{id, pos, audio, pinned}]}]}`.
 - `ignored`, `savedBy` (app version that saved it), `updatedAt`.
 
@@ -137,6 +137,7 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 | Fail safe on cost | any server must run on free plans that stop instead of charging (see CLAUDE.md) |
 | Spanish UI texts as translation keys | one place to write texts; translations applied at runtime |
 | English names in code, old names still read | the code is for any developer; users' files, links and device settings from before 0.35 (`copia.json`, `jinglera-copia`, `#recibir=`, `gFonoId`) keep working. The Drive tag `fonoteca` (`DRIVE_TAG.library`) stays as it is: it is stored in users' Drives |
+| The same file is never added twice to the Fonoteca | people loaded the free effects (and their own files) several times and ended up with repeated audio. Every added file is fingerprinted (first 128 bits of SHA-256): if an audio already has that content it is reused (placed on the panel if the file was added to one). `srcHash` keeps the fingerprint of the file *as it was added*, so a WAV converted to MP3 is still recognised; for older audio the stored copy on the device is fingerprinted (only audio of the same size), or name + size if it is not on the device. «Quitar los repetidos» in the Fonoteca merges repeated audio left by older versions: the audio on most tiles stays, and a copy goes only if it is on no tile or looks and sounds the same (so «Duplicar como audio independiente» copies, with their own name or settings, are kept); tiles in every show move to the audio that stays and the copies' files go to the trash (undoable) |
 | One HTML file | the app started as a Claude artifact and must still build into one file for offline copies; see debt |
 
 ## 11. Technical debt and planned work

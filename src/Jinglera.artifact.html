@@ -119,13 +119,14 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
 .tile.dropfile::before{content:attr(data-droplabel);position:absolute;left:6px;right:6px;bottom:8px;z-index:4;font-size:12px;font-weight:700;
   background:var(--accent);color:#fff;border-radius:6px;padding:4px 6px;text-align:center;font-style:normal}
 .ghost{position:fixed;z-index:50;pointer-events:none;transform:scale(.84)!important;animation:none!important;transition:none!important;opacity:.82;box-shadow:0 12px 40px rgba(0,0,0,.45);margin:0}
+.ghost.ontab{transform:translateY(-75%) scale(.4)!important}
 .edgehint{position:absolute;top:0;bottom:0;width:56px;z-index:5;pointer-events:none;opacity:0;transition:opacity .15s;
   background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,transparent),transparent)}
 .edgehint.r{right:0;transform:scaleX(-1)} .edgehint.l{left:0}
 .edgehint.on{opacity:1}
-.trashzone{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:49;display:none;gap:12px}
+.trashzone{position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:49;display:none;gap:12px}
 .trashzone.on{display:flex}
-.dz{padding:18px 28px;border-radius:999px;background:var(--panel);font-weight:700;border:2px dashed;white-space:nowrap;box-shadow:var(--shadow)}
+.dz{padding:12px 28px;border-radius:999px;background:var(--panel);font-weight:700;border:2px dashed;white-space:nowrap;box-shadow:var(--shadow)}
 .dz.lib{border-color:var(--accent);color:var(--accent)} .dz.del{border-color:var(--onair);color:var(--onair)}
 .dz.lib.hot{background:var(--accent);color:#fff} .dz.del.hot{background:var(--onair);color:#fff}
 .libbtn{flex:none}
@@ -177,6 +178,11 @@ body.unison-arm .tile:not(.empty){animation:jig .25s infinite alternate}
 .pchip{border:1px solid var(--line);border-radius:999px;height:32px;padding:0 12px;background:var(--panel);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .pchip.on::before{content:"✓ "}
+.pchip.pnew{border-style:dashed}
+.lib-row .lib-del{color:var(--muted);padding:0 8px}
+.lib-row .lib-del svg{display:block}
+.lib-rep{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--accent);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:14px}
+.lib-rep span{flex:1 1 200px}
 .linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:2px 4px;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
 #sbody{position:relative}
 .ssec{display:flex;flex-direction:column;gap:14px}
@@ -204,6 +210,8 @@ details.more>.grp{margin-top:6px}
 .tab .pl{width:7px;height:7px;border-radius:50%;background:var(--onair);display:none}
 .tab.has-play .pl{display:block}
 .tab.add{color:var(--muted);font-weight:400;font-size:18px}
+body.tiledrag .tab[data-i]:not(.on){border-style:dashed;border-color:var(--accent)}
+.tab.droptab,body.tiledrag .tab.droptab{background:var(--accent);color:#fff;border:1px solid var(--accent)}
 .tab.setchip{display:inline-flex;align-items:center;gap:6px;color:var(--accent);border-color:var(--accent)} .tab.setchip svg{width:16px;height:16px;flex:none}
 .vol{display:flex;align-items:center;gap:6px;color:var(--muted)}
 .vol input{width:110px}
@@ -228,6 +236,14 @@ details.more>.grp{margin-top:6px}
 .stab{border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
 .stab.on{color:var(--fg);border-bottom-color:var(--accent)}
 .grp{display:flex;flex-direction:column;gap:10px}
+.wave{position:relative;height:96px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow:hidden}
+.wave canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair;outline:none}
+.wave canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.wave .wv-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px;font-size:13px;color:var(--muted)}
+.wv-scroll{width:100%;margin:-4px 0 0;accent-color:var(--accent)}
+.wv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wv-bar .btn{height:34px;padding:0 10px}
+.wv-at{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;min-width:70px}
 .grp h3{margin:6px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .row>label,.row>.lb{flex:1 1 200px;min-width:0}
@@ -678,7 +694,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.37.0";
+const APP_VERSION = "0.39.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -1334,7 +1350,8 @@ function newShow(name){ return { id:uid(), name, updatedAt:Date.now(), pages:[ne
 function newPage(name){ return { id:uid(), name, rows:null, cols:null, tiles:[] }; }
 /* An audio of the Fonoteca: its file and everything about how it sounds and looks. Every tile that holds it shares all of this */
 const AUDIO_DEFAULTS = { name:"", file:"", driveId:"", mtime:"", size:0, blobKey:"", duration:0, color:"", vol:1, fadeIn:0, fadeOut:0, loop:false,
-  trimStart:0, trimEnd:0, retap:"", mix:"", hotkey:"", missing:false, duck:false, norm:0, nf:0, pack:"" };
+  trimStart:0, trimEnd:0, retap:"", mix:"", hotkey:"", missing:false, duck:false, norm:0, nf:0, pack:"", srcHash:"" };
+/* srcHash: fingerprint of the file as it was added (before any MP3 conversion), to recognise the same file if it is added again */
 function newAudio(p){ return Object.assign({ id:uid() }, AUDIO_DEFAULTS, p||{}); }
 /* A tile of a panel only says where it is, which audio it holds and whether it is pinned.
    Every other field (name, file, volume…) is read from and written to its audio. Only id/pos/audio/pinned are saved */
@@ -1464,7 +1481,7 @@ function normalizeState(s){
   const cleanAudio = a => { a = (a && typeof a==="object") ? a : {};
     const o = newAudio(); for(const k of Object.keys(AUDIO_DEFAULTS)) if(k in a) o[k]=a[k];
     o.id=str(a.id,64)||uid(); o.name=str(o.name,200); o.file=str(o.file,255); o.blobKey=str(o.blobKey,600); o.driveId=str(o.driveId,200); o.mtime=str(o.mtime,64);
-    o.color = /^#[0-9a-f]{3,8}$/i.test(o.color||"") ? o.color : ""; o.hotkey=str(o.hotkey,1); o.retap=str(o.retap,16); o.mix=str(o.mix,16); o.pack=str(o.pack,32);
+    o.color = /^#[0-9a-f]{3,8}$/i.test(o.color||"") ? o.color : ""; o.hotkey=str(o.hotkey,1); o.retap=str(o.retap,16); o.mix=str(o.mix,16); o.pack=str(o.pack,32); o.srcHash=/^[0-9a-f]{32}$/.test(o.srcHash||"") ? o.srcHash : "";
     o.vol=num(o.vol,0,4,1); o.fadeIn=num(o.fadeIn,0,600000,0); o.fadeOut=num(o.fadeOut,0,600000,0);
     o.trimStart=num(o.trimStart,0,86400,0); o.trimEnd=num(o.trimEnd,0,86400,0); o.duration=num(o.duration,0,86400,0); o.size=num(o.size,0,1e13,0);
     o.norm=num(o.norm,0,16,0); o.nf=num(o.nf,-60,0,0); o.loop=o.loop===true; o.duck=o.duck===true; o.missing=o.missing===true;
@@ -2160,6 +2177,18 @@ const Audio_ = (() => {
     v.offset=at; v.dur=Math.max(0.01, v.end-at); v.pausedAt=clamp(abs-at, 0, v.dur);
     UI.onVoices();
   }
+  /* Preview of part of an audio (waveform in the tile editor): one at a time, outside the board's voices */
+  let pvw=null;
+  function stopPreview(){ if(!pvw) return; const x=pvw; pvw=null; try{ x.src.onended=null; x.src.stop(); x.src.disconnect(); x.g.disconnect(); }catch(_){} }
+  function preview(buf, from, to, vol){
+    ensure(); if(ctx.state!=="running") ctx.resume().catch(()=>{});
+    stopPreview(); if(!buf || buf.stream) return null;
+    from=clamp(from, 0, buf.duration); to=clamp(to, from+0.01, buf.duration);
+    const src=ctx.createBufferSource(); src.buffer=buf; const g=ctx.createGain(); g.gain.value=vol??1; src.connect(g).connect(master);
+    const t0=ctx.currentTime, h={ t0, onend:null }; pvw={ src, g };
+    src.onended=()=>{ if(pvw && pvw.src===src) pvw=null; try{ g.disconnect(); }catch(_){} if(h.onend) h.onend(); };
+    src.start(t0, from, to-from); return h;
+  }
   function seek(v, p){
     if(!v || v.stopping) return;
     p=clamp(p, 0, Math.max(0, v.dur-0.05));
@@ -2204,7 +2233,7 @@ const Audio_ = (() => {
   const anyPlaying = () => voices.some(v=>!v.stopping);
   const full = () => used() >= BUDGET*0.9;
   function setProtect(keys){ protect = new Set(keys); }
-  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, posOf, pause, resume, moveStart, seek, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
+  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, posOf, pause, resume, moveStart, preview, stopPreview, seek, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
 })();
 
 function preloadAround(){
@@ -2565,9 +2594,14 @@ const isAudioFile = f => isAudioName(f.name) || /^audio\//.test(f.type);
 /* Brings audio files into the Fonoteca: stored on this device at once and copied to where the jingles are saved.
    each(audio) is called as soon as each one is ready (to place it on a panel straight away). Returns [{a, sub}] */
 async function importFiles(list, each){
-  const out=[];
+  const out=[], made=new Map();
   for(const f of list){
-    const a=newAudio({ name:stripExt(f.name), file:f.name, size:f.size }); a.blobKey="u:"+uid();
+    // already in the Fonoteca (or twice in this batch): that audio is used, nothing is copied again
+    const same = f._same || (f._twin && made.get(f._twin));
+    if(same){ out.push({ a:same, sub:f._sub||"", dup:true }); if(each) each(same); continue; }
+    if(f._twin) continue;
+    const a=newAudio({ name:stripExt(f.name), file:f.name, size:f.size, srcHash:f._fp||"" }); a.blobKey="u:"+uid();
+    if(f._fp) made.set(f._fp, a);
     try{ await IDB.set("blobs", a.blobKey, f); }catch(e){ if(isQuota(e)){ quotaToast(); break; } throw e; }
     S.audios.push(a); out.push({ a, sub:f._sub||"" }); persistLocal();
     if(each) each(a);
@@ -2581,41 +2615,51 @@ async function importFiles(list, each){
   }
   return out;
 }
-async function prepareFiles(files, label){
+/* The files to bring in, in order. Those already in the Fonoteca are marked (see markDuplicates) and are not stored again.
+   place: they will go on a panel, so even if all of them are already in the Fonoteca there is something to do */
+async function prepareFiles(files, label, place){
   let list=[...files].filter(isAudioFile);
   if(!list.length){ toast("No he encontrado archivos de audio", true); return null; }
-  if(!await roomFor(list)) return null;
+  const dups=await markDuplicates(list);
+  const isNew=f=>!f._same && !f._twin;
+  if(dups===list.length && !place) return list;
+  if(!await roomFor(list.filter(isNew))) return null;
   checkpoint(label(list));
   const wel=document.getElementById("welcome"); if(wel) wel.remove();
-  list = await relinkMissing(list); if(!list.length) return null;
-  if(set().mp3Mode!=="off"){ const conv=[]; for(const f of list){ const c=await maybeMp3(f); if(c!==f) c._sub=f._sub; conv.push(c); } list=conv; }
+  const rest=new Set(await relinkMissing(list.filter(isNew)));
+  list=list.filter(f=>!isNew(f) || rest.has(f)); if(!list.length) return null;
+  if(set().mp3Mode!=="off"){ const conv=[]; for(const f of list){ const c=isNew(f) ? await maybeMp3(f) : f; if(c!==f){ c._sub=f._sub; c._fp=f._fp; } conv.push(c); } list=conv; }
   return list;
 }
 /* To the Fonoteca only */
 async function addToLibrary(files){
   const list = await prepareFiles(files, l=>l.length===1 ? "Añadir «"+stripExt(l[0].name)+"» a la Fonoteca" : tr("Añadir {1} audios a la Fonoteca", l.length));
   if(!list) return [];
-  const out = await importFiles(list);
-  touch(); render();
-  toast(tr("{1} audio(s) añadidos a la Fonoteca", out.length), false, { label:"Deshacer", fn:undo });
-  onNewTiles(out.map(x=>x.a));
+  const out = await importFiles(list), fresh=out.filter(x=>!x.dup), dups=list.filter(f=>f._same||f._twin).length;
+  if(fresh.length){ touch(); render(); }
+  if(!fresh.length) toast(dupNote(dups), false);
+  else toast(tr("{1} audio(s) añadidos a la Fonoteca", fresh.length)+(dups ? ". "+dupNote(dups) : ""), false, { label:"Deshacer", fn:undo });
+  onNewTiles(fresh.map(x=>x.a));
   return out;
 }
 /* To the Fonoteca and to the free slots of a panel (from startPos, when dropped on a tile) */
 async function addFiles(page, files, startPos){
-  let list = await prepareFiles(files, l=>l.length===1 ? "Añadir «"+stripExt(l[0].name)+"»" : "Añadir "+l.length+" audios");
+  let list = await prepareFiles(files, l=>l.length===1 ? "Añadir «"+stripExt(l[0].name)+"»" : "Añadir "+l.length+" audios", true);
   if(!list) return [];
   let pos = startPos ?? 0; const overflow=[];
   // dropped on a full tile: the first file replaces its audio
-  if(startPos!=null && tileAt(page,startPos)){ await replaceAudio(page, tileAt(page,startPos), list[0], list.length, true); list=list.slice(1); pos++; }
+  if(startPos!=null && tileAt(page,startPos) && !list[0]._same && !list[0]._twin){ await replaceAudio(page, tileAt(page,startPos), list[0], list.length, true); list=list.slice(1); pos++; }
+  const dups=list.filter(f=>f._same||f._twin).length;
   const out = await importFiles(list, a=>{
+    if(page.tiles.some(t=>t.audio===a.id)) return;   // already in this panel
     let fp=freePos(page, pos); if(fp<0){ ensureRoom(page); fp=freePos(page, pos); }
     if(fp<0){ overflow.push(a); return; }
     page.tiles.push(newTile(a, fp)); pos=fp+1; render();
   });
   touch(); render();
   if(overflow.length) toast(tr("El panel «{1}» está lleno ({2} casillas): {3} audio(s) se han quedado solo en la Fonoteca.", page.name, MAX_TILES, overflow.length), true);
-  onNewTiles(out.map(x=>x.a));
+  else if(dups) toast(dupNote(dups));
+  onNewTiles(out.filter(x=>!x.dup).map(x=>x.a));
   return out;
 }
 /* «Change audio»: the audio gets a new file and keeps its settings, on all its tiles */
@@ -2883,11 +2927,23 @@ function audioGroups(){
   const on=new Map(); for(const p of allPages()) for(const t of p.tiles){ if(!on.has(t.audio)) on.set(t.audio,[]); const l=on.get(t.audio); if(!l.includes(p)) l.push(p); }
   return S.audios.map(a=>({ k:a.id, t:a, pages:on.get(a.id)||[] }));
 }
+/* «+ Nuevo panel» from the Fonoteca: a new panel of the open show with these audios (its name is asked, with a default) */
+async function newPanelWith(keys){
+  if(!openShow()) return null;
+  let n=S.pages.length+1; while(S.pages.some(x=>x.name===tr("Panel {1}", n))) n++;
+  const name=((await promptDlg(tr("Nuevo panel"), tr("Panel {1}", n), tr("Crear")))||"").trim(); if(!name) return null;
+  checkpoint("Nuevo panel «"+name+"»");
+  const p=newPage(name); S.pages.push(p); let k=0;
+  for(const id of keys){ const a=audioById(id); if(a && placeInPanel(a, p)) k++; }
+  touch(); render(true); preloadAround();
+  toast(tr("Panel «{1}» creado con {2} audio(s)", name, k), false, { label:"Deshacer", fn:undo });
+  return p;
+}
 /* Checkboxes per panel: ticking adds the audio (or the selected ones) to that panel; unticking takes it off there */
 function panelsDlg(keys, after){
   openSheet((sh, close)=>{
     const one = keys.length===1 ? audioById(keys[0]) : null;
-    sh.innerHTML='<div class="sh-h"><h2 data-notr></h2></div><div class="sh-b"><p class="note" style="margin:0"></p><div class="pagelist" id="pd-l"></div></div><div class="sh-f">'+(one?'<button class="btn danger" id="pd-del">Eliminar de Jinglera…</button>':'')+'<span style="flex:1"></span><button class="btn pri" id="pd-ok">Hecho</button></div>';
+    sh.innerHTML='<div class="sh-h"><h2 data-notr></h2></div><div class="sh-b"><p class="note" style="margin:0"></p><div class="pagelist" id="pd-l"></div></div><div class="sh-f">'+(one?'<button class="btn danger" id="pd-del">Eliminar de Jinglera…</button>':'')+'<span style="flex:1"></span><button class="btn" id="pd-new">+ Nuevo panel</button><button class="btn pri" id="pd-ok">Hecho</button></div>';
     $("h2",sh).textContent = one ? (one.name||stripExt(one.file||"")) : tr("{1} audios", keys.length);
     $("p",sh).textContent = one ? "Marca los paneles donde quieres este audio: se coloca en el primer hueco libre. Quitarlo de un panel no lo borra: sigue en la Fonoteca." : "Marca un panel para añadir allí los audios seleccionados o desmárcalo para quitarlos. Quitar de un panel no borra nada.";
     const l=$("#pd-l",sh);
@@ -2911,6 +2967,7 @@ function panelsDlg(keys, after){
     };
     draw();
     $("#pd-ok",sh).onclick=close;
+    $("#pd-new",sh).onclick=async()=>{ if(await newPanelWith(keys)){ draw(); if(after) after(); } };
     const d=$("#pd-del",sh); if(d) d.onclick=async()=>{ close(); if(await confirmDeleteAudios([keys[0]])){ checkpoint("Eliminar «"+(one.name||one.file)+"»"); deleteAudio(keys[0]); touch(); render(); if(after) after(); toast("«"+(one.name||one.file)+"» eliminado", false, { label:"Deshacer", fn:undo }); } };
   }, "small");
 }
@@ -2921,6 +2978,95 @@ function confirmDeleteAudios(keys){
     (refs ? tr("Se quita de la Fonoteca y de sus {1} casilla(s) en los paneles.", refs) : tr("Se quita de la Fonoteca."))+" "+(provider && provider.trashFile ? tr("El archivo va a la papelera de {1} (se puede recuperar).", whereName()) : "")+" "+tr("Puedes deshacerlo."),
     "Eliminar", "Cancelar");
 }
+/* ---- duplicates: the same file must not end up twice in the Fonoteca ---- */
+/* Fingerprint of a file's content: the first 128 bits of its SHA-256, in hex ("" if the browser cannot compute it) */
+async function fingerprint(blob){
+  try{ const h=new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer())); return Array.from(h.slice(0,16), b=>b.toString(16).padStart(2,"0")).join(""); }
+  catch(e){ return ""; }
+}
+/* Fingerprint and size of the copy of an audio stored on this device (null if it is not here). Blob keys never change content, so it is cached */
+const storedFps=new Map();
+async function storedFingerprint(a){
+  if(!a.blobKey) return null;
+  if(storedFps.has(a.blobKey)) return storedFps.get(a.blobKey);
+  let b=null; try{ b=await IDB.get("blobs", a.blobKey); }catch(e){}
+  const r = b ? { fp:await fingerprint(b), size:b.size } : null;
+  if(r) storedFps.set(a.blobKey, r);
+  return r;
+}
+/* The audio of the Fonoteca that already holds this file: the same original file (srcHash), or the same size and content,
+   or the same name and size when its file is not on this device */
+async function findSameAudio(blob, fp, name){
+  const live=S.audios.filter(x=>!x.missing);
+  if(fp){ const x=live.find(x=>x.srcHash===fp); if(x) return x; }
+  for(const x of live){
+    if(+x.size!==blob.size) continue;
+    const st=await storedFingerprint(x);
+    if(st && st.fp){ if(st.fp===fp) return x; continue; }
+    if(name && x.file===name) return x;
+  }
+  return null;
+}
+/* Marks the files that are already in the Fonoteca (f._same = that audio) or repeated in the same batch (f._twin = fingerprint of the first) */
+async function markDuplicates(list){
+  const seen=new Set();
+  for(const f of list){
+    delete f._same; delete f._twin;
+    f._fp = await fingerprint(f);
+    if(f._fp && seen.has(f._fp)){ f._twin=f._fp; continue; }
+    const a=await findSameAudio(f, f._fp, f.name);
+    if(a) f._same=a; else if(f._fp) seen.add(f._fp);
+  }
+  return list.filter(f=>f._same || f._twin).length;
+}
+const dupNote = n => tr("{1} audio(s) ya estaban en tu Fonoteca y no se han duplicado", n);
+/* Settings that make two audios with the same file sound and look the same (what a tile shows) */
+const audioLook = a => JSON.stringify([a.name, a.color, a.vol, a.fadeIn, a.fadeOut, a.loop, a.trimStart, a.trimEnd, a.retap, a.mix, a.hotkey, a.duck, a.norm, a.nf]);
+/* Audios of the Fonoteca repeated (same file content) that can go: [{keep, drop:[…]}].
+   The one on most tiles stays; a copy goes if it is on no tile, or if it looks and sounds exactly like the one that stays
+   (copies made on purpose with «Duplicar como audio independiente» have their own name or settings and stay) */
+async function findRepeated(){
+  const live=S.audios.filter(a=>!a.missing), parent=new Map(live.map(a=>[a,a]));
+  const root=a=>{ while(parent.get(a)!==a) a=parent.get(a); return a; };
+  const join=(a,b)=>{ const x=root(a), y=root(b); if(x!==y) parent.set(y,x); };
+  const bySrc=new Map(); for(const a of live) if(a.srcHash){ if(bySrc.has(a.srcHash)) join(bySrc.get(a.srcHash), a); else bySrc.set(a.srcHash, a); }
+  const bySize=new Map(); for(const a of live){ const k=+a.size||0; if(!k) continue; if(!bySize.has(k)) bySize.set(k,[]); bySize.get(k).push(a); }
+  for(const same of bySize.values()){ if(same.length<2) continue;
+    const info=[]; for(const a of same) info.push([a, await storedFingerprint(a)]);
+    for(let i=0;i<info.length;i++) for(let j=i+1;j<info.length;j++){
+      const [a,x]=info[i], [b,y]=info[j];
+      if(x && y ? (x.fp && x.fp===y.fp) : (a.file && a.file===b.file)) join(a,b);
+    } }
+  const groups=new Map(); for(const a of live){ const r=root(a); if(!groups.has(r)) groups.set(r,[]); groups.get(r).push(a); }
+  const refs=new Map(); for(const p of allPages()) for(const t of p.tiles) refs.set(t.audio, (refs.get(t.audio)||0)+1);
+  const out=[];
+  for(const g of groups.values()){ if(g.length<2) continue;
+    const keep=g.reduce((m,a)=>(refs.get(a.id)||0)>(refs.get(m.id)||0)?a:m, g[0]);
+    const drop=g.filter(a=>a!==keep && (!refs.get(a.id) || audioLook(a)===audioLook(keep)));
+    if(drop.length) out.push({ keep, drop });
+  }
+  return out;
+}
+/* Removes the repeated copies: their tiles (in every show) now use the audio that stays, and their files go to the trash */
+async function removeRepeated(groups){
+  const n=groups.reduce((s,g)=>s+g.drop.length,0); if(!n) return;
+  const ok=await confirmDlg(tr("Quitar {1} audio(s) repetido(s)", n),
+    tr("Son copias del mismo archivo. De cada audio se queda uno, y las casillas que usaban las copias pasan a usar el que se queda.")+" "+(provider && provider.trashFile ? tr("Los archivos repetidos van a la papelera de {1} (se pueden recuperar).", whereName()) : "")+" "+tr("Puedes deshacerlo."),
+    "Quitar los repetidos", "Cancelar");
+  if(!ok) return;
+  checkpoint(tr("Quitar {1} audio(s) repetido(s)", n));
+  const now=Date.now();
+  for(const {keep, drop} of groups) for(const d of drop){
+    // a panel that already has the audio that stays loses the copy's tile; elsewhere the tile keeps its place with the audio that stays
+    for(const x of S.shows) for(const p of x.pages){ const mine=p.tiles.filter(t=>t.audio===d.id); if(!mine.length) continue;
+      mine.forEach(t=>Audio_.stopTile(t.id,30)); x.updatedAt=now;
+      if(p.tiles.some(t=>t.audio===keep.id)) p.tiles=p.tiles.filter(t=>!mine.includes(t)); else mine.forEach(t=>{ t.audio=keep.id; }); }
+    if(!keep.srcHash && d.srcHash) keep.srcHash=d.srcHash;
+    deleteAudio(d.id);
+  }
+  touch(); render(); preloadAround();
+  toast(tr("{1} audio(s) repetido(s) quitados de la Fonoteca", n), false, { label:"Deshacer", fn:undo });
+}
 function librarySheet(){
   let q="", filt="all", selMode=false, anchor="", shown=[], limit=100; const sel=new Set(), order=new Map(), sticky=new Set();
   openSheet((sh, close)=>{
@@ -2928,6 +3074,7 @@ function librarySheet(){
       <div class="sh-b">
         <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button><button class="btn" id="lib-sfx" title="20 efectos de sonido de uso libre, en un panel nuevo">Efectos gratis…</button></div>
         <div class="lib-drop" id="lib-drop">Arrastra aquí tus audios (o una carpeta) para cargarlos a la Fonoteca</div>
+        <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
         <div class="lib-list" id="lib-list"></div>
       </div>
       <div class="sh-f" id="lib-foot"></div>`;
@@ -2968,7 +3115,7 @@ function librarySheet(){
       else if(!items.length) list.innerHTML='<div class="note">Ningún audio coincide con la búsqueda.</div>';
       for(const g of items.slice(0, limit)){ const t=g.t;
         const r=document.createElement("div"); r.className="lib-row"+(t.missing?" missing":"")+(sel.has(g.k)?" sel":""); r.dataset.k=g.k;
-        r.innerHTML=(selMode?'<input type="checkbox" class="lib-ck">':'')+'<span class="sw0"></span><div class="t"><b data-notr></b><span data-notr></span></div><button class="btn" data-a="play" title="Probar">▶</button><div class="lib-pans"></div>';
+        r.innerHTML=(selMode?'<input type="checkbox" class="lib-ck">':'')+'<span class="sw0"></span><div class="t"><b data-notr></b><span data-notr></span></div><button class="btn" data-a="play" title="Probar">▶</button>'+(selMode?'':'<button class="btn lib-del" data-a="del" title="Eliminar de Jinglera" aria-label="Eliminar de Jinglera">'+ICON.trash+'</button>')+'<div class="lib-pans"></div>';
         if(selMode) r.querySelector(".lib-ck").checked=sel.has(g.k);
         r.querySelector(".sw0").style.background=t.color||"var(--line)";
         r.querySelector("b").textContent=t.name||stripExt(t.file);
@@ -2980,11 +3127,16 @@ function librarySheet(){
             if(on) removeAudioFromPage(g.k, p); else placeInPanel(g.t, p);
             touch(); render(); preloadAround(); draw(); };
           pans.appendChild(c); });
+        // a new panel of the open show, with this audio
+        const np=document.createElement("button"); np.className="pchip pnew"; np.dataset.a="np"; np.textContent=tr("+ Nuevo panel"); np.title=tr("Crear un panel nuevo con este audio");
+        np.onclick=async()=>{ sticky.add(g.k); if(await newPanelWith([g.k])) draw(); };
+        pans.appendChild(np);
         let lp=0, lpDone=false;
         r.addEventListener("pointerdown", e=>{ if(selMode || e.shiftKey || e.ctrlKey || e.metaKey || e.target.closest("[data-a]")) return; lpDone=false; lp=setTimeout(()=>{ lpDone=true; selMode=true; sel.add(g.k); anchor=g.k; draw(); }, 500); });
         ["pointerup","pointerleave","pointercancel"].forEach(ev=>r.addEventListener(ev, ()=>clearTimeout(lp)));
         r.addEventListener("click", async e=>{
           const a=e.target.closest("[data-a]");
+          if(a && a.dataset.a==="del"){ if(await confirmDeleteAudios([g.k])){ checkpoint("Eliminar «"+(t.name||t.file)+"»"); deleteAudio(g.k); touch(); render(); draw(); toast("«"+(t.name||t.file)+"» eliminado", false, { label:"Deshacer", fn:undo }); } return; }
           if(a && a.dataset.a==="play"){ Audio_.unlock(); if(Audio_.playing(t.id).length) Audio_.stopTile(t.id); else { await Audio_.decode(t.blobKey); Audio_.play(t); } return; }
           if(a) return;
           // Ctrl/Cmd + click toggles, Shift + click selects the range from the last clicked audio
@@ -3004,7 +3156,12 @@ function librarySheet(){
     $("#lib-sel",sh).onclick=()=>{ selMode=true; draw(); };
     $("#lib-add",sh).onclick=()=>addSheet("lib", { after:draw });
     $("#lib-sfx",sh).onclick=async()=>{ close(); await loadSfxPack(); };
-    draw();
+    // repeated audio (the same file loaded more than once): offer to remove the copies
+    let repeated=[];
+    const checkRepeated=async()=>{ repeated=await findRepeated(); const n=repeated.reduce((s,g)=>s+g.drop.length,0), b=$("#lib-rep",sh); if(!b) return;
+      b.hidden=!n; if(n) $("span",b).textContent=tr("Hay {1} audio(s) repetido(s) en la Fonoteca: el mismo archivo cargado más de una vez.", n); };
+    $("#lib-rep-go",sh).onclick=async()=>{ await removeRepeated(repeated); draw(); checkRepeated(); };
+    draw(); checkRepeated();
   });
 }
 async function moveTile(id, toPageIdx, toPos, mode){
@@ -3017,6 +3174,15 @@ async function moveTile(id, toPageIdx, toPos, mode){
   if(!commitOp({ page:from, tile:t, idx:t.pos }, { mode, page:to, pos:toPos })) return;
   checkpoint("Mover «"+(t.name||t.file)+"»", snap);
   touch(); render();
+}
+/* A tile dropped on a panel's name in the bottom bar: to the first free slot of that panel (it grows if full) */
+async function moveToPanel(id, toPageIdx){
+  const ft=findTile(id), to=PV()[toPageIdx];
+  if(!ft || !to || ft.p===to) return;
+  let fp=freePos(to); if(fp<0){ ensureRoom(to); fp=freePos(to); }
+  if(fp<0){ toast(tr("El panel «{1}» está lleno", to.name), true); return; }
+  await moveTile(id, toPageIdx, fp, "move");
+  toast(tr("«{1}» movido a «{2}»", ft.t.name||stripExt(ft.t.file||""), to.name), false, { label:"Deshacer", fn:undo });
 }
 async function addPage(name){
   const generic = !(name||"").trim();
@@ -3421,6 +3587,7 @@ const ICON = {
   install:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
   sets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1"/><rect x="14" y="4" width="4.5" height="16" rx="1"/></svg>',
   loop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
   vol:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>'
@@ -3999,7 +4166,8 @@ const Gestures = (() => {
     let bar=$(".insbar"); if(!bar){ bar=document.createElement("div"); bar.className="insbar"; document.body.appendChild(bar); }
     src.classList.add("dragsrc");
     const gapSrc = info.id ? null : { pi:+src.dataset.pi, pos:+src.dataset.pos };
-    drag = { id:info.id, gap:gapSrc, pid:info.pid, ghost, src, bar, w:r.width, h:r.height, x:gx, y:gy, x0:info.x0, y0:info.y0, moved:false, target:null, tkey:"init", edgeTimer:null, edgeDir:0, trashHot:false };
+    drag = { id:info.id, gap:gapSrc, pid:info.pid, ghost, src, bar, w:r.width, h:r.height, x:gx, y:gy, x0:info.x0, y0:info.y0, moved:false, target:null, tkey:"init", edgeTimer:null, edgeDir:0, trashHot:false, tab:null, tabTimer:null };
+    document.body.classList.toggle("tiledrag", !!info.id);
     $("#dzlib").hidden = !!gapSrc; $("#dzdel").hidden = !gapSrc;
     $("#dzdel").textContent = gapSrc ? "Quitar el hueco" : "Eliminar";
     $("#trashz").classList.add("on");
@@ -4015,10 +4183,17 @@ const Gestures = (() => {
     drag.zone = inside(zl) ? "lib" : inside(zd) ? "del" : null;
     zl.classList.toggle("hot", drag.zone==="lib"); zd.classList.toggle("hot", drag.zone==="del");
     drag.trashHot = !!drag.zone;
-    updateTarget(drag.trashHot);
+    // panel names in the bottom bar: dropping on one moves the tile to that panel; resting on it opens that panel
+    const tab = drag.id && !drag.zone ? tabUnder(drag.x, drag.y) : null;
+    if(tab!==drag.tab){
+      clearTimeout(drag.tabTimer); drag.tab=tab; markDropTab(); drag.ghost.classList.toggle("ontab", tab!=null);
+      if(tab!=null && tab!==cur) drag.tabTimer=setTimeout(()=>{ if(!drag || drag.tab!==tab) return; clearPreview(); drag.tkey=""; drag.target=null; goPage(tab); markDropTab(); }, 700);
+    }
+    updateTarget(drag.trashHot || tab!=null);
     // edges: change panel
     const br=UI.board.getBoundingClientRect();
-    const dir = drag.x < br.left+44 ? -1 : drag.x > br.right-44 ? 1 : 0;
+    const onBoard = drag.y>=br.top && drag.y<=br.bottom;
+    const dir = !onBoard ? 0 : drag.x < br.left+44 ? -1 : drag.x > br.right-44 ? 1 : 0;
     $("#edgel").classList.toggle("on", dir===-1 && cur>0);
     $("#edger").classList.toggle("on", dir===1);
     if(dir!==drag.edgeDir){
@@ -4029,6 +4204,22 @@ const Gestures = (() => {
         clearPreview(); drag.tkey=""; drag.target=null; goPage(cur+dir); drag.edgeTimer=setTimeout(flip, 900);
       }, 650);
     }
+  }
+  /* Panel name of the bottom bar under the pointer (its index), or null. Near the ends of the bar its names scroll */
+  function tabUnder(x, y){
+    const bar=$("#tabs"); if(!bar) return null;
+    const br=bar.getBoundingClientRect();
+    if(y<br.top-6 || y>br.bottom+6 || x<br.left || x>br.right) return null;
+    if(bar.scrollWidth>bar.clientWidth){ if(x<br.left+28) bar.scrollLeft-=12; else if(x>br.right-28) bar.scrollLeft+=12; }
+    for(const b of bar.querySelectorAll(".tab[data-i]")){
+      const r=b.getBoundingClientRect();
+      if(x>=Math.max(r.left,br.left) && x<=Math.min(r.right,br.right)) return +b.dataset.i;
+    }
+    return null;
+  }
+  function markDropTab(){
+    document.querySelectorAll("#tabs .tab.droptab").forEach(b=>b.classList.remove("droptab"));
+    if(drag && drag.tab!=null){ const b=document.querySelector(`#tabs .tab[data-i="${drag.tab}"]`); if(b) b.classList.add("droptab"); }
   }
   /* Drop target when dragging: centre of a tile = swap; strip between two tiles = insert */
   function dragSource(){
@@ -4115,6 +4306,7 @@ const Gestures = (() => {
     if(!d.moved){ tileSheet(d.id); return; }
     if(d.zone==="lib"){ tileToLibrary(d.id); return; }
     if(d.zone==="del"){ removeTile(d.id); return; }
+    if(d.tab!=null){ moveToPanel(d.id, d.tab); return; }
     if(d.target){ moveTile(d.id, cur, d.target.pos, d.target.mode); return; }
     // dropped outside a tile on another panel: first free slot
     const ft=findTile(d.id);
@@ -4123,8 +4315,9 @@ const Gestures = (() => {
   function cancelDrag(){ cleanupDrag(); }
   function cleanupDrag(){
     if(!drag) return;
-    clearTimeout(drag.edgeTimer);
+    clearTimeout(drag.edgeTimer); clearTimeout(drag.tabTimer);
     clearPreview(); drag.ghost.remove(); drag.src.classList.remove("dragsrc");
+    document.querySelectorAll("#tabs .tab.droptab").forEach(b=>b.classList.remove("droptab")); document.body.classList.remove("tiledrag");
     $("#trashz").classList.remove("on"); $("#dzlib").classList.remove("hot"); $("#dzdel").classList.remove("hot"); $("#edgel").classList.remove("on"); $("#edger").classList.remove("on");
     drag=null; render();
   }
@@ -4222,7 +4415,7 @@ async function loadSfxPack(){
   else await renamePage(page, title);
   if(!page.rows){ page.rows=4; page.cols=5; }
   const added=(await addFiles(page, files)) || [];
-  for(const {a} of added){ const f=files.find(x=>stripExt(x.name)===a.name); if(f){ a.color=f._sfx.color; a.pack="sfx1"; } }
+  for(const {a, dup} of added){ if(dup) continue; const f=files.find(x=>stripExt(x.name)===a.name); if(f){ a.color=f._sfx.color; a.pack="sfx1"; } }
   cur=Math.max(0, PV().indexOf(page)); touch(); render(true);
   toast(tr("{1} efectos de sonido añadidos al panel «{2}». Son de uso libre, también para emitir.", added.length, page.name));
 }
@@ -4869,18 +5062,8 @@ async function openShowJson(file){
   if(provider && provider.scan) syncNow();
   toast(todo.length===1 ? tr("Show «{1}» abierto", first.name) : tr("{1} shows recuperados", todo.length), false, { label:"Deshacer", fn:undo });
 }
-/* An audio of your Fonoteca with the same file: same size and same content (fingerprint), or same name and size if its file is not on this device */
-async function sameAudioIn(blob, name){
-  const cands=S.audios.filter(x=>!x.missing && +x.size===blob.size); if(!cands.length) return null;
-  const hash=async b=>{ try{ return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await b.arrayBuffer()))).join(","); }catch(e){ return ""; } };
-  let mine=null;
-  for(const x of cands){
-    const local = x.blobKey ? await IDB.get("blobs", x.blobKey) : null;
-    if(local && local.size===blob.size){ if(mine===null) mine=await hash(blob); if(mine && mine===await hash(local)) return x; continue; }
-    if(x.file===name) return x;   // not on this device: name and size have to do
-  }
-  return null;
-}
+/* An audio of your Fonoteca with the same file (see findSameAudio) */
+async function sameAudioIn(blob, name){ return findSameAudio(blob, await fingerprint(blob), name); }
 /* Opens a shared show: its panels and audio are added to yours (as new ones; nothing you have changes) */
 async function importShow(j, byPath){
   const st=normalizeState(Object.assign({ settings:{} }, j.state||{}, { version:2 }));
@@ -5157,6 +5340,91 @@ function onNewTiles(as){
 }
 const ACAPELLA_RE = /cap+el+a|acap|(^|[^a-z0-9])cap($|[^a-z0-9])/i;
 
+/* ------------------------- waveform (tile editor) ------------------------- */
+/* The whole audio drawn as a waveform: tap or drag to put the cursor, ▶ plays from it, «Marcar inicio» / «Marcar final»
+   set the audio's «Empezar en» / «Terminar en» (trimStart / trimEnd); the two marks can also be dragged.
+   + / − zoom around the cursor to find an exact point; the bar below moves along the zoomed audio. */
+function waveEditor(root, a, onTrim){
+  const box=$("#te-wave",root), cv=$("canvas",box), note=$(".wv-note",box), bar=$("#wv-bar",root), at=$("#wv-at",bar), pl=$("#wv-play",bar), scr=$("#wv-scroll",root);
+  let buf=null, dur=a.duration||0, cur=a.trimStart||0, zoom=1, from=0, peaks=null, peaksKey="", drag=null, raf=0, pv=null;
+  const W=()=>Math.max(100, box.clientWidth), H=()=>cv.clientHeight||96;
+  const span=()=>dur/zoom, xOf=s=>(s-from)/span()*W(), sOf=x=>clamp(from+x/W()*span(), 0, dur);
+  const endOf=()=>a.trimEnd>0 ? Math.min(a.trimEnd, dur) : dur;
+  const fmt=s=>s.toFixed(2)+" s";
+  function setFrom(f){ from=clamp(f, 0, Math.max(0, dur-span())); if(zoom>1){ scr.max=1000; scr.value=Math.round(from/Math.max(1e-6, dur-span())*1000); } peaks=null; }
+  function colours(){ const cs=getComputedStyle(document.documentElement); return { acc:cs.getPropertyValue("--accent").trim()||"#e8590c", fg:cs.getPropertyValue("--fg").trim()||"#14171c", mut:cs.getPropertyValue("--muted").trim()||"#5d6572", ok:cs.getPropertyValue("--ok").trim()||"#2f9e44", air:cs.getPropertyValue("--onair").trim()||"#e03131" }; }
+  /* min/max of every pixel column of the visible part (all channels), kept until the view or the size changes */
+  function computePeaks(w){
+    const n=buf.length, sr=buf.sampleRate, chs=[]; for(let c=0;c<Math.min(2,buf.numberOfChannels);c++) chs.push(buf.getChannelData(c));
+    const out=new Float32Array(w*2), s0=from*sr, per=span()*sr/w;
+    for(let x=0;x<w;x++){ let lo=0, hi=0; const i0=Math.floor(s0+x*per), i1=Math.min(n, Math.max(i0+1, Math.floor(s0+(x+1)*per)));
+      for(const d of chs) for(let i=i0;i<i1;i++){ const v=d[i]; if(v<lo) lo=v; else if(v>hi) hi=v; }
+      out[x*2]=lo; out[x*2+1]=hi; }
+    return out;
+  }
+  function draw(){
+    const w=W(), h=H(), dpr=window.devicePixelRatio||1;
+    if(cv.width!==Math.round(w*dpr) || cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); peaks=null; }
+    const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+    if(!buf) return;
+    const key=w+":"+from+":"+zoom; if(!peaks || peaksKey!==key){ peaks=computePeaks(w); peaksKey=key; }
+    const c=colours(), mid=h/2, s=a.trimStart||0, e=endOf(), xs=xOf(s), xe=xOf(e);
+    for(let x=0;x<w;x++){ const inside=x>=xs && x<=xe; g.fillStyle=inside?c.acc:c.mut; g.globalAlpha=inside?1:.35;
+      const lo=peaks[x*2], hi=peaks[x*2+1]; g.fillRect(x, mid-hi*mid*0.95, 1, Math.max(1,(hi-lo)*mid*0.95)); }
+    g.globalAlpha=1;
+    const mark=(x,col,lbl,right)=>{ if(x<-2||x>w+2) return; g.fillStyle=col; g.fillRect(x-1,0,2,h); g.beginPath(); if(right){ g.moveTo(x,0); g.lineTo(x-9,0); g.lineTo(x,10); } else { g.moveTo(x,0); g.lineTo(x+9,0); g.lineTo(x,10); } g.fill();
+      g.font="600 10px system-ui,sans-serif"; g.textBaseline="bottom"; g.textAlign=right?"right":"left"; g.fillText(lbl, x+(right?-4:4), h-2); };
+    mark(xs, c.ok, tr("Inicio"), false); mark(xe, c.air, tr("Final"), true);
+    const xc=xOf(cur); if(xc>=0 && xc<=w){ g.fillStyle=c.fg; g.fillRect(xc-0.5,0,1,h); }
+    if(pv){ const xp=xOf(pvPos()); if(xp>=0&&xp<=w){ g.fillStyle=c.fg; g.globalAlpha=.6; g.fillRect(xp-1,0,2,h); g.globalAlpha=1; } }
+  }
+  const show=()=>{ at.textContent=fmt(cur); draw(); };
+  function moveCursor(s){ cur=clamp(s,0,dur); if(zoom>1 && (cur<from || cur>from+span())) setFrom(cur-span()/2); if(pv) playFrom(cur); show(); }
+  /* preview: from the cursor to the end mark (to the end of the file if the cursor is past it) */
+  const pvPos=()=>pv ? Math.min(pv.to, pv.from+(Audio_.now()-pv.t0)) : 0;
+  function playFrom(s){
+    const to = s < endOf()-0.02 ? endOf() : dur;
+    const h=Audio_.preview(buf, s, to, (a.vol??1)*(a.norm||1)); if(!h) return;
+    pv={ from:s, to, t0:h.t0 }; pl.textContent=tr("■ Parar"); h.onend=()=>{ if(pv && pv.t0===h.t0){ pv=null; pl.textContent=tr("▶ Desde aquí"); draw(); } };
+    if(!raf) raf=requestAnimationFrame(function tick(){ raf=0; if(!pv || !box.isConnected) return; const p=pvPos(); if(zoom>1 && (p<from || p>from+span())) setFrom(p); draw(); raf=requestAnimationFrame(tick); });
+  }
+  function stopPreview(){ if(pv){ pv=null; Audio_.stopPreview(); } pl.textContent=tr("▶ Desde aquí"); draw(); }
+  pl.onclick=()=>{ if(!buf) return; Audio_.unlock(); if(pv) stopPreview(); else playFrom(cur); };
+  $("#wv-in",bar).onclick=()=>{ if(!buf) return; if(cur>=endOf()-0.01){ toast(tr("El inicio tiene que estar antes del final."), true); return; } a.trimStart=+cur.toFixed(3); onTrim(); show(); };
+  $("#wv-out",bar).onclick=()=>{ if(!buf) return; if(cur<=(a.trimStart||0)+0.01){ toast(tr("El final tiene que estar después del inicio."), true); return; } a.trimEnd = cur>=dur-0.005 ? 0 : +cur.toFixed(3); onTrim(); show(); };
+  const zoomTo=z=>{ const c=cur; zoom=clamp(z,1,256); scr.hidden=zoom<=1; setFrom(c-span()/2); show(); $("#wv-zo",bar).disabled=zoom<=1; };
+  $("#wv-zi",bar).onclick=()=>zoomTo(zoom*2); $("#wv-zo",bar).onclick=()=>zoomTo(zoom/2);
+  scr.oninput=()=>{ from=(+scr.value/1000)*Math.max(0, dur-span()); peaks=null; draw(); };
+  /* pointer: near a mark drags it; anywhere else puts (and drags) the cursor */
+  const xIn=e=>e.clientX-cv.getBoundingClientRect().left;
+  cv.addEventListener("pointerdown", e=>{
+    if(!buf) return; e.preventDefault(); cv.focus();
+    const x=xIn(e), near=Math.abs(x-xOf(a.trimStart||0))<=12 ? "s" : Math.abs(x-xOf(endOf()))<=12 ? "e" : "c";
+    drag={ what:near, id:e.pointerId }; try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    if(near==="c"){ cur=sOf(x); show(); }
+  });
+  cv.addEventListener("pointermove", e=>{
+    if(!drag || e.pointerId!==drag.id) return; const s=sOf(xIn(e));
+    if(drag.what==="c"){ cur=s; at.textContent=fmt(cur); draw(); return; }
+    if(drag.what==="s") a.trimStart=+clamp(s, 0, endOf()-0.01).toFixed(3);
+    else { const v=clamp(s, (a.trimStart||0)+0.01, dur); a.trimEnd = v>=dur-0.005 ? 0 : +v.toFixed(3); }
+    cur = drag.what==="s" ? (a.trimStart||0) : endOf(); onTrim(); show();
+  });
+  const up=e=>{ if(drag && e.pointerId===drag.id){ if(drag.what==="c" && pv) playFrom(cur); drag=null; } };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("keydown", e=>{ if(!buf) return; const st=e.shiftKey?0.1:0.01;
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.preventDefault(); e.stopPropagation(); moveCursor(cur+(e.key==="ArrowLeft"?-st:st)); }
+    else if(e.key===" "){ e.preventDefault(); e.stopPropagation(); pl.click(); } });
+  const ro=new ResizeObserver(()=>{ peaks=null; draw(); }); ro.observe(box);
+  (async()=>{
+    const b=await Audio_.decode(a.blobKey);
+    if(!b){ note.textContent=tr("No hay audio cargado para «{1}»", a.name||a.file); return; }
+    if(b.stream){ note.textContent=tr("En audios de más de 5 minutos no se puede dibujar la onda: escribe los segundos a mano."); return; }
+    buf=b; dur=b.duration; note.hidden=true; bar.querySelectorAll("button").forEach(x=>x.disabled=false); $("#wv-zo",bar).disabled=true; show();
+  })();
+  return { redraw:()=>{ if(!drag) draw(); }, close:()=>{ ro.disconnect(); if(pv){ pv=null; Audio_.stopPreview(); } } };
+}
+
 /* ---------------------------- tile editor ---------------------------- */
 function tileSheet(id){
   const ft=findTile(id); if(!ft) return;
@@ -5177,6 +5445,9 @@ function tileSheet(id){
         <div class="grp"><h3>Sonido</h3>
           <div class="row"><label for="te-vol">Volumen<span class="hint" id="te-volv"></span></label><div class="ctl"><input type="range" id="te-vol" min="0" max="2" step="0.01"></div></div>
           <div class="row"><label for="te-norm">Normalizar<span class="hint">Ajusta el volumen de este audio al nivel elegido en Ajustes (${st.normTarget} LUFS), sin pasar de −1 dB en los picos. En Ajustes eliges si se hace al reproducir (una ganancia, sin tocar el archivo) o creando un archivo normalizado.</span></label><div class="ctl"><span class="note" id="te-normv" data-notr></span><button class="btn" id="te-norm">Normalizar</button><button class="btn" id="te-normx">Quitar</button></div></div>
+          <div class="wave" id="te-wave"><canvas tabindex="0" aria-label="Forma de onda del audio: toca para elegir un punto; ← → para afinar"></canvas><div class="wv-note">Cargando la onda…</div></div>
+          <input type="range" id="wv-scroll" class="wv-scroll" min="0" max="1000" value="0" hidden aria-label="Moverse por el audio ampliado">
+          <div class="wv-bar" id="wv-bar"><button class="btn" id="wv-play" disabled>▶ Desde aquí</button><span class="wv-at" id="wv-at" data-notr>—</span><span style="flex:1"></span><button class="btn" id="wv-zo" disabled title="Alejar" aria-label="Alejar">−</button><button class="btn" id="wv-zi" disabled title="Ampliar" aria-label="Ampliar">+</button><button class="btn" id="wv-in" disabled>Marcar inicio</button><button class="btn" id="wv-out" disabled>Marcar final</button></div>
           <div class="row"><label for="te-ts">Empezar en (s)<span class="hint">«Primer golpe» busca dónde entra el ritmo, para saltarse un platillo creciente o un barrido inicial. Pruébalo con ▶: si no acierta, escribe el segundo exacto o vuelve a 0.</span></label><div class="ctl"><input type="number" id="te-ts" min="0" step="0.01"><button class="btn" id="te-hit">Primer golpe</button></div></div>
           <div class="row"><label for="te-loop">Repetir en bucle</label><div class="ctl"><input type="checkbox" id="te-loop"></div></div>
           <div class="row"><label for="te-duck">Bajar el volumen de los demás mientras suena (ducking)<span class="hint">Para acapellas y voces: si ya suena otro audio, no lo corta, sino que suena encima y lo baja (${st.duckDb} dB, se cambia en Ajustes) hasta que termina.</span></label><div class="ctl"><input type="checkbox" id="te-duck"></div></div>
@@ -5222,6 +5493,8 @@ function tileSheet(id){
     vol.value=a.vol; showVol(); vol.oninput=()=>{ a.vol=+vol.value; showVol(); };
     const num=(sel,key)=>{ const i=$(sel,sh); i.value=a[key]||0; i.oninput=()=>{ a[key]=Math.max(0,+i.value||0); refreshAudio(a); }; };
     num("#te-fi","fadeIn"); num("#te-fo","fadeOut"); num("#te-ts","trimStart"); num("#te-te","trimEnd");
+    const wave=waveEditor(sh, a, ()=>{ $("#te-ts",sh).value=a.trimStart||0; $("#te-te",sh).value=a.trimEnd||0; refreshAudio(a); });
+    $("#te-ts",sh).addEventListener("input", ()=>wave.redraw()); $("#te-te",sh).addEventListener("input", ()=>wave.redraw());
     const lp=$("#te-loop",sh); lp.checked=!!a.loop; lp.onchange=()=>{ a.loop=lp.checked; };
     const rt=$("#te-retap",sh); rt.value=a.retap||""; rt.onchange=()=>a.retap=rt.value;
     const mx=$("#te-mix",sh); mx.value=a.mix||""; mx.onchange=()=>a.mix=mx.value;
@@ -5238,7 +5511,7 @@ function tileSheet(id){
     $("#te-normx",sh).onclick=()=>{ a.norm=0; showNorm(); };
     $("#te-hit",sh).onclick=async()=>{ const b=await Audio_.decode(a.blobKey); if(!b){ toast("No hay audio cargado para «"+(a.name||a.file)+"»", true); return; } if(b.stream){ toast(tr("En audios de más de 5 minutos, escribe el segundo a mano."), true); return; }
       const at=firstHitAt(b); if(at==null){ toast(tr("No he encontrado un golpe claro al principio. Escribe el segundo a mano."), true); return; }
-      const before=a.trimStart||0; a.trimStart=+at.toFixed(3); $("#te-ts",sh).value=a.trimStart; refreshAudio(a);
+      const before=a.trimStart||0; a.trimStart=+at.toFixed(3); $("#te-ts",sh).value=a.trimStart; refreshAudio(a); wave.redraw();
       toast(tr("Empieza ahora en {1} s (antes, {2} s). Pruébalo con ▶.", a.trimStart.toFixed(2), (+before).toFixed(2))); };
     const ky=$("#te-key",sh); ky.value=a.hotkey||"";
     ky.addEventListener("keydown", e=>{ e.preventDefault(); e.stopPropagation(); if(e.key==="Escape"||e.key==="Tab") return; if(e.key.length===1){ a.hotkey=e.key.toLowerCase(); ky.value=a.hotkey;
@@ -5251,8 +5524,8 @@ function tileSheet(id){
     $("#te-pan",sh).onclick=()=>{ close(); panelsDlg([a.id]); };
     $("#te-lib",sh).onclick=()=>{ close(); tileToLibrary(t.id); };
     $("#te-rep",sh).onclick=async()=>{ const fs=await pickFiles(false, tr("Elegir el audio que sustituye a «{1}»", a.name||a.file)); if(fs[0]){ close(); replaceAudio(p,t,fs[0]); } };
-    const dup=$("#te-dup",sh); if(dup) dup.onclick=()=>{ sh._onClose=null; close(); if(JSON.stringify(a)+t.pinned!==before) checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); duplicateAudio(t.id); setTimeout(()=>tileSheet(t.id), 50); };
-    sh._onClose=()=>{ if(JSON.stringify(a)+t.pinned!==before){ checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); touch(); changed(); } };
+    const dup=$("#te-dup",sh); if(dup) dup.onclick=()=>{ sh._onClose=null; wave.close(); close(); if(JSON.stringify(a)+t.pinned!==before) checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); duplicateAudio(t.id); setTimeout(()=>tileSheet(t.id), 50); };
+    sh._onClose=()=>{ wave.close(); if(JSON.stringify(a)+t.pinned!==before){ checkpoint("Ajustes de «"+(a.name||a.file)+"»", snap0); touch(); changed(); } };
     infoize(sh);
   });
 }
@@ -5651,7 +5924,7 @@ function settingsSheet(tab="sound"){
         <div><b>Fonoteca</b> (botón de abajo a la izquierda): todos tus audios. Cada uno puede estar en los paneles que quieras: toca «Paneles» junto al audio y marca dónde lo quieres; mantén pulsado un audio para seleccionar varios. Quitar un jingle de un panel (arrastrándolo abajo o desde sus ajustes) nunca lo borra: sigue en la Fonoteca. Para borrarlo del todo, «Eliminar de Jinglera» en la Fonoteca o en los ajustes de la casilla. Los ajustes de un jingle (nombre, color, volumen, recorte…) son del audio: valen para todas sus casillas. Para que una casilla tenga los suyos, «Duplicar como audio independiente».</div>
         <div><b>Casillas vacías</b>: mantenlas pulsadas para moverlas. Sirven de separadores: llévala entre dos jingles para abrir un hueco, o abajo para quitarla. Lo que pase con el resto depende de Ajustes → Manejo → Comportamiento de los huecos.</div>
         <div><b>Al soltar</b> una casilla que arrastras: en el centro de otra, se intercambian (se marca su borde); entre dos casillas, se inserta y desplaza a las demás hacia la derecha (verás cómo se apartan y una barra naranja).</div>
-        <div><b>Mantener pulsado</b> y arrastrar: mover. Llévala al borde izquierdo o derecho para pasarla a otro panel, o abajo para quitarla. Mantener y soltar sin mover: ajustes de la casilla.</div>
+        <div><b>Mantener pulsado</b> y arrastrar: mover. Para pasarla a otro panel, suéltala sobre su nombre en la barra de abajo (si te detienes encima, se abre ese panel y eliges la casilla) o llévala al borde izquierdo o derecho. Para quitarla, llévala arriba, a «Quitar del panel». Mantener y soltar sin mover: ajustes de la casilla.</div>
         <div><b>Tocar el nombre del panel</b> (arriba): cambiarle el nombre.</div>
         <div><b>Al unísono</b> (botón del enlace, arriba): tócalo, toca el jingle que debe esperar (por ejemplo, la acapella; se marca con un icono de enlace) y luego el otro (la base): empiezan exactamente a la vez. Si la acapella tiene ducking, la base suena por debajo.</div>
         <div><b>Bucle</b> (botón de arriba, junto al nombre del show): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>

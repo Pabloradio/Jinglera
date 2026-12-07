@@ -1,4 +1,4 @@
-// 0.36.0: audio formats browsers do not decode (MP2, MP2 inside a broadcast WAV, MPEG-2 low rates, AIFF, IMA ADPCM)
+// 0.39.0: audio formats browsers do not decode (MP2, MP2 inside a broadcast WAV, MPEG-2 low rates, AIFF, IMA ADPCM)
 // are decoded by Jinglera itself, in a worker; ordinary files still go to the browser
 const { chromium } = require('playwright'); const fs=require('fs');
 const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/', D=path.join(__dirname,'fixtures')+'/', FM=D+'formats/'; fs.mkdirSync(SP,{recursive:true});

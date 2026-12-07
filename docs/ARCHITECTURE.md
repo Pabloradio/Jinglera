@@ -87,6 +87,11 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 - `openedAt` travels with each show so recent shows follow the account; opening a show does not count as changing it.
 
 ## 7. Google integration
+- Scopes: only `drive.file`. Google shows a checkbox per permission (granular consent) when an app asks for sign-in scopes
+  (`openid`, `email`) together with a data scope, and people missed the Drive box; with a single data scope Google asks
+  all-or-nothing. The account email comes from Drive (`about?fields=user(emailAddress)`), not from `openid email`.
+  The server (`server/`) still identifies people by the `id_token` (`openid`): when the app starts using it, it must ask
+  `drive.file` alone too and identify people through Drive's `about.user`, or the checkbox comes back.
 - Sign-in: Google Identity Services token model (popup, 1-hour access token, no refresh token in the browser). When it
   expires the app asks for one tap («Conectar»). Blocked popups, a missing Drive permission and lost taps are handled
   (`popupHelp`, `needConsent`, the «Continuar» dialog).

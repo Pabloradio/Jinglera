@@ -32,7 +32,7 @@ emails) must still be tried by hand on jinglera.com.
 | `older-version-guard` | an older Jinglera never saves over what a newer one saved |
 | `offline-reconnect` | losing and getting back the network |
 | `google-popup-blocked` | Google's window blocked by the browser, the «Continuar» tap |
-| `google-drive-permission` | a Google session without the Drive permission |
+| `google-drive-permission` | a Google session without the Drive permission; only `drive.file` is requested; email from Drive |
 | `send-show-google` | «Enviar este show…» to a Google account, the email, receiving through the link |
 | `settings-and-sharing` | Settings structure and search, sharing a show as a file, Android «Share → Jinglera» |
 | `show-name-menus-library` | show name in the top bar, Shows window, Recent submenu, empty tile → Fonoteca |

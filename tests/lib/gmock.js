@@ -18,11 +18,11 @@ function matchQ(f, q){
 async function route(ctx){
   await ctx.route('https://accounts.google.com/**', r=>r.fulfill({ status:200, contentType:'text/javascript', body:'window.google=window.google||{}; google.accounts={oauth2:{initTokenClient:()=>({}),revoke:()=>{}}};' }));
   await ctx.route('https://apis.google.com/**', r=>r.fulfill({ status:200, contentType:'text/javascript', body:'window.gapi={load:(n,c)=>typeof c==="function"?c():c.callback()};' }));
-  await ctx.route('https://www.googleapis.com/oauth2/**', r=>r.fulfill({ status:200, contentType:'application/json', body:'{"email":"test@example.com"}' }));
   await ctx.route('https://www.googleapis.com/**', async r=>{
     const req=r.request(), u=new URL(req.url()), meth=req.method(), path=u.pathname;
     const J=o=>r.fulfill({ status:200, contentType:'application/json', headers:{'access-control-allow-origin':'*'}, body:JSON.stringify(o) });
     let m;
+    if(meth==='GET' && path==='/drive/v3/about') return J({ user:{ emailAddress:'test@example.com' } });
     if(meth==='GET' && path==='/drive/v3/files'){ const q=u.searchParams.get('q')||''; return J({ files:[...drive.files.values()].filter(f=>matchQ(f,q)).map(pub) }); }
     if(meth==='GET' && (m=/^\/drive\/v3\/files\/([^/]+)$/.exec(path))){ const id=decodeURIComponent(m[1]); if(id==='root') return J({ id:'root' }); const f=drive.files.get(id); if(!f) return r.fulfill({status:404,body:'{}'});
       if(u.searchParams.get('alt')==='media') return r.fulfill({ status:200, contentType:f.mimeType, body:f.data }); return J(pub(f)); }

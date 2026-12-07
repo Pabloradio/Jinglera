@@ -12,7 +12,9 @@ Claude proposes, explains the trade-offs, builds, tests and publishes. Explain a
 ## 2. Start of every thread
 1. Read `docs/ARCHITECTURE.md` (how the app works, data model, sync, decisions and why) before changing anything.
 2. Read the owner's private notes in Google Drive with the Drive connector:
-   - «Jinglera - PENDIENTES.md»: what is waiting for the owner, plans, the list of texts to translate.
+   - «Jinglera - PENDIENTES» (a Google Doc): what is waiting for the owner, plans, the list of texts to translate.
+     Edit it in place with the Google Docs connector (`update_doc`). The Drive connector cannot change the content of a file,
+     so keep these notes as Google Docs, not `.md` files (the old «Jinglera - PENDIENTES (antiguo, no usar).md» is obsolete).
    - «Jinglera - SEGURIDAD.md»: security work (threat list, findings, measures). Security details never go in this repository.
 3. `git pull` before editing: other threads may have published since.
 
@@ -43,7 +45,7 @@ Claude proposes, explains the trade-offs, builds, tests and publishes. Explain a
 ## 6. Threads and hand-offs
 The owner works in several threads of a Claude Code project (for example: app features, Cloudflare server, security review, questions, sound bank).
 Threads do not read each other's conversations: hand work over in writing.
-- Findings or tasks for another thread go to the right document (security → «Jinglera - SEGURIDAD.md»; owner's decisions → «Jinglera - PENDIENTES.md»; technical facts → `docs/ARCHITECTURE.md`).
+- Findings or tasks for another thread go to the right document (security → «Jinglera - SEGURIDAD.md»; owner's decisions → «Jinglera - PENDIENTES»; technical facts → `docs/ARCHITECTURE.md`).
 - The owner decides what gets applied and when («aplica los hallazgos 1 a 3 del informe de seguridad»).
 
 ## 7. Where things live
@@ -53,5 +55,5 @@ Threads do not read each other's conversations: hand work over in writing.
 | How the app works, decisions | `docs/ARCHITECTURE.md` | yes |
 | Automated tests (Playwright) | `tests/` | yes |
 | Cloudflare server | `server/` (planned) | yes (secrets only in Cloudflare) |
-| Owner's to-do list, plans, texts to translate | «Jinglera - PENDIENTES.md» in the owner's Drive | no |
+| Owner's to-do list, plans, texts to translate | «Jinglera - PENDIENTES» (Google Doc) in the owner's Drive | no |
 | Security threat list, findings, measures | «Jinglera - SEGURIDAD.md» in the owner's Drive | no |

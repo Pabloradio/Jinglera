@@ -707,7 +707,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.41.0";
+const APP_VERSION = "0.41.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -1988,6 +1988,7 @@ const Codecs = (() => {
 /* ------------------------------- audio ------------------------------- */
 const Audio_ = (() => {
   let ctx=null, master=null, keep=null;
+  let ran=false, away=false, back=0;   // the context has sounded / went to the background since / when the page came back
   const buffers = new Map();   // blobKey -> AudioBuffer
   const decoding = new Map();  // blobKey -> Promise
   const voices = [];           // {id, tileId, src, g, start, offset, dur, loop, stopping} (+ el, stream for long audio)
@@ -2008,7 +2009,8 @@ const Audio_ = (() => {
   function ensure(){
     if(ctx) return ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
-    ctx = new AC({ latencyHint:"interactive" });
+    ctx = new AC({ latencyHint:"interactive" }); ran=false;
+    const c=ctx; c.onstatechange=()=>{ if(c!==ctx) return; if(c.state==="running") ran=true; else if(ran) away=true; };
     master = ctx.createGain(); master.gain.value = set().masterVol; master.connect(ctx.destination);
     if(DEV.sinkId && ctx.setSinkId) ctx.setSinkId(DEV.sinkId).catch(()=>{});
     if(set().keepAlive) startKeepAlive();
@@ -2016,7 +2018,34 @@ const Audio_ = (() => {
   }
   function startKeepAlive(){ try{ if(keep||!ctx) return; const o=ctx.createConstantSource(); const g=ctx.createGain(); g.gain.value=0; o.connect(g).connect(ctx.destination); o.start(); keep={o,g}; }catch(e){} }
   function stopKeepAlive(){ try{ keep&&keep.o.stop(); }catch(e){} keep=null; }
-  function unlock(){ ensure(); if(ctx.state!=="running") ctx.resume().catch(()=>{}); }
+  /* Back from another app (or after a call, Siri, the lock screen), iOS can leave the context «interrupted» or «suspended»
+     and refuse resume(), or say «running» with its clock stopped: nothing sounds and the time bars do not move (WebKit bugs
+     217606, 273511). The first touch after that builds a new context (it has to be inside a touch to be allowed to sound);
+     decoded audio is kept, so nothing is decoded again. What was sounding on the dead context is dropped (it was silent). */
+  function rebuild(){
+    const old=ctx; stopPreview();
+    for(const v of voices.splice(0)){
+      try{ if(v.stream){ v.done=true; clearInterval(v.timer); v.el.pause(); v.el.removeAttribute("src"); v.el.load(); } else { v.src.onended=null; v.src.stop(); } }catch(_){}
+    }
+    ctx=null; master=null; keep=null; away=false;
+    if(old){ old.onstatechange=null; try{ old.close().catch(()=>{}); }catch(_){} }
+    ensure(); UI.onVoices();
+  }
+  function unlock(){
+    ensure();
+    // something sounding on a context that says it runs is left alone until the check below says its clock is stopped
+    if(away && !(ctx.state==="running" && voices.some(v=>!v.stopping && !v.paused) && performance.now()-back<700)) rebuild();
+    if(ctx.state!=="running") ctx.resume().catch(()=>{});
+  }
+  /* The page went to the background or came back: resume quietly, then check that the clock really runs */
+  function onShown(visible){
+    if(!ctx) return;
+    if(!visible){ if(ran || ctx.state==="running") away=true; return; }
+    back=performance.now();
+    if(ctx.state!=="running") ctx.resume().catch(()=>{});
+    const c=ctx, t0=c.currentTime;
+    setTimeout(()=>{ if(c===ctx && document.visibilityState==="visible" && c.state==="running" && c.currentTime>t0) away=false; }, 600);
+  }
   async function decode(key){
     if(!key) return null;
     if(buffers.has(key)) return buffers.get(key);
@@ -2087,8 +2116,7 @@ const Audio_ = (() => {
     // the fade is fade-out only: the new one starts at full level (unless the tile has its own fade-in)
   }
   function play(tile){
-    ensure();
-    if(ctx.state!=="running") ctx.resume().catch(()=>{});
+    unlock();
     const buf = bufferOf(tile);
     if(!buf){ whenReady([tile], ()=>play(tile)); return false; }
     const st = set();
@@ -2105,8 +2133,7 @@ const Audio_ = (() => {
   }
   /* Several jingles starting at exactly the same moment (a bed and an a cappella «in unison») */
   function playGroup(tiles){
-    ensure();
-    if(ctx.state!=="running") ctx.resume().catch(()=>{});
+    unlock();
     const bufs = tiles.map(bufferOf);
     if(bufs.some(b=>!b)){ whenReady(tiles, ()=>playGroup(tiles)); return false; }
     const ids = new Set(tiles.map(t=>t.id));
@@ -2179,7 +2206,7 @@ const Audio_ = (() => {
   }
   function resume(v){
     if(!v || !v.paused) return;
-    ensure(); if(ctx.state!=="running") ctx.resume().catch(()=>{});
+    unlock();
     const p=v.pausedAt||0; v.paused=false;
     if(v.stream){ try{ v.el.currentTime=v.offset+p; }catch(_){} v.start=ctx.currentTime-p; v.el.play().catch(()=>{}); } else restartAt(v, p);
     applyDuck(); UI.onVoices();
@@ -2195,7 +2222,7 @@ const Audio_ = (() => {
   let pvw=null;
   function stopPreview(){ if(!pvw) return; const x=pvw; pvw=null; try{ x.src.onended=null; x.src.stop(); x.src.disconnect(); x.g.disconnect(); }catch(_){} }
   function preview(buf, from, to, vol){
-    ensure(); if(ctx.state!=="running") ctx.resume().catch(()=>{});
+    unlock();
     stopPreview(); if(!buf || buf.stream) return null;
     from=clamp(from, 0, buf.duration); to=clamp(to, from+0.01, buf.duration);
     const src=ctx.createBufferSource(); src.buffer=buf; const g=ctx.createGain(); g.gain.value=vol??1; src.connect(g).connect(master);
@@ -2247,7 +2274,7 @@ const Audio_ = (() => {
   const anyPlaying = () => voices.some(v=>!v.stopping);
   const full = () => used() >= BUDGET*0.9;
   function setProtect(keys){ protect = new Set(keys); }
-  return { LONG_SEC, ensure, unlock, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, posOf, pause, resume, moveStart, preview, stopPreview, seek, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
+  return { LONG_SEC, ensure, unlock, onShown, decode, forget, evictExcept, play, playGroup, levelOf, current, toggleLoop, loopArmed, posOf, pause, resume, moveStart, preview, stopPreview, seek, stopTile, stopAll, anyPlaying, full, setProtect, setMaster, state, now, playing, latencyInfo, setSink, startKeepAlive, stopKeepAlive, buffers, get ctx(){return ctx;} };
 })();
 
 function preloadAround(){
@@ -6474,7 +6501,10 @@ async function boot(){
   setTimeout(maybeOfferMp3, 45000);
 }
 window.addEventListener("beforeunload", e=>{ if(dirty && provider && provider.writePanel){ e.preventDefault(); e.returnValue=""; } });
+window.addEventListener("pagehide", ()=>Audio_.onShown(false));
+window.addEventListener("pageshow", e=>{ if(e.persisted) Audio_.onShown(true); });
 document.addEventListener("visibilitychange", ()=>{
+  Audio_.onShown(document.visibilityState==="visible");
   if(document.visibilityState==="hidden" && updReg && updReg.waiting && !dirty && !saving && !Audio_.anyPlaying()){ updating=true; updReg.waiting.postMessage("skipWaiting"); }
   if(document.visibilityState==="hidden" && dirty && set().autosave) saveRemote();
   if(document.visibilityState==="visible" && PWA_OK && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r && r.update()).catch(()=>{});

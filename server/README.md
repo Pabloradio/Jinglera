@@ -34,8 +34,8 @@ It does three things:
 
 Every route except the two public ones needs the header `X-Jinglera: 1` and, when the browser sends `Origin`,
 `https://jinglera.com` (CORS is allowed for that origin only). Errors are JSON `{error: "<code>"}`. Codes the app
-must handle: `no_session` (401), `reauth` (401: ask Google again), `consent_required` (409: ask again with
-`prompt=consent`), `no_email` (400: Drive gave no email for the account), `limit_*` (429), `sender_gone` (410), `google_error` (502).
+must handle: `no_session` (401), `reauth` (401: ask Google again), `consent_required` (409: Google sent no refresh token and none is stored; the server revoked the grant, so the next
+code popup shows Google's consent screen and brings one), `no_email` (400: Drive gave no email for the account), `limit_*` (429), `sender_gone` (410), `google_error` (502).
 
 ## Files
 

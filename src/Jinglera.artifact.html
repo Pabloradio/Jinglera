@@ -715,7 +715,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.45.0";
+const APP_VERSION = "0.45.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -893,7 +893,7 @@ const GD = (() => {
     // if Google's scripts are still loading, wait (the browser keeps counting the tap for a few seconds)
     if(!tokenClient){ try{ await prepare(); }catch(e){ throw new Error(tr("Conectando con Google…")); } }
     return new Promise((res,rej)=>{
-      let noCode=false;
+      let noCode=false, consentTry=false;
       const quiet = m => { const er=new Error(m); er.quiet=true; return er; };
       // Sessions from before 0.35.1 could have the Drive box unticked: without it nothing can be saved or loaded, so explain and ask again
       const checkGranted = async r => {
@@ -923,8 +923,14 @@ const GD = (() => {
           if(s.data.email){ email=s.data.email; DEV.gEmail=email; persistDev(); } else await fetchEmail();
           return res(token);
         }
-        // The server could not keep the session (down, over quota, or Google gave it no long-lived permission): Google's code is
-        // used up and the tap no longer counts, so one more tap opens today's window
+        // Google gave no long-lived permission because it skipped its consent screen (the account had already allowed Jinglera):
+        // the server has just withdrawn that permission, so Google's window shows the screen this time. One more tap, once
+        if(s && s.status===409 && s.data.error==="consent_required" && !consentTry){ consentTry=true;
+          if(await confirmDlg(tr("Conectar con Google"), tr("Google ya está listo. Pulsa «Continuar» para abrir su ventana y elegir tu cuenta."), tr("Continuar"), tr("Cancelar"))) open();
+          else rej(quiet(tr("Cancelado")));
+          return; }
+        // The server could not keep the session (down, over quota): Google's code is used up and the tap no longer counts,
+        // so one more tap opens today's window
         noCode=true;
         if(await confirmDlg(tr("Conectar con Google"), tr("Google ya está listo. Pulsa «Continuar» para abrir su ventana y elegir tu cuenta."), tr("Continuar"), tr("Cancelar"))) open();
         else rej(quiet(tr("Cancelado")));

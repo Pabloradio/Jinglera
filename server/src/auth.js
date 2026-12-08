@@ -68,7 +68,11 @@ export async function signIn(req, env) {
   ).bind(g.sub, hash, name, refreshEnc, now).run();
   const stored = await env.DB.prepare('SELECT refresh_enc FROM users WHERE sub = ?1').bind(g.sub).first();
   if (!stored.refresh_enc) {
-    // No refresh token at all: the app must ask Google again with prompt=consent.
+    // Google sends a refresh token only when it shows its consent screen, and it skips that screen for an account that
+    // already allowed Jinglera (for example in the app's 1-hour popup, or before this server knew the account). The
+    // GIS code popup cannot ask for the screen (no «prompt» option), so the permission is revoked here: the next popup
+    // then shows the consent screen and Google sends a refresh token. The app opens it after one more tap.
+    await revoke(g.accessToken);
     throw new HttpError(409, 'consent_required');
   }
 

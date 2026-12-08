@@ -17,7 +17,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
     if(S.mode==='down') return r.abort();
     const J=(st,o)=>r.fulfill({ status:st, contentType:'application/json', headers:cors, body:JSON.stringify(o) });
     if(u.pathname==='/health') return J(200,{ ok:true });
-    if(u.pathname==='/auth/google') return J(S.google.status, S.google.body);
+    if(u.pathname==='/auth/google'){ const a=S.google; if(S.onGoogle) S.onGoogle(); return J(a.status, a.body); }
     if(u.pathname==='/auth/token') return J(S.token.status, S.token.body);
     if(u.pathname==='/me') return J(200,{ ok:true });
     return J(404,{ error:'not_found' });
@@ -66,14 +66,27 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.evaluate(()=>onGoogleExpired()); await page.waitForTimeout(200);
   ok(S.calls.filter(c=>c.p==='/auth/token').length===n401, 'sin sesión en el servidor no se insiste');
 
-  // 5) The server fails after Google's window (here: no long-lived permission): one more tap and today's window
+  // 5) Google skipped its consent screen and gave no long-lived permission: the server withdraws it (409) and, after one more
+  // tap, the code window opens again; this time Google shows the screen and the server keeps the session
   S.google={ status:409, body:{ error:'consent_required' } };
+  S.onGoogle=()=>{ S.google={ status:200, body:{ accessToken:'SRV4', expiresIn:3599, email:'ana@example.com' } }; S.onGoogle=null; };
+  let b5=await st();
   await tapConnect();
   await page.waitForSelector('.scrim h2:has-text("Conectar con Google")', {timeout:5000}).catch(()=>{});
   await page.click('.scrim [data-a=yes]');
   await page.waitForFunction(()=>status.state==='ok' && GD.signedIn, null, {timeout:10000}).catch(()=>{});
   s=await st();
-  ok(s.tok==='POPUP' && s.pop===1 && !s.srv && s.state==='ok', 'si el servidor no puede guardar la sesión, «Continuar» abre la ventana de siempre y conecta: '+JSON.stringify(s));
+  ok(s.tok==='SRV4' && s.code===b5.code+2 && s.pop===b5.pop && s.srv, 'sin permiso duradero (Google no enseñó su pantalla), «Continuar» repite la ventana en modo código y el servidor guarda la sesión: '+JSON.stringify(s));
+
+  // 5b) The server fails again after that second window: one more tap and today's window
+  await page.evaluate(()=>{ DEV.srv=false; persistDev(); GD.expire(); }); await page.waitForTimeout(300);
+  S.google={ status:409, body:{ error:'consent_required' } };
+  b5=await st();
+  await tapConnect();
+  for(let i=0;i<2;i++){ await page.waitForSelector('.scrim h2:has-text("Conectar con Google")', {timeout:5000}).catch(()=>{}); await page.click('.scrim [data-a=yes]'); await page.waitForTimeout(300); }
+  await page.waitForFunction(()=>status.state==='ok' && GD.signedIn, null, {timeout:10000}).catch(()=>{});
+  s=await st();
+  ok(s.tok==='POPUP' && s.pop===b5.pop+1 && s.code===b5.code+2 && !s.srv && s.state==='ok', 'si tampoco funciona la segunda vez, la ventana de siempre y conecta: '+JSON.stringify(s));
 
   // 6) The server goes down: the first window finds out (one more tap, «Continuar»); after that, today's window straight away
   S.mode='down';

@@ -130,6 +130,7 @@ describe('Google session', () => {
     const first = await signIn('u1', 'a@b.com', 'A', { noRefresh: true });
     expect(first.status).toBe(409);
     expect(first.data.error).toBe('consent_required');
+    expect(g.revoked.has('at-u1')).toBe(true); // the grant is revoked so Google shows its consent screen next time
     await signIn('u1');
     const again = await signIn('u1', 'a@b.com', 'A', { noRefresh: true });
     expect(again.status).toBe(200);

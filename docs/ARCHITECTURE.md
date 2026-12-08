@@ -138,6 +138,10 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 - Fallback, so the app never depends on the server: if the server is not known to answer, the popup is today's token model
   (1-hour token, no refresh token in the browser). If the server fails after the code popup (down, over quota,
   `consent_required`), the code is spent and the tap no longer counts, so one «Continuar» tap opens the token popup.
+  Google sends a refresh token only when it shows its consent screen, and skips the screen for an account that already
+  allowed Jinglera (e.g. through the token popup): then the server, with no refresh token stored for that account, revokes
+  the grant and answers `consent_required`; after one «Continuar» tap the code popup opens again, Google shows the screen
+  and sends a refresh token (0.45.1; once per account, and the account's other devices reconnect once).
   A token popup clears `DEV.srv` (it may be another account). A 401 from the server (`no_session`, `reauth`) clears `DEV.srv`.
   Calls to the server: only on jinglera.com and localhost (CORS allows only jinglera.com), 10 s timeout, after a failure
   wait 1 min doubling to 1 h, never more than 60 an hour, a failed renewal is not retried for 2 minutes.

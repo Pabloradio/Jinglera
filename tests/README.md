@@ -44,7 +44,7 @@ emails) must still be tried by hand on jinglera.com.
 | `keys-fullscreen-rightclick` | F1–F12, full screen on the first tap, «your audio is yours» notice, right click |
 | `old-names-compat` | links, .zip files and device settings from before 0.35 (Spanish names) still work |
 | `library-duplicates` | the same file never enters the Fonoteca twice, «Quitar los repetidos», delete and «+ Nuevo panel» on each audio |
-| `library-dock` | the Fonoteca as a side panel (computer and phone): dragging audio onto empty/full tiles and panel names, list by panel |
+| `library-dock` | the Fonoteca as a side panel (computer and phone): dragging audio onto empty/full tiles and panel names, list by panel, ▶ of an audio that is slow to load never starts later on its own |
 | `no-duplicate-audio` | audio of a received show already in the Fonoteca is reused |
 | `color-categories` | automatic colour categories: editing in the list, conditions, old formats converted |
 | `audio-back-from-background` | back from another app (iPhone): an interrupted context or one with its clock stopped is replaced on the first touch and the jingle sounds; a healthy one, and what plays, are kept |

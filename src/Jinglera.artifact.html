@@ -715,7 +715,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.41.1";
+const APP_VERSION = "0.41.2";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -3254,7 +3254,8 @@ function librarySheet(){
           if(r._dragged){ r._dragged=false; return; }
           const a=e.target.closest("[data-a]");
           if(a && a.dataset.a==="del"){ if(await confirmDeleteAudios([g.k])){ checkpoint("Eliminar «"+(t.name||t.file)+"»"); deleteAudio(g.k); touch(); render(); draw(); toast("«"+(t.name||t.file)+"» eliminado", false, { label:"Deshacer", fn:undo }); } return; }
-          if(a && a.dataset.a==="play"){ Audio_.unlock(); if(Audio_.playing(t.id).length) Audio_.stopTile(t.id); else { await Audio_.decode(t.blobKey); Audio_.play(t); } return; }
+          // like a tile: it sounds now, or (if it takes long to load) says it is ready instead of starting later over whatever is on air
+          if(a && a.dataset.a==="play"){ if(Audio_.playing(t.id).length) Audio_.stopTile(t.id); else Audio_.play(t); return; }
           if(a) return;
           // Ctrl/Cmd + click toggles, Shift + click selects the range from the last clicked audio
           if(e.shiftKey && anchor && shown.includes(anchor)){ const i0=shown.indexOf(anchor), i1=shown.indexOf(g.k); selMode=true; for(let i=Math.min(i0,i1); i<=Math.max(i0,i1); i++) sel.add(shown[i]); draw(); return; }

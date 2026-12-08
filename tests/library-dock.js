@@ -50,6 +50,18 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   ok(r==='#Panel 1 · 2|Flojo|Base|#Sin panel en este show · 1|E', vp.name+': y al final los que no están en ningún panel de este show: '+r);
   ok(await page.evaluate(()=>DEV.libSort==='panel'), vp.name+': el orden elegido se recuerda en este dispositivo');
   await page.screenshot({ path:SP+'library-dock-panel-'+vp.width+'.png' });
+  // ▶ on an audio that takes long to load: it must not start later on its own (over what is on air); it says it is ready instead
+  await page.evaluate(()=>{ const a=S.audios.find(a=>a.name==='E'); Audio_.stopAll && Audio_.stopAll(); Audio_.forget(a.blobKey);
+    const g=IDB.get; window._slowKey=a.blobKey; IDB.get=(st,k)=>st==='blobs' && k===window._slowKey ? new Promise(r=>setTimeout(()=>r(g.call(IDB,st,k)), 2000)) : g.call(IDB,st,k); });
+  await page.click('.lib-row:has(b:text-is("E")) [data-a="play"]');
+  await page.waitForTimeout(300);
+  const flojo=await page.evaluate(()=>{ const t=S.pages[0].tiles.find(t=>t.name==='Flojo'); Audio_.play(t); return t.id; });
+  await page.waitForTimeout(2600);
+  r=await page.evaluate(id=>({ lib:Audio_.playing(S.audios.find(a=>a.name==='E').id).length, tile:Audio_.playing(id).length, toast:[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' | ') }), flojo);
+  ok(r.lib===0 && r.tile>0 && /ya está listo/.test(r.toast), vp.name+': ▶ en la Fonoteca de un audio que tarda en cargar no suena después por su cuenta; avisa de que ya está listo ('+JSON.stringify(r)+')');
+  await page.click('.lib-row:has(b:text-is("E")) [data-a="play"]'); await page.waitForTimeout(200);
+  ok(await page.evaluate(()=>Audio_.playing(S.audios.find(a=>a.name==='E').id).length>0), vp.name+': al volver a tocar ▶, suena');
+  await page.evaluate(()=>{ window._slowKey=null; Audio_.stopAll(); });
   // the button closes it again
   if(vp.touch) await page.click('#lib-close'); else await page.click('#libbtn');
   await page.waitForTimeout(200);

@@ -142,7 +142,10 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   allowed Jinglera (e.g. through the token popup): then the server, with no refresh token stored for that account, revokes
   the grant and answers `consent_required`; after one «Continuar» tap the code popup opens again, Google shows the screen
   and sends a refresh token (0.45.1; once per account, and the account's other devices reconnect once).
-  A token popup clears `DEV.srv` (it may be another account). A 401 from the server (`no_session`, `reauth`) clears `DEV.srv`.
+  A token popup clears `DEV.srv` only if it connected another account (email from Drive differs).
+  Returning to the app, the network coming back and tapping «Conectar» ask the server even inside the waiting time after
+  a failure (at most every 10 s): on Android the network often fails for a moment right after returning (0.45.2).
+  «Tus jingles» says «Sesión guardada en este dispositivo…» when `DEV.srv` is on. A 401 from the server (`no_session`, `reauth`) clears `DEV.srv`.
   Calls to the server: only on jinglera.com and localhost (CORS allows only jinglera.com), 10 s timeout, after a failure
   wait 1 min doubling to 1 h, never more than 60 an hour, a failed renewal is not retried for 2 minutes.
   «Cerrar sesión» calls `DELETE /me` (the server revokes the grant and forgets the user).

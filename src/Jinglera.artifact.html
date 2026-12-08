@@ -715,7 +715,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.45.1";
+const APP_VERSION = "0.45.2";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -808,8 +808,11 @@ const SRV = (() => {
   const isDown = () => !on || Date.now()<downUntil || !navigator.onLine;
   // No answer, a 5xx or a 429 (free quota used up): leave it alone for a while, 1 min doubling up to 1 hour
   const markDown = () => { up=false; downUntil=Date.now()+wait; wait=Math.min(wait*2, 3600000); };
-  async function call(method, path, body){
-    if(isDown()) throw Object.assign(new Error("server"), { down:true });
+  /* force: try even inside the waiting time after a failure (the user is looking at the app right now: on returning to it,
+     or on tapping «Conectar»). On Android the network often needs a moment after returning, and that first failure must
+     not leave the session waiting for a minute */
+  async function call(method, path, body, force){
+    if(!on || !navigator.onLine || (!force && Date.now()<downUntil)) throw Object.assign(new Error("server"), { down:true });
     const now=Date.now(); while(calls.length && now-calls[0]>3600000) calls.shift();
     if(calls.length>=60) throw Object.assign(new Error("server"), { down:true });   // never more than 60 calls an hour, whatever happens
     calls.push(now);
@@ -845,13 +848,13 @@ const GD = (() => {
   /* A new token from the server, without any window. False when there is no server session, the server is down, or it failed
      less than 2 minutes ago (so an expired session never turns into a loop of calls) */
   let renewing=null, renewFailAt=0;
-  function renewQuiet(){
+  function renewQuiet(force){
     if(!DEV.srv || !SRV.on) return Promise.resolve(false);
     if(renewing) return renewing;
-    if(Date.now()-renewFailAt<120000) return Promise.resolve(false);
+    if(Date.now()-renewFailAt < (force ? 10000 : 120000)) return Promise.resolve(false);
     renewing=(async()=>{
       try{
-        const r=await SRV.call("POST","/auth/token");
+        const r=await SRV.call("POST","/auth/token", null, force);
         if(r.ok && r.data.accessToken){ setTok(r.data.accessToken, r.data.expiresIn); return true; }
         // 401: the session ended on the server (no_session) or the user withdrew the permission in Google (reauth): use the popup
         if(r.status===401){ DEV.srv=false; persistDev(); }
@@ -907,10 +910,12 @@ const GD = (() => {
       tokenClient.callback = async r=>{
         if(r.error){ return rej(new Error(r.error_description||r.error)); }
         if(!(await checkGranted(r))) return;
-        // A token from the popup may be another account than the server session's: stop renewing from the server
-        if(DEV.srv){ DEV.srv=false; persistDev(); }
+        // A token from the popup may be another account than the server session's: then stop renewing from the server.
+        // The same account keeps it (the popup was only needed because the server could not be reached at that moment)
+        const before=(DEV.gEmail||"").toLowerCase();
         setTok(r.access_token, r.expires_in);
-        await fetchEmail();
+        email=""; await fetchEmail();
+        if(DEV.srv && (!email || !before || email.toLowerCase()!==before)){ DEV.srv=false; persistDev(); }
         res(token);
       };
       const onCode = async r=>{
@@ -1280,17 +1285,19 @@ function openDriveFolder(id){ const a=document.createElement("a"); a.href="https
 async function connectGoogle(){
   if(!navigator.onLine){ toast(tr("No hay conexión a internet. En cuanto vuelva, Jinglera se reconecta sola."), true); return false; }
   const wasFS = !!document.fullscreenElement || (fsWanted && Date.now()-fsLostAt<120000);
+  // With a server session, «Conectar» first asks the server (it may only have been unreachable a moment ago): no window
+  if(DEV.srv && provider && provider.web && await GD.renewQuiet(true)){ UI.banner(null); await syncNow(); if(status.state==="ok") toast(tr("Conectado de nuevo a Google Drive")); return true; }
   try{ await GD.signIn(); }catch(e){ restoreFS(wasFS); if(e && e.quiet) return false; toast(e.message===tr("Conectando con Google…") ? tr("Conectando con Google…")+" "+tr("Vuelve a tocar en un momento.") : tr("No se pudo usar Google Drive: {1}", errMsg(e)), true); return false; }
   restoreFS(wasFS);
   if(provider && provider.web){ UI.banner(null); await syncNow(); if(status.state==="ok") toast(tr("Conectado de nuevo a Google Drive")); }
   else await ensureCloud(true);
   return true;
 }
-async function onGoogleExpired(){
+async function onGoogleExpired(force){
   if(!(provider && provider.web) || GD.signedIn) return;
   if(!navigator.onLine) return offlineBanner();
   // With a server session, a new token arrives without any window: carry on as if nothing happened
-  if(await GD.renewQuiet()){ if(status.state==="err"){ UI.banner(null); await syncNow({ quiet:true }); } return; }
+  if(await GD.renewQuiet(force)){ if(status.state==="err"){ UI.banner(null); await syncNow({ quiet:true }); } return; }
   if(GD.signedIn || !(provider && provider.web)) return;
   setStatus("err", tr("Toca para conectar con Google Drive")); googleBanner();
 }
@@ -1304,7 +1311,7 @@ async function reconnectQuiet(){
   if(!(provider && provider.web) || saving || polling || arranging || document.querySelector(".scrim,.ghost,.menu")) return;
   if(!navigator.onLine) return;
   GD.prepare().catch(()=>{});
-  if(!GD.signedIn){ onGoogleExpired(); return; }
+  if(!GD.signedIn){ onGoogleExpired(true); return; }
   netTry=Date.now();
   await syncNow({ quiet:true });
   if(status.state==="ok"){ netWait=15000; UI.banner(null); toast(tr("Conexión recuperada: al día con {1}", whereName())); }
@@ -5942,7 +5949,7 @@ async function backupsSheet(){
 function whereNow(){
   const k = provider ? (provider.web ? "gdrive" : provider.kind) : "local";
   if(k==="gdrive") return { k, title: GD.signedIn ? tr("Google Drive · {1}", GD.email||"—") : tr("Google Drive (sin conectar)"),
-    hint: GD.signedIn ? tr("Se guarda solo en Mi unidad › {1} y se mantiene al día en todos los dispositivos donde conectes.", (DEV.gPath||"")+ROOT_NAME) : tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios.") };
+    hint: GD.signedIn ? tr("Se guarda solo en Mi unidad › {1} y se mantiene al día en todos los dispositivos donde conectes.", (DEV.gPath||"")+ROOT_NAME)+(DEV.srv ? " "+tr("Sesión guardada en este dispositivo: no tendrás que volver a conectar.") : "") : tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios.") };
   if(k==="folder") return { k, title: tr("Carpeta «{1}»", provider.root ? provider.root.name : ""), hint: tr("Se guarda sola en esa carpeta de este ordenador: los audios en su subcarpeta Fonoteca y jinglera.json con los paneles y los ajustes.") };
   return { k:"local", title: tr("Solo en este dispositivo"), hint: GDRIVE_OK ? tr("Se guarda en este navegador. Conecta Google Drive para tenerlo también en tus otros dispositivos y no perderlo si se borra el navegador.") : tr("Se guarda en este navegador. Usa las copias de seguridad para no perderlo si se borra el navegador.") };
 }
@@ -6724,7 +6731,7 @@ document.addEventListener("visibilitychange", ()=>{
   if(document.visibilityState==="hidden" && updReg && updReg.waiting && !dirty && !saving && !Audio_.anyPlaying()){ updating=true; updReg.waiting.postMessage("skipWaiting"); }
   if(document.visibilityState==="hidden" && dirty && set().autosave) saveRemote();
   if(document.visibilityState==="visible" && PWA_OK && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r && r.update()).catch(()=>{});
-  if(document.visibilityState==="visible"){ if(provider && provider.web && !GD.signedIn) onGoogleExpired(); else if(provider && provider.web && (netDown || status.state==="err")) reconnectQuiet(); else softSync(true); }
+  if(document.visibilityState==="visible"){ if(provider && provider.web && !GD.signedIn) onGoogleExpired(true); else if(provider && provider.web && (netDown || status.state==="err")) reconnectQuiet(); else softSync(true); }
 });
 /* With Google Drive: checks every 15 s (and when changing panel or returning to the app) whether another device has saved changes, and fetches them */
 let polling=false, lastPoll=0;

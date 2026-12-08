@@ -28,6 +28,7 @@ emails) must still be tried by hand on jinglera.com.
 | `drive-join-devices` | a device with its own content meets a Drive with another's: ask, «Juntar los dos» |
 | `drive-picker-entry-points` | the Drive picker from every «add» entry point, folders and multi-select |
 | `shows-across-devices` | shows merged one by one between devices, Shows folder, recovering from an older jinglera.json |
+| `conflicts-no-false-copies` | a copy only when both devices really changed a show: jingle/general settings on one side and a panel change on the other merge without a copy, a failed save after a sync, a change wins over a deletion, master volume |
 | `conflicts-status-versions` | same show changed on two devices (newest kept + copy), status texts, version history |
 | `older-version-guard` | an older Jinglera never saves over what a newer one saved |
 | `offline-reconnect` | losing and getting back the network |

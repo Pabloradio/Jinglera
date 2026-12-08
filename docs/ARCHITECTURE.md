@@ -90,6 +90,15 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   elsewhere» (add) from «deleted elsewhere» (drop, with a local snapshot) and to detect a real conflict.
 - **Conflicts without questions:** the same show changed on two devices since they last synced keeps the newest and saves
   the other as «X (copia de …)». No dialog: the app is used live on air.
+- **Content decides who changed, time decides who wins (0.42):** `DEV.knownSig` keeps a fingerprint of each show (name and
+  panels), each audio (its settings) and the rest of the state (general settings) as the cloud had them at the last sync.
+  A side whose content still matches its fingerprint did not change, so the other side's change is taken even if its clock
+  is older; a copy is made only when both contents really changed and differ. Before, any change (a jingle's volume, a
+  general setting) stamped the open show's `updatedAt`, so a real change on another device ended up as a false copy, very
+  often after the 1-hour Google token expired (the device stops syncing for hours but keeps recording changes). A change also
+  wins over a deletion made on the other device. The fingerprints are updated with what the cloud has right after reading it,
+  even if the save that follows fails, and after a save with what was actually written. Device data from before 0.42
+  (no fingerprints) falls back to the old time rule (`knownAt`) once. The app's master volume does not count as a change of the show.
 - **Save never overwrites blindly:** `saveRemote` checks the cloud's timestamp first; if another device saved, it merges first.
 - **Polling:** every 15 s, on returning to the app and on changing panel (`softSync`).
 - **Versions:** `jinglera.json` records `savedBy`; an older Jinglera that finds a newer one's save updates itself and saves nothing.

@@ -89,6 +89,7 @@ describe('Google session', () => {
     expect(r.setCookie).toContain('SameSite=Lax');
     const u = await env.DB.prepare('SELECT * FROM users').first();
     expect(u.sub).toBe('u1');
+    expect(g.calls).toContain('https://www.googleapis.com/drive/v3/about'); // identity from Drive, no id_token
     expect(u.refresh_enc).toMatch(/^v1\./);
     expect(JSON.stringify(u)).not.toContain('rt-');
     expect(JSON.stringify(u).toLowerCase()).not.toContain('ana@example.com');
@@ -120,9 +121,9 @@ describe('Google session', () => {
     expect((await env.DB.prepare('SELECT refresh_enc FROM users').first()).refresh_enc).toBeNull();
   });
 
-  it('refuses a sign-in without the Drive permission or with an unverified email', async () => {
+  it('refuses a sign-in without the Drive permission or without an email', async () => {
     expect((await signIn('u1', 'a@b.com', 'A', { scope: 'openid email' })).data.error).toBe('missing_drive_scope');
-    expect((await signIn('u2', 'c@d.com', 'C', { unverified: true })).data.error).toBe('email_not_verified');
+    expect((await signIn('u2', 'c@d.com', 'C', { noEmail: true })).data.error).toBe('no_email');
   });
 
   it('needs consent when Google sends no refresh token and none is stored; keeps the stored one later', async () => {

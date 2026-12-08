@@ -36,7 +36,7 @@
 <script>
 const API = 'https://api.jinglera.com';
 const CLIENT_ID = '994890002977-ddmbg1k7uetm4aqnkcgsgpiqse0ch551.apps.googleusercontent.com';
-const SCOPE = 'https://www.googleapis.com/auth/drive.file openid email profile';
+const SCOPE = 'https://www.googleapis.com/auth/drive.file'; // alone: no openid/email/profile, so Google shows no checkbox
 const out = document.getElementById('out');
 let accessToken = null;
 
@@ -62,7 +62,7 @@ async function api(path, { method = 'GET', body } = {}) {
 
 document.getElementById('signin').onclick = () => {
   const client = google.accounts.oauth2.initCodeClient({
-    client_id: CLIENT_ID, scope: SCOPE, ux_mode: 'popup', select_account: true,
+    client_id: CLIENT_ID, scope: SCOPE, ux_mode: 'popup', select_account: true, include_granted_scopes: false,
     callback: (r) => r.code ? api('/auth/google', { method: 'POST', body: { code: r.code } }) : show('Google', r),
   });
   client.requestCode();

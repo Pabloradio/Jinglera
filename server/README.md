@@ -7,7 +7,9 @@ back to working without it. Design and reasons: [`docs/ARCHITECTURE.md`](../docs
 It does three things:
 1. **Google session without hourly reconnects.** The app signs in with Google's popup in *code* mode and hands the
    code to `POST /auth/google`. The server exchanges it (redirect URI `postmessage`), keeps the refresh token
-   encrypted, and sets an `HttpOnly` session cookie. `POST /auth/token` returns a fresh 1-hour access token; the app
+   encrypted, and sets an `HttpOnly` session cookie. The app asks Google for `drive.file` alone (no `openid`), so
+   there is no `id_token`: the server learns who the user is from Drive (`about.user`): `permissionId` is the user
+   id (stored in the `sub` columns) and `emailAddress` the email. `POST /auth/token` returns a fresh 1-hour access token; the app
    keeps talking to Drive directly.
 2. **Inbox.** A show sent to an email address appears in that person's Jinglera (`/inbox`).
 3. **Delivery without Google's picker, and links for people without Google.** The server reads the `.zip` from the
@@ -33,7 +35,7 @@ It does three things:
 Every route except the two public ones needs the header `X-Jinglera: 1` and, when the browser sends `Origin`,
 `https://jinglera.com` (CORS is allowed for that origin only). Errors are JSON `{error: "<code>"}`. Codes the app
 must handle: `no_session` (401), `reauth` (401: ask Google again), `consent_required` (409: ask again with
-`prompt=consent`), `limit_*` (429), `sender_gone` (410), `google_error` (502).
+`prompt=consent`), `no_email` (400: Drive gave no email for the account), `limit_*` (429), `sender_gone` (410), `google_error` (502).
 
 ## Files
 

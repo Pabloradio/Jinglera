@@ -3,6 +3,7 @@
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
 const DRIVE_FILES = 'https://www.googleapis.com/drive/v3/files/';
+const DRIVE_ABOUT = 'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName,permissionId)';
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 export class GoogleError extends Error {
@@ -20,41 +21,35 @@ async function postForm(url, params) {
   return { res, data };
 }
 
-/** Authorization code (from the GIS popup, redirect_uri "postmessage") → tokens + verified identity. */
+/**
+ * Authorization code (from the GIS popup, redirect_uri "postmessage") → tokens + the account behind them.
+ * The app asks only for drive.file (no openid/email/profile: with a single data scope Google shows no permission
+ * checkbox), so there is no id_token: the account comes from Drive's «about» with the new access token.
+ */
 export async function exchangeCode(env, code) {
   const { res, data } = await postForm(TOKEN_URL, {
     code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
     redirect_uri: 'postmessage', grant_type: 'authorization_code',
   });
   if (!res.ok) throw data.error === 'invalid_grant' ? new GoogleError('bad_code', 400) : new GoogleError('google_error', 502);
-  const id = decodeIdToken(data.id_token, env.GOOGLE_CLIENT_ID);
-  return {
-    accessToken: data.access_token,
-    expiresIn: data.expires_in,
-    refreshToken: data.refresh_token || null,
-    scopes: String(data.scope || '').split(' '),
-    ...id,
-  };
+  const scopes = String(data.scope || '').split(' ');
+  const out = { accessToken: data.access_token, expiresIn: data.expires_in, refreshToken: data.refresh_token || null, scopes };
+  if (!scopes.includes(DRIVE_SCOPE)) return { ...out, sub: '', email: '', name: '' };
+  return { ...out, ...(await driveUser(data.access_token)) };
 }
 
 /**
- * The id_token comes straight from Google's token endpoint over TLS, so its signature need not be checked
- * (Google's OpenID Connect guide says so); its audience, issuer, expiry and verified email still are.
+ * The Google account of an access token, from Drive: `permissionId` is Drive's stable id for the account (it never
+ * changes, also when the email does) and becomes the user id here; the email is the account's Google email.
+ * The token was just issued by Google's token endpoint for our client, so it is the account that consented.
  */
-export function decodeIdToken(idToken, clientId) {
-  try {
-    const part = String(idToken).split('.')[1];
-    const bin = atob(part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (part.length % 4)) % 4));
-    // The payload is UTF-8 JSON: decode the bytes, not the binary string (names like «Jiménez»).
-    const json = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-    const issOk = json.iss === 'https://accounts.google.com' || json.iss === 'accounts.google.com';
-    if (!issOk || json.aud !== clientId || !json.sub || json.exp * 1000 < Date.now()) throw 0;
-    if (!json.email || json.email_verified !== true) throw new GoogleError('email_not_verified', 400);
-    return { sub: String(json.sub), email: String(json.email), name: String(json.name || '') };
-  } catch (e) {
-    if (e instanceof GoogleError) throw e;
-    throw new GoogleError('bad_id_token', 400);
-  }
+export async function driveUser(accessToken) {
+  const res = await fetch(DRIVE_ABOUT, { headers: { Authorization: 'Bearer ' + accessToken } });
+  if (!res.ok) throw new GoogleError('google_error', 502);
+  const u = (await res.json()).user || {};
+  if (!u.permissionId || !/^[A-Za-z0-9_-]{1,64}$/.test(u.permissionId)) throw new GoogleError('google_error', 502);
+  if (!u.emailAddress) throw new GoogleError('no_email', 400);
+  return { sub: String(u.permissionId), email: String(u.emailAddress), name: String(u.displayName || '') };
 }
 
 /** Refresh token → new 1-hour access token. `revoked` means the user withdrew access: they must consent again. */

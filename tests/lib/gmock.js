@@ -16,6 +16,8 @@ function matchQ(f, q){
   return true;
 }
 async function route(ctx){
+  // Jinglera's server is «down» by default, so every test checks today's behaviour; server-session.js routes it itself
+  await ctx.route('https://api.jinglera.com/**', r=>r.abort());
   await ctx.route('https://accounts.google.com/**', r=>r.fulfill({ status:200, contentType:'text/javascript', body:'window.google=window.google||{}; google.accounts={oauth2:{initTokenClient:()=>({}),revoke:()=>{}}};' }));
   await ctx.route('https://apis.google.com/**', r=>r.fulfill({ status:200, contentType:'text/javascript', body:'window.gapi={load:(n,c)=>typeof c==="function"?c():c.callback()};' }));
   await ctx.route('https://www.googleapis.com/**', async r=>{

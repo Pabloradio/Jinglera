@@ -16,6 +16,7 @@ by `tests/fixtures/make.js` the first time (`run.sh` does it). Screenshots and d
 ## Google Drive without Google
 `lib/gmock.js` is a small in-memory imitation of the Drive REST API (files, folders, `appProperties`, uploads, copies, permissions)
 plus stand-ins for Google's sign-in and picker scripts. Tests that need Drive call `route(context)` and work offline.
+`route` also makes Jinglera's server (`api.jinglera.com`) unreachable, so every other test checks the behaviour without it.
 It is not Google: it does not check permissions or quotas, and its multipart parser mangles non-ASCII names in uploads
 (`Cuñas` arrives as `CuÃ±as`) — that is the mock, not the app. Things only a real account can show (the real picker, sign-in windows,
 emails) must still be tried by hand on jinglera.com.
@@ -33,6 +34,7 @@ emails) must still be tried by hand on jinglera.com.
 | `older-version-guard` | an older Jinglera never saves over what a newer one saved |
 | `offline-reconnect` | losing and getting back the network |
 | `google-popup-blocked` | Google's window blocked by the browser, the «Continuar» tap |
+| `server-session` | persistent sign-in through api.jinglera.com: code popup with `drive.file` alone, quiet renewal at expiry and on opening, 401 → «Conectar», server failing after the popup → «Continuar» → token popup, server down → token popup with no extra step, sign-out → `DELETE /me`, no flood of calls |
 | `google-drive-permission` | a Google session without the Drive permission; only `drive.file` is requested; email from Drive |
 | `send-show-google` | «Enviar este show…» to a Google account, the email, receiving through the link |
 | `settings-and-sharing` | Settings structure and search, sharing a show as a file, Android «Share → Jinglera» |

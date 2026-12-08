@@ -1,0 +1,106 @@
+// 0.43.0: persistent Google session through Jinglera's server (api.jinglera.com): code flow, quiet renewal, fallbacks
+const { chromium } = require('playwright'); const fs=require('fs');
+const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/'; fs.mkdirSync(SP,{recursive:true});
+const { route } = require('./lib/gmock.js');
+const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
+(async()=>{
+  const srv=require('http').createServer((q,r)=>{ try{ let p=q.url.split('?')[0]; if(p.endsWith('/')) p+='index.html'; r.setHeader('content-type','text/html; charset=utf-8'); r.end(fs.readFileSync(ROOT+p)); }catch(e){ r.statusCode=404; r.end(); } }).listen(8795);
+  const b=await chromium.launch(); const errs=[];
+  const ctx=await b.newContext({ viewport:{width:1280,height:800}, serviceWorkers:'block', locale:'es-ES' }); await route(ctx);
+  // Simulated server: S.mode = 'up' | 'down'; S.token = answer of POST /auth/token; S.google = answer of POST /auth/google
+  const S={ mode:'up', calls:[], token:{ status:200, body:{ accessToken:'SRV2', expiresIn:3599, name:'Ana' } }, google:{ status:200, body:{ accessToken:'SRV1', expiresIn:3599, email:'ana@example.com', name:'Ana' } } };
+  await ctx.route('https://api.jinglera.com/**', async r=>{
+    const q=r.request(), u=new URL(q.url()), h=q.headers();
+    const cors={ 'access-control-allow-origin':'http://localhost:8795', 'access-control-allow-credentials':'true', 'access-control-allow-headers':'Content-Type, X-Jinglera', 'access-control-allow-methods':'GET, POST, DELETE' };
+    if(q.method()==='OPTIONS') return r.fulfill({ status:204, headers:cors });
+    S.calls.push({ m:q.method(), p:u.pathname, app:h['x-jinglera'], body:q.postData() });
+    if(S.mode==='down') return r.abort();
+    const J=(st,o)=>r.fulfill({ status:st, contentType:'application/json', headers:cors, body:JSON.stringify(o) });
+    if(u.pathname==='/health') return J(200,{ ok:true });
+    if(u.pathname==='/auth/google') return J(S.google.status, S.google.body);
+    if(u.pathname==='/auth/token') return J(S.token.status, S.token.body);
+    if(u.pathname==='/me') return J(200,{ ok:true });
+    return J(404,{ error:'not_found' });
+  });
+  // Google's script: both clients record what they were asked and answer at once
+  await ctx.route('https://accounts.google.com/**', r=>r.fulfill({ status:200, contentType:'text/javascript', body:`window.google=window.google||{}; window.__code=[]; window.__tok=[];
+    google.accounts={oauth2:{revoke(){}, hasGrantedAllScopes:(t,s)=>(t.scope||'').includes(s),
+      initTokenClient(cfg){ const tc={ requestAccessToken(o){ window.__tok.push(o); setTimeout(()=>tc.callback({access_token:'POPUP',expires_in:3600,scope:cfg.scope}),20); } }; return tc; },
+      initCodeClient(cfg){ return { requestCode(){ window.__code.push(cfg); setTimeout(()=>cfg.callback({code:'C'+window.__code.length,scope:cfg.scope}),20); } }; } }};` }));
+  await ctx.addInitScript(()=>{ delete window.showOpenFilePicker; });
+  const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(e.message));
+  const start=async()=>{ await page.goto('http://localhost:8795/'); await page.waitForTimeout(500);
+    await page.evaluate(async()=>{ DEV.mode='cloud'; DEV.gStore=true; DEV.source='auto'; persistDev(); document.querySelectorAll('.scrim').forEach(x=>x.remove()); await GD.prepare(); await new Promise(r=>setTimeout(r,200)); await connectSource(true); }); await page.waitForTimeout(300); };
+  const bannerText=()=>page.evaluate(()=>(document.querySelector('.banner')||{}).textContent||'');
+  const tapConnect=async()=>{ await page.click('.banner button:has-text("Conectar")'); };
+  const st=()=>page.evaluate(()=>({ signed:GD.signedIn, tok:GD.token, srv:DEV.srv, email:DEV.gEmail, state:status.state, code:window.__code.length, pop:window.__tok.length }));
+
+  // 1) First connection: the server answers, so Google's window is the code flow and the server keeps the session
+  await start();
+  ok(/Conectar/.test(await bannerText()), 'sin sesión, se pide conectar como siempre');
+  await tapConnect(); await page.waitForFunction(()=>status.state==='ok' && GD.signedIn, null, {timeout:10000}).catch(()=>{});
+  let s=await st(); const cfg=await page.evaluate(()=>window.__code[0]&&{ scope:window.__code[0].scope, inc:window.__code[0].include_granted_scopes, ux:window.__code[0].ux_mode });
+  ok(s.code===1 && s.pop===0 && s.tok==='SRV1' && s.srv && s.state==='ok', 'conectar usa la ventana de Google en modo código y el servidor da el permiso: '+JSON.stringify(s));
+  ok(cfg && cfg.scope==='https://www.googleapis.com/auth/drive.file' && cfg.inc===false && cfg.ux==='popup', 'solo se pide drive.file, sin sumar permisos antiguos (así no hay casillas): '+JSON.stringify(cfg));
+  const g=S.calls.find(c=>c.p==='/auth/google');
+  ok(g && JSON.parse(g.body).code==='C1' && g.app==='1', 'el código va al servidor con la cabecera X-Jinglera');
+  ok(s.email==='ana@example.com', 'el correo de la cuenta viene del servidor: '+s.email);
+
+  // 2) The hour ends: a new token arrives from the server, with no window and no banner
+  await page.evaluate(()=>GD.expire()); await page.waitForFunction(()=>GD.signedIn, null, {timeout:5000}).catch(()=>{});
+  s=await st();
+  ok(s.tok==='SRV2' && s.code===1 && s.pop===0 && !/Conectar/.test(await bannerText()), 'al caducar se renueva solo, sin ventana ni aviso: '+JSON.stringify(s));
+
+  // 3) Next day: the stored token has expired; on opening, the app renews it before asking anything
+  await page.evaluate(()=>localStorage.setItem('jinglera-gtok', JSON.stringify({ t:'OLD', e:Date.now()-1000 })));
+  S.token.body.accessToken='SRV3';
+  await start(); s=await st();
+  ok(s.tok==='SRV3' && s.state==='ok' && !/Conectar/.test(await bannerText()), 'al abrir la app otro día entra sola con el servidor: '+JSON.stringify(s));
+
+  // 4) The user withdrew the permission in Google: the server says 401 and the app asks for the tap as before
+  S.token={ status:401, body:{ error:'reauth' } };
+  await page.evaluate(()=>GD.expire()); await page.waitForTimeout(600);
+  s=await st();
+  ok(!s.signed && !s.srv && /Conectar/.test(await bannerText()), 'si el servidor ya no tiene permiso (401), se vuelve a pedir conectar: '+JSON.stringify(s));
+  const n401=S.calls.filter(c=>c.p==='/auth/token').length;
+  await page.evaluate(()=>onGoogleExpired()); await page.waitForTimeout(200);
+  ok(S.calls.filter(c=>c.p==='/auth/token').length===n401, 'sin sesión en el servidor no se insiste');
+
+  // 5) The server fails after Google's window (here: no long-lived permission): one more tap and today's window
+  S.google={ status:409, body:{ error:'consent_required' } };
+  await tapConnect();
+  await page.waitForSelector('.scrim h2:has-text("Conectar con Google")', {timeout:5000}).catch(()=>{});
+  await page.click('.scrim [data-a=yes]');
+  await page.waitForFunction(()=>status.state==='ok' && GD.signedIn, null, {timeout:10000}).catch(()=>{});
+  s=await st();
+  ok(s.tok==='POPUP' && s.pop===1 && !s.srv && s.state==='ok', 'si el servidor no puede guardar la sesión, «Continuar» abre la ventana de siempre y conecta: '+JSON.stringify(s));
+
+  // 6) The server goes down: the first window finds out (one more tap, «Continuar»); after that, today's window straight away
+  S.mode='down';
+  await page.evaluate(()=>{ GD.expire(); }); await page.waitForTimeout(300);
+  let before=await st();
+  await tapConnect();
+  await page.waitForSelector('.scrim h2:has-text("Conectar con Google")', {timeout:5000}).catch(()=>{});
+  await page.click('.scrim [data-a=yes]');
+  await page.waitForFunction(()=>status.state==='ok' && GD.signedIn, null, {timeout:10000}).catch(()=>{});
+  s=await st();
+  ok(s.tok==='POPUP' && s.pop===before.pop+1 && s.state==='ok', 'el servidor se cae justo al conectar: «Continuar» y la ventana de siempre: '+JSON.stringify(s));
+  await page.evaluate(()=>{ GD.expire(); }); await page.waitForTimeout(300);
+  before=await st(); S.calls.length=0;
+  await tapConnect(); await page.waitForFunction(()=>status.state==='ok' && GD.signedIn, null, {timeout:10000}).catch(()=>{});
+  s=await st();
+  ok(s.pop===before.pop+1 && s.code===before.code && s.tok==='POPUP' && S.calls.length===0, 'con el servidor caído, la ventana de siempre, sin pasos de más ni llamadas: '+JSON.stringify(s));
+
+  // 7) A device signed in through the server: «Cerrar sesión» makes the server forget it
+  S.mode='up'; S.token={ status:200, body:{ accessToken:'SRV2', expiresIn:3599 } };
+  await start(); S.calls.length=0;
+  await page.evaluate(()=>{ DEV.srv=true; persistDev(); GD.signOut(); }); await page.waitForTimeout(300);
+  ok(S.calls.some(c=>c.m==='DELETE' && c.p==='/me') && await page.evaluate(()=>!DEV.srv && !GD.signedIn), 'cerrar sesión borra la sesión del servidor');
+
+  // 8) Never a flood of calls: with the server down, retries wait (at most one call)
+  S.mode='down'; S.calls.length=0;
+  await page.evaluate(async()=>{ DEV.srv=true; for(let i=0;i<5;i++){ await GD.renewQuiet(); } });
+  ok(S.calls.length===1, 'con el servidor caído no se repiten las llamadas: '+S.calls.length);
+  await page.screenshot({path:SP+'v043-servidor.png'});
+  console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
+})();

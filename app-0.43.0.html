@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; worker-src 'self' blob:; connect-src 'self' https://jinglera.com https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; img-src 'self' data: blob: https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline' https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; font-src 'self' data: https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Jinglera</title><link rel="icon" type="image/svg+xml" href="assets/logo.svg"><link rel="icon" type="image/png" sizes="120x120" href="assets/logo-120.png"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#e8590c"><link rel="manifest" href="manifest.webmanifest"><style id="jg-style">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; worker-src 'self' blob:; connect-src 'self' https://jinglera.com https://api.jinglera.com https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; img-src 'self' data: blob: https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline' https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; font-src 'self' data: https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Jinglera</title><link rel="icon" type="image/svg+xml" href="assets/logo.svg"><link rel="icon" type="image/png" sizes="120x120" href="assets/logo-120.png"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#e8590c"><link rel="manifest" href="manifest.webmanifest"><style id="jg-style">
 /* Layout: one-screen console. Top bar · horizontal page track of tile grids · bottom transport bar. */
 :root{
   --bg:#eef0f3; --panel:#ffffff; --panel2:#e3e6eb; --line:#cfd4dc; --fg:#14171c; --muted:#5d6572;
@@ -707,7 +707,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.42.0";
+const APP_VERSION = "0.43.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -763,7 +763,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, knownSig:null, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gLibraryId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, knownSig:null, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gLibraryId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, srv:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -789,6 +789,37 @@ const HAS_FSA = typeof window.showDirectoryPicker==="function";
    Google only accepts them from the origins authorized in the project. */
 const GOOGLE = { clientId:"994890002977-ddmbg1k7uetm4aqnkcgsgpiqse0ch551.apps.googleusercontent.com", apiKey:"AIzaSyDuz1dqwVei11Bps0N_20v5cqGqn0e8K60", appId:"994890002977" };
 const GDRIVE_OK = !IN_FRAME && (location.protocol==="https:" || location.hostname==="localhost");
+/* Jinglera's own server (api.jinglera.com, server/ in the repository): it keeps Google's long-lived permission (refresh token)
+   so the app gets a new 1-hour Drive token without any Google window. The app works without it: if it is down, slow or over
+   its free daily quota, everything falls back to Google's popup as before. Only on jinglera.com (its CORS allows no other
+   origin) and localhost (tests). DEV.srv: this device has a server session (an HttpOnly cookie the page cannot read) */
+const SRV = (() => {
+  const API="https://api.jinglera.com";
+  const on = GDRIVE_OK && /^(jinglera\.com|localhost)$/.test(location.hostname);
+  let up=null, downUntil=0, wait=60000, health=null; const calls=[];
+  const isDown = () => !on || Date.now()<downUntil || !navigator.onLine;
+  // No answer, a 5xx or a 429 (free quota used up): leave it alone for a while, 1 min doubling up to 1 hour
+  const markDown = () => { up=false; downUntil=Date.now()+wait; wait=Math.min(wait*2, 3600000); };
+  async function call(method, path, body){
+    if(isDown()) throw Object.assign(new Error("server"), { down:true });
+    const now=Date.now(); while(calls.length && now-calls[0]>3600000) calls.shift();
+    if(calls.length>=60) throw Object.assign(new Error("server"), { down:true });   // never more than 60 calls an hour, whatever happens
+    calls.push(now);
+    const ac=new AbortController(), t=setTimeout(()=>ac.abort(), 10000);
+    let r;
+    try{ r=await fetch(API+path, { method, credentials:"include", signal:ac.signal, headers:Object.assign({ "X-Jinglera":"1" }, body?{ "Content-Type":"application/json" }:{}), body: body?JSON.stringify(body):undefined }); }
+    catch(e){ if(navigator.onLine) markDown(); throw Object.assign(new Error("server"), { down:true }); }
+    finally{ clearTimeout(t); }
+    if(r.status>=500 || r.status===429){ markDown(); throw Object.assign(new Error("server"), { down:true }); }
+    up=true; wait=60000;
+    let data={}; try{ data=await r.json(); }catch(e){}
+    return { ok:r.ok, status:r.status, data };
+  }
+  /* When Google is being prepared (also when the pointer goes near a Google button): the code flow is only offered when the
+     server is known to answer; after a failure it is asked again only once the waiting time is over */
+  function check(){ if(on && up!==true && !isDown() && !health) health=call("GET","/health").catch(()=>{}).finally(()=>{ health=null; }); }
+  return { call, check, get on(){ return on; }, get ready(){ return up===true && !isDown(); } };
+})();
 const GD = (() => {
   let token=null, expires=0, tokenClient=null, email="", ready=null, askConsent=false;
   /* Only the Drive scope, on purpose: when an app asks for sign-in scopes (openid, email) together with a data scope, Google shows
@@ -797,7 +828,31 @@ const GD = (() => {
      adds the scopes granted before to the request, and the mixed request brings the checkboxes back */
   const DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
   try{ const k=JSON.parse(localStorage.getItem("jinglera-gtok")||"null"); if(k && k.e>Date.now()+60000){ token=k.t; expires=k.e; } }catch(e){}
-  let expT=0; const armExp = () => { clearTimeout(expT); if(token) expT=setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); }, Math.max(1000, expires-30000-Date.now())); };
+  /* With a server session the token is renewed quietly 5 minutes before it expires; at expiry, onGoogleExpired tries once more
+     and only then asks for the «Conectar» tap */
+  let expT=0, renT=0; const armExp = () => { clearTimeout(expT); clearTimeout(renT); if(!token) return;
+    expT=setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); }, Math.max(1000, expires-30000-Date.now()));
+    if(DEV.srv) renT=setTimeout(()=>{ renewQuiet(); }, Math.max(1000, expires-300000-Date.now())); };
+  const setTok = (t, secs) => { token=t; expires=Date.now()+(+secs||3600)*1000; keepTok(); };
+  /* A new token from the server, without any window. False when there is no server session, the server is down, or it failed
+     less than 2 minutes ago (so an expired session never turns into a loop of calls) */
+  let renewing=null, renewFailAt=0;
+  function renewQuiet(){
+    if(!DEV.srv || !SRV.on) return Promise.resolve(false);
+    if(renewing) return renewing;
+    if(Date.now()-renewFailAt<120000) return Promise.resolve(false);
+    renewing=(async()=>{
+      try{
+        const r=await SRV.call("POST","/auth/token");
+        if(r.ok && r.data.accessToken){ setTok(r.data.accessToken, r.data.expiresIn); return true; }
+        // 401: the session ended on the server (no_session) or the user withdrew the permission in Google (reauth): use the popup
+        if(r.status===401){ DEV.srv=false; persistDev(); }
+      }catch(e){}
+      renewFailAt=Date.now(); return false;
+    })();
+    renewing.finally(()=>{ renewing=null; });
+    return renewing;
+  }
   const keepTok = () => { armExp(); try{ localStorage.setItem("jinglera-gtok", JSON.stringify({ t:token, e:expires })); }catch(e){} };
   // A script that failed to load (no network) is removed so the next try loads it again; it gives up after 20 s instead of waiting forever
   const loadScript = (src, loaded) => new Promise((res,rej)=>{
@@ -815,43 +870,79 @@ const GD = (() => {
   }
   function prepare(){
     if(!GDRIVE_OK) return Promise.reject(new Error("unavailable"));
+    SRV.check();
     if(!ready) ready = Promise.all([loadScript("https://accounts.google.com/gsi/client", ()=>!!(window.google && window.google.accounts && window.google.accounts.oauth2)), loadScript("https://apis.google.com/js/api.js", ()=>!!(window.gapi && window.gapi.load))])
       .then(loadPicker)
       .then(()=>{ tokenClient = window.google.accounts.oauth2.initTokenClient({ client_id:GOOGLE.clientId, scope:DRIVE_SCOPE, include_granted_scopes:false, callback:()=>{} }); })
       .catch(e=>{ ready=null; throw e; });
     return ready;
   }
-  /* Must be called directly from a tap or click: Google opens a window to choose the account */
+  /* Must be called directly from a tap or click: Google opens a window to choose the account.
+     When the server answers, the window is Google's «code» flow: the server keeps the long-lived permission and from then on
+     renews the token quietly (renewQuiet). Otherwise, or if the server fails after the window, today's 1-hour token flow */
   async function signIn(){
     if(token && Date.now()<expires-60000) return token;
     // if Google's scripts are still loading, wait (the browser keeps counting the tap for a few seconds)
     if(!tokenClient){ try{ await prepare(); }catch(e){ throw new Error(tr("Conectando con Google…")); } }
     return new Promise((res,rej)=>{
+      let noCode=false;
+      const quiet = m => { const er=new Error(m); er.quiet=true; return er; };
+      // Sessions from before 0.35.1 could have the Drive box unticked: without it nothing can be saved or loaded, so explain and ask again
+      const checkGranted = async r => {
+        let granted=true; try{ const o=window.google.accounts.oauth2; if(o.hasGrantedAllScopes) granted=o.hasGrantedAllScopes(r, DRIVE_SCOPE); }catch(e){}
+        if(granted){ askConsent=false; return true; }
+        askConsent=true;
+        if(await confirmDlg(tr("Falta el permiso de Google Drive"), tr("Google ha conectado tu cuenta, pero sin el permiso para tus archivos de Jinglera en Drive, y sin él no se puede guardar ni cargar nada. En la ventana de Google marca la casilla de Google Drive («Ver, editar, crear y eliminar solo los archivos específicos de Google Drive que uses con esta aplicación») y pulsa «Continuar». La app solo ve su carpeta Jinglera y los archivos que tú eliges."), tr("Reintentar"), tr("Cancelar"))) open();
+        else rej(quiet(tr("Falta el permiso de Google Drive")));
+        return false;
+      };
       tokenClient.callback = async r=>{
         if(r.error){ return rej(new Error(r.error_description||r.error)); }
-        // Sessions from before 0.35.1 could have the Drive box unticked: without it nothing can be saved or loaded, so explain and ask again
-        let granted=true; try{ const o=window.google.accounts.oauth2; if(o.hasGrantedAllScopes) granted=o.hasGrantedAllScopes(r, DRIVE_SCOPE); }catch(e){}
-        if(!granted){ askConsent=true;
-          if(await confirmDlg(tr("Falta el permiso de Google Drive"), tr("Google ha conectado tu cuenta, pero sin el permiso para tus archivos de Jinglera en Drive, y sin él no se puede guardar ni cargar nada. En la ventana de Google marca la casilla de Google Drive («Ver, editar, crear y eliminar solo los archivos específicos de Google Drive que uses con esta aplicación») y pulsa «Continuar». La app solo ve su carpeta Jinglera y los archivos que tú eliges."), tr("Reintentar"), tr("Cancelar"))) return open();
-          const er=new Error(tr("Falta el permiso de Google Drive")); er.quiet=true; return rej(er); }
-        askConsent=false;
-        token=r.access_token; expires=Date.now()+(+r.expires_in||3600)*1000; keepTok();
+        if(!(await checkGranted(r))) return;
+        // A token from the popup may be another account than the server session's: stop renewing from the server
+        if(DEV.srv){ DEV.srv=false; persistDev(); }
+        setTok(r.access_token, r.expires_in);
         await fetchEmail();
         res(token);
       };
-      const open = () => tokenClient.requestAccessToken({ prompt: askConsent ? "consent" : DEV.gEmail ? "" : "select_account", login_hint: DEV.gEmail||undefined });
-      tokenClient.error_callback = async e=>{
+      const onCode = async r=>{
+        if(r.error){ return rej(new Error(r.error_description||r.error)); }
+        if(!(await checkGranted(r))) return;
+        let s=null; try{ s=await SRV.call("POST","/auth/google",{ code:r.code }); }catch(e){}
+        if(s && s.ok && s.data.accessToken){
+          setTok(s.data.accessToken, s.data.expiresIn);
+          DEV.srv=true; persistDev(); armExp();
+          if(s.data.email){ email=s.data.email; DEV.gEmail=email; persistDev(); } else await fetchEmail();
+          return res(token);
+        }
+        // The server could not keep the session (down, over quota, or Google gave it no long-lived permission): Google's code is
+        // used up and the tap no longer counts, so one more tap opens today's window
+        noCode=true;
+        if(await confirmDlg(tr("Conectar con Google"), tr("Google ya está listo. Pulsa «Continuar» para abrir su ventana y elegir tu cuenta."), tr("Continuar"), tr("Cancelar"))) open();
+        else rej(quiet(tr("Cancelado")));
+      };
+      const onError = async e=>{
         const t = e && e.type;
         // The browser blocked Google's window: explain how to allow it; «Reintentar» is a new tap, so the window can open
         if(t==="popup_failed_to_open"){ if(await confirmDlg(tr("El navegador ha bloqueado la ventana de Google"), popupHelp(), tr("Reintentar"), tr("Cancelar"))) return open();
-          const er=new Error(tr("El navegador ha bloqueado la ventana de Google")); er.quiet=true; return rej(er); }
-        if(t==="popup_closed"){ const er=new Error(tr("Se cerró la ventana de Google sin conectar")); er.quiet=true; return rej(er); }
+          return rej(quiet(tr("El navegador ha bloqueado la ventana de Google"))); }
+        if(t==="popup_closed") return rej(quiet(tr("Se cerró la ventana de Google sin conectar")));
         rej(new Error(e && (e.message||t) || "popup"));
+      };
+      tokenClient.error_callback = onError;
+      const open = () => {
+        const o=window.google.accounts.oauth2;
+        // The code client has no «prompt» option: asking again for the Drive box (askConsent) always uses the token flow
+        if(SRV.ready && !noCode && !askConsent && typeof o.initCodeClient==="function"){
+          try{ o.initCodeClient({ client_id:GOOGLE.clientId, scope:DRIVE_SCOPE, include_granted_scopes:false, ux_mode:"popup",
+            select_account:!DEV.gEmail, login_hint:DEV.gEmail||undefined, callback:onCode, error_callback:onError }).requestCode(); return; }catch(e){}
+        }
+        tokenClient.requestAccessToken({ prompt: askConsent ? "consent" : DEV.gEmail ? "" : "select_account", login_hint: DEV.gEmail||undefined });
       };
       // Loading Google took too long and the tap no longer counts: the browser would block the window, so ask for one more tap
       if(navigator.userActivation && !navigator.userActivation.isActive){
         confirmDlg(tr("Conectar con Google"), tr("Google ya está listo. Pulsa «Continuar» para abrir su ventana y elegir tu cuenta."), tr("Continuar"), tr("Cancelar"))
-          .then(ok=>{ if(ok) open(); else { const er=new Error(tr("Cancelado")); er.quiet=true; rej(er); } });
+          .then(ok=>{ if(ok) open(); else rej(quiet(tr("Cancelado"))); });
       } else open();
     });
   }
@@ -950,8 +1041,10 @@ const GD = (() => {
     });
   }
   function signOut(){
+    // The server forgets the session and revokes Google's long-lived permission (DELETE /me deletes everything it kept)
+    if(DEV.srv){ SRV.call("DELETE","/me").catch(()=>{}); DEV.srv=false; }
     try{ if(token && window.google && window.google.accounts) window.google.accounts.oauth2.revoke(token, ()=>{}); }catch(e){}
-    clearTimeout(expT); token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
+    clearTimeout(expT); clearTimeout(renT); token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
     try{ localStorage.removeItem("jinglera-gtok"); }catch(e){}
   }
   async function whoAmI(){
@@ -960,9 +1053,9 @@ const GD = (() => {
     return email;
   }
   function needConsent(){ askConsent=true; expire(); }
-  function expire(){ clearTimeout(expT); const was=!!token; token=null; expires=0; if(was) setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); },0); try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
+  function expire(){ clearTimeout(expT); clearTimeout(renT); const was=!!token; token=null; expires=0; if(was) setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); },0); try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
   setTimeout(armExp,0);
-  return { prepare, signIn, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
+  return { prepare, signIn, renewQuiet, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
 /* How to allow Google's sign-in window, for the browser in use */
 function popupHelp(){
@@ -1179,9 +1272,12 @@ async function connectGoogle(){
   else await ensureCloud(true);
   return true;
 }
-function onGoogleExpired(){
+async function onGoogleExpired(){
   if(!(provider && provider.web) || GD.signedIn) return;
   if(!navigator.onLine) return offlineBanner();
+  // With a server session, a new token arrives without any window: carry on as if nothing happened
+  if(await GD.renewQuiet()){ if(status.state==="err"){ UI.banner(null); await syncNow({ quiet:true }); } return; }
+  if(GD.signedIn || !(provider && provider.web)) return;
   setStatus("err", tr("Toca para conectar con Google Drive")); googleBanner();
 }
 function offlineBanner(){
@@ -6281,7 +6377,7 @@ async function connectSource(userAction){
   // 2) Google Drive from the web, with the Google session
   if(GDRIVE_OK && ((want==="auto" && DEV.gStore) || want==="gdrive")){
     provider = GDriveProvider();
-    if(!GD.signedIn){ setStatus("err", tr("Toca para conectar con Google Drive")); await clearStaleMissing(); googleBanner(); return; }
+    if(!GD.signedIn && !(await GD.renewQuiet())){ setStatus("err", tr("Toca para conectar con Google Drive")); await clearStaleMissing(); googleBanner(); return; }
     setStatus("busy", tr("Conectando con Google Drive…"));
     await syncNow();
     if(status.state==="err") googleOrRetryBanner();

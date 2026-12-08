@@ -96,9 +96,10 @@ python3 tools/build.py
 
 ## Security and privacy
 
-- No server: data stays in the browser (IndexedDB) and in the user's own Google Drive (`drive.file` scope only).
+- User data (panels, settings, audio) stays in the browser (IndexedDB) and in the user's own Google Drive (`drive.file` scope only).
+  Jinglera's server (`api.jinglera.com`) only keeps the encrypted Google refresh token for the persistent sign-in (0.43); the app works without it.
 - Google's scripts are loaded only for users who choose Google Drive (or reach for a Google option).
-- Web build ships a Content-Security-Policy (`tools/build.py`) limiting connections to the site itself and Google.
+- Web build ships a Content-Security-Policy (`tools/build.py`) limiting connections to the site itself, its server (`api.jinglera.com`) and Google.
 - Everything read from Drive, folders or backup files is validated (`normalizeState`): types, lengths, colours, numeric ranges.
 - Backup `.zip` files are read lazily with limits (entries, sizes, decompression ratio) to resist malformed or malicious archives.
 - «Delete this browser's data» also ends the stored Google session.

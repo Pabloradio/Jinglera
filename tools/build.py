@@ -11,14 +11,15 @@ ver = re.search(r'APP_VERSION = "([^"]+)"', js).group(1)
 m = re.search(r'<script id="jg-lame" type="text/plain">(.*?)</script>', s, re.S)
 lame = ('<!-- MP3 encoder: LAME (lamejs 1.2.1, LGPL-3.0) · lame.sourceforge.net · github.com/zhuker/lamejs -->'
         '<script id="jg-lame" type="text/plain">' + m.group(1) + '</script>') if m else ''
-# Content Security Policy for the web build: the page may only talk to itself and to Google (sign-in, Drive, picker).
+# Content Security Policy for the web build: the page may only talk to itself, to its server (api.jinglera.com: quiet
+# renewal of the Google session) and to Google (sign-in, Drive, picker).
 # This limits where data could be sent if anything ever injected code. Inline code is needed by the single-file app.
 G = "https://*.google.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com"
 CSP = "; ".join([
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com " + G,
     "worker-src 'self' blob:",
-    "connect-src 'self' https://jinglera.com " + G,
+    "connect-src 'self' https://jinglera.com https://api.jinglera.com " + G,
     "frame-src https://accounts.google.com https://docs.google.com https://drive.google.com " + G,
     "img-src 'self' data: blob: " + G,
     "media-src 'self' blob: data:",

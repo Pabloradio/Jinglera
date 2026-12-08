@@ -111,9 +111,21 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   `openid email`) to the request and the checkboxes come back. The account email comes from Drive (`about?fields=user(emailAddress)`), not from `openid email`.
   The server (`server/`) follows the same rule: its code flow asks `drive.file` alone and it identifies people by Drive's
   `about.user` (`permissionId`, stable even if the email changes), not by an `id_token`.
-- Sign-in: Google Identity Services token model (popup, 1-hour access token, no refresh token in the browser). When it
-  expires the app asks for one tap («Conectar»). Blocked popups, a missing Drive permission and lost taps are handled
-  (`popupHelp`, `needConsent`, the «Continuar» dialog).
+- Sign-in (since 0.43): persistent through Jinglera's server (`SRV`, `GD.renewQuiet`). When `api.jinglera.com` is known to
+  answer (`GET /health` while Google loads), «Conectar» opens Google's popup in *code* mode (`initCodeClient`, `drive.file`
+  alone) and the code goes to `POST /auth/google`; the server keeps the refresh token and sets its session cookie, and the
+  device remembers it (`DEV.srv`). From then on a new 1-hour token comes from `POST /auth/token` with no window: 5 minutes
+  before expiry, at expiry or after a 401 (`onGoogleExpired`), and on opening the app with an expired token (`connectSource`).
+  Only if that fails does the app show «Conectar».
+- Fallback, so the app never depends on the server: if the server is not known to answer, the popup is today's token model
+  (1-hour token, no refresh token in the browser). If the server fails after the code popup (down, over quota,
+  `consent_required`), the code is spent and the tap no longer counts, so one «Continuar» tap opens the token popup.
+  A token popup clears `DEV.srv` (it may be another account). A 401 from the server (`no_session`, `reauth`) clears `DEV.srv`.
+  Calls to the server: only on jinglera.com and localhost (CORS allows only jinglera.com), 10 s timeout, after a failure
+  wait 1 min doubling to 1 h, never more than 60 an hour, a failed renewal is not retried for 2 minutes.
+  «Cerrar sesión» calls `DELETE /me` (the server revokes the grant and forgets the user).
+  Blocked popups, a missing Drive permission and lost taps are handled as before (`popupHelp`, `needConsent`, the
+  «Continuar» dialog); asking again for the Drive box always uses the token popup (the code client has no `prompt`).
 - Picker: adding audio from Drive, opening files of the Shows folder, receiving a show (`setFileIds`).
   The Fonoteca search offers «Buscar en Google Drive»: the picker opens with the typed words (`DocsView.setQuery`), so the
   whole Drive can be searched with `drive.file` (the broader scope would need Google's audit). «Buscar en este dispositivo»
@@ -171,9 +183,9 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 1. **Split the single file into modules** (data model and merge, audio engine, translations, Drive, sync, UI…), in phases,
    with the build still producing one `index.html`. Reasons: any developer can find their way, tests per module, several
    threads/agents can work in parallel. Do it with the tests as a safety net, one module at a time.
-2. **Cloudflare server** (`server/`, free Workers + D1, no R2). Built and tested locally; not yet published, and the app
-   does not use it yet (it changes only once the server works). What it does and why:
-   - **Session:** the app will sign in with Google's popup in *code* mode and give the code to the server, which keeps
+2. **Cloudflare server** (`server/`, free Workers + D1, no R2). Published at api.jinglera.com; the app uses it for the
+   session since 0.43 (§7); inbox and links are not used by the app yet. What it does and why:
+   - **Session:** the app signs in with Google's popup in *code* mode and give the code to the server, which keeps
      the refresh token encrypted (AES-GCM, key in Cloudflare secrets, bound to the user id) and sets an `HttpOnly;
      Secure; SameSite=Lax` cookie on `api.jinglera.com` (same site as jinglera.com, so Safari keeps it). The app asks
      the server for a new 1-hour token and keeps calling Drive itself: the server sees very little traffic and no audio.

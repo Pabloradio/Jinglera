@@ -1,16 +1,13 @@
 // A simulated Google (OAuth + Drive) for the tests. Accounts and files live in memory.
 import { env } from 'cloudflare:test';
 
-const b64 = (o) => {
-  let bin = '';
-  for (const b of new TextEncoder().encode(JSON.stringify(o))) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-};
-export const SCOPES = 'https://www.googleapis.com/auth/drive.file openid https://www.googleapis.com/auth/userinfo.email';
+export const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const token = (req) => (req.headers.get('Authorization') || '').replace('Bearer at-', '');
 
 export function makeGoogle() {
   const g = {
-    accounts: {},      // code -> {sub, email, name, noRefresh?, scope?}
+    accounts: {},      // code -> {sub, email, name, noRefresh?, scope?, noEmail?}
+    users: {},         // sub (Drive permissionId) -> Drive «about» user
     refresh: {},       // refresh token -> sub
     revoked: new Set(),
     files: {},         // fileId -> {owner, name, mimeType, size, body, trashed}
@@ -32,10 +29,9 @@ export function makeGoogle() {
         delete g.accounts[p.get('code')]; // codes are single-use
         const rt = a.noRefresh ? undefined : 'rt-' + a.sub + '-' + Math.random();
         if (rt) g.refresh[rt] = a.sub;
-        const id = { iss: 'https://accounts.google.com', aud: env.GOOGLE_CLIENT_ID, sub: a.sub, email: a.email,
-          email_verified: a.unverified ? false : true, name: a.name, exp: Math.floor(Date.now() / 1000) + 3600 };
-        return Response.json({ access_token: 'at-' + a.sub, expires_in: 3599, refresh_token: rt,
-          scope: a.scope ?? SCOPES, id_token: 'x.' + b64(id) + '.sig' });
+        g.users[a.sub] = { permissionId: a.sub, emailAddress: a.noEmail ? undefined : a.email, displayName: a.name };
+        // Only drive.file is asked for: Google sends no id_token.
+        return Response.json({ access_token: 'at-' + a.sub, expires_in: 3599, refresh_token: rt, scope: a.scope ?? SCOPES });
       }
       if (p.get('grant_type') === 'refresh_token') {
         const sub = g.refresh[p.get('refresh_token')];
@@ -47,9 +43,14 @@ export function makeGoogle() {
       g.revoked.add(new URLSearchParams(await req.text()).get('token'));
       return new Response('{}');
     }
+    if (url.hostname === 'www.googleapis.com' && url.pathname === '/drive/v3/about') {
+      const u = g.users[token(req)];
+      if (!u) return Response.json({ error: { code: 401 } }, { status: 401 });
+      return Response.json({ user: u });
+    }
     const m = url.pathname.match(/^\/drive\/v3\/files\/([^/]+)$/);
     if (url.hostname === 'www.googleapis.com' && m) {
-      const sub = (req.headers.get('Authorization') || '').replace('Bearer at-', '');
+      const sub = token(req);
       const f = g.files[decodeURIComponent(m[1])];
       if (!f || f.owner !== sub) return Response.json({ error: { code: 404 } }, { status: 404 });
       if (url.searchParams.get('alt') === 'media') return new Response(f.body, { headers: { 'Content-Length': String(f.body.length) } });

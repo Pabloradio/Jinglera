@@ -707,7 +707,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.43.0";
+const APP_VERSION = "0.44.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -2607,6 +2607,51 @@ const restOf = st => { const o=Object.assign({}, st); for(const k of ["shows","a
 const restSig = st => stableStr(restOf(st));
 function stateSigs(st){ return { s:Object.fromEntries((st.shows||[]).map(x=>[x.id, hashStr(showSig(x))])), a:Object.fromEntries((st.audios||[]).map(a=>[a.id, hashStr(audioSig(a))])), r:hashStr(restSig(st)) }; }
 const isBlankShow = x => !!x && (x.pages||[]).length<=1 && !((x.pages||[])[0]||{tiles:[]}).tiles.length;
+/* The shows as the cloud had them at this device's last sync (kept on the device, «cloudBase» in IndexedDB): with them, a show
+   changed on both devices is joined panel by panel and tile by tile, like a document edited by two people, instead of copied */
+let cloudBase=null;
+function mergeShow(b, l, r){
+  const rNewer=(r.updatedAt||0)>=(l.updatedAt||0), J=JSON.stringify;
+  const pick=(bv,lv,rv)=>J(lv)===J(rv) ? lv : J(lv)===J(bv) ? rv : J(rv)===J(bv) ? lv : rNewer ? rv : lv;   // the side that changed it; both: the newest
+  const tileSig=t=>J([t.pos,t.audio,!!t.pinned]), pageSig=p=>J([p.name,p.rows,p.cols,(p.tiles||[]).map(tileSig).sort()]);
+  const byId=a=>new Map((a||[]).map(x=>[x.id,x]));
+  // keeps what exists on one side only: new there, or deleted on the other side (dropped, unless this side changed it since)
+  const oneSide=(x, bx, sig)=> !bx || sig(x)!==sig(bx);
+  function mergePage(bp, lp, rp){
+    bp=bp||{ name:undefined, rows:undefined, cols:undefined, tiles:[] };
+    const out={ id:rp.id, name:pick(bp.name,lp.name,rp.name), rows:pick(bp.rows,lp.rows,rp.rows), cols:pick(bp.cols,lp.cols,rp.cols), tiles:[] };
+    const TB=byId(bp.tiles), TL=byId(lp.tiles), TR=byId(rp.tiles), tiles=[];
+    for(const id of new Set([...TR.keys(), ...TL.keys()])){ const tb=TB.get(id), tl=TL.get(id), tr=TR.get(id);
+      if(tl && tr){ const bb=tb||(rNewer?tr:tl); tiles.push({ id, pos:pick(bb.pos,tl.pos,tr.pos), audio:pick(bb.audio,tl.audio,tr.audio), pinned:pick(!!bb.pinned,!!tl.pinned,!!tr.pinned), stay:!!tb && tb.pos===pick(bb.pos,tl.pos,tr.pos), mine:true }); }
+      else if(tr){ if(oneSide(tr, tb, tileSig)) tiles.push({ id, pos:tr.pos, audio:tr.audio, pinned:!!tr.pinned, stay:!!tb && tb.pos===tr.pos, mine:rNewer }); }
+      else if(oneSide(tl, tb, tileSig)) tiles.push({ id, pos:tl.pos, audio:tl.audio, pinned:!!tl.pinned, stay:!!tb && tb.pos===tl.pos, mine:!rNewer });
+    }
+    // two tiles on the same place: the one that was already there, then the newest side's, keeps it; the other goes to the first free place
+    tiles.sort((a,b)=>(b.stay-a.stay) || (b.mine-a.mine));
+    const cap=capOf(out), used=new Set(), moved=[];
+    for(const t of tiles){ if(used.has(t.pos)) moved.push(t); else used.add(t.pos); }
+    for(const t of moved){ let k=0; while(k<cap && used.has(k)) k++; if(k>=cap) return null; t.pos=k; used.add(k); }
+    out.tiles=tiles.map(t=>({ id:t.id, pos:t.pos, audio:t.audio, pinned:t.pinned }));
+    return out;
+  }
+  const PB=byId(b.pages), PL=byId(l.pages), PR=byId(r.pages);
+  // panel order: of the side that reordered them; then the panels new on the other side, after the panel they follow there
+  const order=x=>J((x.pages||[]).map(p=>p.id).filter(id=>PL.has(id)&&PR.has(id)));
+  const first = order(l)!==order(b) && order(r)===order(b) ? l : r, second = first===l ? r : l;
+  const ids=(first.pages||[]).map(p=>p.id);
+  (second.pages||[]).forEach((p,i)=>{ if(ids.includes(p.id)) return; const prev=i ? second.pages[i-1].id : null, k=prev ? ids.indexOf(prev) : -1; ids.splice(k+1, 0, p.id); });
+  const pages=[];
+  for(const id of ids){ const bp=PB.get(id), lp=PL.get(id), rp=PR.get(id);
+    if(lp && rp){ const m=mergePage(bp, lp, rp); if(!m) return null; pages.push(m); }
+    else if(rp){ if(oneSide(rp, bp, pageSig)) pages.push(JSON.parse(J(rp))); }
+    else if(oneSide(lp, bp, pageSig)) pages.push(JSON.parse(J(lp)));
+  }
+  if(!pages.length) return null;
+  const out=JSON.parse(J(rNewer ? r : l));
+  out.name=pick(b.name, l.name, r.name); out.pages=pages; out.updatedAt=Math.max(l.updatedAt||0, r.updatedAt||0);
+  const oa=Math.max(l.openedAt||0, r.openedAt||0); if(oa) out.openedAt=oa;
+  return out;
+}
 function mergeStates(local, remote){
   const kS=new Set(DEV.knownShows||[]), kA=new Set(DEV.knownAudios||[]), kAt=DEV.knownAt||{}, kSig=DEV.knownSig||null;
   const newer = (remote.updatedAt||0) >= (local.updatedAt||0) ? remote : local;
@@ -2619,7 +2664,7 @@ function mergeStates(local, remote){
   const out = Object.assign(cl(newer), cl(restOf(restFrom)));
   // shows
   const L=new Map((local.shows||[]).map(x=>[x.id,x])), R=new Map((remote.shows||[]).map(x=>[x.id,x]));
-  const ids=[...R.keys(), ...[...L.keys()].filter(id=>!R.has(id))], shows=[]; mergeStates.dropped=[]; mergeStates.conflicts=[];
+  const ids=[...R.keys(), ...[...L.keys()].filter(id=>!R.has(id))], shows=[]; mergeStates.dropped=[]; mergeStates.conflicts=[]; mergeStates.joined=[];
   for(const id of ids){ const l=L.get(id), r=R.get(id);
     if(l && r){
       const sl=showSig(l), sr=showSig(r), cL=changed("s", id, sl), cR=changed("s", id, sr);
@@ -2631,7 +2676,10 @@ function mergeStates(local, remote){
       // With fingerprints: both contents differ from what the cloud had. Without them (data of an older version): both times are newer
       const base=kAt[id];
       const both = cL!==null && cR!==null ? cL && cR : base!=null && (l.updatedAt||0)>base && (r.updatedAt||0)>base;
-      if(both && sl!==sr){
+      const bs = both && sl!==sr && cloudBase && (cloudBase.shows||[]).find(x=>x.id===id);
+      const joined = bs ? mergeShow(bs, l, r) : null;
+      if(joined){ shows[shows.length-1]=joined; mergeStates.joined.push(joined.name); }
+      else if(both && sl!==sr){
         const c=cl(lose); c.id=uid(); c.name=tr("{1} (copia de {2})", lose.name, lose===l ? tr("este dispositivo") : tr("otro dispositivo")); c.updatedAt=Date.now();
         for(const p of c.pages||[]){ p.id=uid(); for(const t of p.tiles||[]) t.id=uid(); }
         shows.push(c); mergeStates.conflicts.push([win.name, c.name]); }
@@ -2659,7 +2707,8 @@ function mergeStates(local, remote){
   return out;
 }
 /* What this device and the cloud agree on, after a sync or a save */
-function markKnown(st){ st=st||S; DEV.knownShows=(st.shows||[]).map(x=>x.id); DEV.knownAudios=(st.audios||[]).map(a=>a.id); DEV.knownAt=Object.fromEntries((st.shows||[]).map(x=>[x.id, x.updatedAt||0])); DEV.knownSig=stateSigs(st); persistDev(); }
+function markKnown(st){ st=st||S; DEV.knownShows=(st.shows||[]).map(x=>x.id); DEV.knownAudios=(st.audios||[]).map(a=>a.id); DEV.knownAt=Object.fromEntries((st.shows||[]).map(x=>[x.id, x.updatedAt||0])); DEV.knownSig=stateSigs(st); persistDev();
+  cloudBase={ shows:JSON.parse(JSON.stringify(st.shows||[])) }; IDB.set("kv","cloudBase",cloudBase).catch(()=>{}); }
 function unionStates(remote, local){
   const r=JSON.parse(JSON.stringify(remote)), l=JSON.parse(JSON.stringify(local));
   const ids=new Set(r.audios.map(a=>a.id)); for(const a of l.audios||[]) if(!ids.has(a.id)){ if(/^d:/.test(a.blobKey||"")) a.missing=true; r.audios.push(a); }
@@ -6593,6 +6642,7 @@ async function importBundleIfAny(){
 }
 async function boot(){
   try{ const d=await IDB.get("kv","device"); if(d) DEV=Object.assign({...DEVICE_DEFAULTS}, d); }catch(e){}
+  try{ cloudBase=await IDB.get("kv","cloudBase")||null; }catch(e){}
   if(DEV.gFonoId){ if(!DEV.gLibraryId) DEV.gLibraryId=DEV.gFonoId; delete DEV.gFonoId; }   // stored as «gFonoId» before 0.35
   if(!DEV.mode && DEV.gStore) DEV.mode="cloud";
   if(!DEV.mode && DEV.source==="folder") DEV.mode="local";

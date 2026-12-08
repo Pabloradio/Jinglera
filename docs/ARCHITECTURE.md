@@ -99,6 +99,15 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   wins over a deletion made on the other device. The fingerprints are updated with what the cloud has right after reading it,
   even if the save that follows fails, and after a save with what was actually written. Device data from before 0.42
   (no fingerprints) falls back to the old time rule (`knownAt`) once. The app's master volume does not count as a change of the show.
+- **A show changed on both devices is joined, not copied (0.44):** the device keeps the shows as the cloud had them at its
+  last sync (`cloudBase` in IndexedDB, written by `markKnown`). With that base, `mergeShow` joins the two versions like a
+  document edited by two people: panels by id, tiles by id; each field (name, rows, cols, a tile's place, audio, pinned) takes
+  the side that changed it, the newest when both did; something new on one side is added, something deleted on one side
+  goes unless the other changed it. Two tiles on the same place: the one already there, then the newest side's, keeps it and
+  the other moves to the first free place. Panel order follows the side that reordered. Only when that is impossible (a full
+  panel) or there is no base (first sync after updating) is the older version saved as «X (copia de …)». Why: people add
+  audio to the same show from two devices at once and expect to see each other's tiles; copying the whole show hid the
+  tiles of the losing side in the copy.
 - **Save never overwrites blindly:** `saveRemote` checks the cloud's timestamp first; if another device saved, it merges first.
 - **Polling:** every 15 s, on returning to the app and on changing panel (`softSync`).
 - **Versions:** `jinglera.json` records `savedBy`; an older Jinglera that finds a newer one's save updates itself and saves nothing.

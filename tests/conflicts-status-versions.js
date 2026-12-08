@@ -1,4 +1,4 @@
-// 0.31: same show changed on two devices → newest kept, the other as a copy; status texts; versions sheet
+// 0.31: same show changed on two devices in a way that cannot be joined (0.44) → newest kept, the other as a copy; status texts; versions sheet
 const { chromium } = require('playwright'); const fs=require('fs');
 const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/', D=path.join(__dirname,'fixtures')+'/'; fs.mkdirSync(SP,{recursive:true});
 const { drive, route } = require('./lib/gmock.js');
@@ -17,17 +17,17 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const [ca,A]=await dev('A');
   await A.evaluate(()=>{ openShow().name='La mañana'; touch(); });
   const [fc]=await Promise.all([A.waitForEvent('filechooser'), A.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'Base.wav',D+'E.wav',D+'Flojo.wav']);
-  await A.waitForFunction(()=>S.audios.length===3 && S.audios.every(a=>a.driveId), null, {timeout:15000}); await A.evaluate(()=>saveRemote()); await A.waitForTimeout(500);
+  await A.waitForFunction(()=>S.audios.length===3 && S.audios.every(a=>a.driveId), null, {timeout:15000}); await A.evaluate(()=>{ PV()[0].rows=1; PV()[0].cols=4; touch(); }); await A.waitForTimeout(300); await A.evaluate(()=>saveRemote()); await A.waitForTimeout(500);
   const [cb,B]=await dev('B');
   ok((await shows(B))==='La mañana:3', 'B tiene «La mañana»');
   ok(await A.evaluate(()=>document.querySelector('#st span').textContent)==='Guardado en Google Drive', 'indicador: «'+await A.evaluate(()=>document.querySelector('#st span').textContent)+'»');
-  // both offline-edit the same show: A removes a tile, B renames a panel
-  await A.evaluate(()=>{ PV()[0].tiles.pop(); touch({noRemote:true}); DEV.pending=true; });
-  await B.evaluate(()=>{ PV()[0].name='Cortinillas'; touch({noRemote:true}); DEV.pending=true; });
+  // both offline-edit the same show and their changes cannot be joined: each puts a different jingle on the last free tile of a full panel
+  await A.evaluate(()=>{ PV()[0].tiles.push(newTile(S.audios[0], 3)); touch({noRemote:true}); DEV.pending=true; });
+  await B.evaluate(()=>{ PV()[0].tiles.push(newTile(S.audios[1], 3)); touch({noRemote:true}); DEV.pending=true; });
   await A.evaluate(()=>syncNow()); await A.waitForTimeout(600);
   await B.evaluate(()=>syncNow()); await B.waitForTimeout(800);
   const tB=await B.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' / '));
-  ok((await shows(B))==='La mañana (copia de otro dispositivo):2 | La mañana:3' && remote().shows.length===2, 'mismo show cambiado en dos dispositivos: se queda el más reciente y el otro como copia → '+await shows(B));
+  ok((await shows(B))==='La mañana (copia de otro dispositivo):4 | La mañana:4' && remote().shows.length===2, 'mismo show cambiado en dos dispositivos: se queda el más reciente y el otro como copia → '+await shows(B));
   console.log('   aviso:', tB.slice(0,200));
   await A.evaluate(()=>syncNow()); await A.waitForTimeout(500);
   ok((await shows(A))===(await shows(B)), 'A recibe lo mismo, sin preguntar nada: '+await shows(A));

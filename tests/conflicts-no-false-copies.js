@@ -70,7 +70,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   ok(await A.evaluate(()=>openShow().updatedAt)===before, 'el volumen general no cuenta como cambio del show');
   // 6) Pablo's case: adding audio to the same panel on one device, then on the other, while both keep syncing
   const OUT=path.join(__dirname,'out')+'/'; fs.mkdirSync(OUT,{recursive:true});
-  for(const [i,n] of ['Uno','Dos','Tres','Cuatro'].entries()){ const w=fs.readFileSync(D+'Base.wav'); w[w.length-2-i*2]^=0x55; fs.writeFileSync(OUT+n+'.wav', w); }
+  for(const [i,n] of ['Uno','Dos','Tres','Cuatro','Cinco'].entries()){ const w=fs.readFileSync(D+'Base.wav'); w[w.length-2-i*2]^=0x55; fs.writeFileSync(OUT+n+'.wav', w); }
   const add=async(p,f)=>{ const [fc]=await Promise.all([p.waitForEvent('filechooser'), p.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([OUT+f]); await p.waitForTimeout(250); };
   const tick=async n=>{ for(let i=0;i<n;i++){ await A.evaluate(()=>softSync(true)); await B.evaluate(()=>softSync(true)); await A.waitForTimeout(150); } };
   const n0=await A.evaluate(()=>PV()[0].tiles.length);
@@ -78,5 +78,18 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await A.waitForTimeout(2500); await tick(6); await A.waitForTimeout(2500); await tick(6);
   ok(!/copia/.test(await names(A)) && !/copia/.test(await names(B)), 'añadiendo audios en los dos dispositivos: ninguna copia → '+await names(A));
   ok(await A.evaluate(()=>PV()[0].tiles.length)===n0+4 && (await tiles(A))===(await tiles(B)), 'no desaparece ninguna casilla y los dos ven lo mismo: '+await tiles(A));
+  // 7) the same file added on both devices before they sync: one audio stays, the other's file goes to the trash
+  const nA=await A.evaluate(()=>S.audios.length);
+  await Promise.all([add(A,'Cinco.wav'), add(B,'Cinco.wav')]);
+  await A.waitForFunction(()=>S.audios.every(a=>a.driveId), null, {timeout:15000}); await B.waitForFunction(()=>S.audios.every(a=>a.driveId), null, {timeout:15000});
+  await A.waitForTimeout(2500); await tick(4); await A.waitForTimeout(2500); await tick(4);
+  const cinco=p=>p.evaluate(()=>S.audios.filter(a=>a.name==='Cinco').map(a=>a.id).join(','));
+  const live=[...drive.files.values()].filter(f=>f.name==='Cinco.wav' && !f.trashed).length;
+  ok(await A.evaluate(()=>S.audios.length)===nA+1 && (await cinco(A))===(await cinco(B)) && (await cinco(A)).split(',').length===1 && live===1, 'el mismo archivo añadido en los dos: queda uno ('+await cinco(A)+' / '+await cinco(B)+'), archivos en Drive: '+live);
+  ok(await A.evaluate(()=>{ const id=S.audios.find(a=>a.name==='Cinco').id; return PV()[0].tiles.filter(t=>t.audio===id).length; })===1 && (await tiles(A))===(await tiles(B)), 'una sola casilla con él y los dos ven lo mismo: '+await tiles(A));
+  // 8) the open show changed on the other device: the notice names it
+  await B.evaluate(()=>{ PV()[0].name='Avisos'; touch(); }); await B.waitForTimeout(2600); await tick(2);
+  const tA=await A.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' / '));
+  ok(/«La mañana» se ha actualizado con cambios de otro dispositivo/.test(tA), 'aviso con el nombre del show: '+tA.slice(0,120));
   console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
 })();

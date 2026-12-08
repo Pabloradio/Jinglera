@@ -707,7 +707,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.44.0";
+const APP_VERSION = "0.45.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -1297,7 +1297,7 @@ async function reconnectQuiet(){
   else { netWait=Math.min(netWait*2, 120000); if(!netDown) googleOrRetryBanner(); }
 }
 function googleBanner(){
-  UI.banner(esc(tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios de Google Drive.")), [[tr("Conectar"), ()=>connectGoogle(), true]]);
+  UI.banner(esc(tr("Sin conexión con Google Drive: puede haber cambios de otros dispositivos que aún no están aquí. Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios.")), [[tr("Conectar"), ()=>connectGoogle(), true]]);
 }
 /* For buttons: opens the session from the tap itself and reports errors */
 /* Prominent loading indicator, at the top and above everything */
@@ -2480,7 +2480,10 @@ function merge(layout, scan, kind){
     else gone.add(a.id);
   }
   if(gone.size){ base.audios=base.audios.filter(a=>!gone.has(a.id)); for(const p of allPages(base)) p.tiles=p.tiles.filter(t=>!gone.has(t.audio)); }
-  for(const f of files){ const k=fkey(f); if(used.has(k) || ignored.has(k)) continue; const a=newAudio({ name:stripExt(f.name) }); apply(a,f); base.audios.push(a); used.add(k); }
+  // a file uploaded in the last minutes may belong to another device that has not saved its layout yet (it is adding it with its
+  // name, settings and tile): it waits, or it would come in twice, once without them
+  const fresh = f => kind==="drive" && f.mtime && Date.now()-Date.parse(f.mtime) < 180000;
+  for(const f of files){ const k=fkey(f); if(used.has(k) || ignored.has(k) || fresh(f)) continue; const a=newAudio({ name:stripExt(f.name) }); apply(a,f); base.audios.push(a); used.add(k); }
   base.ignored = [...ignored].filter(k=>files.some(f=>fkey(f)===k));
   return base;
 }
@@ -2492,6 +2495,7 @@ async function syncNow(opts={}){
     const origin = await provider.origin();
     const sameOrigin = S._origin===origin;
     const prevSnap = snapS();
+    const openBefore = (()=>{ const x=openShow(); return x ? showSig(x) : null; })();
     const scan = await provider.scan();
     if(scan.panel && await newerElsewhere(scan.panel.savedBy)){ setStatus("err", tr("Hace falta actualizar Jinglera")); return; }
     const remote = scan.panel ? normalizeState(scan.panel) : null;
@@ -2528,6 +2532,7 @@ async function syncNow(opts={}){
     if(layout===remote && layoutSig(remote)!==layoutSig(S)) await backupLocal(direction==="pull" ? "Antes de traer la disposición de "+whereName() : "Sustituida por la de "+whereName()+" al sincronizar");
     const merged = merge(layout, scan, provider.kind);
     merged._origin = origin;
+    const twins = direction==="auto" ? joinTwins(merged) : [];
     if(remote) markKnown(remote);   // this device has now seen what the cloud has, even if the save that follows fails
     let changedFromRemoteForce = false;
     const changedFromRemote = () => changedFromRemoteForce || direction==="push" || !remote || JSON.stringify(stripVolatile(merged)) !== JSON.stringify(stripVolatile(remote));
@@ -2536,11 +2541,14 @@ async function syncNow(opts={}){
     // can be undone: goes back to what there was before loading the outside layout
     if(layout===remote && remote && layoutSig(remote)!==layoutSig(prevSnap) && hasContent(prevSnap)){ hist.push({ label:tr("Cargar la disposición de {1}", whereName()), state:prevSnap }); if(hist.length>60) hist.shift(); redoSt.length=0; updateUndoBtn(); }
     persistLocal(); applySettings(); render();
+    // the show open here was changed on another device: say so, by its name (nothing to decide: the changes are already joined)
+    syncNow.openChanged = "";
+    { const x=openShow(); if(direction==="auto" && sameOrigin && openBefore!=null && x && showSig(x)!==openBefore){ syncNow.openChanged=x.name; toast(tr("«{1}» se ha actualizado con cambios de otro dispositivo", x.name)); } }
     // when changing storage location or when this device pushes, whatever exists only here is copied there
     if(await healOrphans()) changedFromRemoteForce = true;
     await fetchMissingBlobs();
     preloadAround();
-    if(changedFromRemote()){ await saveRemote({ fresh:true }); } else { DEV.pending=false; DEV.lastRemoteAt=(remote&&remote.updatedAt)||0; markKnown(); persistDev(); if(!writeShowsLater.done){ writeShowsLater.done=true; writeShowsLater(); } }
+    if(changedFromRemote()){ await saveRemote({ fresh:true }); if(twins.length && provider.trashFile && !saveFailed) for(const a of twins){ try{ await provider.trashFile(a); }catch(e){ console.warn("twin", e); } } } else { DEV.pending=false; DEV.lastRemoteAt=(remote&&remote.updatedAt)||0; markKnown(); persistDev(); if(!writeShowsLater.done){ writeShowsLater.done=true; writeShowsLater(); } }
     gcBlobs();
     if(status.state!=="err") setStatus("ok", provider.label);
     if(opts.toast) toast(direction==="pull" ? "Disposición traída de "+whereName() : direction==="push" ? "Disposición enviada a "+whereName() : tr("Al día con {1}", whereName()));
@@ -2705,6 +2713,26 @@ function mergeStates(local, remote){
   out.ignored=[...new Set([...(local.ignored||[]), ...(remote.ignored||[])])];
   out.updatedAt=Math.max(local.updatedAt||0, remote.updatedAt||0);
   return out;
+}
+/* The same file added on two devices before they synced ends up twice in the Fonoteca, each copy with its own file in the
+   cloud. They are the same audio when the fingerprint of the original file (srcHash: SHA-256 of its content, so two different
+   files never share it in practice) and everything a tile shows and plays (audioLook) are equal, and both files are already
+   uploaded and different. Copies made on purpose («Duplicar como audio independiente») have another name and share the file,
+   so they never match. Every device keeps the same one (smallest id), so two devices joining at once agree.
+   The tiles of the other one move to it (a panel that already has it loses the extra tile); returns the audios to remove */
+function joinTwins(st){
+  const groups=new Map();
+  for(const a of st.audios||[]) if(a.srcHash && a.driveId && !a.missing){ const k=a.srcHash+"|"+audioLook(a); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(a); }
+  const gone=[];
+  for(const g of groups.values()){ if(g.length<2) continue;
+    g.sort((a,b)=>a.id<b.id?-1:1); const keep=g[0];
+    for(const d of g.slice(1)){ if(d.driveId===keep.driveId) continue;
+      for(const x of st.shows||[]) for(const p of x.pages||[]){ const mine=(p.tiles||[]).filter(t=>t.audio===d.id); if(!mine.length) continue;
+        if(p.tiles.some(t=>t.audio===keep.id)) p.tiles=p.tiles.filter(t=>!mine.includes(t)); else mine.forEach(t=>{ t.audio=keep.id; }); }
+      gone.push(d); } }
+  if(gone.length){ const ids=new Set(gone.map(a=>a.id)); st.audios=st.audios.filter(a=>!ids.has(a.id)); }
+  // a file still used by another audio (a copy made on purpose) is not thrown away
+  return gone.filter(d=>!st.audios.some(a=>a.driveId===d.driveId));
 }
 /* What this device and the cloud agree on, after a sync or a save */
 function markKnown(st){ st=st||S; DEV.knownShows=(st.shows||[]).map(x=>x.id); DEV.knownAudios=(st.audios||[]).map(a=>a.id); DEV.knownAt=Object.fromEntries((st.shows||[]).map(x=>[x.id, x.updatedAt||0])); DEV.knownSig=stateSigs(st); persistDev();
@@ -6693,7 +6721,7 @@ async function softSync(force){
   polling=true; lastPoll=Date.now();
   try{
     const st=await provider.stamp();
-    if(st && provider.lastStamp && st!==provider.lastStamp && !dirty && !saving){ await syncNow(); if(status.state==="ok") toast(tr("Cambios traídos de {1}", whereName())); }
+    if(st && provider.lastStamp && st!==provider.lastStamp && !dirty && !saving){ await syncNow(); if(status.state==="ok" && !syncNow.openChanged) toast(tr("Cambios traídos de {1}", whereName())); }
     else if(st && !provider.lastStamp) provider.lastStamp=st;
   }catch(e){ if(e && e.auth) onGoogleExpired(); }
   finally{ polling=false; }

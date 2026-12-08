@@ -108,6 +108,15 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   panel) or there is no base (first sync after updating) is the older version saved as «X (copia de …)». Why: people add
   audio to the same show from two devices at once and expect to see each other's tiles; copying the whole show hid the
   tiles of the losing side in the copy.
+- **The same file added on two devices is joined (0.45, `joinTwins`):** two audios are the same when their `srcHash` (SHA-256
+  of the original file: different files never share it in practice) and everything a tile shows and plays (`audioLook`) are
+  equal and both files are uploaded and different. Every device keeps the smallest id, so two devices joining at once agree;
+  the other's tiles move to it (a panel that already has it loses the extra tile) and its file goes to the Drive trash after
+  the save. Copies made on purpose («Duplicar como audio independiente») have another name and share the file: never joined.
+- **Files uploaded in the last 3 minutes are not adopted as unknown audio (0.45, `merge`):** they may belong to another device
+  that has not saved its layout yet; adopting them made a second, nameless-settings audio for the same file.
+- **Notices (0.45):** when a sync changes the show open here, a toast names it («“X” se ha actualizado con cambios de otro
+  dispositivo»); the Google banner says that changes from other devices may be missing while the session is not active.
 - **Save never overwrites blindly:** `saveRemote` checks the cloud's timestamp first; if another device saved, it merges first.
 - **Polling:** every 15 s, on returning to the app and on changing panel (`softSync`).
 - **Versions:** `jinglera.json` records `savedBy`; an older Jinglera that finds a newer one's save updates itself and saves nothing.

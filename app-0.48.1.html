@@ -710,7 +710,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.48.0";
+const APP_VERSION = "0.48.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -2584,7 +2584,7 @@ async function syncNow(opts={}){
       }
     }
     if(layout!==S && layout!==remote && hasContent(S) && layoutSig(layout)!==layoutSig(S)) await backupLocal(tr("Antes de juntar los cambios de {1}", whereName()));
-    if(layout!==S && layout!==remote && mergeStates.dropped && mergeStates.dropped.length) toast(tr("Show(s) eliminados en otro dispositivo: {1}. Si hace falta, están en «Recuperar una versión anterior».", mergeStates.dropped.join(", ")));
+    if(layout!==S && layout!==remote && mergeStates.dropped && mergeStates.dropped.length) toast(tr("Show(s) eliminados en otro dispositivo: {1}. Si hace falta, están en «Historial de tus shows» (Ajustes → Datos).", mergeStates.dropped.join(", ")));
     if(layout!==S && layout!==remote && mergeStates.conflicts && mergeStates.conflicts.length) toast(tr("«{1}» se cambió en dos dispositivos a la vez: se queda la versión más reciente y la otra se guarda como «{2}».", mergeStates.conflicts[0][0], mergeStates.conflicts[0][1]), false, { label:tr("Ver shows"), fn:()=>showsSheet() });
     if(layout===remote && layoutSig(remote)!==layoutSig(S)) await backupLocal(direction==="pull" ? "Antes de traer la disposición de "+whereName() : "Sustituida por la de "+whereName()+" al sincronizar");
     const merged = merge(layout, scan, provider.kind);
@@ -4145,7 +4145,7 @@ const UI = (() => {
     longPress($("#undobtn"), ()=>popMenu($("#undobtn"), "Historial", [
       { label: hist.length ? "Deshacer: "+hist[hist.length-1].label : "Nada que deshacer", disabled:!hist.length, run:undo },
       { label: redoSt.length ? "Rehacer: "+redoSt[redoSt.length-1].label : "Nada que rehacer", disabled:!redoSt.length, run:redo },
-      { label: "Recuperar una versión anterior…", run:()=>backupsSheet() }
+      { label: "Historial de tus shows…", run:()=>backupsSheet() }
     ]), ()=>undo());
     $("#redobtn").onclick=()=>redo();
     bindSwipeZone($("#swz"));
@@ -5970,15 +5970,15 @@ async function backupsSheet(){
   const list = await backupIndex();
   const haveKeys = new Set((await IDB.keys("blobs"))||[]);
   openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Recuperar una versión anterior</h2></div>
+    sh.innerHTML=`<div class="sh-h"><h2>Historial de tus shows</h2></div>
       <div class="sh-b">
-        <p class="note" style="font-size:14px;margin:0">Jinglera guarda sola cómo estaban tus shows antes de cada cambio importante. Si algo sale mal, elige el momento y pulsa «Recuperar»: lo de ahora también se guarda, y se puede deshacer.</p>
+        <p class="note" style="font-size:14px;margin:0">Jinglera guarda sola cómo estaban tus shows y la Fonoteca antes de cada cambio importante (no son versiones de la app). Si algo sale mal, elige el momento y pulsa «Recuperar»: lo de ahora también se guarda, y se puede deshacer.</p>
         <div id="bk-list" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
       <div class="sh-f"><button class="btn" id="bk-open">Abrir una copia (.zip)…</button><span style="flex:1"></span><button class="btn pri" id="bk-x">Cerrar</button></div>`;
     $("#bk-open",sh).onclick=()=>{ close(); openCopyFile(); };
     const box=$("#bk-list",sh);
-    if(!list.length){ box.innerHTML='<div class="note">Todavía no hay versiones anteriores.</div>'; }
+    if(!list.length){ box.innerHTML='<div class="note">Todavía no hay nada en el historial.</div>'; }
     list.forEach((b,i)=>{
       const n=b.tiles||0;
       const r=document.createElement("div"); r.className="bk-row";
@@ -5988,7 +5988,7 @@ async function backupsSheet(){
       r.querySelector("button").onclick=async()=>{
         if(!await confirmDlg(tr("Recuperar esta versión"), tr("Tus shows y la Fonoteca vuelven a como estaban entonces. Lo de ahora también se guarda y se puede deshacer."),tr("Recuperar"),tr("Cancelar"))) return;
         const saved=await IDB.get("kv", b.key); if(!saved){ toast(tr("Esta versión ya no está en este dispositivo."), true); return; }
-        await backupLocal("Antes de recuperar una versión"); checkpoint(tr("Recuperar una versión anterior"));
+        await backupLocal("Antes de recuperar una versión"); checkpoint(tr("Recuperar del historial"));
         const keep={ _origin:S._origin };
         S = Object.assign(normalizeState(saved), keep, { updatedAt:Date.now() });
         for(const p of S.pages) for(const t of p.tiles) t._st=S;
@@ -6025,13 +6025,6 @@ function dataSheet(){
           <div class="row"><span class="lb"></span><div class="ctl" id="dd-acts"></div></div>
           <div class="row"><label for="dd-src">Guardar en<span class="hint">Al cambiar, tus shows y audios se llevan al nuevo sitio y no se borra nada del anterior.</span></label><div class="ctl"><select id="dd-src">${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div></div>
         </div>
-        <div class="grp"><h3>Historial</h3>
-          <div class="row"><span class="lb">Recuperar una versión anterior<span class="hint">Cómo estaban tus shows antes de un cambio, por si algo sale mal.</span></span><div class="ctl"><button class="btn" id="dd-bk">Ver versiones…</button></div></div>
-        </div>
-        ${provider && provider.scan ? `<details class="grp adv"><summary>Si algo no cuadra entre dispositivos</summary>
-          <div class="note">Normalmente no hace falta: la app guarda cada cambio y trae lo nuevo al abrirse y al volver a ella.</div>
-          <div class="row"><span class="lb">Comprobar ahora</span><div class="ctl"><button class="btn" id="dd-sync">Comprobar</button></div></div>
-        </details>` : ""}
       </div>
       <div class="sh-f"><span style="flex:1"></span><button class="btn pri" id="dd-x">Cerrar</button></div>`;
     $(".where b",sh).textContent=w.title; $(".where span",sh).textContent=w.hint;
@@ -6053,8 +6046,6 @@ function dataSheet(){
       DEV.source="local"; DEV.gStore=false; DEV.mode="local"; persistDev(); await connectSource(true);
       toast(tr("Ahora se guarda solo en este dispositivo. Lo que había en {1} sigue allí.", w.title));
     };
-    $("#dd-bk",sh).onclick=()=>{ close(); backupsSheet(); };
-    const d1=$("#dd-sync",sh); if(d1) d1.onclick=()=>{ close(); syncNow({ toast:true }); };
     $("#dd-x",sh).onclick=close;
     infoize(sh);
   });
@@ -6313,7 +6304,7 @@ function settingsSheet(tab="sound"){
         <div class="row"><span class="lb" id="s-where" data-notr></span><div class="ctl"><button class="btn pri" id="s-data">Almacenamiento y sesión…</button></div></div>
         </div>
         <div class="grp"><h3>Historial y copia</h3>
-        <div class="row"><span class="lb">Recuperar una versión anterior<span class="hint">Cómo estaban tus shows antes de un cambio, por si algo sale mal</span></span><div class="ctl"><button class="btn" id="s-bk">Ver versiones…</button></div></div>
+        <div class="row"><span class="lb">Historial de tus shows<span class="hint">Cómo estaban tus shows y la Fonoteca antes de cada cambio importante, por si algo sale mal</span></span><div class="ctl"><button class="btn" id="s-bk">Ver historial…</button></div></div>
         <div class="row"><span class="lb">Copia completa (.zip)<span class="hint">Tus paneles, la Fonoteca y todos los audios, más la app. Sirve de copia de seguridad (ábrela con «Abrir una copia») y para usar la app sin conexión: descomprime y abre Jinglera.html.</span></span><div class="ctl"><button class="btn pri" id="s-zip">Descargar .zip</button></div></div>
         ${!installPrompt && safariInstallHelp() ? `<div class="row"><span class="lb">Instalar Jinglera en este dispositivo<span class="hint">${esc(safariInstallHelp())}</span></span></div>` : ""}
         ${installPrompt && !isStandalone() ? `<div class="row"><span class="lb">Instalar Jinglera en este dispositivo<span class="hint">Con su icono, en su propia ventana y funcionando sin conexión. Se actualiza sola.</span></span><div class="ctl"><button class="btn pri" id="s-install">Instalar</button></div></div>` : ""}

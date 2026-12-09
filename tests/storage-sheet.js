@@ -1,4 +1,4 @@
-// 0.47: the status chip's window is «Almacenamiento y sesión»: no «Añadir», the full copy (.zip) lives in the Fonoteca, not in the logo menu
+// 0.47-0.48: the status chip's window is «Almacenamiento y sesión»: no «Añadir», the full copy (.zip) lives in the Fonoteca, not in the logo menu
 const { chromium } = require('playwright'); const fs=require('fs');
 const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/'; fs.mkdirSync(SP,{recursive:true});
 const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
@@ -14,11 +14,16 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const h=await page.textContent('.sheet .sh-h h2'), groups=await page.$$eval('.sheet .grp h3', e=>e.map(x=>x.textContent));
   await page.screenshot({path:SP+'storage-sheet.png'});
   ok(h==='Almacenamiento y sesión', 'título de la ventana: '+h);
-  ok(!groups.includes('Añadir jingles') && !(await page.$('#dd-add')) && !(await page.$('#dd-zip')), 'sin «Añadir jingles» ni descarga: '+groups.join(' · '));
+  ok(groups.join('|')==='Dónde se guardan' && !(await page.$('#dd-add')) && !(await page.$('#dd-zip')) && !(await page.$('#dd-bk')) && !(await page.$('#dd-sync')) && !(await page.$('.sheet details')), 'solo dónde se guarda y la sesión (sin añadir, descarga, historial ni «Si algo no cuadra»): '+groups.join(' · '));
   await page.click('#dd-x'); await page.waitForTimeout(200);
   await page.click('.top .brand'); const m=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
   ok(!m.some(x=>/Tus jingles|Almacenamiento/.test(x)), 'el menú del logo ya no la tiene: '+m.join(' · '));
   await page.keyboard.press('Escape');
+  // 0.48: the version history is «Historial de tus shows», in Settings → Datos and in Undo's long-press menu
+  await page.evaluate(()=>settingsSheet('data')); await page.waitForSelector('#s-bk');
+  const sb=await page.$eval('#s-bk', e=>e.closest('.row').querySelector('.lb').firstChild.textContent);
+  ok(sb==='Historial de tus shows' && await page.textContent('#s-bk')==='Ver historial…', 'Ajustes → Datos: «'+sb+'»');
+  await page.click('#s-bk'); await page.waitForSelector('.sheet .sh-h h2:has-text("Historial de tus shows")'); await page.click('#bk-x'); await page.waitForTimeout(200);
   await page.click('#libbtn'); await page.waitForSelector('#lib-zip');
   const [dl]=await Promise.all([page.waitForEvent('download',{timeout:20000}), page.click('#lib-zip')]);
   ok(/\.zip$/.test(dl.suggestedFilename()), 'la Fonoteca descarga la copia completa: '+dl.suggestedFilename());

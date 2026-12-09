@@ -38,7 +38,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   // versions sheet
   await B.evaluate(()=>backupsSheet()); await B.waitForTimeout(300);
   const h=await B.textContent('.scrim h2'), fb=await B.$$eval('.scrim .sh-f button', e=>e.map(x=>x.textContent));
-  ok(h==='Recuperar una versión anterior' && fb.join('|')==='Abrir una copia (.zip)…|Cerrar', 'historial: «'+h+'» · '+fb.join(' · '));
+  ok(h==='Historial de tus shows' && fb.join('|')==='Abrir una copia (.zip)…|Cerrar', 'historial: «'+h+'» · '+fb.join(' · '));
   await B.screenshot({path:SP+'v31-versiones.png'});
   console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
 })();

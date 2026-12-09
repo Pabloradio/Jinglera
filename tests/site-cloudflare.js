@@ -6,9 +6,13 @@ const { chromium } = require('playwright'); const fs=require('fs'); const path=r
 const { spawn, execFileSync } = require('child_process');
 const ROOT=path.resolve(__dirname,'..');
 const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
-const V=/APP_VERSION = "([^"]+)"/.exec(fs.readFileSync(ROOT+'/index.html','utf8'))[1];
-const META=/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(fs.readFileSync(ROOT+'/index.html','utf8'))[1];
+let V, META;
+const readPage=html=>{ V=/APP_VERSION = "([^"]+)"/.exec(html)[1];
+  META=/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html)[1]; };
 (async()=>{
+  // A published site is checked against its own page (another release may have gone out since this checkout)
+  readPage(process.env.SITE_URL ? await (await fetch(process.env.SITE_URL.replace(/\/$/,'')+'/index.html')).text()
+                                 : fs.readFileSync(ROOT+'/index.html','utf8'));
   let base=process.env.SITE_URL, dev=null;
   if(!base){
     execFileSync('python3', [ROOT+'/tools/build_site.py'], { stdio:'ignore' });

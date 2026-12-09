@@ -40,7 +40,11 @@ export function makeGoogle() {
       }
     }
     if (url.href === 'https://oauth2.googleapis.com/revoke') {
-      g.revoked.add(new URLSearchParams(await req.text()).get('token'));
+      // Like Google: revoking any token of a grant (access or refresh) withdraws the whole grant.
+      const t = new URLSearchParams(await req.text()).get('token');
+      g.revoked.add(t);
+      const sub = g.refresh[t] || (t && t.startsWith('at-') ? t.slice(3) : null);
+      for (const [rt, s] of Object.entries(g.refresh)) if (s === sub) g.revoked.add(rt);
       return new Response('{}');
     }
     if (url.hostname === 'www.googleapis.com' && url.pathname === '/drive/v3/about') {

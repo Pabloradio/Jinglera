@@ -150,6 +150,38 @@ describe('Google session', () => {
     expect((await call('/auth/token', { method: 'POST', cookie: b.cookie })).status).toBe(200);
   });
 
+  it('logout-all ends every session and withdraws the Google permission', async () => {
+    const a = await signIn('u1');
+    const b = await signIn('u1');
+    const other = await signIn('u2');
+    const r = await call('/auth/logout-all', { method: 'POST', cookie: a.cookie });
+    expect(r.status).toBe(200);
+    expect(r.data).toEqual({ ok: true, revoked: true });
+    expect(r.res.headers.get('Set-Cookie')).toContain('Max-Age=0');
+    for (const c of [a.cookie, b.cookie]) expect((await call('/auth/token', { method: 'POST', cookie: c })).data.error).toBe('no_session');
+    expect((await call('/auth/token', { method: 'POST', cookie: other.cookie })).status).toBe(200);
+    // Allowing Jinglera again does not bring the old sessions back.
+    const again = await signIn('u1');
+    expect((await call('/auth/token', { method: 'POST', cookie: again.cookie })).status).toBe(200);
+    expect((await call('/auth/token', { method: 'POST', cookie: b.cookie })).status).toBe(401);
+    expect((await call('/auth/logout-all', { method: 'POST' })).status).toBe(401);
+  });
+
+  it('a permission withdrawn outside the server ends every session, also after allowing Jinglera again', async () => {
+    const a = await signIn('u1');
+    const b = await signIn('u1');
+    for (const rt of Object.keys(g.refresh)) if (g.refresh[rt] === 'u1') g.revoked.add(rt); // e.g. revoked by the app with its token
+    const again = await signIn('u1'); // new consent → new refresh token; the stored one no longer works
+    expect((await call('/auth/token', { method: 'POST', cookie: again.cookie })).status).toBe(200);
+    for (const c of [a.cookie, b.cookie]) expect((await call('/auth/token', { method: 'POST', cookie: c })).status).toBe(401);
+  });
+
+  it('a new refresh token while the stored one works keeps the other sessions', async () => {
+    const a = await signIn('u1');
+    await signIn('u1');
+    expect((await call('/auth/token', { method: 'POST', cookie: a.cookie })).status).toBe(200);
+  });
+
   it('DELETE /me revokes Google access and deletes everything about the user', async () => {
     const a = await signIn('u1', 'a@x.com');
     const b = await signIn('u2', 'b@x.com');

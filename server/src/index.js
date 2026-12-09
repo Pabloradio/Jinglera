@@ -12,6 +12,7 @@ const ROUTES = [
   ['POST', /^\/auth\/google$/, auth.signIn, true],
   ['POST', /^\/auth\/token$/, auth.token, true],
   ['POST', /^\/auth\/logout$/, auth.logout, true],
+  ['POST', /^\/auth\/logout-all$/, auth.logoutAll, true],
   ['DELETE', /^\/me$/, auth.deleteMe, true],
   ['POST', /^\/inbox$/, inbox.send, true],
   ['GET', /^\/inbox$/, inbox.list, true],

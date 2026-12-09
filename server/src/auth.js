@@ -41,11 +41,40 @@ export async function accessFor(env, sub, refreshEnc) {
     return await refreshAccess(env, refreshToken);
   } catch (e) {
     if (e instanceof GoogleError && e.code === 'revoked') {
-      await env.DB.prepare('UPDATE users SET refresh_enc = NULL WHERE sub = ?1').bind(sub).run();
+      // The permission was withdrawn (in the app on any device, or in the Google account): every session of the user
+      // ended with it. Deleting them keeps them from coming back to life when the user allows Jinglera again.
+      await endAllSessions(env, sub);
       throw new HttpError(401, 'reauth');
     }
     throw e;
   }
+}
+
+/** Ends every session of a user and forgets the refresh token (the Google permission is gone or being withdrawn). */
+async function endAllSessions(env, sub) {
+  await env.DB.batch([
+    env.DB.prepare('UPDATE users SET refresh_enc = NULL WHERE sub = ?1').bind(sub),
+    env.DB.prepare('DELETE FROM sessions WHERE sub = ?1').bind(sub),
+  ]);
+}
+
+/**
+ * Before a new refresh token replaces the stored one: if the stored one no longer works, the permission was withdrawn
+ * outside this server (in the app through Google directly, or in the Google account), and the sessions made with it
+ * must not come back to life with the new permission. A stored token that still works keeps its sessions.
+ */
+async function dropDeadSessions(env, sub) {
+  const row = await env.DB.prepare('SELECT refresh_enc FROM users WHERE sub = ?1').bind(sub).first();
+  if (!row) return;
+  if (row.refresh_enc) {
+    try {
+      await refreshAccess(env, await decrypt(row.refresh_enc, env.TOKEN_KEY, sub));
+      return;
+    } catch (e) {
+      if (!(e instanceof GoogleError && e.code === 'revoked')) return; // Google down: keep everything
+    }
+  }
+  await env.DB.prepare('DELETE FROM sessions WHERE sub = ?1').bind(sub).run();
 }
 
 // POST /auth/google {code} — sign in with the code from Google's popup.
@@ -61,6 +90,7 @@ export async function signIn(req, env) {
   const hash = await emailHash(g.email, env.EMAIL_PEPPER);
   const name = cleanText(g.name, 80);
   const refreshEnc = g.refreshToken ? await encrypt(g.refreshToken, env.TOKEN_KEY, g.sub) : null;
+  if (refreshEnc) await dropDeadSessions(env, g.sub);
   // Google only sends a refresh token on first consent; keep the stored one otherwise.
   await env.DB.prepare(
     `INSERT INTO users (sub, email_hash, name, refresh_enc, created_at, last_seen) VALUES (?1, ?2, ?3, ?4, ?5, ?5)
@@ -100,6 +130,19 @@ export async function logout(req, env) {
   const s = await getSession(req, env);
   if (s) await env.DB.prepare('DELETE FROM sessions WHERE id_hash = ?1').bind(s.idHash).run();
   return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0) });
+}
+
+// POST /auth/logout-all — ends the user's sessions on every device and withdraws Jinglera's Google permission, so that
+// no device (also those connected without the server, with a 1-hour token) can reach the user's Drive any more.
+// `revoked: false` means Google did not confirm the withdrawal: the app then withdraws it with its own token.
+export async function logoutAll(req, env) {
+  const s = await requireSession(req, env);
+  let revoked = false;
+  if (s.refreshEnc) {
+    try { revoked = await revoke(await decrypt(s.refreshEnc, env.TOKEN_KEY, s.sub)); } catch { /* app revokes too */ }
+  }
+  await endAllSessions(env, s.sub);
+  return json({ ok: true, revoked }, 200, { 'Set-Cookie': sessionCookie('', 0) });
 }
 
 // DELETE /me — forget the user: revoke Google's permission and delete every row about them.

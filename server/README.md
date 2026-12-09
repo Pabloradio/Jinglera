@@ -23,6 +23,7 @@ It does three things:
 | `POST /auth/google` `{code}` | sign in; returns `{accessToken, expiresIn, email, name}` and sets the cookie | creates it |
 | `POST /auth/token` | new 1-hour access token | yes |
 | `POST /auth/logout` | end this device's session | yes |
+| `POST /auth/logout-all` | end the sessions of every device and withdraw Google's permission; returns `{revoked}` | yes |
 | `DELETE /me` | revoke Google access and delete everything about the user | yes |
 | `POST /inbox` `{to, fileId, show, message}` | send a show (file in the sender's Drive) | yes |
 | `GET /inbox` | shows sent to me | yes |
@@ -33,7 +34,10 @@ It does three things:
 | `GET /links/:token` | download with the link | public (unguessable token) |
 
 Every route except the two public ones needs the header `X-Jinglera: 1` and, when the browser sends `Origin`,
-`https://jinglera.com` (CORS is allowed for that origin only). Errors are JSON `{error: "<code>"}`. Codes the app
+`https://jinglera.com` (CORS is allowed for that origin only). Errors are JSON `{error: "<code>"}`. When Google's permission
+turns out to be withdrawn (a refresh fails with `invalid_grant`, or a new refresh token arrives while the stored one no
+longer works), every session of that user is deleted, so old sessions never come back to life when the user allows
+Jinglera again. Codes the app
 must handle: `no_session` (401), `reauth` (401: ask Google again), `consent_required` (409: Google sent no refresh token and none is stored; the server revoked the grant, so the next
 code popup shows Google's consent screen and brings one), `no_email` (400: Drive gave no email for the account), `limit_*` (429), `sender_gone` (410), `google_error` (502).
 

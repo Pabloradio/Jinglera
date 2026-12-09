@@ -62,8 +62,9 @@ export async function refreshAccess(env, refreshToken) {
   return { accessToken: data.access_token, expiresIn: data.expires_in, scopes: String(data.scope || '').split(' ') };
 }
 
+/** Withdraws Jinglera's permission for the account (the whole grant: every access and refresh token). true = done. */
 export async function revoke(token) {
-  try { await postForm(REVOKE_URL, { token }); } catch { /* best effort */ }
+  try { return (await postForm(REVOKE_URL, { token })).res.ok; } catch { return false; }
 }
 
 /** Metadata of a Drive file the token can see (drive.file: only files Jinglera created or the user picked). */

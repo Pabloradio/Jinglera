@@ -1,0 +1,56 @@
+# Publishes the website (jinglera.com) to Cloudflare as Workers static assets on every push to main.
+# Only files, no script: requests are free and unlimited on the free plan. Never enable Workers Paid or R2.
+# Same repository secrets as the server: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# Until the domain moves (see docs/ARCHITECTURE.md §9) the site is only at jinglera-web.<account>.workers.dev
+# and GitHub Pages keeps serving jinglera.com from the same commit.
+name: Web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ['site/**', 'tools/build_site.py', 'tests/site-cloudflare.js', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
+      - name: Wrangler (the server's pinned version)
+        run: npm ci
+        working-directory: server
+      - name: Assemble the site (site/dist)
+        run: python3 tools/build_site.py
+      - name: Check it locally (addresses, headers, nothing private published)
+        run: |
+          cd site && ../server/node_modules/.bin/wrangler dev --port 8797 --ip 127.0.0.1 > /tmp/dev.log 2>&1 &
+          for i in $(seq 1 40); do curl -fsS -o /dev/null http://127.0.0.1:8797/sw.js && break; sleep 1; done
+          v=$(grep -o 'APP_VERSION = "[^"]*"' index.html | head -1 | cut -d'"' -f2)
+          for u in / /index.html "/app-$v.html" /sw.js /manifest.webmanifest /acerca.html /assets/logo.svg; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8797$u"); echo "$u $code"; [ "$code" = 200 ] || exit 1
+          done
+          for u in /src/Jinglera.artifact.html /tools/build.py /server/src/index.js; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8797$u"); echo "$u $code"; [ "$code" = 404 ] || exit 1
+          done
+          curl -sI http://127.0.0.1:8797/ | grep -qi "^content-security-policy:.*frame-ancestors 'none'"
+      - name: Publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: site
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID missing: not publishing."; exit 1
+          fi
+          ../server/node_modules/.bin/wrangler deploy

@@ -1,7 +1,7 @@
 # Publishes the website (jinglera.com) to Cloudflare as Workers static assets on every push to main.
 # Only files, no script: requests are free and unlimited on the free plan. Never enable Workers Paid or R2.
 # Same repository secrets as the server: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
-# Until the domain moves (see docs/ARCHITECTURE.md §9) the site is only at jinglera-web.<account>.workers.dev
+# Until the domain moves (see docs/ARCHITECTURE.md §9) the site is only at https://jinglera-web.pabloradio.workers.dev
 # and GitHub Pages keeps serving jinglera.com from the same commit.
 name: Web
 
@@ -54,3 +54,12 @@ jobs:
             echo "::error::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID missing: not publishing."; exit 1
           fi
           ../server/node_modules/.bin/wrangler deploy
+      - name: Check the published site (addresses, headers, app, service worker, offline)
+        env:
+          SITE_URL: https://jinglera-web.pabloradio.workers.dev
+        run: |
+          npm i --no-save --no-package-lock playwright@1 > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+          sleep 5
+          out=$(node tests/site-cloudflare.js); echo "$out"
+          ! grep -q '^FAIL' <<<"$out" && grep -q 'ERRORES: ninguno' <<<"$out"

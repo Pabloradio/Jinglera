@@ -62,12 +62,38 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await down(x,y); for(let i=1;i<=8;i++){ const px=x+(tx-x)*i/8, py=y+(ty-y)*i/8; if(cdp) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:px,y:py}]}); else await page.mouse.move(px,py); await page.waitForTimeout(16); }
   await page.waitForTimeout(lp+100); const noSheet=!(await page.$('.scrim')); await up(); await page.waitForTimeout(400);
   ok(noSheet && await page.evaluate(id=>findTile(id).t.pos, id0)===5, label+': arrastrar mueve en el acto, sin abrir las opciones');
+  // Fijar from the bar; dragging one of several marked tiles moves them all
+  await page.evaluate(()=>EditSel.clear()); [x,y]=await centre(sel); await down(x,y); await page.waitForTimeout(80); await up(); await page.waitForTimeout(200);
+  await page.click('#eb-pin'); await page.waitForTimeout(200);
+  const pinned=await page.evaluate(id=>[findTile(id).t.pinned, document.querySelector('#eb-pin').textContent], id0);
+  await page.click('#eb-pin'); await page.waitForTimeout(200);
+  ok(pinned[0]===true && pinned[1]==='Soltar' && await page.evaluate(id=>!findTile(id).t.pinned, id0), label+': «Fijar» en la barra fija y suelta la casilla marcada');
+  [x1,y1]=await centre(`.tile[data-id="${id1}"]`); await down(x1,y1); await page.waitForTimeout(80); await up(); await page.waitForTimeout(200);
+  const before=await page.evaluate(([a,b])=>[findTile(a).t.pos, findTile(b).t.pos], [id0,id1]);
+  [x,y]=await centre(sel); const [gx,gy]=await centre('.tile[data-pi="0"][data-pos="10"]');
+  await down(x,y); for(let i=1;i<=8;i++){ const px=x+(gx-x)*i/8, py=y+(gy-y)*i/8; if(cdp) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:px,y:py}]}); else await page.mouse.move(px,py); await page.waitForTimeout(16); }
+  const badge=await page.evaluate(()=>{ const g=document.querySelector('.ghost .grpn'); return g && g.textContent; });
+  await up(); await page.waitForTimeout(400);
+  const gp=await page.evaluate(([a,b])=>[findTile(a).t.pos, findTile(b).t.pos], [id0,id1]);
+  ok(badge==='2' && gp[1]===gp[0]+1 && gp[0]>=8, label+': arrastrar una de las marcadas mueve las dos juntas (contador '+badge+', casillas '+gp.map(n=>n+1).join(' y ')+')');
+  await page.evaluate(()=>undo()); await page.waitForTimeout(300);
+  const ub=await page.evaluate(([a,b])=>[findTile(a).t.pos, findTile(b).t.pos, hist.length? hist[hist.length-1].label:''], [id0,id1]); ok(ub[0]===before[0] && ub[1]===before[1], label+': deshacer las devuelve de una vez '+JSON.stringify(ub));
   await page.click('#eb-ok'); await page.waitForTimeout(200);
   ok(await page.evaluate(()=>!arranging && !document.querySelector('.tile.sel')), label+': «Listo» vuelve al modo normal');
   await page.click('#editbtn'); await page.waitForTimeout(100);
   await page.reload(); await page.waitForTimeout(800); await page.evaluate(()=>document.querySelectorAll('.scrim').forEach(x=>x.remove()));
   ok(await page.evaluate(()=>!arranging), label+': al volver a abrir, la app está en modo normal');
 
+  // mute: the speaker by the volume
+  await page.click('#mutebtn', { force:true }); await page.waitForTimeout(200);
+  const mu=await page.evaluate(()=>[muted, document.body.classList.contains('muted'), getComputedStyle(document.querySelector('#mutebtn')).animationName, getComputedStyle(document.querySelector('.mutelbl')).display, masterLevel()]);
+  await page.screenshot({path:SP+'mute-'+label+'.png'});
+  await page.click('#mutebtn', { force:true }); await page.waitForTimeout(200);
+  ok(mu[0] && mu[1] && mu[2]==='mutebeat' && (label!=='ratón' || mu[3]!=='none') && mu[4]===0 && await page.evaluate(()=>!muted && masterLevel()>0), label+': el altavoz silencia (late y dice «SIN SONIDO») y vuelve a dar sonido '+JSON.stringify(mu));
+  // logo menu: no Fonoteca, every line with an icon
+  await page.click('.top .brand'); const lm=await page.$$eval('.menu > button', e=>e.map(x=>[x.textContent, !!x.querySelector('svg')]));
+  ok(!lm.some(m=>m[0]==='Fonoteca') && lm.every(m=>m[1]), label+': menú del logo sin Fonoteca y con iconos: '+lm.map(m=>m[0]).join(' · '));
+  await page.keyboard.press('Escape'); await page.evaluate(()=>document.querySelectorAll('.menuscrim,.menu').forEach(x=>x.remove()));
   // logo menu: «Eliminar este show…»
   if(label==='ratón'){
     await page.evaluate(()=>{ const x=newShow('Borrable'); S.shows.push(x); openShowById(x.id, true); });

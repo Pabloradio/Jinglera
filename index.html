@@ -197,7 +197,7 @@ body.libdrag .tab[data-i]:not(.on){border-style:dashed;border-color:var(--accent
 @media (max-width:700px){ .libdock .sh-f > .note, .libdock .lib-drop{display:none} .libdock .lib-tools{gap:6px} .libdock .lib-tools .btn{height:34px;padding:0 10px} .libdock .sh-h h2{font-size:16px} .libdock .lib-row{padding:6px} .libdock .lib-pans{padding-left:0} }
 @media (hover:none){ .libdock .lib-drop{display:none} }
 body.app-mid .bottom{flex-wrap:wrap} body.app-mid .transport{order:-1;flex:1 1 100%}
-body.app-narrow .libbtn .lbl,body.app-narrow .chip span,body.app-narrow .vol,body.app-narrow .brand .bt,body.app-narrow .stop .lbl,body.app-narrow .pagename .arrow,body.app-narrow .pagename .pnum{display:none}
+body.app-narrow .libbtn .lbl,body.app-narrow .chip span,body.app-narrow .vol input,body.app-narrow.muted .vol .mutelbl,body.app-narrow .brand .bt,body.app-narrow .stop .lbl,body.app-narrow .pagename .arrow,body.app-narrow .pagename .pnum{display:none}
 body.app-narrow .stop{padding:0 14px} body.app-narrow .top{gap:5px}
 .lib-row .lib-del{color:var(--muted);padding:0 8px}
 .lib-row .lib-del svg{display:block}
@@ -235,6 +235,13 @@ body.tiledrag .tab[data-i]:not(.on){border-style:dashed;border-color:var(--accen
 .tab.setchip{display:inline-flex;align-items:center;gap:6px;color:var(--accent);border-color:var(--accent)} .tab.setchip svg{width:16px;height:16px;flex:none}
 .vol{display:flex;align-items:center;gap:6px;color:var(--muted)}
 .vol input{width:110px}
+.vol .mute{border:0;background:none;min-width:32px;padding:0 6px;color:var(--muted)}
+.vol .mutelbl{display:none;font-weight:800;font-size:12px;letter-spacing:.06em;color:var(--onair);white-space:nowrap}
+body.muted .vol .mute{background:var(--onair);color:#fff;border-radius:10px;animation:mutebeat 1s ease-in-out infinite}
+body.muted .vol .mutelbl{display:inline;animation:mutebeat 1s ease-in-out infinite}
+body.muted .vol input{opacity:.35}
+@keyframes mutebeat{50%{opacity:.45;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){body.muted .vol .mute,body.muted .vol .mutelbl{animation:none}}
 .stop{height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--onair);color:#fff;font-weight:800;letter-spacing:.06em;cursor:pointer;
   font-family:var(--font-d);font-size:15px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow)}
 .stop:active{filter:brightness(.9)}
@@ -255,6 +262,7 @@ body.tiledrag .tab[data-i]:not(.on){border-style:dashed;border-color:var(--accen
 .stabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
 .stab{border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
 .stab.on{color:var(--fg);border-bottom-color:var(--accent)}
+.stab{display:inline-flex;align-items:center;gap:6px}.stab svg{width:16px;height:16px;flex:none}.stab.on svg{color:var(--accent)}
 .grp{display:flex;flex-direction:column;gap:10px}
 .wave{position:relative;height:96px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow:hidden}
 .wave canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair;outline:none}
@@ -289,7 +297,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .menu button{border:0;background:none;text-align:left;padding:12px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;gap:10px;align-items:center}
 .menu button:hover,.menu button:focus-visible{background:var(--panel2);outline:none}
 .menu button.danger{color:var(--onair)}
-.menu button.recent{padding:9px 12px;font-size:14px}.menu button.recent::before{content:"↺";color:var(--muted);font-size:13px}
+.menu button.recent{padding:9px 12px;font-size:14px}
+.menu button svg{width:18px;height:18px;flex:none;color:var(--muted)}.menu button.danger svg{color:inherit}
 .menu button:disabled{opacity:.4;cursor:default}
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
 .menuscrim{position:fixed;inset:0;z-index:69}
@@ -307,11 +316,13 @@ body.arranging .gh{display:block}
 #editbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #editbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--accent);color:#fff;border-radius:12px;padding:6px 8px 6px 12px;margin-bottom:6px;font-size:14px}
 body.arranging #editbar{display:flex}
-#editbar .eb-t{flex:1 1 160px;font-weight:600;min-width:0}
+#editbar .eb-t{flex:1 1 0;font-weight:600;min-width:0}#editbar .eb-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#editbar .btn.on{background:#fff;color:var(--accent)}
 #editbar .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;padding:6px 10px;min-height:34px}
 #editbar .btn:disabled{opacity:.45}
 #editbar .btn.pri{background:#fff;color:var(--accent);border-color:#fff}
-@media (max-width:640px){#editbar{gap:6px;padding:6px}#editbar .eb-t{flex-basis:100%;font-size:13px;padding-left:4px}#editbar .btn{padding:5px 9px;min-height:32px;font-size:13px}}
+@media (max-width:900px){#editbar{justify-content:center}#editbar .eb-t{flex-basis:100%;text-align:center}#editbar .eb-sp{display:none}}
+@media (max-width:640px){#editbar{gap:6px;padding:6px}#editbar .eb-b{gap:6px}#editbar .eb-t{font-size:13px}#editbar .btn{padding:5px 9px;min-height:32px;font-size:13px}}
 .ghost.empty{background:var(--panel2);border-style:solid}
 .swipezone{height:30px;min-height:30px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:11.5px;letter-spacing:.02em;
   touch-action:none;cursor:grab;border-radius:10px;background:color-mix(in srgb,var(--panel2) 70%,transparent);flex:none}
@@ -351,6 +362,7 @@ ol.crules{display:flex;flex-direction:column;gap:6px}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.5}
 body.arranging .tile[data-id]{outline:2px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:-2px;cursor:grab}
 body.arranging .tile[data-id]::after{content:"⠿";position:absolute;right:8px;top:6px;font-size:16px;line-height:1;opacity:.7;pointer-events:none}
+.ghost .grpn{position:absolute;right:-10px;top:-10px;min-width:26px;height:26px;border-radius:13px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 body.arranging .tile.sel{outline:3px solid var(--accent);outline-offset:-3px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);animation:selbeat 1.4s ease-in-out infinite}
 @keyframes selbeat{50%{filter:brightness(1.15)}}
 @media (prefers-reduced-motion:reduce){body.arranging .tile.sel{animation:none}}
@@ -400,7 +412,7 @@ details.adv summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px
 .pl-row .s{color:var(--muted);font-size:12px}
 .steps{margin:0;padding-left:22px;font-size:14px;display:flex;flex-direction:column;gap:8px}
 .pl-row.shrow{flex-wrap:wrap}.pl-row.shrow .t{flex:1 1 60%}.pl-row.shrow .br{flex-basis:100%;height:0}.pl-row.shrow .btn{padding:5px 10px}
-@media (max-width:640px){.libbtn .lbl{display:none}.chip span{display:none}.chip{padding:0 10px}.vol{display:none}.brand .bt{display:none}.stop{padding:0 14px}.stop .lbl{display:none}}
+@media (max-width:640px){.libbtn .lbl{display:none}.chip span{display:none}.chip{padding:0 10px}.vol input{display:none}body.muted .vol .mutelbl{display:none}.brand .bt{display:none}.stop{padding:0 14px}.stop .lbl{display:none}}
 @media (prefers-reduced-motion:reduce){.track.anim{transition:none}.tile{transition:none}}
 </style></head><body><div id="app"></div><!-- MP3 encoder: LAME (lamejs 1.2.1, LGPL-3.0) · lame.sourceforge.net · github.com/zhuker/lamejs --><script id="jg-lame" type="text/plain">function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
 var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ob(c));return n}function ra(c){this.ordinal=c}function G(c){this.ordinal=c}function la(c){this.ordinal=function(){return c}}function mc(){this.getLameVersion=function(){return"3.98.4"};this.getLameShortVersion=function(){return"3.98.4"};this.getLameVeryShortVersion=function(){return"LAME3.98r"};this.getPsyVersion=function(){return"0.93"};this.getLameUrl=function(){return"http://www.mp3dev.org/"};this.getLameOsBitness=function(){return"32bits"}}
@@ -718,7 +730,17 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.49.0";
+const APP_VERSION = "0.50.0";
+/* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
+let muted=false;
+function masterLevel(){ return muted ? 0 : set().masterVol; }
+function setMuted(on){
+  muted=!!on; document.body.classList.toggle("muted", muted);
+  const b=document.getElementById("mutebtn");
+  if(b){ b.innerHTML = muted ? ICON.mute : ICON.vol; b.setAttribute("aria-pressed", muted ? "true" : "false"); b.title = muted ? tr("Sin sonido: toca para volver a oír") : tr("Silenciar todo"); }
+  Audio_.setMaster(masterLevel());
+  toast(muted ? tr("Sin sonido: los jingles siguen en marcha pero no se oyen. Toca el altavoz para volver a oírlos.") : tr("Sonido activado"));
+}
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -2172,7 +2194,7 @@ const Audio_ = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC({ latencyHint:"interactive" }); ran=false;
     const c=ctx; c.onstatechange=()=>{ if(c!==ctx) return; if(c.state==="running") ran=true; else if(ran) away=true; };
-    master = ctx.createGain(); master.gain.value = set().masterVol; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = masterLevel(); master.connect(ctx.destination);
     if(DEV.sinkId && ctx.setSinkId) ctx.setSinkId(DEV.sinkId).catch(()=>{});
     if(set().keepAlive) startKeepAlive();
     return ctx;
@@ -3968,6 +3990,18 @@ const ICON = {
   wlib:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="M15.5 5.5l3.8-1 3.2 14.5-3.8 1z"/></svg>',
   wcopy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  shows:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
+  screen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>',
+  data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   unfull:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
@@ -4104,7 +4138,7 @@ function applySettings(){
   document.body.classList.toggle("handles-all", st.showHandles==="all");
   document.body.classList.toggle("handles-corner", st.showHandles==="corner");
   document.body.classList.toggle("swz-off", st.swipeZone==="never" || (st.swipeZone==="down" && st.trigger!=="down"));
-  Audio_.setMaster(st.masterVol);
+  Audio_.setMaster(masterLevel());
 }
 function pickFiles(multiple=true, title){
   return openPicker(title || tr("Cargar audio(s) a la Fonoteca"), "audio/*", [".mp3",".wav",".bwf",".ogg",".opus",".m4a",".aac",".flac",".webm",".aif",".aiff",".aifc",".mp2",".mpa"], multiple, "jinglera-audio");
@@ -4133,7 +4167,7 @@ const UI = (() => {
         <button class="ib" id="fsbtn" title="Pantalla completa">${ICON.full}</button>
         <button class="ib" id="editbtn" aria-pressed="false" title="Modo edición: mover casillas y cambiar filas y columnas">${ICON.edit}</button>
       </div>
-      <div id="editbar" role="toolbar" aria-label="Modo edición"><span class="eb-t" id="eb-t"></span><button class="btn" id="eb-opt" title="Opciones del audio de la casilla marcada">Opciones…</button><button class="btn" id="eb-mv" title="Mover las casillas marcadas a otro panel">Mover a…</button><button class="btn" id="eb-rm" title="Quitar las casillas marcadas del panel (los audios siguen en la Fonoteca)">Quitar</button><button class="btn" id="eb-all" title="Marcar todas las casillas de este panel">Todas</button><button class="btn pri" id="eb-ok">Listo</button></div>
+      <div id="editbar" role="toolbar" aria-label="Modo edición"><span class="eb-t" id="eb-t"></span><span class="eb-b"><button class="btn" id="eb-opt" title="Opciones del audio de la casilla marcada">Opciones…</button><button class="btn" id="eb-pin" title="Fijar las casillas marcadas: no se desplazan cuando se mueven las demás">Fijar</button><button class="btn" id="eb-mv" title="Mover las casillas marcadas a otro panel">Mover a…</button><button class="btn" id="eb-rm" title="Quitar las casillas marcadas del panel (los audios siguen en la Fonoteca)">Quitar</button><button class="btn" id="eb-all" title="Marcar todas las casillas de este panel">Todas</button><button class="btn pri" id="eb-ok">Listo</button></span><span class="eb-t eb-sp" aria-hidden="true"></span></div>
       <div class="board" id="board"><div class="edgehint l" id="edgel"></div><div class="edgehint r" id="edger"></div><div class="track" id="track"></div>
         <div class="gh r" id="ghr" title="Arrastra para añadir o quitar columnas"></div><div class="gh b" id="ghb" title="Arrastra para añadir o quitar filas"></div><div class="gh c" id="ghc" title="Arrastra para cambiar filas y columnas"></div><div class="gridlabel" id="glabel"></div></div>
       <div class="swipezone" id="swz" title="Desliza para cambiar de panel; toca a la izquierda o a la derecha para ir al anterior o al siguiente"><i></i><span>Desliza aquí para cambiar de panel</span><i></i></div>
@@ -4141,7 +4175,7 @@ const UI = (() => {
         <div class="tabs" id="tabs"></div>
         <button class="ib libbtn" id="instbtn" hidden title="Instalar Jinglera en este dispositivo">${ICON.install}<span class="lbl">Instalar</span></button>
         <div class="transport" id="tport"><label class="tp-pin" id="tp-pin" hidden title="Este audio empezará siempre en el punto donde lo has pausado (en todas sus casillas). Se cambia en las opciones de la casilla → Empezar en."><input type="checkbox" id="tp-pinc"><span>Empezar siempre en</span></label><button class="ib" id="tp-play" aria-label="Pausa" title="Pausa" disabled>${ICON.play}</button><input type="range" id="tp-seek" min="0" max="1000" step="1" value="0" aria-label="Posición de la reproducción" title="Arrastra para adelantar o retrasar lo que suena" disabled><span class="tp-time" id="tp-time" data-notr>—</span></div>
-        <label class="vol" title="Volumen general">${ICON.vol}<input type="range" id="mvol" min="0" max="1.5" step="0.01"></label>
+        <div class="vol"><button class="ib mute" id="mutebtn" title="Silenciar todo" aria-label="Silenciar todo" aria-pressed="false">${ICON.vol}</button><span class="mutelbl">SIN SONIDO</span><input type="range" id="mvol" min="0" max="1.5" step="0.01" title="Volumen general" aria-label="Volumen general"></div>
         <button class="stop" id="stopall" title="Parar todo (Esc)"><span class="sq"></span><span class="lbl">PARAR</span></button>
       </div>
       <div class="trashzone" id="trashz"><div class="dz lib" id="dzlib">Quitar del panel</div><div class="dz del" id="dzdel" hidden>Eliminar</div></div>`;
@@ -4176,7 +4210,8 @@ const UI = (() => {
     $("#instbtn").onclick=()=>installButton();
     updateInstallBtn();
     $("#stopall").addEventListener("pointerdown", e=>{ e.preventDefault(); unisonCancel(true); const live=Audio_.state().some(v=>!v.stopping); Audio_.stopAll(live?set().stopAllFadeMs:5); });
-    const mv=$("#mvol"); mv.value=set().masterVol; mv.oninput=()=>{ set().masterVol=+mv.value; Audio_.setMaster(+mv.value); }; mv.onchange=()=>touch({ keepShowDate:true });
+    const mv=$("#mvol"); mv.value=set().masterVol; mv.oninput=()=>{ set().masterVol=+mv.value; if(muted) setMuted(false); else Audio_.setMaster(masterLevel()); };
+    $("#mutebtn").onclick=()=>setMuted(!muted); mv.onchange=()=>touch({ keepShowDate:true });
     document.addEventListener("fullscreenchange", ()=>{ if(!document.fullscreenElement){ fsLostAt=Date.now(); try{ navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); }catch(_){} } $("#fsbtn").innerHTML = document.fullscreenElement?ICON.unfull:ICON.full; setTimeout(()=>positionTrack(false),50); });
     let rz=0; window.addEventListener("resize", ()=>{ fitTopBtns(); positionTrack(false); clearTimeout(rz); rz=setTimeout(()=>{ if(!document.querySelector(".ghost")) render(); }, 150); });
     Gestures.bind(board);
@@ -4583,11 +4618,14 @@ const Gestures = (() => {
     const ghost=src.cloneNode(true); ghost.classList.add("ghost"); ghost.classList.remove("playing","warn","pressed","dragsrc","droptarget","shifted","dropfile");
     const gx = info.x ?? info.x0, gy = info.y ?? info.y0;
     ghost.style.width=r.width+"px"; ghost.style.height=r.height+"px"; ghost.style.left=(gx-r.width/2)+"px"; ghost.style.top=(gy-r.height/2)+"px";
+    const group = arranging && info.id && EditSel.has(info.id) ? EditSel.ids().length : 0;
+    if(group){ const g=document.createElement("span"); g.className="grpn"; g.textContent=group; ghost.appendChild(g);
+      for(const x of EditSel.ids()){ const el=document.querySelector(`.tile[data-id="${CSS.escape(x)}"]`); if(el) el.classList.add("dragsrc"); } }
     document.body.appendChild(ghost);
     let bar=$(".insbar"); if(!bar){ bar=document.createElement("div"); bar.className="insbar"; document.body.appendChild(bar); }
     src.classList.add("dragsrc");
     const gapSrc = info.id ? null : { pi:+src.dataset.pi, pos:+src.dataset.pos };
-    drag = { id:info.id, gap:gapSrc, pid:info.pid, ghost, src, bar, w:r.width, h:r.height, x:gx, y:gy, x0:info.x0, y0:info.y0, moved:false, target:null, tkey:"init", edgeTimer:null, edgeDir:0, trashHot:false, tab:null, tabTimer:null };
+    drag = { id:info.id, gap:gapSrc, pid:info.pid, ghost, src, bar, w:r.width, h:r.height, x:gx, y:gy, x0:info.x0, y0:info.y0, moved:false, target:null, tkey:"init", edgeTimer:null, edgeDir:0, trashHot:false, tab:null, tabTimer:null, group };
     document.body.classList.toggle("tiledrag", !!info.id);
     $("#dzlib").hidden = !!gapSrc; $("#dzdel").hidden = !gapSrc;
     $("#dzdel").textContent = gapSrc ? "Quitar el hueco" : "Eliminar";
@@ -4725,6 +4763,11 @@ const Gestures = (() => {
       return;
     }
     if(!d.moved){ tileSheet(d.id); return; }
+    if(d.group){
+      if(d.zone){ EditSel.removeAll(); return; }
+      if(d.tab!=null){ EditSel.moveTo(PV()[d.tab]); return; }
+      if(d.target){ EditSel.dropGroup(d.id, d.target); return; }
+    }
     if(d.zone==="lib"){ tileToLibrary(d.id); return; }
     if(d.zone==="del"){ removeTile(d.id); return; }
     if(d.tab!=null){ moveToPanel(d.id, d.tab); return; }
@@ -4737,7 +4780,7 @@ const Gestures = (() => {
   function cleanupDrag(){
     if(!drag) return;
     clearTimeout(drag.edgeTimer); clearTimeout(drag.tabTimer);
-    clearPreview(); drag.ghost.remove(); drag.src.classList.remove("dragsrc");
+    clearPreview(); drag.ghost.remove(); document.querySelectorAll(".dragsrc").forEach(x=>x.classList.remove("dragsrc"));
     document.querySelectorAll("#tabs .tab.droptab").forEach(b=>b.classList.remove("droptab")); document.body.classList.remove("tiledrag");
     $("#trashz").classList.remove("on"); $("#dzlib").classList.remove("hot"); $("#dzdel").classList.remove("hot"); $("#edgel").classList.remove("on"); $("#edger").classList.remove("on");
     drag=null; render();
@@ -5172,25 +5215,24 @@ async function deleteShow(x){
 function showMenu(anchor){
   const o=openShow(), rec=recentShowList(15);
   // the most recent shows right in the menu, as many as fit under the logo (at most 5); the rest in «Recientes»
-  const others=7+(updReg && updReg.waiting ? 1 : 0)+(canOfferInstall() ? 1 : 0);   // the menu's other lines (about 44 px each), its title and margins
+  const others=6+(updReg && updReg.waiting ? 1 : 0)+(canOfferInstall() ? 1 : 0);   // the menu's other lines (about 44 px each), its title and margins
   const fit=clamp(Math.floor((innerHeight-anchor.getBoundingClientRect().bottom-others*44-70)/44), 0, 5);
   const direct=rec.slice(0, fit), more=rec.slice(fit, fit+10);
   popMenu(anchor, o ? tr("Show: «{1}»", o.name) : tr("Ningún show abierto"), [
-    ...(updReg && updReg.waiting ? [{ label:"✦ "+tr("Actualizar a la versión nueva"), run:applyUpdate }, "-"] : []),
-    { label:tr("Shows"), sub:[
-      { label:tr("Abrir un show…"), run:()=>showsSheet() },
-      { label:tr("Nuevo show…"), run:newShowDlg },
-      ...(o ? [{ label:tr("Guardar como…"), run:()=>saveShowAsDlg(o) }, { label:tr("Cambiar el nombre del show…"), run:()=>renameShowDlg(o) }, { label:tr("Cerrar el show"), run:closeShow }, { label:tr("Eliminar este show…"), danger:true, run:()=>deleteShow(o) }] : []),
+    ...(updReg && updReg.waiting ? [{ label:tr("Actualizar a la versión nueva"), icon:"spark", run:applyUpdate }, "-"] : []),
+    { label:tr("Shows"), icon:"shows", sub:[
+      { label:tr("Abrir un show…"), icon:"wfolder", run:()=>showsSheet() },
+      { label:tr("Nuevo show…"), icon:"plus", run:newShowDlg },
+      ...(o ? [{ label:tr("Guardar como…"), icon:"wcopy", run:()=>saveShowAsDlg(o) }, { label:tr("Cambiar el nombre del show…"), icon:"edit", run:()=>renameShowDlg(o) }, { label:tr("Cerrar el show"), icon:"close", run:closeShow }, { label:tr("Eliminar este show…"), icon:"trash", danger:true, run:()=>deleteShow(o) }] : []),
       "-",
-      ...(o ? [{ label:tr("Enviar este show…"), run:()=>sendShowDlg() }] : []),
-      { label:tr("Abrir un show desde un archivo…"), run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } } ] },
-    ...direct.map(x=>({ label:x.name, recent:true, run:()=>openShowById(x.id) })),
-    ...(more.length || !direct.length ? [{ label:tr("Recientes"), sub: more.length ? more.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) : [{ label:tr("Todavía no hay shows recientes"), disabled:true, run:()=>{} }] }] : []),
+      ...(o ? [{ label:tr("Enviar este show…"), icon:"send", run:()=>sendShowDlg() }] : []),
+      { label:tr("Abrir un show desde un archivo…"), icon:"wfile", run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } } ] },
+    ...direct.map(x=>({ label:x.name, recent:true, icon:"clock", run:()=>openShowById(x.id) })),
+    ...(more.length || !direct.length ? [{ label:tr("Recientes"), icon:"clock", sub: more.length ? more.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) : [{ label:tr("Todavía no hay shows recientes"), disabled:true, run:()=>{} }] }] : []),
     "-",
-    { label:tr("Fonoteca"), run:()=>librarySheet() },
-    { label:tr("Ajustes"), run:()=>settingsSheet() },
-    ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), run:installEntry, nofs:true }] : []),
-    { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("help") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
+    { label:tr("Ajustes"), icon:"gear", run:()=>settingsSheet() },
+    ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), icon:"install", run:installEntry, nofs:true }] : []),
+    { label:tr("Ayuda"), icon:"help", sub:[ { label:tr("Ayuda y guía"), icon:"help", run:()=>settingsSheet("help") }, { label:tr("Comprobar actualizaciones"), icon:"refresh", run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
   ]);
 }
 /* All the shows: open, rename, save as (copy), delete */
@@ -6106,7 +6148,8 @@ function popMenu(anchor, title, items, titleIsData){
       plus.onclick=()=>{ it.inc(1); steppers.forEach(f=>f()); };
       m.appendChild(row); continue;
     }
-    const b=document.createElement("button"); b.textContent=it.label+(it.sub?" ›":""); b.setAttribute("role","menuitem"); if(it.danger) b.className="danger"; if(it.recent){ b.className="recent"; b.setAttribute("data-notr",""); b.title=tr("Abrir este show reciente"); } if(it.disabled) b.disabled=true;
+    const b=document.createElement("button"); b.textContent=it.label+(it.sub?" ›":""); b.setAttribute("role","menuitem"); if(it.danger) b.className="danger"; if(it.recent){ b.className="recent"; b.setAttribute("data-notr",""); b.title=tr("Abrir este show reciente"); }
+    if(it.icon && ICON[it.icon]) b.insertAdjacentHTML("afterbegin", ICON[it.icon]); if(it.disabled) b.disabled=true;
     if(it.sub) b.className="sub"; if(it.nofs) b.setAttribute("data-nofs","");
     b.onclick=()=>{ close(); if(it.sub) popMenu(anchor, it.label, [{ label:"‹ "+tr("Atrás"), run:()=>popMenu(anchor, title, items, titleIsData) }, "-", ...it.sub]); else it.run(); }; m.appendChild(b);
   }
@@ -6159,6 +6202,9 @@ const EditSel = (() => {
     const tx=$("#eb-t"); if(!tx) return;
     tx.textContent = ids.length ? tr("{1} marcada(s)", ids.length) : tr("Editando: arrastra para mover, toca para marcar");
     $("#eb-opt").disabled = ids.length!==1; $("#eb-mv").disabled = !ids.length || PV().length<2; $("#eb-rm").disabled = !ids.length;
+    const pinned=ids.length && ids.every(id=>findTile(id).t.pinned), pb=$("#eb-pin");
+    pb.disabled=!ids.length; pb.textContent = pinned ? tr("Soltar") : tr("Fijar"); pb.classList.toggle("on", !!pinned);
+    pb.title = pinned ? tr("Dejar de fijar las casillas marcadas") : tr("Fijar las casillas marcadas: no se desplazan cuando se mueven las demás");
   }
   function toggle(id){ if(sel.has(id)) sel.delete(id); else sel.add(id); mark(); }
   function only(id){ sel.clear(); sel.add(id); mark(); }
@@ -6179,15 +6225,42 @@ const EditSel = (() => {
     checkpoint(tr("Mover {1} casilla(s) a «{2}»", n, to.name), snap); sel.clear(); touch(); render();
     toast(n<ids.length ? tr("{1} de {2} casillas movidas a «{3}»: no caben más", n, ids.length, to.name) : tr("{1} casilla(s) movidas a «{2}»", n, to.name), n<ids.length, { label:"Deshacer", fn:undo });
   }
+  function pin(){
+    const ids=live(); if(!ids.length) return;
+    const on=!ids.every(id=>findTile(id).t.pinned);
+    checkpoint(on ? tr("Fijar {1} casilla(s)", ids.length) : tr("Dejar de fijar {1} casilla(s)", ids.length));
+    for(const id of ids) findTile(id).t.pinned=on;
+    touch(); render(); toast(on ? tr("{1} casilla(s) fijadas: no se desplazan cuando se mueven las demás", ids.length) : tr("{1} casilla(s) ya no están fijadas", ids.length));
+  }
+  /* A marked tile dragged with others marked: they all go. On a panel's name or «Quitar del panel», like the bar's buttons;
+     on the board, the dragged one where it is dropped and the others right after it, in their order */
+  function dropGroup(id, target){
+    const ids=live(); if(!ids.includes(id) || ids.length<2) return false;
+    const ft=findTile(id); if(!ft) return true;
+    const snap=snapS(), to=PV()[cur];
+    if(!commitOp({ page:ft.p, tile:ft.t, idx:ft.t.pos }, { mode:target.mode, page:to, pos:target.pos })) return true;
+    const PVs=PV(), rank=x=>{ const f=findTile(x); return PVs.indexOf(f.p)*1e4+f.t.pos; };
+    const rest=ids.filter(x=>x!==id).sort((a,b)=>rank(a)-rank(b));
+    let prev=ft.t, n=1;
+    for(const x of rest){ const f=findTile(x); if(!f) continue;
+      const slot=prev.pos+1, T=tileAt(to, slot);
+      if(T===f.t){ prev=f.t; n++; continue; }
+      if(!T && slot<capOf(to)){ f.p.tiles=f.p.tiles.filter(t=>t!==f.t); if(!to.tiles.includes(f.t)) to.tiles.push(f.t); f.t.pos=slot; prev=f.t; n++; continue; }   // free slot: straight there
+      if(commitOp({ page:f.p, tile:f.t, idx:f.t.pos }, { mode:"insert", page:to, pos:slot })){ prev=f.t; n++; } }   // taken: inserted before what is there
+    checkpoint(tr("Mover {1} casillas", n), snap); touch(); render();
+    return true;
+  }
+  const has=id=>sel.has(id) && sel.size>1;
   function bind(){
     $("#eb-ok").onclick=()=>setEditMode(false);
+    $("#eb-pin").onclick=pin;
     $("#eb-opt").onclick=()=>{ const ids=live(); if(ids.length===1) tileSheet(ids[0]); };
     $("#eb-rm").onclick=removeAll;
     $("#eb-all").onclick=()=>{ const p=PV()[cur]; if(p) for(const t of p.tiles) if(t.id) sel.add(t.id); mark(); };
     $("#eb-mv").onclick=()=>{ const here=PV()[cur]; popMenu($("#eb-mv"), tr("Mover a"), PV().filter(p=>p!==here).map(p=>({ label:p.name, run:()=>moveTo(p) }))); };
     mark();
   }
-  return { bind, mark, toggle, only, clear };
+  return { bind, mark, toggle, only, clear, has, ids:live, removeAll, moveTo, dropGroup };
 })();
 /* An anchor for popMenu at the mouse pointer (right click on the board) */
 function pointAnchor(e){ const x=e.clientX, y=e.clientY; return { getBoundingClientRect:()=>({ left:x, right:x, top:y, bottom:y, width:0, height:0 }) }; }
@@ -6243,8 +6316,8 @@ function settingsSheet(tab="sound"){
     sh.innerHTML=`
       <div class="sh-h"><h2>Ajustes</h2><span class="note">v${APP_VERSION}</span></div>
       <div class="stabs">
-        <button class="stab" data-t="sound">Sonido</button><button class="stab" data-t="display">Pantalla</button><button class="stab" data-t="shows">Shows y paneles</button>
-        <button class="stab" data-t="controls">Manejo</button><button class="stab" data-t="data">Datos</button><button class="stab" data-t="help">Ayuda</button>
+        <button class="stab" data-t="sound">${ICON.vol}<span>Sonido</span></button><button class="stab" data-t="display">${ICON.screen}<span>Pantalla</span></button><button class="stab" data-t="shows">${ICON.shows}<span>Shows y paneles</span></button>
+        <button class="stab" data-t="controls">${ICON.sliders}<span>Manejo</span></button><button class="stab" data-t="data">${ICON.data}<span>Datos</span></button><button class="stab" data-t="help">${ICON.help}<span>Ayuda</span></button>
       </div>
       <div class="ssearch"><input type="search" id="s-q" placeholder="Buscar en los ajustes…" autocomplete="off" aria-label="Buscar en los ajustes"></div>
       <div class="sh-b" id="sbody"></div>

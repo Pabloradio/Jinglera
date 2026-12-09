@@ -21,7 +21,7 @@ let swExtra='';
   ok(/Hay una versión nueva/.test(t) && await page.$('.top .brand.upd'), 'con la app abierta (y otro aviso en pantalla): aviso «'+t+'» y punto en el logo');
   await page.screenshot({path:SP+'v311-aviso.png', clip:{x:0,y:0,width:1280,height:120}});
   await page.click('.top .brand'); const m=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
-  ok(m[0]==='✦ Actualizar a la versión nueva', 'menú del logo: '+m.slice(0,2).join(' · '));
+  ok(m[0]==='Actualizar a la versión nueva', 'menú del logo: '+m.slice(0,2).join(' · '));
   await page.click('.menu button:has-text("Ayuda ›")'); const m2=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
   const V=await page.evaluate(()=>APP_VERSION); ok(m2.includes('Versión '+V), 'Ayuda ›: '+m2.join(' · '));
   await page.keyboard.press('Escape'); await page.evaluate(()=>document.querySelectorAll('.menuscrim,.menu').forEach(x=>x.remove()));

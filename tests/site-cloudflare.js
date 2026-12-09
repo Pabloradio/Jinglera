@@ -35,12 +35,17 @@ const readPage=html=>{ V=/APP_VERSION = "([^"]+)"/.exec(html)[1];
     const r=await get(u); ok(r.status===404, u+' no se publica ('+r.status+')'); await r.arrayBuffer(); }
   // 3. Security headers; the CSP header is the page's own policy plus frame-ancestors
   { const r=await get('/'); const h=r.headers; await r.arrayBuffer();
-    ok(h.get('content-security-policy')===META+"; frame-ancestors 'none'", 'CSP de la cabecera = la de la página + frame-ancestors');
+    // wrangler dev rewrites the site's own address (https://jinglera.com, a route of the Worker) to the local one
+    const cspH=(h.get('content-security-policy')||'').split(dev?base:'\0').join('https://jinglera.com');
+    ok(cspH===META+"; frame-ancestors 'none'", 'CSP de la cabecera = la de la página + frame-ancestors');
     ok(/max-age=\d+/.test(h.get('strict-transport-security')||''), 'HSTS: '+h.get('strict-transport-security'));
     ok(h.get('x-content-type-options')==='nosniff', 'nosniff');
     ok(!!h.get('referrer-policy') && !!h.get('permissions-policy'), 'Referrer-Policy y Permissions-Policy');
     ok(/microphone=\(self\)/.test(h.get('permissions-policy')||''), 'micrófono permitido a la propia página («Buscar salidas»)');
     ok(h.get('access-control-allow-origin')===null, 'sin Access-Control-Allow-Origin: * (GitHub lo ponía)');
+    ok(/no-transform/.test(h.get('cache-control')||''), 'no-transform: Cloudflare no cambia la página ('+h.get('cache-control')+')');
+    { const t=await (await fetch(base+'/', { headers:{ accept:'text/html', 'user-agent':'Mozilla/5.0 Chrome/140' } })).text();
+      ok(!/cloudflareinsights/.test(t), 'sin el contador de visitas de Cloudflare en la página'); }
     const s=await get('/sw.js'); await s.arrayBuffer();
     ok(/no-cache/.test(s.headers.get('cache-control')||''), 'sw.js sin caché: '+s.headers.get('cache-control')); }
   // 4. In a browser: the app starts with no CSP complaints, the service worker installs and the app opens offline

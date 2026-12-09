@@ -3,6 +3,12 @@
 name = "jinglera-web"
 compatibility_date = "2026-12-01"
 workers_dev = true
+# jinglera.com is served from here (the publish creates its DNS record; the old GitHub records must be deleted first).
+# www.jinglera.com too, only so a Cloudflare Redirect Rule can send it to https://jinglera.com (set in the dashboard).
+routes = [
+  { pattern = "jinglera.com", custom_domain = true },
+  { pattern = "www.jinglera.com", custom_domain = true },
+]
 
 [assets]
 directory = "dist"

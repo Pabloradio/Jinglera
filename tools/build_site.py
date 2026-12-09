@@ -23,8 +23,10 @@ if not m: sys.exit('index.html has no Content-Security-Policy meta tag: run tool
 csp = m.group(1)
 # What a <meta> tag cannot say: nobody may show Jinglera inside a frame of another site.
 csp_header = csp + "; frame-ancestors 'none'"
-app = [f for f in os.listdir(root) if re.fullmatch(r'app-[0-9.]+\.html', f)]
-if len(app) != 1: sys.exit('expected exactly one app-VERSION.html, found %r' % app)
+# Only the current version's copy: a merge can bring back an older app-X.html that build.py would have deleted.
+ver = re.search(r'APP_VERSION = "([^"]+)"', index).group(1)
+app = ['app-' + ver + '.html']
+if not os.path.exists(os.path.join(root, app[0])): sys.exit(app[0] + ' is missing: run tools/build.py')
 
 shutil.rmtree(dist, ignore_errors=True)
 for f in FILES + app:

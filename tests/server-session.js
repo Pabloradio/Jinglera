@@ -20,11 +20,12 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
     if(u.pathname==='/auth/google'){ const a=S.google; if(S.onGoogle) S.onGoogle(); return J(a.status, a.body); }
     if(u.pathname==='/auth/token') return J(S.token.status, S.token.body);
     if(u.pathname==='/me') return J(200,{ ok:true });
+    if(u.pathname==='/auth/logout-all') return J(200,{ ok:true, revoked:S.revoked!==false });
     return J(404,{ error:'not_found' });
   });
   // Google's script: both clients record what they were asked and answer at once
   await ctx.route('https://accounts.google.com/**', r=>r.fulfill({ status:200, contentType:'text/javascript', body:`window.google=window.google||{}; window.__code=[]; window.__tok=[];
-    google.accounts={oauth2:{revoke(){}, hasGrantedAllScopes:(t,s)=>(t.scope||'').includes(s),
+    google.accounts={oauth2:{revoke(t,cb){ (window.__rev=window.__rev||[]).push(t); if(cb) setTimeout(()=>cb({ successful:!window.__revFail }),10); }, hasGrantedAllScopes:(t,s)=>(t.scope||'').includes(s),
       initTokenClient(cfg){ const tc={ requestAccessToken(o){ window.__tok.push(o); setTimeout(()=>tc.callback({access_token:'POPUP',expires_in:3600,scope:cfg.scope}),20); } }; return tc; },
       initCodeClient(cfg){ return { requestCode(){ window.__code.push(cfg); setTimeout(()=>cfg.callback({code:'C'+window.__code.length,scope:cfg.scope}),20); } }; } }};` }));
   await ctx.addInitScript(()=>{ delete window.showOpenFilePicker; });
@@ -147,6 +148,29 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.evaluate(()=>{ DEV.gEmail='otra@example.com'; persistDev(); GD.expire(); }); await page.waitForTimeout(400);
   await page.click('#st'); await page.waitForFunction(()=>GD.signedIn, null, {timeout:10000}).catch(()=>{});
   ok(!(await st()).srv, 'si la ventana conecta otra cuenta, deja de usar la sesión guardada');
+
+  // 7c) «Cerrar sesión en todos los dispositivos»: the server ends every session and Google's permission is withdrawn
+  S.mode='up'; S.token={ status:200, body:{ accessToken:'SRV7', expiresIn:3599 } };
+  await start(); await page.evaluate(async()=>{ DEV.srv=true; persistDev(); await onGoogleExpired(true); });
+  S.calls.length=0; const tok7=await page.evaluate(()=>GD.token);
+  await page.evaluate(()=>dataSheet()); await page.click('#dd-acts button:has-text("Cerrar sesión en todos los dispositivos")');
+  await page.waitForSelector('.scrim h2:has-text("todos los dispositivos")', {timeout:5000}).catch(()=>{});
+  await page.click('.scrim [data-a=yes]');
+  await page.waitForFunction(()=>!GD.signedIn, null, {timeout:5000}).catch(()=>{});
+  let out=await page.evaluate(()=>({ srv:DEV.srv, signed:GD.signedIn, rev:window.__rev||[], why:srvEndText(), src:DEV.source }));
+  ok(S.calls.some(c=>c.m==='POST' && c.p==='/auth/logout-all') && tok7 && out.rev.includes(tok7) && !out.srv && !out.signed && out.src==='local', 'cerrar en todos: el servidor cierra todas las sesiones y se retira el permiso de Google: '+JSON.stringify(out));
+  ok(/todos los dispositivos/.test(out.why), 'la ventana explica que se cerró en todos: '+out.why);
+  // a device connected without the server (e.g. a network that blocks api.jinglera.com): Google's permission is withdrawn anyway
+  S.mode='down'; await start(); await page.evaluate(()=>{ DEV.srv=false; persistDev(); localStorage.setItem('jinglera-gtok', JSON.stringify({ t:'POP9', e:Date.now()+3000000 })); });
+  await start(); await page.evaluate(()=>{ window.__rev=[]; });
+  let r=await page.evaluate(()=>GD.signOutAll());
+  ok(r===true && await page.evaluate(()=>window.__rev.includes('POP9') && !GD.signedIn), 'sin servidor, también se cierra en todos retirando el permiso con el token del dispositivo');
+  // no network: nothing confirms the withdrawal → the app says so and keeps this device connected
+  await page.evaluate(()=>{ localStorage.setItem('jinglera-gtok', JSON.stringify({ t:'POP10', e:Date.now()+3000000 })); });
+  await start(); await page.evaluate(()=>{ window.__revFail=true; });
+  r=await page.evaluate(()=>GD.signOutAll());
+  ok(r===false && await page.evaluate(()=>GD.signedIn), 'si Google no confirma, avisa del fallo y este dispositivo sigue conectado');
+  await page.evaluate(()=>{ window.__revFail=false; });
 
   // 8) Never a flood of calls: with the server down, retries wait (at most one call)
   S.mode='up'; await start(); S.mode='down'; S.calls.length=0;

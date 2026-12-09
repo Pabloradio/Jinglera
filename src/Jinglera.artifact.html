@@ -715,7 +715,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.47.0";
+const APP_VERSION = "0.47.1";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -1068,8 +1068,27 @@ const GD = (() => {
      good there is myaccount.google.com/permissions (privacy policy, «Tus controles») */
   function signOut(){
     if(DEV.srv){ SRV.call("POST","/auth/logout", null, true).catch(()=>{}); endSrv("logout"); }
-    clearTimeout(expT); clearTimeout(renT); token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
-    try{ localStorage.removeItem("jinglera-gtok"); }catch(e){}
+    forgetTok();
+  }
+  const forgetTok = () => { clearTimeout(expT); clearTimeout(renT); token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
+    try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} };
+  /* Ends the session on EVERY device, so nobody with Jinglera open elsewhere can reach the user's Drive folder any more.
+     What does it is withdrawing Google's permission: it is one per account, so the 1-hour tokens other devices hold stop
+     working at once, also on devices connected without the server. Two ways, so it works even when one of them cannot be
+     reached: the server deletes all the account's sessions and withdraws it with its refresh token (POST /auth/logout-all),
+     and the app withdraws it with its own token (GIS revoke). The server also deletes the sessions when it finds the
+     permission withdrawn, so they never come back when the user connects again. False: Google did not confirm (no network) */
+  async function signOutAll(){
+    let revoked=false;
+    if(DEV.srv){ try{ const r=await SRV.call("POST","/auth/logout-all", null, true); if(r.ok){ revoked = r.data.revoked===true; endSrv("logout-all"); } }catch(e){} }
+    const t=token;
+    if(t){ try{ await prepare(); }catch(e){}
+      revoked = (await new Promise(res=>{ const to=setTimeout(()=>res(false), 10000);
+        try{ window.google.accounts.oauth2.revoke(t, d=>{ clearTimeout(to); res(!!(d && d.successful)); }); }catch(e){ clearTimeout(to); res(false); } })) || revoked; }
+    if(!revoked) return false;
+    if(DEV.srv) endSrv("logout-all");
+    forgetTok();
+    return true;
   }
   async function whoAmI(){
     if(email || !token) return email || DEV.gEmail || "";
@@ -1079,13 +1098,14 @@ const GD = (() => {
   function needConsent(){ askConsent=true; expire(); }
   function expire(){ clearTimeout(expT); clearTimeout(renT); const was=!!token; token=null; expires=0; if(was) setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); },0); try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
   setTimeout(armExp,0);
-  return { prepare, signIn, renewQuiet, get srvFailSince(){ return srvFailSince; }, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
+  return { prepare, signIn, renewQuiet, get srvFailSince(){ return srvFailSince; }, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, signOutAll, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
 /* Why the saved session of this device ended, in «Almacenamiento y sesión» (helps to understand an unexpected «Conectar») */
 function srvEndText(){
   const e=DEV.srvEnd||{}, d=new Date(e.at);
   const why = e.why==="reauth" ? tr("Google retiró el permiso de Jinglera") : e.why==="account" ? tr("conectaste otra cuenta de Google")
-    : e.why==="logout" ? tr("cerraste la sesión") : tr("el servidor ya no la tenía");
+    : e.why==="logout" ? tr("cerraste la sesión") : e.why==="logout-all" ? tr("cerraste la sesión en todos los dispositivos")
+    : tr("se cerró la sesión en todos los dispositivos desde otro, o caducó");
   return tr("La sesión guardada terminó el {1}: {2}.", d.toLocaleString(LANG, { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }), why);
 }
 /* How to allow Google's sign-in window, for the browser in use */
@@ -6002,6 +6022,7 @@ function dataSheet(){
     if(w.k==="gdrive" && provider.rootId) btn("Ver la carpeta en Drive ↗", ()=>openDriveFolder(provider.rootId));
     if(w.k==="gdrive" && GD.signedIn) btn("Cambiar de ubicación…", ()=>{ close(); locationSheet(); });
     if(w.k==="gdrive" && GD.signedIn) btn("Cerrar sesión", async()=>{ close(); GD.signOut(); DEV.gStore=false; DEV.source="local"; persistDev(); await connectSource(true); toast("Sesión cerrada. Tus jingles siguen en este dispositivo y en tu Drive."); });
+    if(w.k==="gdrive" && GD.signedIn) btn("Cerrar sesión en todos los dispositivos", ()=>{ close(); signOutEverywhere(); });
     if(w.k==="folder") btn("Cambiar de carpeta…", ()=>{ close(); chooseFolder(); });
     if(!acts.children.length) acts.parentElement.remove();
     const src=$("#dd-src",sh); src.value=w.k;
@@ -6018,6 +6039,16 @@ function dataSheet(){
     $("#dd-x",sh).onclick=close;
     infoize(sh);
   });
+}
+
+/* «Cerrar sesión en todos los dispositivos»: for a lost phone, a shared computer or a borrowed one where Jinglera was left
+   open. What each device had already saved stays in its browser (it keeps playing offline): only its access to Drive ends */
+async function signOutEverywhere(){
+  if(!await confirmDlg("¿Cerrar sesión en todos los dispositivos?", "Jinglera dejará de entrar en tu Google Drive en todos los dispositivos donde lo usas, también en este. Desde ellos nadie podrá ver ni cambiar tu carpeta Jinglera hasta que alguien vuelva a conectar con tu cuenta de Google, que pedirá permiso de nuevo. Lo que cada dispositivo ya tenía guardado sigue en su navegador. Si dejaste abierta tu cuenta de Google en un dispositivo ajeno, ciérrala también desde tu cuenta de Google.", "Cerrar en todos", "Cancelar")) return;
+  toast("Cerrando la sesión en todos los dispositivos…");
+  if(!await GD.signOutAll()) return toast("No se pudo cerrar la sesión en todos los dispositivos. Comprueba la conexión y vuelve a intentarlo.");
+  DEV.gStore=false; DEV.source="local"; persistDev(); await connectSource(true);
+  toast("Sesión cerrada en todos los dispositivos. Tus jingles siguen en tu Drive.");
 }
 
 /* ---------------------- generic long press ---------------------- */

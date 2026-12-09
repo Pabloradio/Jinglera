@@ -155,6 +155,15 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   is one per account, shared by every device and by the server's refresh token, so revoking it (up to 0.45.2, with
   `DELETE /me` and GIS `revoke`) disconnected all the other devices too. Withdrawing it for good is done in the Google
   account (myaccount.google.com/permissions).
+  «Cerrar sesión en todos los dispositivos» (for a lost phone or a computer left signed in) withdraws that grant on
+  purpose: Google's permission is the only thing every device shares, so withdrawing it stops at once the 1-hour tokens
+  other devices hold, also those connected without the server. Two ways, so one of them always works: the server
+  (`POST /auth/logout-all`: revoke with the refresh token, delete every session of the account) and the app itself (GIS
+  `revoke` with its own token, which also works where `api.jinglera.com` is blocked). The server deletes all of an
+  account's sessions whenever it finds the grant withdrawn (a refresh gives `invalid_grant`, or a new refresh token
+  arrives while the stored one no longer works), so old sessions never come back when the user allows Jinglera again.
+  What each device had already saved stays in its browser; only its access to Drive ends. A Google account left open in
+  someone else's browser is Google's session, not Jinglera's: the dialog tells the user to close it in their Google account.
   While a saved session cannot reach the server (a computer waking up, a phone returning to the app), the app shows
   «Sin conexión con Google Drive», keeps trying (every 15 s check, server backoff) and shows «Conectar» only after
   3 minutes; tapping the status connects by hand. Every path that loses the token goes through `googleBanner`, which

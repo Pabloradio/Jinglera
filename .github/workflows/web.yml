@@ -1,8 +1,8 @@
 # Publishes the website (jinglera.com) to Cloudflare as Workers static assets on every push to main.
 # Only files, no script: requests are free and unlimited on the free plan. Never enable Workers Paid or R2.
 # Same repository secrets as the server: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
-# Until the domain moves (see docs/ARCHITECTURE.md §9) the site is only at https://jinglera-web.pabloradio.workers.dev
-# and GitHub Pages keeps serving jinglera.com from the same commit.
+# Since 2026-12-09 it serves jinglera.com (and www, sent to jinglera.com by a Cloudflare Redirect Rule);
+# GitHub Pages still builds every commit (no DNS points to it) until it is switched off.
 name: Web
 
 on:
@@ -55,8 +55,9 @@ jobs:
           fi
           ../server/node_modules/.bin/wrangler deploy
       - name: Check the published site (addresses, headers, app, service worker, offline)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
-          SITE_URL: https://jinglera-web.pabloradio.workers.dev
+          SITE_URL: https://jinglera.com
         run: |
           npm i --no-save --no-package-lock playwright@1 > /dev/null
           npx playwright install --with-deps chromium > /dev/null

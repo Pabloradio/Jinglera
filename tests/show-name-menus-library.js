@@ -22,10 +22,11 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
     ok(names.length===4 && names.every(n=>n[1]>60), label+': ventana Shows con los nombres visibles '+JSON.stringify(names.map(n=>n[0]+' ('+Math.round(n[1])+'px)')));
     await page.screenshot({path:SP+'v301-shows-'+label+'.png'}); await page.click('#ss-ok');
     // Recent submenu
-    await page.click('.top .brand'); const m1=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
-    await page.click('.menu button:has-text("Recientes")'); const m2=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
-    ok(m1.includes('Recientes ›') && !m1.some(t=>/Noche/.test(t)) && m2.includes('Noche') && m2[0]==='‹ Atrás', label+': «Recientes ›» abre su lista: '+m2.join(' · '));
-    await page.click('.menu button:has-text("Atrás")'); ok(await page.$('.menu button:has-text("Recientes")'), label+': «‹ Atrás» vuelve al menú'); await page.keyboard.press('Escape'); await page.evaluate(()=>document.querySelectorAll('.menuscrim,.menu').forEach(x=>x.remove()));
+    await page.click('.top .brand'); const want=await page.evaluate(()=>recentShowList(15).map(x=>x.name));
+    const m1=await page.$$eval('.menu button.recent', e=>e.map(x=>x.textContent)); let m2=[];
+    if(await page.$('.menu button:has-text("Recientes")')){ await page.click('.menu button:has-text("Recientes")'); m2=await page.$$eval('.menu button', e=>e.map(x=>x.textContent)).then(a=>a.slice(1)); }
+    ok(want.length>=3 && [...m1, ...m2].join('|')===want.join('|') && m1.length<=5, label+': recientes a la vista ('+m1.join(', ')+') y el resto en «Recientes ›» ('+m2.join(', ')+')');
+    await page.keyboard.press('Escape'); await page.evaluate(()=>document.querySelectorAll('.menuscrim,.menu').forEach(x=>x.remove()));
     // empty tile → Fonoteca
     await page.evaluate(()=>{ const x=S.shows.find(s=>s.name==='Tarde'); openShowById(x.id, true); render(); }); await page.waitForTimeout(200);
     await page.locator('.page[data-pi="0"] .tile').nth(4).click(); await page.waitForTimeout(250);

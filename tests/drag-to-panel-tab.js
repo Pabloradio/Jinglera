@@ -8,7 +8,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   for(const [label,opt] of [['ratón',{ viewport:{width:1280,height:800} }],['dedo',devices['Pixel 7']]]){
   const ctx=await b.newContext({ ...opt, serviceWorkers:'block', locale:'es-ES' }); await ctx.addInitScript(()=>{ delete window.showOpenFilePicker; Element.prototype.requestFullscreen=()=>Promise.resolve(); });
   const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(e.message));
-  await page.goto('http://localhost:8807/'); await page.waitForTimeout(500); await page.click('#md-local'); await page.waitForTimeout(200); await page.click('#ws-x'); await page.evaluate(()=>{ set().detectAcapella=false; });
+  await page.goto('http://localhost:8807/'); await page.waitForTimeout(500); await page.click('#md-local'); await page.waitForTimeout(200); await page.click('#ws-x'); await page.evaluate(()=>{ set().detectAcapella=false; DEV.editMode=true; showEditMode(); });
   const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'E.wav', D+'Flojo.wav', D+'Base.wav']);
   await page.waitForFunction(()=>S.pages[0].tiles.length===3); await page.waitForTimeout(1000);
   await page.evaluate(async()=>{ await addPage("Cuñas"); goPage(0, false); }); await page.waitForTimeout(600);

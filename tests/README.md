@@ -39,7 +39,7 @@ emails) must still be tried by hand on jinglera.com.
 | `send-show-google` | «Enviar este show…» to a Google account, the email, receiving through the link |
 | `storage-sheet` | the status chip's window «Almacenamiento y sesión» (no «Añadir», no download), not in the logo menu, the full copy (.zip) from the Fonoteca |
 | `settings-and-sharing` | Settings structure and search, sharing a show as a file, Android «Share → Jinglera» |
-| `show-name-menus-library` | show name in the top bar, Shows window, Recent submenu, empty tile → Fonoteca |
+| `show-name-menus-library` | show name in the top bar, Shows window, recent shows in the logo menu (as many as fit, the rest in «Recientes ›»), empty tile → Fonoteca |
 | `show-save-as` | «Guardar como…» of a show: name asked, copy opened on the same panel, original untouched, repeated name, undo |
 | `logo-menu-check-updates` | logo menu submenus, «Comprobar actualizaciones» |
 | `update-notices` | update notice while the app is open, update on demand, «se ha actualizado» |
@@ -56,6 +56,7 @@ emails) must still be tried by hand on jinglera.com.
 | `color-categories-drag` | creating, deleting and dragging categories (mouse and touch) |
 | `start-point-pause` | «Empezar siempre en» while paused (sets/unsets the audio's start point, undo, saved), time bar counted from «Empezar en» |
 | `drag-to-panel-tab` | dragging a tile onto a panel's name in the bottom bar, resting there to open it, undo (mouse and touch) |
+| `edit-mode` | edit mode off by default (long press and right click open the options, nothing moves, no grid handle), on (long press moves, handle shown, remembered), Fonoteca/Añadir icons by the logo or at the bottom on a phone, «Shows › Eliminar este show…» (mouse and touch) |
 | `waveform-trim` | waveform in the tile options: cursor, ▶ from here, marking/dragging start and end, ← →, zoom, undo, phone width |
 
 When you change behaviour on purpose, update the test that checks it; when you add a feature, add a test for it.

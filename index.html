@@ -707,7 +707,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.46.0";
+const APP_VERSION = "0.47.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -837,7 +837,7 @@ const GD = (() => {
     expT=setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); }, Math.max(1000, expires-30000-Date.now()));
     if(DEV.srv) renT=setTimeout(()=>{ renewQuiet(); }, Math.max(1000, expires-300000-Date.now())); };
   const setTok = (t, secs) => { token=t; expires=Date.now()+(+secs||3600)*1000; keepTok(); };
-  /* The saved session ended: remembered (when and why) so «Tus jingles» can say it */
+  /* The saved session ended: remembered (when and why) so «Almacenamiento y sesión» can say it */
   const endSrv = why => { if(!DEV.srv) return; DEV.srv=false; DEV.srvEnd={ at:Date.now(), why }; persistDev(); };
   /* A new token from the server, without any window. False when there is no server session, the server cannot be reached,
      or it failed less than 30 s ago (10 s when forced), so an expired session never turns into a loop of calls.
@@ -1073,7 +1073,7 @@ const GD = (() => {
   setTimeout(armExp,0);
   return { prepare, signIn, renewQuiet, get srvFailSince(){ return srvFailSince; }, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
-/* Why the saved session of this device ended, in «Tus jingles» (helps to understand an unexpected «Conectar») */
+/* Why the saved session of this device ended, in «Almacenamiento y sesión» (helps to understand an unexpected «Conectar») */
 function srvEndText(){
   const e=DEV.srvEnd||{}, d=new Date(e.at);
   const why = e.why==="reauth" ? tr("Google retiró el permiso de Jinglera") : e.why==="account" ? tr("conectaste otra cuenta de Google")
@@ -3432,7 +3432,8 @@ function librarySheet(){
           toast(tr("{1} audio(s) eliminados", ks.length), false, { label:"Deshacer", fn:undo }); };
         $("#lf-x",sh).onclick=()=>{ selMode=false; sel.clear(); draw(); };
       } else {
-        foot.innerHTML='<span class="note" style="flex:1;align-self:center">Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic).</span><button class="btn pri" id="lib-x">Hecho</button>';
+        foot.innerHTML='<span class="note" style="flex:1;align-self:center">Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic).</span><button class="btn" id="lib-zip" title="Un archivo .zip con todos tus shows, la Fonoteca y sus audios, para guardarlo donde quieras o llevarlo a otro equipo">Descargar copia</button><button class="btn pri" id="lib-x">Hecho</button>';
+        $("#lib-zip",sh).onclick=()=>exportZip();
         $("#lib-x",sh).onclick=close;
       }
     };
@@ -4093,7 +4094,7 @@ const UI = (() => {
         <button class="ib tipbtn" id="loopbtn" data-tip="Bucle: repite lo que está sonando hasta que lo pares. Si no suena nada, el próximo jingle que lances sonará en bucle" aria-label="Bucle" aria-pressed="false">${ICON.loop}</button>
         <button class="ib tipbtn" id="unibtn" data-tip="Al unísono: dos jingles que empiezan a la vez (por ejemplo, una base y una acapella)" aria-label="Al unísono">${ICON.link}</button>
         <div class="pagename"><button class="ib arrow" id="prevp" aria-label="Panel anterior">${ICON.left}</button><button class="pn" id="pn" data-notr></button><button class="ib arrow" id="nextp" aria-label="Panel siguiente">${ICON.right}</button></div>
-        <button class="chip" id="st" title="Tus jingles: dónde se guardan, añadir y copias de seguridad"></button>
+        <button class="chip" id="st" title="Almacenamiento y sesión: dónde se guardan tus jingles y tu sesión de Google Drive"></button>
         <button class="ib" id="undobtn" title="Deshacer" disabled>${ICON.undo}</button><button class="ib" id="redobtn" title="Rehacer" disabled>${ICON.redo}</button>
         <button class="ib" id="savebtn" title="Guardar" hidden>${ICON.save}</button>
         <button class="ib" id="fsbtn" title="Pantalla completa">${ICON.full}</button>
@@ -5127,7 +5128,6 @@ function showMenu(anchor){
     { label:tr("Recientes"), sub: rec.length ? rec.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) : [{ label:tr("Todavía no hay shows recientes"), disabled:true, run:()=>{} }] },
     "-",
     { label:tr("Fonoteca"), run:()=>librarySheet() },
-    { label:tr("Tus jingles: dónde se guardan…"), run:()=>dataSheet() },
     { label:tr("Ajustes"), run:()=>settingsSheet() },
     ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), run:installEntry, nofs:true }] : []),
     { label:tr("Ayuda"), sub:[ { label:tr("Ayuda y guía"), run:()=>settingsSheet("help") }, { label:tr("Comprobar actualizaciones"), run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
@@ -5958,7 +5958,7 @@ async function backupsSheet(){
 }
 
 /* ------------------------- status chip menu ------------------------ */
-/* ---------------------- «Your jingles»: where they are saved, adding and backups ---------------------- */
+/* ---------------------- «Almacenamiento y sesión»: where everything is saved and the Google session ---------------------- */
 function whereNow(){
   const k = provider ? (provider.web ? "gdrive" : provider.kind) : "local";
   if(k==="gdrive") return { k, title: GD.signedIn ? tr("Google Drive · {1}", GD.email||"—") : tr("Google Drive (sin conectar)"),
@@ -5971,19 +5971,15 @@ function dataSheet(){
     const w = whereNow();
     const opts = [ GDRIVE_OK ? ["gdrive","Google Drive"] : null,
       HAS_FSA && !IN_FRAME ? ["folder","Una carpeta de este ordenador"] : null, ["local","Solo este dispositivo"] ].filter(Boolean);
-    sh.innerHTML=`<div class="sh-h"><h2>Tus jingles</h2></div>
+    sh.innerHTML=`<div class="sh-h"><h2>Almacenamiento y sesión</h2></div>
       <div class="sh-b">
         <div class="grp"><h3>Dónde se guardan</h3>
           <div class="where"><i class="${w.k==="local"?"":status.state==="err"?"err":"ok"}"></i><div><b data-notr></b><span></span></div></div>
           <div class="row"><span class="lb"></span><div class="ctl" id="dd-acts"></div></div>
           <div class="row"><label for="dd-src">Guardar en<span class="hint">Al cambiar, tus shows y audios se llevan al nuevo sitio y no se borra nada del anterior.</span></label><div class="ctl"><select id="dd-src">${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div></div>
         </div>
-        <div class="grp"><h3>Añadir jingles</h3>
-          <div class="row"><span class="lb">Al panel que estás viendo<span class="hint">${GDRIVE_OK?"Audios o carpetas de este dispositivo o de Google Drive. Para añadirlos sin panel, hazlo desde la Fonoteca.":"Audios o carpetas de este dispositivo. Para añadirlos sin panel, hazlo desde la Fonoteca."}</span></span><div class="ctl"><button class="btn pri" id="dd-add">Añadir…</button></div></div>
-        </div>
         <div class="grp"><h3>Historial</h3>
           <div class="row"><span class="lb">Recuperar una versión anterior<span class="hint">Cómo estaban tus shows antes de un cambio, por si algo sale mal.</span></span><div class="ctl"><button class="btn" id="dd-bk">Ver versiones…</button></div></div>
-          <div class="row"><span class="lb">Descargar una copia (.zip)<span class="hint">Un archivo con tus shows, la Fonoteca y todos los audios, para guardarlo donde quieras o llevarlo a otro equipo.</span></span><div class="ctl"><button class="btn" id="dd-zip">Descargar</button></div></div>
         </div>
         ${provider && provider.scan ? `<details class="grp adv"><summary>Si algo no cuadra entre dispositivos</summary>
           <div class="note">Normalmente no hace falta: la app guarda cada cambio y trae lo nuevo al abrirse y al volver a ella.</div>
@@ -6009,9 +6005,7 @@ function dataSheet(){
       DEV.source="local"; DEV.gStore=false; DEV.mode="local"; persistDev(); await connectSource(true);
       toast(tr("Ahora se guarda solo en este dispositivo. Lo que había en {1} sigue allí.", w.title));
     };
-    $("#dd-add",sh).onclick=()=>{ close(); addSheet(PV()[cur]); };
     $("#dd-bk",sh).onclick=()=>{ close(); backupsSheet(); };
-    $("#dd-zip",sh).onclick=()=>exportZip();
     const d1=$("#dd-sync",sh); if(d1) d1.onclick=()=>{ close(); syncNow({ toast:true }); };
     $("#dd-x",sh).onclick=close;
     infoize(sh);
@@ -6248,7 +6242,7 @@ function settingsSheet(tab="sound"){
         </div>`,
       data:()=>`
         <div class="grp"><h3>Dónde se guardan</h3>
-        <div class="row"><span class="lb" id="s-where" data-notr></span><div class="ctl"><button class="btn pri" id="s-data">Tus jingles…</button></div></div>
+        <div class="row"><span class="lb" id="s-where" data-notr></span><div class="ctl"><button class="btn pri" id="s-data">Almacenamiento y sesión…</button></div></div>
         </div>
         <div class="grp"><h3>Historial y copia</h3>
         <div class="row"><span class="lb">Recuperar una versión anterior<span class="hint">Cómo estaban tus shows antes de un cambio, por si algo sale mal</span></span><div class="ctl"><button class="btn" id="s-bk">Ver versiones…</button></div></div>
@@ -6300,7 +6294,7 @@ function settingsSheet(tab="sound"){
         <div><b>Mantener pulsada la pestaña de un panel</b> (abajo): filas y columnas con + y −, organizar casillas y más opciones.</div>
         <div><b>Organizar casillas</b>: se arrastra sin pulsación larga y nada suena. Los tiradores naranjas del borde derecho e inferior añaden o quitan columnas y filas; pellizcar con dos dedos agranda o achica las casillas.</div>
         <div><b>Franja de deslizar</b> (encima de las pestañas): desliza para cambiar de panel sin tocar las casillas; tocar su tercio izquierdo o derecho va al panel anterior o siguiente. Las pestañas también cambian de panel con un toque.</div>
-        <div><b>Indicador de arriba</b> («Tus jingles»): dónde se guardan, añadir jingles y copias de seguridad. Todo se guarda solo; la app guarda también una copia unos segundos después de cada cambio.</div>
+        <div><b>Indicador de arriba</b> (el punto de color, «Almacenamiento y sesión»): dónde se guardan tus jingles y la sesión de Google Drive. Todo se guarda solo; la app guarda también una copia unos segundos después de cada cambio.</div>
         <div><b>Deslizar</b> a izquierda o derecha: cambiar de panel. También con las pestañas de abajo o con las flechas del teclado.</div>
         <div><b>Arrastrar archivos</b> desde el Explorador sobre una casilla o sobre la cuadrícula para añadirlos.</div>
         <div><span class="kbd">Esc</span> para todo · <span class="kbd">←</span> <span class="kbd">→</span> cambian de panel · cada casilla puede tener su tecla.</div>
@@ -6584,7 +6578,7 @@ function modeSheet(){
     sh.id="modesheet";
     sh.innerHTML=`<div class="sh-h"><h2>Bienvenido a Jinglera</h2></div><div class="sh-b"><div class="trust"><b>Tus audios son solo tuyos.</b> Jinglera no los guarda en ningún servidor propio: se quedan en tu Google Drive o en este dispositivo, y solo se comparten si tú lo decides.</div><p class="note" style="font-size:14px;margin:0">¿Dónde quieres guardar tus jingles?</p>
       <button class="wcard pri" id="md-cloud" data-google><i>${ICON.wdrive}</i><b>En tu Google Drive</b><span>Recomendado. Tus paneles, ajustes y audios, al día en todos tus dispositivos.</span></button>
-      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde «Tus jingles».</span></button><div class="inst-slot"></div><p class="note legal" style="margin:0;font-size:12px"><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
+      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde el indicador de arriba («Almacenamiento y sesión»).</span></button><div class="inst-slot"></div><p class="note legal" style="margin:0;font-size:12px"><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
     $("#md-cloud",sh).onclick=async()=>{ close(); DEV.mode="cloud"; persistDev();
       const ok=await connectGoogle();
       if(!ok || !GD.signedIn){ DEV.mode=""; persistDev(); return modeSheet(); }
@@ -6755,7 +6749,13 @@ async function softSync(force){
   polling=true; lastPoll=Date.now();
   try{
     const st=await provider.stamp();
-    if(st && provider.lastStamp && st!==provider.lastStamp && !dirty && !saving){ await syncNow(); if(status.state==="ok" && !syncNow.openChanged) toast(tr("Cambios traídos de {1}", whereName())); }
+    if(st && provider.lastStamp && st!==provider.lastStamp && !dirty && !saving){
+      // a new save in the cloud is not news by itself (it can be this account's own save, or one that changed nothing):
+      // say something only when the content here really changed
+      const before=JSON.stringify(stateSigs(S));
+      await syncNow();
+      if(status.state==="ok" && !syncNow.openChanged && JSON.stringify(stateSigs(S))!==before) toast(tr("Cambios traídos de {1}", whereName()));
+    }
     else if(st && !provider.lastStamp) provider.lastStamp=st;
   }catch(e){ if(e && e.auth) onGoogleExpired(); }
   finally{ polling=false; }

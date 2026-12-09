@@ -1,0 +1,26 @@
+// 0.47: the status chip's window is «Almacenamiento y sesión»: no «Añadir», the full copy (.zip) lives in the Fonoteca, not in the logo menu
+const { chromium } = require('playwright'); const fs=require('fs');
+const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/'; fs.mkdirSync(SP,{recursive:true});
+const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
+(async()=>{
+  const srv=require('http').createServer((q,r)=>{ try{ let p=q.url.split('?')[0]; if(p.endsWith('/')) p+='index.html'; r.setHeader('content-type','text/html; charset=utf-8'); r.end(fs.readFileSync(ROOT+p)); }catch(e){ r.statusCode=404; r.end(); } }).listen(8830);
+  const b=await chromium.launch(); const errs=[];
+  const ctx=await b.newContext({ viewport:{width:1280,height:800}, serviceWorkers:'block', locale:'es-ES' });
+  const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(e.message));
+  await page.goto('http://localhost:8830/'); await page.waitForTimeout(800); await page.click('#md-local'); await page.waitForTimeout(200); await page.click('#ws-x');
+  await page.waitForTimeout(300); await page.evaluate(()=>document.querySelectorAll('.scrim').forEach(x=>x.remove()));
+  ok(/Almacenamiento y sesión/.test(await page.getAttribute('#st','title')), 'el indicador se llama «Almacenamiento y sesión»');
+  await page.click('#st'); await page.waitForSelector('.sheet .sh-h h2');
+  const h=await page.textContent('.sheet .sh-h h2'), groups=await page.$$eval('.sheet .grp h3', e=>e.map(x=>x.textContent));
+  await page.screenshot({path:SP+'storage-sheet.png'});
+  ok(h==='Almacenamiento y sesión', 'título de la ventana: '+h);
+  ok(!groups.includes('Añadir jingles') && !(await page.$('#dd-add')) && !(await page.$('#dd-zip')), 'sin «Añadir jingles» ni descarga: '+groups.join(' · '));
+  await page.click('#dd-x'); await page.waitForTimeout(200);
+  await page.click('.top .brand'); const m=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
+  ok(!m.some(x=>/Tus jingles|Almacenamiento/.test(x)), 'el menú del logo ya no la tiene: '+m.join(' · '));
+  await page.keyboard.press('Escape');
+  await page.click('#libbtn'); await page.waitForSelector('#lib-zip');
+  const [dl]=await Promise.all([page.waitForEvent('download',{timeout:20000}), page.click('#lib-zip')]);
+  ok(/\.zip$/.test(dl.suggestedFilename()), 'la Fonoteca descarga la copia completa: '+dl.suggestedFilename());
+  console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
+})();

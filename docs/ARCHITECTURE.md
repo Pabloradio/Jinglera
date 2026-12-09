@@ -35,6 +35,7 @@ computer, or only in the browser. There is no Jinglera server today: the app run
 - **Manifest** (`manifest.webmanifest`): installable app, Android «Share → Jinglera» (`share_target`), «Open with» for `.zip` (`file_handlers`).
 - **Legal pages** in 10 languages, generated from `tools/pages_content.py`.
 - **GitHub Pages** serves the repository root at https://jinglera.com (`CNAME`). Pushing to `main` publishes.
+  Moving to Cloudflare (Workers static assets, `site/`); until the domain switches, both publish every push (§9).
 - **Server** (`server/`, being built; the app does not use it yet): a Cloudflare Worker + D1 at `api.jinglera.com`,
   published by `.github/workflows/server.yml`. See §11 and `server/README.md`.
 
@@ -190,6 +191,17 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 ## 9. Building, publishing, testing
 - `python3 tools/build.py` → `index.html` + `sw.js` (and the Content-Security-Policy). `python3 tools/build_pages.py` → legal pages.
 - Release: bump `APP_VERSION`, build, `./tests/run.sh`, commit to `main`, push; GitHub Pages publishes in about a minute.
+- **Cloudflare (website, moving from GitHub Pages):** `.github/workflows/web.yml` runs `tools/build_site.py` on every push to
+  `main` and publishes `site/dist` as a Worker with static assets only (`site/wrangler.toml`; no script, so free and unlimited).
+  Why Workers and not Cloudflare Pages: Pages redirects `/x.html` to `/x` and `/index.html` to `/` with no way to turn it off,
+  which would touch the service worker's downloads; Workers with `html_handling = "none"` serves exactly the addresses GitHub
+  Pages served (`_redirects` only maps `/` to `index.html`). Same tool, token and Actions flow as the server.
+  Only the website is published (explicit list in `build_site.py`), not sources, tests or tools.
+  `_headers` adds what GitHub could not send: the page's own CSP (copied from the `<meta>` tag, so they never differ) plus
+  `frame-ancestors 'none'`, HSTS (starts at 5 minutes, raised once the move is proven; never «preload»), nosniff,
+  Referrer-Policy, Permissions-Policy (microphone stays allowed: «Buscar salidas» needs it to show output names), and
+  `sw.js` without cache. Until the domain is switched, the site is at `jinglera-web.<account>.workers.dev` (Google sign-in does
+  not work there: Google and the server only accept jinglera.com). `tests/site-cloudflare.js` checks it locally or at `SITE_URL`.
 - Tests: `tests/` (Playwright, simulated Drive). See `tests/README.md`. Real Google flows (sign-in windows, the real picker,
   emails) must still be tried by hand.
 

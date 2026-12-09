@@ -37,6 +37,7 @@ emails) must still be tried by hand on jinglera.com.
 | `server-session` | persistent sign-in through api.jinglera.com (server unreachable a moment → «Sin conexión», no «Conectar», back on its own; sign-out ends only this device; reason of an ended session): code popup with `drive.file` alone, quiet renewal at expiry and on opening, 401 → «Conectar», server failing after the popup → «Continuar» → token popup, server down → token popup with no extra step, sign-out → `DELETE /me`, no flood of calls |
 | `google-drive-permission` | a Google session without the Drive permission; only `drive.file` is requested; email from Drive |
 | `send-show-google` | «Enviar este show…» to a Google account, the email, receiving through the link |
+| `site-cloudflare` | the website as Cloudflare serves it (`site/`, run locally with Wrangler; needs `cd server && npm ci`; `SITE_URL=…` checks a real address): same addresses as GitHub Pages, nothing private published, security headers, the app starts, its service worker installs and it opens offline, no CSP blocks |
 | `settings-and-sharing` | Settings structure and search, sharing a show as a file, Android «Share → Jinglera» |
 | `show-name-menus-library` | show name in the top bar, Shows window, Recent submenu, empty tile → Fonoteca |
 | `show-save-as` | «Guardar como…» of a show: name asked, copy opened on the same panel, original untouched, repeated name, undo |

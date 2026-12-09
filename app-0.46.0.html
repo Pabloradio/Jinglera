@@ -707,7 +707,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.45.2";
+const APP_VERSION = "0.46.0";
 const DRIVE = "Google Drive";
 const ROOT_NAME = "Jinglera";
 const AUDIO_EXT = /\.(mp3|wav|wave|bwf|ogg|oga|opus|m4a|aac|mp4|flac|webm|aif|aiff|aifc|weba|mp2|mpa|m2a|mpga)$/i;
@@ -763,7 +763,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, knownSig:null, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gLibraryId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, srv:false, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, knownSig:null, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gLibraryId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, srv:false, srvEnd:null, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -837,20 +837,24 @@ const GD = (() => {
     expT=setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); }, Math.max(1000, expires-30000-Date.now()));
     if(DEV.srv) renT=setTimeout(()=>{ renewQuiet(); }, Math.max(1000, expires-300000-Date.now())); };
   const setTok = (t, secs) => { token=t; expires=Date.now()+(+secs||3600)*1000; keepTok(); };
-  /* A new token from the server, without any window. False when there is no server session, the server is down, or it failed
-     less than 2 minutes ago (so an expired session never turns into a loop of calls) */
-  let renewing=null, renewFailAt=0;
+  /* The saved session ended: remembered (when and why) so «Tus jingles» can say it */
+  const endSrv = why => { if(!DEV.srv) return; DEV.srv=false; DEV.srvEnd={ at:Date.now(), why }; persistDev(); };
+  /* A new token from the server, without any window. False when there is no server session, the server cannot be reached,
+     or it failed less than 30 s ago (10 s when forced), so an expired session never turns into a loop of calls.
+     srvFailSince: since when the server cannot be reached while the session is still saved (no answer, 5xx, quota) */
+  let renewing=null, renewFailAt=0, srvFailSince=0;
   function renewQuiet(force){
     if(!DEV.srv || !SRV.on) return Promise.resolve(false);
     if(renewing) return renewing;
-    if(Date.now()-renewFailAt < (force ? 10000 : 120000)) return Promise.resolve(false);
+    if(Date.now()-renewFailAt < (force ? 10000 : 30000)) return Promise.resolve(false);
     renewing=(async()=>{
       try{
         const r=await SRV.call("POST","/auth/token", null, force);
-        if(r.ok && r.data.accessToken){ setTok(r.data.accessToken, r.data.expiresIn); return true; }
+        if(r.ok && r.data.accessToken){ srvFailSince=0; setTok(r.data.accessToken, r.data.expiresIn); return true; }
         // 401: the session ended on the server (no_session) or the user withdrew the permission in Google (reauth): use the popup
-        if(r.status===401){ DEV.srv=false; persistDev(); }
+        if(r.status===401){ srvFailSince=0; endSrv(r.data.error==="reauth" ? "reauth" : "no_session"); renewFailAt=Date.now(); return false; }
       }catch(e){}
+      if(!srvFailSince) srvFailSince=Date.now();
       renewFailAt=Date.now(); return false;
     })();
     renewing.finally(()=>{ renewing=null; });
@@ -907,7 +911,7 @@ const GD = (() => {
         const before=(DEV.gEmail||"").toLowerCase();
         setTok(r.access_token, r.expires_in);
         email=""; await fetchEmail();
-        if(DEV.srv && (!email || !before || email.toLowerCase()!==before)){ DEV.srv=false; persistDev(); }
+        if(DEV.srv && (!email || !before || email.toLowerCase()!==before)) endSrv("account");
         res(token);
       };
       const onCode = async r=>{
@@ -916,7 +920,7 @@ const GD = (() => {
         let s=null; try{ s=await SRV.call("POST","/auth/google",{ code:r.code }); }catch(e){}
         if(s && s.ok && s.data.accessToken){
           setTok(s.data.accessToken, s.data.expiresIn);
-          DEV.srv=true; persistDev(); armExp();
+          DEV.srv=true; DEV.srvEnd=null; srvFailSince=0; persistDev(); armExp();
           if(s.data.email){ email=s.data.email; DEV.gEmail=email; persistDev(); } else await fetchEmail();
           return res(token);
         }
@@ -1051,10 +1055,11 @@ const GD = (() => {
       }catch(e){ rej(e); }
     });
   }
+  /* Ends the session on THIS device only. Google's permission is not revoked: it is one for the account, shared by every
+     device, and revoking it (as versions up to 0.45.2 did) disconnected all the other devices too. To withdraw it for
+     good there is myaccount.google.com/permissions (privacy policy, «Tus controles») */
   function signOut(){
-    // The server forgets the session and revokes Google's long-lived permission (DELETE /me deletes everything it kept)
-    if(DEV.srv){ SRV.call("DELETE","/me").catch(()=>{}); DEV.srv=false; }
-    try{ if(token && window.google && window.google.accounts) window.google.accounts.oauth2.revoke(token, ()=>{}); }catch(e){}
+    if(DEV.srv){ SRV.call("POST","/auth/logout", null, true).catch(()=>{}); endSrv("logout"); }
     clearTimeout(expT); clearTimeout(renT); token=null; expires=0; email=""; DEV.gEmail=""; persistDev();
     try{ localStorage.removeItem("jinglera-gtok"); }catch(e){}
   }
@@ -1066,8 +1071,15 @@ const GD = (() => {
   function needConsent(){ askConsent=true; expire(); }
   function expire(){ clearTimeout(expT); clearTimeout(renT); const was=!!token; token=null; expires=0; if(was) setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); },0); try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
   setTimeout(armExp,0);
-  return { prepare, signIn, renewQuiet, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
+  return { prepare, signIn, renewQuiet, get srvFailSince(){ return srvFailSince; }, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
+/* Why the saved session of this device ended, in «Tus jingles» (helps to understand an unexpected «Conectar») */
+function srvEndText(){
+  const e=DEV.srvEnd||{}, d=new Date(e.at);
+  const why = e.why==="reauth" ? tr("Google retiró el permiso de Jinglera") : e.why==="account" ? tr("conectaste otra cuenta de Google")
+    : e.why==="logout" ? tr("cerraste la sesión") : tr("el servidor ya no la tenía");
+  return tr("La sesión guardada terminó el {1}: {2}.", d.toLocaleString(LANG, { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }), why);
+}
 /* How to allow Google's sign-in window, for the browser in use */
 function popupHelp(){
   const ua=navigator.userAgent, ios=/iPhone|iPad/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1), android=/Android/i.test(ua);
@@ -1291,7 +1303,10 @@ async function onGoogleExpired(force){
   // With a server session, a new token arrives without any window: carry on as if nothing happened
   if(await GD.renewQuiet(force)){ if(status.state==="err"){ UI.banner(null); await syncNow({ quiet:true }); } return; }
   if(GD.signedIn || !(provider && provider.web)) return;
-  setStatus("err", tr("Toca para conectar con Google Drive")); googleBanner();
+  // The session is still saved but the server cannot be reached right now (a computer waking up, a phone returning to the
+  // app): no «Conectar» yet; the app keeps trying on its own (every 15 s check below) and asks for the tap after 3 minutes
+  if(DEV.srv && SRV.on && (!GD.srvFailSince || Date.now()-GD.srvFailSince<180000)){ setStatus("err", tr("Sin conexión con Google Drive")); return; }
+  setStatus("err", tr("Toca para conectar con Google Drive")); connectBanner();
 }
 function offlineBanner(){
   setStatus("err", tr("Sin subir (sin conexión)"));
@@ -1309,7 +1324,13 @@ async function reconnectQuiet(){
   if(status.state==="ok"){ netWait=15000; UI.banner(null); toast(tr("Conexión recuperada: al día con {1}", whereName())); }
   else { netWait=Math.min(netWait*2, 120000); if(!netDown) googleOrRetryBanner(); }
 }
+/* «Conectar» banner. With a saved server session, any lost token (a save, a sync, opening the app) first goes through
+   onGoogleExpired: a new token from the server, or «Sin conexión» while it cannot be reached; the tap only when that fails */
 function googleBanner(){
+  if(DEV.srv && provider && provider.web && !GD.signedIn){ setStatus("err", tr("Sin conexión con Google Drive")); onGoogleExpired(); return; }
+  connectBanner();
+}
+function connectBanner(){
   UI.banner(esc(tr("Sin conexión con Google Drive: puede haber cambios de otros dispositivos que aún no están aquí. Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios.")), [[tr("Conectar"), ()=>connectGoogle(), true]]);
 }
 /* For buttons: opens the session from the tap itself and reports errors */
@@ -5941,7 +5962,7 @@ async function backupsSheet(){
 function whereNow(){
   const k = provider ? (provider.web ? "gdrive" : provider.kind) : "local";
   if(k==="gdrive") return { k, title: GD.signedIn ? tr("Google Drive · {1}", GD.email||"—") : tr("Google Drive (sin conectar)"),
-    hint: GD.signedIn ? tr("Se guarda solo en Mi unidad › {1} y se mantiene al día en todos los dispositivos donde conectes.", (DEV.gPath||"")+ROOT_NAME)+(DEV.srv ? " "+tr("Sesión guardada en este dispositivo: no tendrás que volver a conectar.") : "") : tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios.") };
+    hint: GD.signedIn ? tr("Se guarda solo en Mi unidad › {1} y se mantiene al día en todos los dispositivos donde conectes.", (DEV.gPath||"")+ROOT_NAME)+(DEV.srv ? " "+tr("Sesión guardada en este dispositivo: no tendrás que volver a conectar.") : "") : (DEV.srvEnd && DEV.srvEnd.at ? srvEndText()+" " : "")+tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios.") };
   if(k==="folder") return { k, title: tr("Carpeta «{1}»", provider.root ? provider.root.name : ""), hint: tr("Se guarda sola en esa carpeta de este ordenador: los audios en su subcarpeta Fonoteca y jinglera.json con los paneles y los ajustes.") };
   return { k:"local", title: tr("Solo en este dispositivo"), hint: GDRIVE_OK ? tr("Se guarda en este navegador. Conecta Google Drive para tenerlo también en tus otros dispositivos y no perderlo si se borra el navegador.") : tr("Se guarda en este navegador. Usa las copias de seguridad para no perderlo si se borra el navegador.") };
 }
@@ -6741,6 +6762,7 @@ async function softSync(force){
 }
 setInterval(()=>{
   if(provider && provider.web && GD.signedIn && (netDown || status.state==="err") && navigator.onLine && document.visibilityState==="visible" && Date.now()-netTry>=netWait) reconnectQuiet();
+  else if(provider && provider.web && !GD.signedIn && DEV.srv && navigator.onLine && document.visibilityState==="visible") onGoogleExpired();
   else softSync();
 }, 15000);
 window.addEventListener("online", ()=>{ netWait=15000; setTimeout(reconnectQuiet, 1500); });

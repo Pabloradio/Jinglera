@@ -62,6 +62,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.evaluate(()=>GD.expire()); await page.waitForTimeout(600);
   s=await st();
   ok(!s.signed && !s.srv && /Conectar/.test(await bannerText()), 'si el servidor ya no tiene permiso (401), se vuelve a pedir conectar: '+JSON.stringify(s));
+  ok(await page.evaluate(()=>/Google retiró/.test(srvEndText())), 'y se apunta el motivo: '+await page.evaluate(()=>srvEndText()));
   const n401=S.calls.filter(c=>c.p==='/auth/token').length;
   await page.evaluate(()=>onGoogleExpired()); await page.waitForTimeout(200);
   ok(S.calls.filter(c=>c.p==='/auth/token').length===n401, 'sin sesión en el servidor no se insiste');
@@ -108,14 +109,23 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   S.mode='up'; S.token={ status:200, body:{ accessToken:'SRV2', expiresIn:3599 } };
   await start(); S.calls.length=0;
   await page.evaluate(()=>{ DEV.srv=true; persistDev(); GD.signOut(); }); await page.waitForTimeout(300);
-  ok(S.calls.some(c=>c.m==='DELETE' && c.p==='/me') && await page.evaluate(()=>!DEV.srv && !GD.signedIn), 'cerrar sesión borra la sesión del servidor');
+  ok(S.calls.some(c=>c.m==='POST' && c.p==='/auth/logout') && !S.calls.some(c=>c.p==='/me') && await page.evaluate(()=>!DEV.srv && !GD.signedIn), 'cerrar sesión cierra solo la de este dispositivo (sin borrar la cuenta del servidor)');
+  ok(await page.evaluate(()=>/cerraste la sesión/.test(srvEndText())), 'Tus jingles explica cuándo y por qué terminó la sesión guardada: '+await page.evaluate(()=>srvEndText()));
 
   // 7b) Back to the app (Android): the first try fails because the network is not ready yet; returning again, or tapping
   // «Conectar», asks the server once more instead of waiting, and a popup of the same account keeps the server session
   S.mode='up'; S.token={ status:200, body:{ accessToken:'SRV5', expiresIn:3599 } };
-  await start(); await page.evaluate(()=>{ DEV.srv=true; DEV.gEmail='test@example.com'; persistDev(); });
+  await start(); await page.evaluate(async()=>{ DEV.srv=true; DEV.gEmail='test@example.com'; persistDev(); await onGoogleExpired(true); });
+  ok(await page.evaluate(()=>GD.signedIn), 'con sesión guardada, conecta sin ventana');
   S.mode='down'; await page.evaluate(()=>GD.expire()); await page.waitForTimeout(400);
-  ok(/Conectar/.test(await bannerText()), 'si el servidor no responde, se pide conectar');
+  let ss=await page.evaluate(()=>status.text);
+  ok(!/Conectar/.test(await bannerText()) && /Sin conexión/.test(ss) && await page.evaluate(()=>DEV.srv), 'si el servidor no responde un momento, no se pide conectar ni se pierde la sesión: '+ss);
+  // with the server back, the 15 s check reconnects on its own
+  S.mode='up'; S.token.body.accessToken='SRV4b';
+  await page.waitForFunction(()=>GD.signedIn, null, {timeout:90000}).catch(()=>{});
+  ok((await st()).tok==='SRV4b' && !/Conectar/.test(await bannerText()), 'en cuanto el servidor responde, vuelve sola (sin tocar nada)');
+  S.token.body.accessToken='SRV5';
+  S.mode='down'; await page.evaluate(()=>GD.expire()); await page.waitForTimeout(400);
   S.mode='up'; await page.waitForTimeout(10500);
   await page.evaluate(()=>{ Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true}); document.dispatchEvent(new Event('visibilitychange')); });
   await page.waitForFunction(()=>GD.signedIn, null, {timeout:5000}).catch(()=>{});
@@ -124,17 +134,18 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   S.mode='down'; await page.evaluate(()=>GD.expire()); await page.waitForTimeout(400);
   S.mode='up'; S.token.body.accessToken='SRV6'; let b7=await st();
   await page.waitForTimeout(10500);
-  await tapConnect(); await page.waitForFunction(()=>GD.signedIn, null, {timeout:5000}).catch(()=>{});
+  await page.click("#st"); await page.waitForFunction(()=>GD.signedIn, null, {timeout:5000}).catch(()=>{});
   s=await st();
   ok(s.tok==='SRV6' && s.code===b7.code && s.pop===b7.pop, '«Conectar» con sesión guardada pide primero al servidor, sin ventana de Google: '+JSON.stringify(s));
   S.mode='down'; await page.evaluate(()=>{ GD.expire(); }); await page.waitForTimeout(400);
   b7=await st();
-  await tapConnect();
+  ok(!/Conectar/.test(await bannerText()), 'servidor caído con sesión guardada: sin aviso de «Conectar» durante unos minutos');
+  await page.click('#st');   // the status («Sin conexión con Google Drive») still lets the user connect by hand
   await page.waitForFunction(()=>GD.signedIn, null, {timeout:10000}).catch(()=>{});
   s=await st();
   ok(s.tok==='POPUP' && s.srv, 'con el servidor caído, la ventana de siempre con la misma cuenta no borra la sesión guardada: '+JSON.stringify(s));
   await page.evaluate(()=>{ DEV.gEmail='otra@example.com'; persistDev(); GD.expire(); }); await page.waitForTimeout(400);
-  await tapConnect(); await page.waitForFunction(()=>GD.signedIn, null, {timeout:10000}).catch(()=>{});
+  await page.click('#st'); await page.waitForFunction(()=>GD.signedIn, null, {timeout:10000}).catch(()=>{});
   ok(!(await st()).srv, 'si la ventana conecta otra cuenta, deja de usar la sesión guardada');
 
   // 8) Never a flood of calls: with the server down, retries wait (at most one call)

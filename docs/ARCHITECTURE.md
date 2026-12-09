@@ -148,7 +148,15 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   «Tus jingles» says «Sesión guardada en este dispositivo…» when `DEV.srv` is on. A 401 from the server (`no_session`, `reauth`) clears `DEV.srv`.
   Calls to the server: only on jinglera.com and localhost (CORS allows only jinglera.com), 10 s timeout, after a failure
   wait 1 min doubling to 1 h, never more than 60 an hour, a failed renewal is not retried for 2 minutes.
-  «Cerrar sesión» calls `DELETE /me` (the server revokes the grant and forgets the user).
+  «Cerrar sesión» ends this device's session only (`POST /auth/logout`) and does not revoke Google's grant: the grant
+  is one per account, shared by every device and by the server's refresh token, so revoking it (up to 0.45.2, with
+  `DELETE /me` and GIS `revoke`) disconnected all the other devices too. Withdrawing it for good is done in the Google
+  account (myaccount.google.com/permissions).
+  While a saved session cannot reach the server (a computer waking up, a phone returning to the app), the app shows
+  «Sin conexión con Google Drive», keeps trying (every 15 s check, server backoff) and shows «Conectar» only after
+  3 minutes; tapping the status connects by hand. Every path that loses the token goes through `googleBanner`, which
+  tries the server first. `DEV.srvEnd` {at, why} records when and why a saved session ended (reauth, no_session,
+  another account, logout); «Tus jingles» shows it (0.46).
   Blocked popups, a missing Drive permission and lost taps are handled as before (`popupHelp`, `needConsent`, the
   «Continuar» dialog); asking again for the Drive box always uses the token popup (the code client has no `prompt`).
 - Picker: adding audio from Drive, opening files of the Shows folder, receiving a show (`setFileIds`).

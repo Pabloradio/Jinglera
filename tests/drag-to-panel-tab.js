@@ -8,7 +8,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   for(const [label,opt] of [['ratón',{ viewport:{width:1280,height:800} }],['dedo',devices['Pixel 7']]]){
   const ctx=await b.newContext({ ...opt, serviceWorkers:'block', locale:'es-ES' }); await ctx.addInitScript(()=>{ delete window.showOpenFilePicker; Element.prototype.requestFullscreen=()=>Promise.resolve(); });
   const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(e.message));
-  await page.goto('http://localhost:8807/'); await page.waitForTimeout(500); await page.click('#md-local'); await page.waitForTimeout(200); await page.click('#ws-x'); await page.evaluate(()=>{ set().detectAcapella=false; DEV.editMode=true; showEditMode(); });
+  await page.goto('http://localhost:8807/'); await page.waitForTimeout(500); await page.click('#md-local'); await page.waitForTimeout(200); await page.click('#ws-x'); await page.evaluate(()=>{ set().detectAcapella=false; setEditMode(true); });
   const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'E.wav', D+'Flojo.wav', D+'Base.wav']);
   await page.waitForFunction(()=>S.pages[0].tiles.length===3); await page.waitForTimeout(1000);
   await page.evaluate(async()=>{ await addPage("Cuñas"); goPage(0, false); }); await page.waitForTimeout(600);
@@ -25,7 +25,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   // 1) drop straight on the name «Cuñas»: first free slot of that panel, still on panel 1
   const id1=await idOf(0);
   let [x,y]=await centre(`.tile[data-id="${id1}"]`); let [tx,ty]=await centre('#tabs .tab[data-i="1"]');
-  await down(x,y); await page.waitForTimeout(lp+150);
+  await down(x,y); await move(x,y,x+14,y,2); await page.waitForTimeout(150);
   const dashed=await page.evaluate(()=>document.body.classList.contains('tiledrag') && getComputedStyle(document.querySelector('#tabs .tab[data-i="1"]')).borderStyle);
   const tz=await page.locator('#trashz').boundingBox(), tb=await page.locator('#tabs').boundingBox();
   await move(x,y,tx,ty); await page.waitForTimeout(100);
@@ -44,7 +44,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.evaluate(()=>{ goPage(0,false); }); await page.waitForTimeout(400);
   const id2=await idOf(1);
   [x,y]=await centre(`.tile[data-id="${id2}"]`); [tx,ty]=await centre('#tabs .tab[data-i="1"]');
-  await down(x,y); await page.waitForTimeout(lp+150);
+  await down(x,y); await move(x,y,x+14,y,2); await page.waitForTimeout(150);
   await move(x,y,tx,ty); await page.waitForTimeout(1100);
   const curNow=await page.evaluate(()=>cur);
   const [sx,sy]=await centre('.page[data-pi="1"] .tile[data-pos="2"]');
@@ -56,7 +56,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.evaluate(()=>{ goPage(0,false); }); await page.waitForTimeout(400);
   const id3=await page.evaluate(()=>S.pages[0].tiles[0].id), where3=await onPage(id3);
   [x,y]=await centre(`.tile[data-id="${id3}"]`); [tx,ty]=await centre('#tabs .tab[data-i="0"]');
-  await down(x,y); await page.waitForTimeout(lp+150); await move(x,y,tx,ty); await page.waitForTimeout(1000); await up(); await page.waitForTimeout(400);
+  await down(x,y); await move(x,y,x+14,y,2); await page.waitForTimeout(150); await move(x,y,tx,ty); await page.waitForTimeout(1000); await up(); await page.waitForTimeout(400);
   ok(await onPage(id3)===where3 && await page.evaluate(()=>cur)===0, label+': soltar sobre el nombre de su propio panel no cambia nada');
   await ctx.close();
   }

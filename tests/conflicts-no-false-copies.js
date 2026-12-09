@@ -91,5 +91,15 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await B.evaluate(()=>{ PV()[0].name='Avisos'; touch(); }); await B.waitForTimeout(2600); await tick(2);
   const tA=await A.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' / '));
   ok(/«La mañana» se ha actualizado con cambios de otro dispositivo/.test(tA), 'aviso con el nombre del show: '+tA.slice(0,120));
+  // 9) another device saves but nothing really changes: no notice at all; a real change in a show not open here: «Cambios traídos»
+  const toasts=p=>p.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' / '));
+  await A.evaluate(()=>document.querySelectorAll('.toast').forEach(x=>x.remove()));
+  const st0=await A.evaluate(()=>provider.lastStamp);
+  await B.evaluate(()=>{ touch(); }); await B.waitForTimeout(2600);
+  ok(await B.evaluate(()=>provider.lastStamp)!==st0, 'B ha guardado de nuevo (sin cambiar nada)');
+  await tick(2);
+  ok((await toasts(A))==='', 'un guardado de otro dispositivo sin cambios reales no muestra ningún aviso: «'+(await toasts(A))+'»');
+  await B.evaluate(()=>{ S.shows.find(x=>x.name==='La tarde 2').name='La noche'; touch(); }); await B.waitForTimeout(2600); await tick(2);
+  ok(/Cambios traídos de Google Drive/.test(await toasts(A)) && (await names(A))==='La mañana | La noche', 'un cambio real en otro show sí se avisa: «'+(await toasts(A))+'»');
   console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
 })();

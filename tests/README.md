@@ -29,7 +29,7 @@ emails) must still be tried by hand on jinglera.com.
 | `drive-join-devices` | a device with its own content meets a Drive with another's: ask, «Juntar los dos» |
 | `drive-picker-entry-points` | the Drive picker from every «add» entry point, folders and multi-select |
 | `shows-across-devices` | shows merged one by one between devices, Shows folder, recovering from an older jinglera.json |
-| `conflicts-no-false-copies` | no false copies: jingle/general settings on one side and a panel change on the other, a show changed on both sides joined panel by panel and tile by tile (clashing tile to the first free place), adding audio to the same panel from two devices, the same file added on both (one audio, one file), the notice naming the open show, a failed save after a sync, a change wins over a deletion, master volume |
+| `conflicts-no-false-copies` | no false copies: jingle/general settings on one side and a panel change on the other, a show changed on both sides joined panel by panel and tile by tile (clashing tile to the first free place), adding audio to the same panel from two devices, the same file added on both (one audio, one file), the notice naming the open show, a failed save after a sync, a change wins over a deletion, master volume, no notice when another device saved nothing new |
 | `conflicts-status-versions` | same show changed on two devices in a way that cannot be joined (full panel: newest kept + copy), status texts, version history |
 | `older-version-guard` | an older Jinglera never saves over what a newer one saved |
 | `offline-reconnect` | losing and getting back the network |
@@ -37,6 +37,7 @@ emails) must still be tried by hand on jinglera.com.
 | `server-session` | persistent sign-in through api.jinglera.com (server unreachable a moment → «Sin conexión», no «Conectar», back on its own; sign-out ends only this device; reason of an ended session): code popup with `drive.file` alone, quiet renewal at expiry and on opening, 401 → «Conectar», server failing after the popup → «Continuar» → token popup, server down → token popup with no extra step, sign-out → `DELETE /me`, no flood of calls |
 | `google-drive-permission` | a Google session without the Drive permission; only `drive.file` is requested; email from Drive |
 | `send-show-google` | «Enviar este show…» to a Google account, the email, receiving through the link |
+| `storage-sheet` | the status chip's window «Almacenamiento y sesión» (no «Añadir», no download), not in the logo menu, the full copy (.zip) from the Fonoteca |
 | `settings-and-sharing` | Settings structure and search, sharing a show as a file, Android «Share → Jinglera» |
 | `show-name-menus-library` | show name in the top bar, Shows window, Recent submenu, empty tile → Fonoteca |
 | `show-save-as` | «Guardar como…» of a show: name asked, copy opened on the same panel, original untouched, repeated name, undo |

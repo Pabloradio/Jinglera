@@ -17,7 +17,7 @@ computer, or only in the browser. There is no Jinglera server today: the app run
 | panel | page (`p`, `pages`) | one grid of tiles inside a show |
 | casilla | tile (`Tile`) | a pad: `{id, pos, audio, pinned}`; everything else is read from its audio |
 | jingle / audio | audio (`a`) | file + how it sounds and looks (volume, trim, fades, loop, ducking, colour, hotkey…) |
-| Tus jingles | storage / provider | where everything is saved (Drive, folder, browser) |
+| Almacenamiento y sesión (until 0.46 «Tus jingles») | storage / provider | where everything is saved (Drive, folder, browser) and the Google session; opened from the status chip and Settings → Datos |
 
 ## 2. Runtime pieces
 - **One HTML page** (`index.html`, built from `src/Jinglera.artifact.html`): CSS, the app script, the MP3 encoder (lamejs) and the
@@ -55,7 +55,7 @@ The script is one file split into sections marked `/* ---- name ---- */`, in thi
 | actions, gap engine, undo, Fonoteca, MP3, export | editing, moving tiles, history, library sheet, MP3 conversion, backups and .zip |
 | UI, gestures, file drop, keyboard | rendering the board, touch/mouse handling, F1–F12, drag and drop |
 | PWA, fullscreen, in unison, shows, audio analysis, tile editor | install/update, keyboard lock, synchronised starts, shows/sending/receiving, loudness/onset, tile options |
-| status / «Tus jingles», page menu, settings | storage sheet, version history, settings (sections: sound, display, shows, controls, data, help) |
+| status / «Almacenamiento y sesión», page menu, settings | storage sheet, version history, settings (sections: sound, display, shows, controls, data, help) |
 | sources/boot | `connectSource`, `boot()`: update first, then connect storage, then welcome screens |
 
 ## 4. Data model (persisted — see «Rules» in CLAUDE.md)
@@ -117,6 +117,9 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   that has not saved its layout yet; adopting them made a second, nameless-settings audio for the same file.
 - **Notices (0.45):** when a sync changes the show open here, a toast names it («“X” se ha actualizado con cambios de otro
   dispositivo»); the Google banner says that changes from other devices may be missing while the session is not active.
+  A notice appears only when content here really changed (0.47): the 15-second check sees that `jinglera.json` has a new
+  save, but that alone is not news (another device may have saved nothing new, e.g. after only opening a show), so the
+  fingerprints (`stateSigs`) before and after the sync are compared and «Cambios traídos de …» shows only if they differ.
 - **Save never overwrites blindly:** `saveRemote` checks the cloud's timestamp first; if another device saved, it merges first.
 - **Polling:** every 15 s, on returning to the app and on changing panel (`softSync`).
 - **Versions:** `jinglera.json` records `savedBy`; an older Jinglera that finds a newer one's save updates itself and saves nothing.
@@ -145,7 +148,7 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   A token popup clears `DEV.srv` only if it connected another account (email from Drive differs).
   Returning to the app, the network coming back and tapping «Conectar» ask the server even inside the waiting time after
   a failure (at most every 10 s): on Android the network often fails for a moment right after returning (0.45.2).
-  «Tus jingles» says «Sesión guardada en este dispositivo…» when `DEV.srv` is on. A 401 from the server (`no_session`, `reauth`) clears `DEV.srv`.
+  «Almacenamiento y sesión» says «Sesión guardada en este dispositivo…» when `DEV.srv` is on. A 401 from the server (`no_session`, `reauth`) clears `DEV.srv`.
   Calls to the server: only on jinglera.com and localhost (CORS allows only jinglera.com), 10 s timeout, after a failure
   wait 1 min doubling to 1 h, never more than 60 an hour, a failed renewal is not retried for 2 minutes.
   «Cerrar sesión» ends this device's session only (`POST /auth/logout`) and does not revoke Google's grant: the grant
@@ -156,7 +159,7 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   «Sin conexión con Google Drive», keeps trying (every 15 s check, server backoff) and shows «Conectar» only after
   3 minutes; tapping the status connects by hand. Every path that loses the token goes through `googleBanner`, which
   tries the server first. `DEV.srvEnd` {at, why} records when and why a saved session ended (reauth, no_session,
-  another account, logout); «Tus jingles» shows it (0.46).
+  another account, logout); «Almacenamiento y sesión» shows it (0.46).
   Blocked popups, a missing Drive permission and lost taps are handled as before (`popupHelp`, `needConsent`, the
   «Continuar» dialog); asking again for the Drive box always uses the token popup (the code client has no `prompt`).
 - Picker: adding audio from Drive, opening files of the Shows folder, receiving a show (`setFileIds`).
@@ -210,6 +213,7 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 | Waveform in the tile options edits the same `trimStart`/`trimEnd` | no new data; peaks are computed from the decoded buffer only for the visible part when drawn (nothing stored); audios over 5 minutes stream instead of decoding, so they get no waveform (type the seconds); its preview is a separate source outside the board's voices (`Audio_.preview`) so it never stops or ducks what is on air |
 | The Fonoteca is a side panel, not a sheet over the board | so audio can be dragged straight onto tiles while the board is visible. `openDock` puts it on the left and gives `#app` a left margin, so the board lays itself out again in the space left (a resize event). Window-width `@media` rules cannot see that space, so `dockFit` sets `body.app-mid` / `body.app-narrow` from the real width of `#app` (not a CSS container query: it would make `#app` the containing block of the `position:fixed` drag ghosts). The drag is done with pointer events (`libDrag`), not HTML5 drag and drop, because the latter does not work with touch in most mobile browsers. `render()` refreshes the open Fonoteca. On a phone held upright it is tight (about 58 % of the width for the list) |
 | ▶ in the Fonoteca goes through `Audio_.play` like a tile | an audio that is not decoded yet sounds only if it is ready within 0.9 s; otherwise a toast says it is ready to tap again. Until 0.41.2 it awaited the decode and then played, so a slow load (a big file, the decoder busy preloading the panel) started it seconds later on its own, cutting whatever was on air |
+| «Almacenamiento y sesión» holds only where things are saved and the Google session (0.47) | the window was called «Tus jingles» and mixed storage with adding jingles (already in the bottom bar) and backups; the full copy (.zip) moved to the Fonoteca's footer (it is everything, unlike «Enviar este show», which sends one show to a person) and stays in Settings → Datos |
 | One HTML file | the app started as a Claude artifact and must still build into one file for offline copies; see debt |
 
 ## 11. Technical debt and planned work

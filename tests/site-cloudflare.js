@@ -15,6 +15,7 @@ const META=/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(
     const port=8797; base='http://127.0.0.1:'+port;
     dev=spawn(ROOT+'/server/node_modules/.bin/wrangler', ['dev','--port',String(port),'--ip','127.0.0.1'],
       { cwd:ROOT+'/site', stdio:'ignore', env:{ ...process.env, NO_PROXY:'*', no_proxy:'*' }, detached:true });
+    process.on('exit', ()=>{ try{ process.kill(-dev.pid); }catch(e){} });   // also when a check throws
     for(let i=0;i<60;i++){ try{ await fetch(base+'/sw.js'); break; }catch(e){ await new Promise(r=>setTimeout(r,500)); } }
   }
   base=base.replace(/\/$/,'');
@@ -54,7 +55,6 @@ const META=/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(
   ok(await page.evaluate(()=>APP_VERSION)===V, 'sin red, la app abre desde la caché');
   ok(csp.length===0, 'ningún bloqueo de la CSP'+(csp.length?': '+csp.slice(0,3).join(' | '):''));
   await b.close();
-  if(dev) try{ process.kill(-dev.pid); }catch(e){}
   console.log('ERRORES: '+(errs.length?errs.join(' | '):'ninguno'));
   process.exit(0);
 })().catch(e=>{ console.log('FAIL '+e.stack); process.exit(1); });

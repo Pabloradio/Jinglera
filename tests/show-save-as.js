@@ -13,10 +13,10 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
     const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'Base.wav',D+'E.wav',D+'Flojo.wav']);
     await page.waitForFunction(()=>S.pages[0].tiles.length===3);
     await page.evaluate(()=>{ openShow().name='Mañanas'; const p=newPage('Cuñas'); p.tiles.push(newTile(S.audios[0], 0)); openShow().pages.push(p); touch(); render(); goPage(1, false); });
-    // logo menu → Shows › → «Guardar como…»
-    await page.click('.top .brand'); await page.click('.menu button:has-text("Shows")');
+    // the show's menu (0.54: its own options come first, no «Shows ›» step)
+    await page.click('.top .brand');
     const m=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
-    ok(m.includes('Guardar como…'), label+': Shows › tiene «Guardar como…»: '+m.join(' · '));
+    ok(m.includes('Guardar como…'), label+': el menú del show tiene «Guardar como…»: '+m.join(' · '));
     await page.click('.menu button:has-text("Guardar como…")'); await page.waitForTimeout(150);
     const [h,v]=await page.evaluate(()=>[document.querySelector('.scrim h2:last-of-type') && [...document.querySelectorAll('.scrim h2')].pop().textContent, document.querySelector('#pd-in').value]);
     ok(h==='Guardar el show «Mañanas» como' && v==='Mañanas (2)', label+': pide el nombre «'+h+'», propone «'+v+'»');

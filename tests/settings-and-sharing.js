@@ -11,8 +11,8 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const addLocal=async(page,files)=>{ const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles(files.map(f=>D+f)); await page.waitForFunction(n=>S.pages[0].tiles.length===n, files.length); };
   // ---------- settings
   let [ctx,page]=await mk({serviceWorkers:'block'});
-  await page.click('.top .brand'); await page.click('.menu button:has-text("Ajustes")'); await page.waitForTimeout(300);
-  const tabs=await page.$$eval('.stab', e=>e.map(x=>x.textContent)); ok(tabs.join('|')==='Sonido|Pantalla|Shows y paneles|Manejo|Datos|Ayuda', 'pestañas: '+tabs.join(' · '));
+  await page.click('#morebtn'); await page.click('.menu button:has-text("Ajustes")'); await page.waitForTimeout(300);
+  const tabs=await page.$$eval('.stab', e=>e.map(x=>x.textContent)); ok(tabs.join('|')==='Sonido|Pantalla y paneles|Manejo|Datos|Ayuda', 'pestañas: '+tabs.join(' · '));
   const vis=await page.evaluate(()=>[...document.querySelectorAll('.ssec[data-sec=sound] .row')].filter(r=>r.checkVisibility()).map(r=>(r.querySelector('label,.lb')||{}).firstChild.textContent.trim()));
   ok(vis.length<=7, 'Sonido a la vista ('+vis.length+'): '+vis.join(' | '));
   ok(!(await page.$('#s-reset:visible')) && (await page.$$('.sh-f button')).length===1, 'pie: solo «Hecho»; «Restaurar» guardado en Datos → Más opciones');
@@ -28,11 +28,17 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.evaluate(()=>{ set().rows=7; }); await page.click('#s-reset'); await page.waitForTimeout(150); await page.click('.scrim:last-of-type [data-a=yes]'); await page.waitForTimeout(300);
   ok(await page.evaluate(()=>set().rows===DEFAULT_SETTINGS.rows), 'Restaurar los ajustes sigue funcionando');
   await page.evaluate(()=>document.querySelectorAll('.scrim').forEach(x=>x.remove()));
-  await page.click('.top .brand'); await page.click('.menu button:has-text("Ajustes")'); await page.waitForTimeout(300);
+  await page.click('#morebtn'); await page.click('.menu button:has-text("Ajustes")'); await page.waitForTimeout(300);
   await page.selectOption('#s-others','mix'); await page.selectOption('#s-theme','dark'); await page.selectOption('#s-gapMode','fixed');
   ok(await page.evaluate(()=>set().others==='mix' && set().theme==='dark' && set().gapMode==='fixed'), 'los ajustes movidos se siguen guardando');
+  // 0.54: each setting in one place; what the show and panel menus already do is not in Settings
+  { const r=await page.evaluate(()=>{ const sec=k=>document.querySelector('.ssec[data-sec='+k+']'), h3=k=>[...sec(k).querySelectorAll('h3')].map(h=>h.textContent.trim());
+      return { snd:h3('sound'), dsp:h3('display'), ctl:h3('controls'), trig:!!sec('controls').querySelector('#s-trigger'), esc:!!sec('controls').querySelector('#s-escStops'), crules:!!sec('display').querySelector('#s-crules'),
+        gone:['#s-startFS','#s-pl','#s-sets','#s-autosaveDelayMs'].filter(q=>document.querySelector(q)), empty:!!sec('data').querySelector('#s-empty') && !!sec('data').querySelector('#s-emptyall'), uni:!!sec('help').querySelector('#s-uni') }; });
+    const dup=a=>a.length!==new Set(a).size;
+    ok(!dup(r.snd) && !dup(r.dsp) && !dup(r.ctl) && r.trig && r.esc && r.crules && !r.gone.length && r.empty && r.uni, 'Ajustes reordenados: sin grupos repetidos ('+r.snd.join(', ')+'); «Cuándo suena» y Esc en Manejo; colores en Pantalla y paneles; Vaciar en Datos; sin pantalla completa al empezar ni lista de paneles ('+r.gone.join(',')+')'); }
   await page.click('#s-ok'); await ctx.close();
-  [ctx,page]=await mk({...devices['iPhone 13'], serviceWorkers:'block'}); await page.click('.top .brand'); await page.click('.menu button:has-text("Ajustes")'); await page.waitForTimeout(400); await page.screenshot({path:SP+'v28-ajustes-movil.png'}); await ctx.close();
+  [ctx,page]=await mk({...devices['iPhone 13'], serviceWorkers:'block'}); await page.click('#morebtn'); await page.click('.menu button:has-text("Ajustes")'); await page.waitForTimeout(400); await page.screenshot({path:SP+'v28-ajustes-movil.png'}); await ctx.close();
   // ---------- share via the system sheet (mocked), with the tap expiring the first time
   [ctx,page]=await mk({serviceWorkers:'block'}, ()=>{ let n=0; window.__shared=[]; navigator.canShare=d=>!!(d&&d.files); navigator.share=async d=>{ n++; if(n===1){ const e=new Error('x'); e.name='NotAllowedError'; throw e; } window.__shared.push(d.files.map(f=>f.name+':'+f.size)); }; });
   await addLocal(page,['Base.wav','E.wav']);

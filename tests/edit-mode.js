@@ -99,9 +99,9 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   // logo menu: «Eliminar este show…»
   if(label==='ratón'){
     await page.evaluate(()=>{ const x=newShow('Borrable'); S.shows.push(x); openShowById(x.id, true); });
-    await page.click('.top .brand'); await page.click('.menu button:has-text("Shows ›")'); await page.click('.menu button:has-text("Eliminar este show…")'); await page.waitForTimeout(200);
+    await page.click('.top .brand'); await page.click('.menu button:has-text("Eliminar este show…")'); await page.waitForTimeout(200);
     await page.click('.scrim .btn:has-text("Eliminar")'); await page.waitForTimeout(300);
-    ok(await page.evaluate(()=>!S.shows.some(s=>s.name==='Borrable')), label+': «Shows › Eliminar este show…» lo elimina tras confirmar');
+    ok(await page.evaluate(()=>!S.shows.some(s=>s.name==='Borrable')), label+': «Eliminar este show…» del menú del show lo elimina tras confirmar');
   }
   await ctx.close();
   }

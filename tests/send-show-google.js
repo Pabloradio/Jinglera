@@ -26,8 +26,8 @@ const pickerInit=()=>{ delete window.showOpenFilePicker; localStorage.setItem('j
   const [fc]=await Promise.all([A.waitForEvent('filechooser'), A.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'Base.wav',D+'E.wav']);
   await A.waitForFunction(()=>S.pages[0].tiles.length===2 && S.audios.every(a=>a.driveId), null, {timeout:15000});
   await A.evaluate(()=>{ openShow().name='La mañana'; touch(); });
-  await A.click('.top .brand'); await A.click('.menu button:has-text("Shows ›")'); const menu=await A.$$eval('.menu button', e=>e.map(x=>x.textContent));
-  ok(menu.includes('Enviar este show…') && !menu.includes('Compartir este show…'), 'menú del logo → Shows: «Enviar este show…» (un solo modo de compartir): '+menu.join(' · '));
+  await A.click('.top .brand'); const menu=await A.$$eval('.menu button', e=>e.map(x=>x.textContent));
+  ok(menu.includes('Enviar este show…') && !menu.includes('Compartir este show…'), 'menú del show: «Enviar este show…» (un solo modo de compartir): '+menu.join(' · '));
   await A.click('.menu button:has-text("Enviar este show")'); await A.waitForTimeout(200);
   const opts=await A.$$eval('.scrim .wcard b, .scrim .linkbtn', e=>e.map(x=>x.textContent));
   ok(opts[0]==='A su cuenta de Google' && opts.length>=2, 'ventana «Enviar»: '+opts.join(' · '));

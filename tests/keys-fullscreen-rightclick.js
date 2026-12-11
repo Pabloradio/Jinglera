@@ -16,7 +16,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); })]); await fc.setFiles([D+'Base.wav',D+'E.wav',D+'Flojo.wav']);
   await page.waitForFunction(()=>S.pages[0].tiles.length===3); await page.waitForTimeout(800);
   await page.locator('.page[data-pi="0"] .tile').nth(5).click(); await page.waitForTimeout(200); await page.keyboard.press('Escape').catch(()=>{}); await page.evaluate(()=>document.querySelectorAll('.menuscrim,.menu').forEach(x=>x.remove()));
-  ok(fs0===0 && await page.evaluate(()=>window.__fs)===1, 'la pantalla completa no gasta los toques de botones (bienvenida); se pone con el primer toque en el panel');
+  ok(fs0===0 && await page.evaluate(()=>window.__fs)===0, 'la pantalla completa no se pone sola: ni con los botones de la bienvenida ni con el primer toque en el panel (0.54: siempre a mano)');
   await page.evaluate(()=>{ window.__fired=[]; const o=fireTile; window.fireTile=t=>{ window.__fired.push(t.pos+1); return o(t); }; });
   const prevented=await page.evaluate(()=>{ const r=[]; for(const k of ['F1','F3','F5','F12']){ const e=new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}); document.dispatchEvent(e); r.push(k+':'+e.defaultPrevented); } return r; });
   const fired=await page.evaluate(()=>window.__fired);

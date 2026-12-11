@@ -40,8 +40,9 @@ button{font:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:8px;padding-block:max(8px,env(safe-area-inset-top,0px)) 6px;min-height:52px}
 .top .brand .bt{overflow:hidden;text-overflow:ellipsis;max-width:min(34vw,320px);text-transform:none;letter-spacing:0}
 .top .brand .bt.app{text-transform:uppercase;letter-spacing:.02em}
-.pagename .pn .shn{display:none}
-@media (max-width:640px){.pagename .pn{line-height:1.15}.pagename .pn .shn{display:block;font-size:11px;font-weight:600;color:var(--accent,#e8590c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;margin:0 auto}}
+.pagename .pnw{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.pagename .shn{display:none}
+@media (max-width:640px){.pagename .pn{line-height:1.15}.pagename .shn:not([hidden]){display:block;border:0;background:none;padding:2px 4px 0;font:inherit;font-size:11px;font-weight:600;color:var(--accent,#e8590c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;cursor:pointer}.pagename .shn:not([hidden])+button.pn{padding-top:0}}
 .brand{font-family:var(--font-d);font-weight:700;letter-spacing:.02em;font-size:15px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);transition:background .15s,box-shadow .15s}
 .brand .dot.live{background:var(--onair);box-shadow:0 0 0 4px color-mix(in srgb,var(--onair) 25%,transparent)}
@@ -137,7 +138,9 @@ body.unison-arm .tile:not(.empty){animation:editbeat .7s ease-in-out infinite}
 .topbtns{display:flex;gap:8px;flex:none}
 .top .brand{cursor:pointer;border-radius:10px;padding:4px 6px;margin-left:-6px}
 .top .brand:hover{background:var(--panel2)}
-.top .brand.upd .logo{position:relative}.top .brand.upd .logo::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
+#morebtn{position:relative}
+@media (max-width:640px){#fsbtn{display:none}}
+body.app-mid .chip span{display:none} body.app-mid .chip{padding:0 10px}#morebtn.upd::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
 .top .brand::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--muted);margin-left:2px}
 @media (max-width:640px){.top .brand{padding:4px 0;margin-left:0;gap:3px}.top .brand::after{margin-left:0}.pagename .arrow{display:none}.pagename .pnum{display:none}}
 .noshow{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--muted)}
@@ -756,7 +759,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.53.0";
+const APP_VERSION = "0.54.0";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -804,7 +807,7 @@ const DEFAULT_SETTINGS = {
   fnKeys:true,
   // automatic colours for jingles without a colour of their own; the first rule that matches wins
   colorRules:[{id:"short",name:"Cortos",on:false,c:"#e67700",conds:[{t:"less",a:5}]},{id:"long",name:"Largos",on:false,c:"#1864ab",conds:[{t:"more",a:60}]},{id:"acap",name:"Acapellas",on:false,c:"#862e9c",conds:[{t:"acap"}]}],             // F1–F12 fire tiles 1–12 of the panel on screen
-  startFS:true,            // go full screen with the first tap or key
+  startFS:false,           // no longer used (0.54): full screen is always by hand, with its button
   escStops:true,
   autosave:true,
   autosaveDelayMs:2000,
@@ -3440,7 +3443,7 @@ function openDock(build){
 }
 /* With the Fonoteca open the board is narrower than the window, so the narrow-screen layout cannot come from @media (window width):
    these classes say how wide the app really is (CSS below, body.dock-open.app-*) */
-function dockFit(){ const w=($("#app")||{}).clientWidth||innerWidth, b=document.body.classList, on=b.contains("dock-open"); b.toggle("app-mid", on && w<1000); b.toggle("app-narrow", on && w<640); }
+function dockFit(){ const w=($("#app")||{}).clientWidth||innerWidth, b=document.body.classList, on=b.contains("dock-open"); b.toggle("app-mid", w<1000); b.toggle("app-narrow", on && w<640); }
 window.addEventListener("resize", dockFit);
 function closeDock(){ const d=document.getElementById("libdock"); if(d) d._close(); }
 /* Dragging an audio of the Fonoteca onto the board (mouse, touch or pen): an empty slot gets it, a full tile changes to it,
@@ -3642,7 +3645,7 @@ async function addPage(name){
   const p = newPage(name);
   checkpoint("Nuevo panel «"+name+"»");
   S.pages.push(p); cur = Math.max(0, PV().indexOf(p)); touch(); render(true);
-  if(generic) toast(tr("«{1}» creado. Toca su nombre arriba para cambiarlo.", name), false, { label:"Deshacer", fn:undo });
+  if(generic) toast(tr("«{1}» creado. Toca su nombre arriba para cambiarlo o para más opciones.", name), false, { label:"Deshacer", fn:undo });
 }
 async function renamePage(p, name){
   name=name.trim(); if(!name || name===p.name) return;
@@ -4016,6 +4019,7 @@ async function exportApp(){ await saveFile("Jinglera.html", new Blob([appSource(
 
 /* ------------------------------ UI helpers --------------------------- */
 const ICON = {
+  more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
   addj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l8-1.5"/><circle cx="6" cy="18" r="3"/><path d="M18 11v8M14 15h8"/></svg>',
   wfile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
   wfolder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg>',
@@ -4194,12 +4198,13 @@ const UI = (() => {
         <span class="topbtns" id="topbtns"><button class="ib libbtn" id="libbtn" title="Fonoteca: todos tus audios" aria-label="Fonoteca">${ICON.lib}</button><button class="ib libbtn" id="addbtn" title="Añadir audios al panel que estás viendo" aria-label="Añadir audios">${ICON.addj}</button></span>
         <button class="ib tipbtn" id="loopbtn" data-tip="Bucle: repite lo que está sonando hasta que lo pares. Si no suena nada, el próximo jingle que lances sonará en bucle" aria-label="Bucle" aria-pressed="false">${ICON.loop}</button>
         <button class="ib tipbtn" id="unibtn" data-tip="Al unísono: dos jingles que empiezan a la vez (por ejemplo, una base y una acapella)" aria-label="Al unísono">${ICON.link}</button>
-        <div class="pagename"><button class="ib arrow" id="prevp" aria-label="Panel anterior">${ICON.left}</button><button class="pn" id="pn" data-notr></button><button class="ib arrow" id="nextp" aria-label="Panel siguiente">${ICON.right}</button></div>
+        <div class="pagename"><button class="ib arrow" id="prevp" aria-label="Panel anterior">${ICON.left}</button><span class="pnw"><button class="shn" id="shn" data-notr hidden></button><button class="pn" id="pn" data-notr title="Menú del panel"></button></span><button class="ib arrow" id="nextp" aria-label="Panel siguiente">${ICON.right}</button></div>
         <button class="chip" id="st" title="Almacenamiento y sesión: dónde se guardan tus jingles y tu sesión de Google Drive"></button>
         <button class="ib" id="undobtn" title="Deshacer" disabled>${ICON.undo}</button><button class="ib" id="redobtn" title="Rehacer" disabled>${ICON.redo}</button>
         <button class="ib" id="savebtn" title="Guardar" hidden>${ICON.save}</button>
         <button class="ib" id="fsbtn" title="Pantalla completa">${ICON.full}</button>
         <button class="ib" id="editbtn" aria-pressed="false" title="Modo edición: mover casillas y cambiar filas y columnas">${ICON.edit}</button>
+        <button class="ib" id="morebtn" title="Ajustes, ayuda y más" aria-label="Más opciones">${ICON.more}</button>
       </div>
       <div id="editbar" role="toolbar" aria-label="Modo edición"><span class="eb-t" id="eb-t"></span><span class="eb-b"><button class="btn" id="eb-opt" title="Opciones del audio de la casilla marcada">Opciones…</button><button class="btn" id="eb-pin" title="Fijar las casillas marcadas: no se desplazan cuando se mueven las demás">Fijar</button><button class="btn" id="eb-mv" title="Mover las casillas marcadas a otro panel">Mover a…</button><button class="btn" id="eb-rm" title="Quitar las casillas marcadas del panel (los audios siguen en la Fonoteca)">Quitar</button><button class="btn" id="eb-all" title="Marcar todas las casillas de este panel">Todas</button><button class="btn pri" id="eb-ok">Listo</button></span><span class="eb-t eb-sp" aria-hidden="true"></span></div>
       <div class="board" id="board"><div class="edgehint l" id="edgel"></div><div class="edgehint r" id="edger"></div><div class="track" id="track"></div>
@@ -4216,8 +4221,8 @@ const UI = (() => {
     board=$("#board"); track=$("#track"); tabs=$("#tabs");
     bindHandle($("#ghr"),"r"); bindHandle($("#ghb"),"b"); bindHandle($("#ghc"),"c");
     $("#libbtn").onclick=()=>{ if(document.getElementById("libdock")) closeDock(); else librarySheet(); };
-    const brand=$(".top .brand"); brand.setAttribute("role","button"); brand.tabIndex=0; brand.title=tr("Shows y menú");
-    brand.onclick=()=>showMenu(brand); brand.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showMenu(brand); } };
+    const brand=$(".top .brand"); brand.setAttribute("role","button"); brand.tabIndex=0; brand.title=tr("Shows");
+    brand.onclick=()=>showMenu(brand); brand.addEventListener("contextmenu", e=>{ e.preventDefault(); showMenu(brand); }); brand.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showMenu(brand); } };
     $("#addbtn").onclick=()=>addSheet(PV()[cur]);
     longPress($("#undobtn"), ()=>popMenu($("#undobtn"), "Historial", [
       { label: hist.length ? "Deshacer: "+hist[hist.length-1].label : "Nada que deshacer", disabled:!hist.length, run:undo },
@@ -4227,8 +4232,11 @@ const UI = (() => {
     $("#redobtn").onclick=()=>redo();
     bindSwipeZone($("#swz"));
     $("#prevp").onclick=()=>goPage(cur-1); $("#nextp").onclick=()=>goPage(cur+1);
-    const renameCur=async()=>{ const p=PV()[cur]; const n=await promptDlg("Nombre del panel", p.name); if(n!=null) renamePage(p, n); };
-    longPress($("#pn"), renameCur, renameCur);
+    // the panel name opens the panel menu, the same as its tab (tap, long press or right click)
+    const panelMenu=()=>{ const p=PV()[cur]; if(p) pageCtx(p, $("#pn")); };
+    longPress($("#pn"), panelMenu, panelMenu);
+    $("#shn").onclick=()=>showMenu($("#shn"));
+    $("#morebtn").onclick=()=>appMenu($("#morebtn"));
     $("#editbtn").onclick=()=>setEditMode(!arranging);
     EditSel.bind();
     $("#fsbtn").onclick=toggleFS;
@@ -4262,8 +4270,8 @@ const UI = (() => {
   function renderChrome(){
     const V=PV(), p=V[cur];
     const pn=$("#pn"); pn.innerHTML="";
-    { const bt=$(".top .brand .bt"), o=openShow(); if(bt){ bt.textContent = o ? o.name : "Jinglera"; bt.classList.toggle("app", !o); bt.setAttribute("data-notr",""); bt.parentNode.title = o ? tr("Show: «{1}»", o.name)+" · "+tr("Shows y menú") : tr("Shows y menú"); } }
-    if(!p){ pn.textContent=tr("Ningún show abierto"); tabs.innerHTML=""; $("#prevp").disabled=$("#nextp").disabled=true; renderStatus(); return; } { const o=openShow(); if(o){ const sn=document.createElement("span"); sn.className="shn"; sn.textContent=o.name; pn.append(sn); } } pn.append(document.createTextNode(p.name)); const s=document.createElement("span"); s.className="pnum"; s.textContent=(cur+1)+"/"+V.length; pn.append(s);
+    { const bt=$(".top .brand .bt"), o=openShow(); if(bt){ bt.textContent = o ? o.name : "Jinglera"; bt.classList.toggle("app", !o); bt.setAttribute("data-notr",""); bt.parentNode.title = o ? tr("Show: «{1}»", o.name)+" · "+tr("Opciones del show y otros shows") : tr("Shows"); } }
+    if(!p){ pn.textContent=tr("Ningún show abierto"); $("#shn").hidden=true; tabs.innerHTML=""; $("#prevp").disabled=$("#nextp").disabled=true; renderStatus(); return; } { const o=openShow(), sn=$("#shn"); sn.hidden=!o; sn.textContent=o ? o.name : ""; sn.title=o ? tr("Show: «{1}»", o.name) : ""; } pn.append(document.createTextNode(p.name)); const s=document.createElement("span"); s.className="pnum"; s.textContent=(cur+1)+"/"+V.length; pn.append(s);
     $("#prevp").disabled = cur===0; $("#nextp").disabled = cur===V.length-1;
     $("#prevp").style.opacity = cur===0?.35:1; $("#nextp").style.opacity = cur===V.length-1?.35:1;
     tabs.innerHTML="";
@@ -4279,6 +4287,7 @@ const UI = (() => {
     const on=tabs.querySelector(".tab.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
     markTabs();
     renderStatus();
+    dockFit();
     fitTopBtns();
   }
   function tileHTML(t){
@@ -5144,7 +5153,7 @@ async function repairMismatch(reg){
 let updVer="";
 function offerUpdate(v){
   const first=!updVer; updVer=v;
-  const b=document.querySelector(".top .brand"); if(b) b.classList.add("upd");
+  const b=document.querySelector("#morebtn"); if(b) b.classList.add("upd");
   if(first) toast(tr("Hay una versión nueva de Jinglera."), false, { label:tr("Actualizar"), fn:applyUpdate });
 }
 async function applyUpdate(){
@@ -5169,15 +5178,6 @@ if(PWA_OK){
 let fsWanted=false, fsLostAt=0;
 /* Chrome/Edge in full screen: Esc and F1–F12 reach the app instead of the browser (holding Esc still leaves full screen) */
 async function lockKeys(){ try{ if(navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(["Escape", ...(set().fnKeys ? Array.from({length:12},(_,i)=>"F"+(i+1)) : [])]); }catch(_){} }
-/* «Start in full screen»: browsers only allow it from a tap or a key, so the first one does it */
-if(!IN_FRAME && document.fullscreenEnabled){
-  const first=e=>{ if(e.type==="keydown" && e.key==="Escape") return;
-    // only a tap that needs nothing else from the browser: buttons, windows and menus may need that same tap (Google, files, sharing, installing)
-    if(e.target && e.target.closest && e.target.closest("[data-google],[data-nofs],.scrim,.menu,button,a,input,select,textarea,label")) return;
-    document.removeEventListener("pointerup", first, true); document.removeEventListener("keydown", first, true);
-    if(S && set().startFS && !document.fullscreenElement) toggleFS(); };
-  document.addEventListener("pointerup", first, true); document.addEventListener("keydown", first, true);
-}
 async function toggleFS(){
   try{
     if(document.fullscreenElement){ fsWanted=false; await document.exitFullscreen(); }
@@ -5317,21 +5317,30 @@ async function deleteShow(x){
 function showMenu(anchor){
   const o=openShow(), rec=recentShowList(15);
   // the most recent shows right in the menu, as many as fit under the logo (at most 5); the rest in «Recientes»
-  const others=6+(updVer ? 1 : 0)+(canOfferInstall() ? 1 : 0);   // the menu's other lines (about 44 px each), its title and margins
+  const others=(o ? 6 : 0)+4;   // the menu's other lines (about 44 px each), its title and margins
   const fit=clamp(Math.floor((innerHeight-anchor.getBoundingClientRect().bottom-others*44-70)/44), 0, 5);
   const direct=rec.slice(0, fit), more=rec.slice(fit, fit+10);
   popMenu(anchor, o ? tr("Show: «{1}»", o.name) : tr("Ningún show abierto"), [
-    ...(updVer ? [{ label:tr("Actualizar a la versión nueva"), icon:"spark", run:applyUpdate }, "-"] : []),
-    { label:tr("Shows"), icon:"shows", sub:[
-      { label:tr("Abrir un show…"), icon:"wfolder", run:()=>showsSheet() },
-      { label:tr("Nuevo show…"), icon:"plus", run:newShowDlg },
-      ...(o ? [{ label:tr("Guardar como…"), icon:"wcopy", run:()=>saveShowAsDlg(o) }, { label:tr("Cambiar el nombre del show…"), icon:"edit", run:()=>renameShowDlg(o) }, { label:tr("Cerrar el show"), icon:"close", run:closeShow }, { label:tr("Eliminar este show…"), icon:"trash", danger:true, run:()=>deleteShow(o) }] : []),
-      "-",
-      ...(o ? [{ label:tr("Enviar este show…"), icon:"send", run:()=>sendShowDlg() }] : []),
-      { label:tr("Abrir un show desde un archivo…"), icon:"wfile", run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } } ] },
+    ...(o ? [
+      { label:tr("Cambiar el nombre del show…"), icon:"edit", run:()=>renameShowDlg(o) },
+      { label:tr("Guardar como…"), icon:"wcopy", run:()=>saveShowAsDlg(o) },
+      { label:tr("Enviar este show…"), icon:"send", run:()=>sendShowDlg() },
+      { label:tr("Cerrar el show"), icon:"close", run:closeShow },
+      { label:tr("Eliminar este show…"), icon:"trash", danger:true, run:()=>deleteShow(o) },
+      "-" ] : []),
     ...direct.map(x=>({ label:x.name, recent:true, icon:"clock", run:()=>openShowById(x.id) })),
     ...(more.length || !direct.length ? [{ label:tr("Recientes"), icon:"clock", sub: more.length ? more.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) : [{ label:tr("Todavía no hay shows recientes"), disabled:true, run:()=>{} }] }] : []),
-    "-",
+    { label:tr("Abrir un show…"), icon:"wfolder", run:()=>showsSheet() },
+    { label:tr("Nuevo show…"), icon:"plus", run:newShowDlg },
+    { label:tr("Abrir un show desde un archivo…"), icon:"wfile", run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } }
+  ]);
+}
+/* The ⋮ button (top right): what belongs to the app, not to the show — settings, help, installing and updating */
+function appMenu(anchor){
+  popMenu(anchor, "", [
+    ...(updVer ? [{ label:tr("Actualizar a la versión nueva"), icon:"spark", run:applyUpdate }, "-"] : []),
+    // phones: the full-screen button does not fit in the top bar, so it is here
+    ...(document.fullscreenEnabled && !IN_FRAME && getComputedStyle($("#fsbtn")).display==="none" ? [{ label: document.fullscreenElement ? tr("Salir de la pantalla completa") : tr("Pantalla completa"), icon: document.fullscreenElement ? "unfull" : "full", run:toggleFS, nofs:true }] : []),
     { label:tr("Ajustes"), icon:"gear", run:()=>settingsSheet() },
     ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), icon:"install", run:installEntry, nofs:true }] : []),
     { label:tr("Ayuda"), icon:"help", sub:[ { label:tr("Ayuda y guía"), icon:"help", run:()=>settingsSheet("help") }, { label:tr("Comprobar actualizaciones"), icon:"refresh", run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }
@@ -6056,7 +6065,7 @@ function tileSheet(id){
     sw.addEventListener("click", e=>{ const b=e.target.closest(".sw"); if(!b) return; a.color=b.dataset.c; sw.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===b)); render(); });
     custom.addEventListener("input", ()=>{ a.color=custom.value; sw.querySelectorAll(".sw").forEach(x=>x.classList.remove("on")); render(); why(); });
     const whyEl=document.createElement("div"); whyEl.id="te-why"; whyEl.className="note"; whyEl.style.cssText="margin-top:4px;font-size:12px"; sw.after(whyEl);
-    const why=()=>{ const r=!a.color && ruleFor(a); whyEl.textContent = r ? tr("Automático: «{1}» (Ajustes → Pantalla → Colores automáticos).", ruleLabel(r)) : ""; };
+    const why=()=>{ const r=!a.color && ruleFor(a); whyEl.textContent = r ? tr("Automático: «{1}» (Ajustes → Pantalla y paneles → Colores automáticos).", ruleLabel(r)) : ""; };
     sw.addEventListener("click", ()=>setTimeout(why,0)); why();
     const vol=$("#te-vol",sh), volv=$("#te-volv",sh);
     const showVol=()=>{ const v=+vol.value; volv.textContent = v<=0.0001 ? "silencio" : (20*Math.log10(v)>=0?"+":"")+(20*Math.log10(v)).toFixed(1)+" dB"; };
@@ -6298,8 +6307,6 @@ function pageCtx(p, anchor){
     { label:"Cambiar nombre", run: async()=>{ const n=await promptDlg("Nombre del panel", p.name); if(n!=null) renamePage(p, n); } },
     { label:"Añadir audios…", run: async()=>{ const fs=await pickFiles(true); if(fs.length) addFiles(p, fs); } },
     { label:"Cuadrícula y más opciones…", run: ()=>pageMenu(p) },
-    { label:"Shows…", run: ()=>showsSheet() },
-    { label:"Enviar este show…", run: ()=>sendShowDlg() },
     "-",
     { label:"Mover panel a la izquierda", disabled:i===0, run: ()=>movePage(p,-1) },
     { label:"Mover panel a la derecha", disabled:i===V.length-1, run: ()=>movePage(p,1) },
@@ -6441,7 +6448,7 @@ function settingsSheet(tab="sound"){
     sh.innerHTML=`
       <div class="sh-h"><h2>Ajustes</h2><span class="note">v${APP_VERSION}</span></div>
       <div class="stabs">
-        <button class="stab" data-t="sound">${ICON.vol}<span>Sonido</span></button><button class="stab" data-t="display">${ICON.screen}<span>Pantalla</span></button><button class="stab" data-t="shows">${ICON.shows}<span>Shows y paneles</span></button>
+        <button class="stab" data-t="sound">${ICON.vol}<span>Sonido</span></button><button class="stab" data-t="display">${ICON.screen}<span>Pantalla y paneles</span></button>
         <button class="stab" data-t="controls">${ICON.sliders}<span>Manejo</span></button><button class="stab" data-t="data">${ICON.data}<span>Datos</span></button><button class="stab" data-t="help">${ICON.help}<span>Ayuda</span></button>
       </div>
       <div class="ssearch"><input type="search" id="s-q" placeholder="Buscar en los ajustes…" autocomplete="off" aria-label="Buscar en los ajustes"></div>
@@ -6457,58 +6464,48 @@ function settingsSheet(tab="sound"){
       // Ordered by how often each thing is used; what is set once and forgotten goes into «Más opciones»
       sound:()=>`
         <div class="grp"><h3>Salida de audio</h3>
-        <div class="row"><label for="s-sink">Dispositivo<span class="hint" id="s-lat"></span></label><div class="ctl"><select id="s-sink"><option value="">Predeterminado del sistema</option></select><button class="btn" id="s-sinkscan">Buscar</button></div></div>
+        <div class="row"><label for="s-sink">Dispositivo<span class="hint" id="s-lat"></span></label><div class="ctl"><select id="s-sink"></select><button class="btn" id="s-sinkscan">Buscar</button></div></div>
+        ${chk("keepAlive","Mantener la salida de audio despierta","Evita que el primer jingle tras un silencio largo llegue tarde o cortado")}
         </div>
         <div class="grp"><h3>Al lanzar un jingle</h3>
         ${sel("others","Si lanzas otro jingle, lo que ya suena","",[["cut","Se corta en seco"],["crossfade","Se apaga con un fundido (el nuevo entra directo)"],["mix","Sigue sonando (se mezclan)"]])}
         ${sel("retap","Si tocas un jingle que ya suena","Cada casilla puede tener la suya",[["stop","Pararlo"],["restart","Volver a empezar"],["ignore","No hacer nada"],["overlap","Lanzar otra vez encima"]])}
-        ${sel("trigger","Cuándo suena una casilla","«Al tocar» es lo más rápido. «Al levantar el dedo» permite deslizar sobre las casillas sin dispararlas.",[["down","Al tocar (mínima latencia)"],["up","Al levantar el dedo"]])}
         </div>
-        <div class="grp"><h3>Ducking y al unísono</h3>
+        <div class="grp"><h3>Ducking</h3>
         ${num("duckDb","Volumen de los demás durante el ducking (dB)","Cuánto bajan los demás audios mientras suena un jingle con «Bajar el volumen de los demás mientras suena» (acapellas, voces). Se activa en los ajustes de cada casilla.",-40,0,1)}
-        <div class="row"><span class="lb">Al unísono<span class="hint">Botón del enlace, arriba: toca «Al unísono», luego el jingle que espera (por ejemplo, la acapella) y luego el otro (la base): empiezan exactamente a la vez.</span></span><div class="ctl"><button class="btn" id="s-uni">Ver la guía</button></div></div>
+        ${chk("detectAcapella","Detectar acapellas al añadir audios","Si el nombre de un audio contiene «acapella», «capella», «acap» o «cap», se ofrece activarle el ducking.")}
         </div>
         <details class="more"><summary>Más opciones de sonido</summary>
-        <div class="grp"><h3>Fundidos</h3>
+        <div class="grp"><h3>Fundidos y ducking</h3>
         ${num("crossfadeMs","Duración del fundido de salida (ms)","Solo con «Se apaga con un fundido»",0,10000,50)}
         ${num("stopFadeMs","Fundido al parar (ms)","",0,10000,50)}
         ${num("stopAllFadeMs","Fundido del botón PARAR (ms)","Pulsarlo dos veces corta al instante",0,10000,50)}
-        </div>
-        <div class="grp"><h3>Parar</h3>
-        ${chk("escStops","La tecla Esc para todo","Si no suena nada, Esc sale de la pantalla completa. En pantalla completa con Chrome o Edge, una pulsación corta de Esc para el audio y mantenerla pulsada sale de la pantalla completa.")}
-        </div>
-        <div class="grp"><h3>Ducking</h3>
-        ${num("duckAttackMs","Tiempo de bajada (ms)","",0,3000,10)}${num("duckReleaseMs","Tiempo de subida al terminar (ms)","",0,5000,10)}
-        ${chk("detectAcapella","Detectar acapellas al añadir audios","Si el nombre de un audio contiene «acapella», «capella», «acap» o «cap», se ofrece activarle el ducking.")}
+        ${num("duckAttackMs","Bajada del ducking (ms)","",0,3000,10)}${num("duckReleaseMs","Subida al terminar el ducking (ms)","",0,5000,10)}
         </div>
         <div class="grp"><h3>Normalización</h3>
         ${sel("normTarget","Nivel de referencia","Normalizar iguala el volumen percibido de los audios. −16 LUFS suena fuerte y parejo; −23 LUFS es la referencia de emisión europea (EBU R128). Los picos nunca pasan de −1 dB.",[["-14","−14 LUFS (muy fuerte)"],["-16","−16 LUFS"],["-18","−18 LUFS"],["-20","−20 LUFS"],["-23","−23 LUFS (EBU R128)"]])}
         ${sel("normMode","Cómo normalizar","«Al reproducir» guarda una ganancia en la casilla: el archivo no cambia y se puede deshacer. «Creando un archivo normalizado» genera una copia ya normalizada (WAV si el original es WAV, AIFF o FLAC; MP3 si no), las casillas pasan a usarla y el original va a la papelera de Google Drive (30 días); eso no se deshace con Deshacer.",[["gain","Al reproducir (no cambia el archivo)"],["file","Creando un archivo normalizado"]])}
         ${chk("autoNorm","Normalizar los audios al añadirlos")}
         <div class="row"><span class="lb">Todos los audios<span class="hint">Analiza cada audio y lo normaliza de la forma elegida arriba.</span></span><div class="ctl"><button class="btn" id="s-norm">Normalizar todos…</button><button class="btn" id="s-normx">Quitar</button></div></div>
-        </div>
-        <div class="grp"><h3>Salida de audio</h3>
-        ${chk("keepAlive","Mantener la salida de audio despierta","Evita que el primer jingle tras un silencio largo llegue tarde o cortado")}
         </div></details>`,
       display:()=>`
-        <div class="grp"><h3>Aspecto</h3>
-        ${sel("theme","Tema","",[["auto","Como el sistema"],["dark","Oscuro"],["light","Claro"]])}
-        <div class="row"><label for="s-fontScale">Tamaño del texto<span class="hint" id="s-fsv"></span></label><div class="ctl"><input type="range" id="s-fontScale" data-k="fontScale" data-num="1" min="0.6" max="2" step="0.05"></div></div>
+        <div class="grp"><h3>Casillas y paneles</h3>
+        ${sel("layout","Distribución","«Ajustar al espacio» reparte las casillas para que sean lo más grandes posible en cada pantalla: cuantas menos casillas, más grandes",[["auto","Ajustar al espacio"],["fixed","Filas y columnas fijas"]])}
+        ${num("rows","Filas","Filas × columnas = número de casillas de cada panel. Cada panel puede tener su propio tamaño (menú del panel).",1,20,1)}${num("cols","Columnas","",1,20,1)}
+        ${chk("tileNumbers","Numerar las casillas","Muestra el número de cada casilla en su esquina")}
+        </div>
+        <div class="grp"><h3>Lo que se ve en la casilla</h3>
+        ${sel("timeMode","Contador en la casilla","",[["remaining","Tiempo restante"],["elapsed","Tiempo transcurrido"],["both","Ambos"],["none","Ninguno"]])}
+        ${num("warnSec","Avisar en los últimos (s)","0 = sin aviso",0,120,1)}
         ${chk("pulse","Mover la casilla mientras suena","La casilla late con el sonido, como cuando se pulsa, para ver de un vistazo qué está sonando")}
         </div>
         <div class="grp"><h3>Colores automáticos</h3>
         <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Escribe el nombre y elige las condiciones; las que dejes vacías no cuentan. Si un jingle encaja en varias, manda la que esté más arriba: ordénalas arrastrando ⠿ o con ↑ ↓.</p>
         <div id="s-crules" class="crules"></div>
         </div>
-        <div class="grp"><h3>Casillas</h3>
-        ${sel("layout","Distribución","«Ajustar al espacio» reparte las casillas para que sean lo más grandes posible en cada pantalla: cuantas menos casillas, más grandes",[["auto","Ajustar al espacio"],["fixed","Filas y columnas fijas"]])}
-        ${num("rows","Filas","Filas × columnas = número de casillas de cada panel",1,20,1)}${num("cols","Columnas","",1,20,1)}
-        ${chk("tileNumbers","Numerar las casillas","Muestra el número de cada casilla en su esquina")}
-        ${chk("startFS","Empezar a pantalla completa","Al tocar la app por primera vez (los navegadores no dejan hacerlo sin un toque)")}
-        ${sel("timeMode","Contador en la casilla","",[["remaining","Tiempo restante"],["elapsed","Tiempo transcurrido"],["both","Ambos"],["none","Ninguno"]])}
-        ${num("warnSec","Avisar en los últimos (s)","0 = sin aviso",0,120,1)}
-        </div>
-        <div class="grp"><h3>Idioma</h3>
+        <div class="grp"><h3>Aspecto e idioma</h3>
+        ${sel("theme","Tema","",[["auto","Como el sistema"],["dark","Oscuro"],["light","Claro"]])}
+        <div class="row"><label for="s-fontScale">Tamaño del texto<span class="hint" id="s-fsv"></span></label><div class="ctl"><input type="range" id="s-fontScale" data-k="fontScale" data-num="1" min="0.6" max="2" step="0.05"></div></div>
         <div class="row"><label for="s-lang">Idioma de la app<span class="hint">«Automático» usa el idioma del sistema o del navegador. Si no está disponible, se usa el inglés.</span></label><div class="ctl"><select id="s-lang"><option value="auto">Automático</option>${Object.entries(LANGS).map(([k,n])=>`<option value="${k}" data-notr>${n}</option>`).join("")}</select></div></div>
         </div>
         <details class="more"><summary>Más opciones de pantalla</summary>
@@ -6518,26 +6515,20 @@ function settingsSheet(tab="sound"){
         ${num("gap","Separación (px)","",0,40,1)}
         ${chk("showEmptyPlus","Mostrar «+» en las casillas vacías")}
         </div></details>`,
-      shows:()=>`<div class="grp"><h3>Shows</h3>
-        <div class="row"><span class="lb">Shows<span class="hint">Cada show es una botonera completa (sus paneles con sus jingles): cada DJ o programa puede tener el suyo. La Fonoteca es común a todos. También desde el logo de arriba a la izquierda.</span></span><div class="ctl"><button class="btn pri" id="s-sets">Shows…</button><button class="btn" id="s-newshow">Nuevo show…</button></div></div>
-        <div class="row"><span class="lb">Enviar este show<span class="hint">A una cuenta de Google (le llega un enlace que lo abre en su Jinglera), por WhatsApp y otras apps, o como archivo. Quien lo recibe lo añade como un show nuevo, sin tocar lo suyo.</span></span><div class="ctl"><button class="btn" id="s-send">Enviar…</button><button class="btn" id="s-import">Abrir un show…</button></div></div>
-        </div>
-        <div class="grp"><h3>Paneles de este show</h3><div class="pagelist" id="s-pl"></div><div><button class="btn" id="s-addp">+ Nuevo panel</button></div></div>
-        <details class="more"><summary>Empezar de nuevo</summary>
-        <div class="grp"><h3>Vaciar</h3>
-        <div class="row"><span class="lb">Vaciar los paneles<span class="hint">Todos los jingles pasan a la Fonoteca. Los archivos no se tocan. Se puede deshacer.</span></span><div class="ctl"><button class="btn" id="s-empty">Vaciar…</button></div></div>
-        <div class="row"><span class="lb">Vaciar paneles y Fonoteca<span class="hint">Quita todos los jingles de los paneles y de la Fonoteca. Los archivos que subió la app van a la papelera; los demás se quedan donde están, ocultos. Se puede deshacer.</span></span><div class="ctl"><button class="btn danger" id="s-emptyall">Vaciar…</button></div></div>
-        </div></details>`,
       controls:()=>`
-        <div class="grp"><h3>Gestos</h3>
-        ${num("longPressMs","Pulsación larga (ms)","En modo edición (botón del lápiz, arriba), mantener una casilla pulsada sin moverla abre sus opciones. También abre el menú de una pestaña de panel.",200,2000,50)}
+        <div class="grp"><h3>Tocar las casillas</h3>
+        ${sel("trigger","Cuándo suena una casilla","«Al tocar» es lo más rápido. «Al levantar el dedo» permite deslizar sobre las casillas sin dispararlas.",[["down","Al tocar (mínima latencia)"],["up","Al levantar el dedo"]])}
+        ${num("longPressMs","Pulsación larga (ms)","En modo edición (botón del lápiz, arriba), mantener una casilla pulsada sin moverla abre sus opciones. También abre el menú de un panel desde su pestaña o su nombre.",200,2000,50)}
         ${chk("confirmDelete","Pedir confirmación al quitar")}
-        ${chk("hotkeys","Activar teclas de atajo")}
-        ${chk("fnKeys","Teclas F1 a F12 para las casillas 1 a 12","Del panel que tienes delante. A pantalla completa, en Chrome y Edge, el navegador deja de usarlas (F5 ya no recarga, por ejemplo). En el Mac, si las teclas F controlan el brillo o el volumen, pulsa también fn o actívalas en Ajustes del Sistema → Teclado")}
         </div>
         <div class="grp"><h3>Cambiar de panel</h3>
         ${sel("swipeZone","Franja para deslizar entre paneles","Entre la cuadrícula y las pestañas. Útil con «Al tocar», donde deslizar sobre las casillas las haría sonar",[["always","Siempre"],["down","Solo con disparo «Al tocar»"],["never","Nunca"]])}
         ${chk("swipeOnTiles","Deslizar sobre las casillas para cambiar de panel","Solo con «Al levantar el dedo». Con «Al tocar», desliza desde los huecos o usa las pestañas.")}
+        </div>
+        <div class="grp"><h3>Teclado</h3>
+        ${chk("escStops","La tecla Esc para todo","Si no suena nada, Esc sale de la pantalla completa. En pantalla completa con Chrome o Edge, una pulsación corta de Esc para el audio y mantenerla pulsada sale de la pantalla completa.")}
+        ${chk("hotkeys","Activar teclas de atajo")}
+        ${chk("fnKeys","Teclas F1 a F12 para las casillas 1 a 12","Del panel que tienes delante. A pantalla completa, en Chrome y Edge, el navegador deja de usarlas (F5 ya no recarga, por ejemplo). En el Mac, si las teclas F controlan el brillo o el volumen, pulsa también fn o actívalas en Ajustes del Sistema → Teclado")}
         </div>
         <div class="grp"><h3>Huecos</h3>
         ${sel("gapMode","Comportamiento de los huecos","Qué pasa con los demás jingles al mover, quitar o insertar",[["separators","Separadores: se compacta hasta el siguiente hueco"],["fixed","Fijos: cada jingle conserva su sitio"],["list","Lista continua: se desplaza todo el panel"]])}
@@ -6560,7 +6551,6 @@ function settingsSheet(tab="sound"){
         </div>
         <div class="grp"><h3>Guardado y sincronización</h3>
         ${chk("autosave","Guardado automático","Si lo desactivas, aparece un botón Guardar arriba")}
-        ${num("autosaveDelayMs","Esperar antes de guardar (ms)","Agrupa varios cambios seguidos en un solo guardado",300,60000,100)}
         ${""&&sel("conflict","Si la disposición guardada y la de este dispositivo no coinciden","Pasa cuando este dispositivo tiene cambios sin enviar y, mientras tanto, la disposición guardada también ha cambiado (por ejemplo, desde otro dispositivo). Si no hay cambios sin enviar, siempre se trae la más reciente.",[["newest","Preguntarme"],["remote","Usar siempre la guardada"],["local","Usar siempre la de este dispositivo"]])}
         <div class="row"><label for="s-uplocal">Si este dispositivo tiene shows o audios que no están en Drive o en la carpeta<span class="hint">Por ejemplo, al conectar este dispositivo a otra cuenta o a una carpeta vacía. Es una opción de este dispositivo.</span></label><div class="ctl"><select id="s-uplocal"><option value="ask">Preguntarme</option><option value="yes">Subirlos</option><option value="no">Empezar sin nada allí</option></select></div></div>
         ${sel("missing","Si un audio desaparece de su carpeta","",[["keep","Mantener la casilla marcada"],["remove","Quitar la casilla"]])}
@@ -6574,27 +6564,31 @@ function settingsSheet(tab="sound"){
         </div>
         <div class="grp"><h3>Mantenimiento</h3>
         <div class="row"><span class="lb">Archivos ocultos<span class="hint" id="s-ign"></span></span><div class="ctl"><button class="btn" id="s-unign">Mostrar de nuevo</button></div></div>
+        <div class="row"><span class="lb">Vaciar los paneles<span class="hint">Todos los jingles pasan a la Fonoteca. Los archivos no se tocan. Se puede deshacer.</span></span><div class="ctl"><button class="btn" id="s-empty">Vaciar…</button></div></div>
+        <div class="row"><span class="lb">Vaciar paneles y Fonoteca<span class="hint">Quita todos los jingles de los paneles y de la Fonoteca. Los archivos que subió la app van a la papelera; los demás se quedan donde están, ocultos. Se puede deshacer.</span></span><div class="ctl"><button class="btn danger" id="s-emptyall">Vaciar…</button></div></div>
         <div class="row"><span class="lb">Restaurar los ajustes<span class="hint">Vuelven todos los ajustes generales a sus valores por defecto. Los paneles, los jingles y sus ajustes propios no cambian.</span></span><div class="ctl"><button class="btn" id="s-reset">Restaurar…</button></div></div>
         <div class="row"><span class="lb">Borrar los datos de este navegador<span class="hint">No toca Drive ni la carpeta. Tras borrar, se vuelve a cargar todo desde el origen.</span></span><div class="ctl"><button class="btn danger" id="s-wipe">Borrar…</button></div></div>
         </div></details>`,
       help:()=>`<div class="grp"><div class="row"><span class="lb">Versión ${APP_VERSION}<span class="hint">Cuando hay una versión nueva, Jinglera te avisa y tú decides cuándo actualizar. Aquí puedes buscarla sin esperar.</span></span><div class="ctl"><button class="btn" id="s-upd">Comprobar actualizaciones</button></div></div></div><div class="grp"><div class="row"><span class="lb">Apoya Jinglera<span class="hint">Jinglera es gratis y sin publicidad. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantenerla y a seguir mejorándola.</span></span><div class="ctl"><button class="btn pri" id="s-kofi">Apoyar en Ko-fi ♥</button></div></div>
-        <div class="row"><span class="lb">Efectos de sonido gratis<span class="hint">20 efectos creados para Jinglera, de uso libre (dominio público, CC0), también para emitir. Se añaden en un panel nuevo.</span></span><div class="ctl"><button class="btn" id="s-sfx">Añadir…</button></div></div></div>
+        <div class="row"><span class="lb">Efectos de sonido gratis<span class="hint">20 efectos creados para Jinglera, de uso libre (dominio público, CC0), también para emitir. Se añaden en un panel nuevo.</span></span><div class="ctl"><button class="btn" id="s-sfx">Añadir…</button></div></div>
+        <div class="row"><span class="lb">Al unísono<span class="hint">Botón del enlace, arriba: toca «Al unísono», luego el jingle que espera (por ejemplo, la acapella) y luego el otro (la base): empiezan exactamente a la vez.</span></span><div class="ctl"><button class="btn" id="s-uni">Ver la guía</button></div></div></div>
       <div class="grp note" style="font-size:13.5px;line-height:1.6">
         <h3>Uso</h3>
         <div><b>Tocar</b> una casilla: suena. Tocar una vacía: elegir un audio.</div>
         <div><b>Deshacer</b>: botón ↶ de arriba o Ctrl+Z; mantenerlo pulsado o Ctrl+Y para rehacer. Sirve para mover, quitar, añadir, huecos, tamaños, paneles y ajustes. Los archivos quitados esperan 12 s antes de ir a la papelera; después, deshacer recupera la casilla, y el archivo se puede sacar de la papelera de Drive.</div>
         <div><b>Fonoteca</b> (botón de arriba, junto al logo; en pantallas estrechas, abajo a la izquierda): todos tus audios. Cada uno puede estar en los paneles que quieras: toca «Paneles» junto al audio y marca dónde lo quieres; mantén pulsado un audio para seleccionar varios. Quitar un jingle de un panel (arrastrándolo abajo o desde sus ajustes) nunca lo borra: sigue en la Fonoteca. Para borrarlo del todo, «Eliminar de Jinglera» en la Fonoteca o en los ajustes de la casilla. Los ajustes de un jingle (nombre, color, volumen, recorte…) son del audio: valen para todas sus casillas. Para que una casilla tenga los suyos, «Duplicar como audio independiente».</div>
         <div><b>Modo edición</b> (botón del lápiz, arriba): los jingles no suenan. Arrastra una casilla para moverla; toca casillas para marcarlas y usa la barra naranja (opciones del audio, mover a otro panel, quitar del panel); mantén una casilla pulsada sin moverla, o haz doble clic, para abrir sus opciones. Los tiradores naranjas y el pellizco con dos dedos cambian filas y columnas. «Listo» vuelve al modo normal, que es el de antena: ahí tocar solo hace sonar y nada se mueve. La app se abre siempre en modo normal.</div>
-        <div><b>Clic derecho</b> (con ratón): en una casilla, sus opciones, sin que suene; en una pestaña o en el fondo del panel, el menú del panel.</div>
+        <div><b>Clic derecho</b> (con ratón): en una casilla, sus opciones, sin que suene; en una pestaña, en el nombre del panel o en el fondo del panel, el menú del panel; en el nombre del show, el menú del show.</div>
         <div><b>Casillas vacías</b>: en modo edición, arrástralas para moverlas. Sirven de separadores: llévala entre dos jingles para abrir un hueco, o abajo para quitarla. Lo que pase con el resto depende de Ajustes → Manejo → Comportamiento de los huecos.</div>
         <div><b>Al soltar</b> una casilla que arrastras: en el centro de otra, se intercambian (se marca su borde); entre dos casillas, se inserta y desplaza a las demás hacia la derecha (verás cómo se apartan y una barra naranja).</div>
         <div><b>En modo edición, arrastrar</b>: mover. Para pasarla a otro panel, suéltala sobre su nombre en la barra de abajo (si te detienes encima, se abre ese panel y eliges la casilla) o llévala al borde izquierdo o derecho. Para quitarla, llévala arriba, a «Quitar del panel». </div>
-        <div><b>Tocar el nombre del panel</b> (arriba): cambiarle el nombre.</div>
+        <div><b>El nombre del panel</b> (arriba): tócalo, mantenlo pulsado o haz clic derecho para abrir el menú del panel (filas y columnas, nombre, orden…), el mismo que el de su pestaña.</div>
         <div><b>Al unísono</b> (botón del enlace, arriba): tócalo, toca el jingle que debe esperar (por ejemplo, la acapella; se marca con un icono de enlace) y luego el otro (la base): empiezan exactamente a la vez. Si la acapella tiene ducking, la base suena por debajo.</div>
         <div><b>Bucle</b> (botón de arriba, junto al nombre del show): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
         <div><b>Ducking</b>: en los ajustes de una casilla, «Bajar el volumen de los demás mientras suena» hace que ese jingle no corte lo que suena, sino que lo baje mientras se oye. Ideal para acapellas y voces.</div>
         <div><b>Fijar una casilla</b> (en sus ajustes): no se mueve cuando otros jingles se desplazan.</div>
-        <div><b>Shows</b> (toca el logo de arriba a la izquierda): cada show es una botonera completa, con sus paneles, para un programa o un DJ. Desde ese menú creas, abres y cierras shows, guardas una copia con otro nombre para hacer otra versión («Guardar como…»), ves los recientes y compartes el show por WhatsApp, Telegram, correo… (un archivo .zip que quien lo recibe abre en su Jinglera). La Fonoteca es común a todos los shows.</div>
+        <div><b>Shows</b> (toca el logo y el nombre del show, arriba a la izquierda; en el móvil, el nombre del show encima del panel): cada show es una botonera completa, con sus paneles, para un programa o un DJ. Ese menú empieza por lo del show abierto: cambiarle el nombre, guardar una copia con otro nombre para hacer otra versión («Guardar como…»), enviarlo por WhatsApp, Telegram, correo… (un archivo .zip que quien lo recibe abre en su Jinglera), cerrarlo o eliminarlo. Debajo, los recientes y abrir o crear otros shows. La Fonoteca es común a todos los shows.</div>
+        <div><b>Menú ⋮</b> (arriba a la derecha): Ajustes, Ayuda, instalar Jinglera y actualizar a una versión nueva cuando la haya (el punto verde lo avisa).</div>
         <div><b>Mantener pulsada la pestaña de un panel</b> (abajo), o clic derecho: filas y columnas con + y −, y más opciones.</div>
         <div><b>Franja de deslizar</b> (encima de las pestañas): desliza para cambiar de panel sin tocar las casillas; tocar su tercio izquierdo o derecho va al panel anterior o siguiente. Las pestañas también cambian de panel con un toque.</div>
         <div><b>Indicador de arriba</b> (el punto de color, «Almacenamiento y sesión»): dónde se guardan tus jingles y la sesión de Google Drive. Todo se guarda solo; la app guarda también una copia unos segundos después de cada cambio.</div>
@@ -6610,7 +6604,7 @@ function settingsSheet(tab="sound"){
         <div>Codificación MP3: LAME (lamejs 1.2.1, licencia LGPL-3.0), lame.sourceforge.net. Va como bloque independiente dentro del archivo.</div>
         </div>`
     };
-    const SECS=["sound","display","shows","controls","data","help"];
+    const SECS=["sound","display","controls","data","help"];
     function show(t){
       sh.querySelectorAll(".stab").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
       body.innerHTML=SECS.map(k=>'<section class="ssec" data-sec="'+k+'">'+tabs[k]()+'</section>').join("");
@@ -6672,29 +6666,13 @@ function settingsSheet(tab="sound"){
         $("#s-wipe",sh).onclick=async()=>{ if(await confirmDlg("Borrar datos de este navegador","Se borran la disposición y los audios guardados en este navegador. Drive y las carpetas no se tocan.","Borrar","Cancelar")){ try{ GD.signOut(); }catch(_){} try{ Object.keys(localStorage).filter(k=>/^(jinglera|jg-)/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(_){} await IDB.wipe(); location.reload(); } };
       }
       if(true){ /* pag */
-        $("#s-sets",sh).onclick=()=>{ close(); showsSheet(); };
-        $("#s-newshow",sh).onclick=()=>{ close(); newShowDlg(); };
-        { const ss=$("#s-share",sh); if(ss) ss.onclick=()=>{ close(); shareSheet(); }; }
-        { const sn=$("#s-send",sh); if(sn) sn.onclick=()=>{ close(); sendShowDlg(); }; }
-        $("#s-import",sh).onclick=async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f){ close(); openCopyFile(f); } };
-        $("#s-uni",sh).onclick=()=>unisonGuide();
+        { const su=$("#s-uni",sh); if(su) su.onclick=()=>unisonGuide(); }
         $("#s-norm",sh).onclick=async()=>{ const ks=audioGroups().map(g=>g.k); if(!ks.length){ toast("La Fonoteca está vacía"); return; }
           if(!await confirmDlg(tr("Normalizar {1} audio(s)", ks.length), st.normMode==="file" ? tr("Se crea una copia de cada audio normalizada a {1} LUFS y las casillas pasan a usarla. Los originales se sustituyen (en Google Drive van a la papelera durante 30 días). Esto no se puede deshacer con Deshacer.", st.normTarget) : tr("Se analiza cada audio y se ajusta su volumen a {1} LUFS. Los archivos no cambian y se puede deshacer.", st.normTarget), "Normalizar", "Cancelar")) return;
           close(); normalizeKeys(ks); };
         $("#s-normx",sh).onclick=()=>{ close(); unnormalizeAll(); };
         $("#s-empty",sh).onclick=()=>{ close(); emptyPanels(); };
         $("#s-emptyall",sh).onclick=()=>{ close(); emptyEverything(); };
-        const pl=$("#s-pl",sh);
-        const draw=()=>{ pl.innerHTML=""; const V=PV(); V.forEach((p,i)=>{ const r=document.createElement("div"); r.className="pl-row";
-          r.innerHTML=`<span class="t" data-notr></span><span class="s">${p.tiles.length} · ${gridOf(p).rows}×${gridOf(p).cols}</span><button class="btn" data-a="up" ${i===0?"disabled":""}>↑</button><button class="btn" data-a="dn" ${i===V.length-1?"disabled":""}>↓</button><button class="btn" data-a="ed">Editar</button>`;
-          r.querySelector(".t").textContent=p.name;
-          r.addEventListener("click", e=>{ const a=e.target.closest("[data-a]"); if(!a) return;
-            if(a.dataset.a==="up"&&i>0){ movePage(p,-1); draw(); }
-            if(a.dataset.a==="dn"&&i<V.length-1){ movePage(p,1); draw(); }
-            if(a.dataset.a==="ed"){ close(); cur=i; render(); pageMenu(p); } });
-          pl.appendChild(r); }); };
-        draw();
-        $("#s-addp",sh).onclick=async()=>{ close(); addPage(); };
       }
     }
     show(tab);

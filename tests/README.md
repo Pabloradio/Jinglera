@@ -39,16 +39,16 @@ emails) must still be tried by hand on jinglera.com.
 | `send-show-google` | «Enviar este show…» to a Google account, the email, receiving through the link |
 | `site-cloudflare` | the website as Cloudflare serves it (`site/`, run locally with Wrangler; needs `cd server && npm ci`; `SITE_URL=…` checks a real address): same addresses as GitHub Pages, nothing private published, security headers, the app starts, its service worker installs and it opens offline, no CSP blocks |
 | `storage-sheet` | the status chip's window «Almacenamiento y sesión» (no «Añadir», no download), not in the logo menu, the full copy (.zip) from the Fonoteca |
-| `settings-and-sharing` | Settings structure and search, sharing a show as a file, Android «Share → Jinglera» |
+| `settings-and-sharing` | Settings structure (five sections, no repeated groups) and search, sharing a show as a file, Android «Share → Jinglera» |
 | `show-name-menus-library` | show name in the top bar, Shows window, recent shows in the logo menu (as many as fit, the rest in «Recientes ›»), empty tile → Fonoteca |
 | `show-save-as` | «Guardar como…» of a show: name asked, copy opened on the same panel, original untouched, repeated name, undo |
-| `logo-menu-check-updates` | logo menu submenus, «Comprobar actualizaciones» (offers a new version, installs it only on «Actualizar») |
+| `logo-menu-check-updates` | show menu (the open show first, then the others) and ⋮ menu, «Comprobar actualizaciones» (offers a new version, installs it only on «Actualizar») |
 | `update-notices` | updates are optional: notice while the app is open, nothing installed on closing and opening or in the background, «Actualizar» opens the new version and drops the old copy, «se ha actualizado» |
 | `site-unreachable` | jinglera.com unreachable (no answer, or a filter's block page): the app opens from its copy, «Comprobar actualizaciones» says it cannot connect, a new version downloaded with block pages for images is not kept, a copy is never deleted to «repair» it while the site is blocked |
 | `back-button` | the back button (phone and computer): closes the menu, Settings, only the window on top of a menu, the Fonoteca, the marks and then edit mode; with nothing open it warns first and leaves the second time |
 | `update-stale-copy` | a stale page from the CDN during an update: the new version is still installed; a device stuck on an old page repairs itself |
 | `install-and-recents` | «Instalar» only when possible, its first tap, recent shows shared through the account |
-| `keys-fullscreen-rightclick` | F1–F12, full screen on the first tap, «your audio is yours» notice, right click |
+| `keys-fullscreen-rightclick` | F1–F12, full screen never turns on by itself, «your audio is yours» notice, right click |
 | `old-names-compat` | links, .zip files and device settings from before 0.35 (Spanish names) still work |
 | `library-duplicates` | the same file never enters the Fonoteca twice, «Quitar los repetidos», delete and «+ Nuevo panel» on each audio |
 | `library-dock` | the Fonoteca as a side panel (computer and phone): dragging audio onto empty/full tiles and panel names, list by panel, ▶ of an audio that is slow to load never starts later on its own |
@@ -57,6 +57,7 @@ emails) must still be tried by hand on jinglera.com.
 | `audio-back-from-background` | back from another app (iPhone): an interrupted context or one with its clock stopped is replaced on the first touch and the jingle sounds; a healthy one, and what plays, are kept |
 | `audio-formats` | MP2, MP2 inside a broadcast WAV, MPEG-2 low rates, AIFF and ADPCM decoded by Jinglera; ordinary WAV still by the browser; playing, MP3 conversion, unplayable files |
 | `color-categories-drag` | creating, deleting and dragging categories (mouse and touch) |
+| `menus-tablet` | one menu per thing: panel name → panel menu (tap and right click, no show items), show name → show menu (also its own button on phones), ⋮ → settings; tablet held upright keeps room for the panel tabs |
 | `ui-polish` | a playing tile's text keeps its contrast (halo, little brightening), the phone volume window (slider, mute, Back closes it), mute on a computer does not move the speaker, the «playing» dot does not move the tabs, edit mode beats (all tiles, not while dragging, not with reduced motion) |
 | `start-point-pause` | «Empezar siempre en» while paused (sets/unsets the audio's start point, undo, saved), time bar counted from «Empezar en» |
 | `drag-to-panel-tab` | dragging a tile onto a panel's name in the bottom bar, resting there to open it, undo (mouse and touch) |

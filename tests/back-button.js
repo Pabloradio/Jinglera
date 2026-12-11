@@ -20,7 +20,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
     ok((await open()).menu, dev.name+': menú del logo abierto (nivel '+await page.evaluate(()=>Back.level)+')');
     await back(); let s=await open();
     ok(!s.menu && /localhost/.test(s.url), dev.name+': Atrás cierra el menú y sigue en la app');
-    await tap('.top .brand'); await page.waitForTimeout(300); await tap('.menu button:has-text("Ajustes")'); await page.waitForTimeout(500);
+    await tap('#morebtn'); await page.waitForTimeout(300); await tap('.menu button:has-text("Ajustes")'); await page.waitForTimeout(500);
     ok((await open()).sheet, dev.name+': Ajustes abiertos');
     await back(); s=await open(); ok(!s.sheet && !s.menu && /localhost/.test(s.url), dev.name+': Atrás cierra Ajustes');
     // a confirmation window over a menu: one press closes only the top one

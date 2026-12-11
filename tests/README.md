@@ -57,9 +57,10 @@ emails) must still be tried by hand on jinglera.com.
 | `audio-back-from-background` | back from another app (iPhone): an interrupted context or one with its clock stopped is replaced on the first touch and the jingle sounds; a healthy one, and what plays, are kept |
 | `audio-formats` | MP2, MP2 inside a broadcast WAV, MPEG-2 low rates, AIFF and ADPCM decoded by Jinglera; ordinary WAV still by the browser; playing, MP3 conversion, unplayable files |
 | `color-categories-drag` | creating, deleting and dragging categories (mouse and touch) |
+| `ui-polish` | a playing tile's text keeps its contrast (halo, little brightening), the phone volume window (slider, mute, Back closes it), mute on a computer does not move the speaker, the «playing» dot does not move the tabs, edit mode beats (all tiles, not while dragging, not with reduced motion) |
 | `start-point-pause` | «Empezar siempre en» while paused (sets/unsets the audio's start point, undo, saved), time bar counted from «Empezar en» |
 | `drag-to-panel-tab` | dragging a tile onto a panel's name in the bottom bar, resting there to open it, undo (mouse and touch) |
 | `edit-mode` | normal mode (holding does nothing, right click: tile options, panel menu on a tab and the board), edit mode (bar, handles, no sound, tap marks, «Mover a…» and undo, holding still opens options, drag moves at once, «Listo», not remembered, «Fijar» from the bar, dragging one marked tile moves all of them, one undo), mute button (beats, back to sound), logo menu without Fonoteca and with icons, Fonoteca/Añadir icons by the logo or at the bottom on a phone, «Shows › Eliminar este show…» (mouse and touch) |
-| `waveform-trim` | waveform in the tile options: cursor, ▶ from here, marking/dragging start and end, ← →, zoom, undo, phone width |
+| `waveform-trim` | waveform in the tile options: cursor, ▶ from here, marking/dragging start and end, ← →, zoom (the scroll bar always visible, greyed out without zoom; no button moves), undo, phone width |
 
 When you change behaviour on purpose, update the test that checks it; when you add a feature, add a test for it.

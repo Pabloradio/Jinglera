@@ -86,9 +86,11 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
 
   // mute: the speaker by the volume
   await page.click('#mutebtn', { force:true }); await page.waitForTimeout(200);
+  if(label!=='ratón'){ await page.click('.volpop .vp-mute'); await page.waitForTimeout(200); }   // 0.53: on a phone the speaker opens the volume window
   const mu=await page.evaluate(()=>[muted, document.body.classList.contains('muted'), getComputedStyle(document.querySelector('#mutebtn')).animationName, getComputedStyle(document.querySelector('.mutelbl')).display, masterLevel()]);
   await page.screenshot({path:SP+'mute-'+label+'.png'});
-  await page.click('#mutebtn', { force:true }); await page.waitForTimeout(200);
+  if(label!=='ratón'){ await page.click('.volpop .vp-mute'); await page.keyboard.press('Escape'); } else await page.click('#mutebtn', { force:true });
+  await page.waitForTimeout(200);
   ok(mu[0] && mu[1] && mu[2]==='mutebeat' && (label!=='ratón' || mu[3]!=='none') && mu[4]===0 && await page.evaluate(()=>!muted && masterLevel()>0), label+': el altavoz silencia (late y dice «SIN SONIDO») y vuelve a dar sonido '+JSON.stringify(mu));
   // logo menu: no Fonoteca, every line with an icon
   await page.click('.top .brand'); const lm=await page.$$eval('.menu > button', e=>e.map(x=>[x.textContent, !!x.querySelector('svg')]));

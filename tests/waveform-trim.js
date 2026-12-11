@@ -41,10 +41,17 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   // keyboard fine tuning
   await cv.focus(); await page.mouse.click(bb.x+bb.width*0.5, bb.y+bb.height/2); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Shift+ArrowRight');
   const c2=await page.textContent('#wv-at'); ok(Math.abs(parseFloat(c2)-2.11)<0.03, '← → afinan el cursor (0,01 s; con Mayús 0,1 s): «'+c2+'»');
-  // zoom
+  // zoom: the bar under the wave is always there (greyed out without zoom), so nothing moves when + or − is tapped
+  const pos=()=>page.evaluate(()=>['#wv-zi','#wv-zo','#wv-in','#wv-out','#wv-play','#te-ts'].map(q=>{ const r=document.querySelector(q).getBoundingClientRect(); return Math.round(r.left)+','+Math.round(r.top); }).join(' '));
+  const z0=await page.evaluate(()=>{ const s=document.querySelector('#wv-scroll'); return { vis:!s.hidden && s.getBoundingClientRect().height>0, dis:s.disabled }; });
+  ok(z0.vis && z0.dis, 'sin zoom la barra de desplazamiento se ve, deshabilitada');
+  const p0=await pos();
   await page.click('#wv-zi'); await page.click('#wv-zi'); await page.waitForTimeout(100);
-  const z=await page.evaluate(()=>({ scr:!document.querySelector('#wv-scroll').hidden, zo:!document.querySelector('#wv-zo').disabled }));
-  ok(z.scr && z.zo, 'con + se amplía y aparece la barra para moverse por el audio');
+  const z=await page.evaluate(()=>({ scr:!document.querySelector('#wv-scroll').disabled, zo:!document.querySelector('#wv-zo').disabled }));
+  ok(z.scr && z.zo, 'con + se amplía y la barra se habilita para moverse por el audio');
+  ok(await pos()===p0, 'al ampliar no se mueve ningún botón');
+  await page.click('#wv-play'); await page.waitForTimeout(100); const p1b=await pos(); await page.click('#wv-play');
+  ok(p1b===p0, '«▶ Desde aquí» / «■ Parar» no mueve los botones');
   await page.mouse.click(bb.x+bb.width*0.5, bb.y+bb.height/2); const c3=await page.textContent('#wv-at');
   ok(Math.abs(parseFloat(c3)-parseFloat(c2))<0.05, 'ampliado, el centro sigue siendo el cursor: «'+c3+'»');
   await page.screenshot({path:SP+'v37-zoom.png'});

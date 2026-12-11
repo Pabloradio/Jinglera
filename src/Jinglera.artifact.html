@@ -738,7 +738,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.50.0";
+const APP_VERSION = "0.50.1";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -4901,7 +4901,7 @@ function maybeAskSupport(){
   if(!DEV.firstUse){ DEV.firstUse=Date.now(); persistDev(); return; }
   if(Date.now()-DEV.firstUse < 14*86400000 || (DEV.supportAskAt && Date.now()-DEV.supportAskAt < 120*86400000)) return;
   whenQuiet(()=>{ DEV.supportAskAt=Date.now(); persistDev();
-    UI.banner(esc(tr("¿Te está siendo útil Jinglera? Es gratis y sin publicidad. Si quieres, puedes apoyarla invitándome a un café.")),
+    UI.banner(esc(tr("¿Te está siendo útil Jinglera? Es gratis para uso personal y sin publicidad. Si quieres, puedes apoyarla invitándome a un café.")),
       [[tr("Apoyar ♥"), ()=>{ UI.banner(null); openDonate(); }, true], [tr("Ahora no"), ()=>UI.banner(null)]]); });
 }
 

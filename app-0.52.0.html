@@ -730,7 +730,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.51.1";
+const APP_VERSION = "0.52.0";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -4072,6 +4072,7 @@ function openSheet(build, cls=""){
   const close=()=>{ scrim.remove(); document.removeEventListener("keydown", onKey, true); if(sh._onClose) sh._onClose(); };
   const onKey=e=>{ if(e.key==="Escape"){ e.stopPropagation(); e.preventDefault(); close(); } };
   scrim.addEventListener("pointerdown", e=>{ if(e.target===scrim) close(); });
+  scrim._close=close;   // the back button closes the window on top (Back)
   document.addEventListener("keydown", onKey, true);
   document.body.appendChild(scrim);
   build(sh, close);
@@ -4862,6 +4863,42 @@ document.addEventListener("keydown", e=>{
   for(const p of order){ const t=p.tiles.find(t=>t.hotkey && t.hotkey.toLowerCase()===k); if(t){ fireTile(t); e.preventDefault(); return; } }
 });
 
+/* ---------------------- back button (phones, tablets) ---------------------- */
+/* The back button of Android (and of the browser) goes back inside the app, one step at a time: an info bubble, the menu
+   or window on top, the Fonoteca, the marked tiles and then edit mode. With nothing left to close, the first press says
+   «Pulsa Atrás otra vez para salir de Jinglera» and the next one leaves, so the app is never closed by accident on air.
+   How: the app keeps up to 3 history entries of its own ({jg:n}) above the page; a back press lands on the one below and
+   fires popstate, where the step is done. Entries are added only right after a tap or a key: Chrome makes the back
+   button skip the page that added an entry without the user's action (to stop pages trapping people), so adding one
+   from popstate itself would make the next press leave. Several presses in a row with no tap use the 3 entries up;
+   any tap adds them again. A web page cannot close an installed app by itself, hence «otra vez» instead of a «Salir» button */
+const Back = (() => {
+  const MAX=3; let lvl=(history.state && history.state.jg)|0, silent=0;
+  function arm(){
+    if(lvl>=MAX || silent) return;
+    if(navigator.userActivation && !navigator.userActivation.isActive) return;
+    try{ history.pushState({ jg:lvl+1 }, ""); lvl++; }catch(e){}
+  }
+  function step(){
+    if(closeInfo()) return true;
+    const layers=[...document.querySelectorAll(".scrim,.menuscrim")], top=layers[layers.length-1];
+    if(top){ if(top._close) top._close(); else top.remove(); return true; }
+    if(document.getElementById("libdock")){ closeDock(); return true; }
+    if(arranging){ if(EditSel.ids().length) EditSel.clear(); else setEditMode(false); return true; }
+    return false;
+  }
+  window.addEventListener("popstate", e=>{
+    const n=(e.state && e.state.jg)|0, was=lvl; lvl=n;
+    if(silent){ silent--; return; }
+    if(n>=was || !S) return;                 // forward, or the app has not started
+    if(document.querySelector(".ghost")) return;   // a drag in progress ends on its own
+    if(step()) return;
+    toast(tr("Pulsa Atrás otra vez para salir de Jinglera"));
+    if(n>0){ silent++; history.go(-n); }     // down to the page's own entry: the next press leaves
+  });
+  ["pointerup","keydown"].forEach(ev=>document.addEventListener(ev, arm, true));
+  return { get level(){ return lvl; }, step };
+})();
 /* ------------------------- free sound-effects pack ------------------------- */
 /* Original sounds synthesized for Jinglera (CC0), served next to the app: assets/sfx/pack.json + one MP3 per effect */
 const SFX_BASE = IN_FRAME || !/^https?:$/.test(location.protocol) ? "https://jinglera.com/assets/sfx/" : new URL("assets/sfx/", location.href).href;
@@ -6174,6 +6211,7 @@ function popMenu(anchor, title, items, titleIsData){
   if(title){ const h=document.createElement("div"); h.className="mh"; h.textContent=title; if(titleIsData) h.setAttribute("data-notr",""); m.appendChild(h); }
   const close=()=>{ scrim.remove(); m.remove(); document.removeEventListener("keydown", onKey, true); };
   const onKey=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } };
+  scrim._close=close;
   const steppers=[];
   for(const it of items){
     if(it==="-"){ m.appendChild(document.createElement("hr")); continue; }

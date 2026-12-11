@@ -5,7 +5,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
 const next=require('./lib/nextver.js')(ROOT);
 (async()=>{
   const srv=require('http').createServer((q,r)=>{ try{ let p=q.url.split('?')[0]; if(p.endsWith('/')) p+='index.html';
-    r.setHeader('content-type', p.endsWith('.js')?'text/javascript':p.endsWith('.webmanifest')?'application/manifest+json':p.endsWith('.png')?'image/png':'text/html; charset=utf-8'); r.setHeader('cache-control','no-store');
+    r.setHeader('content-type', p.endsWith('.js')?'text/javascript':p.endsWith('.webmanifest')?'application/manifest+json':p.endsWith('.png')?'image/png':p.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8'); r.setHeader('cache-control','no-store');
     const alt=next.body(p); r.end(alt!=null ? alt : fs.readFileSync(ROOT+p)); }catch(e){ r.statusCode=404; r.end(); } }).listen(8795);
   const b=await chromium.launch(); const errs=[];
   const ctx=await b.newContext({ viewport:{width:1280,height:800}, locale:'es-ES' });

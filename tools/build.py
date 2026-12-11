@@ -69,6 +69,9 @@ self.addEventListener("install", e => {
     const get = async u => {
       const res = await fetch(new Request(u, { cache: "reload" }));
       if (!res.ok) throw new Error(u + ": " + res.status);
+      // A network that blocks jinglera.com may answer with its own page (redirected, or HTML in place of an image):
+      // never keep that in place of the app; the install fails and the copy in use stays as it is
+      if (res.redirected || (!/\\.html$|\\/$/.test(u) && /text\\/html/.test(res.headers.get("content-type") || ""))) throw new Error(u + ": not Jinglera's file");
       return { body: await res.blob(), headers: res.headers };   // read now: an unread answer keeps its connection busy
     };
     const page = await get("app-" + VERSION + ".html");

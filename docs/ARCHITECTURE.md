@@ -204,6 +204,17 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   The one exception: another device saved with a newer Jinglera (`savedBy`). This device then saves nothing over it (an
   older version could drop fields the newer one wrote) and shows a banner with «Actualizar»; jingles keep sounding.
   Up to 0.50 the update was installed by itself at start-up and when the app went to the background with nothing playing.
+- **Working without jinglera.com (0.51.1):** company filters (FortiGuard and the like) and ISP blocks of Cloudflare
+  addresses can leave jinglera.com and api.jinglera.com unreachable for hours. Once a device has opened the app, it opens
+  from the service worker's copy without asking the network first (no wait even when connections hang), and nothing at
+  start-up waits for jinglera.com. Protections: the service worker rejects an install whose files come redirected or as
+  HTML in place of an image/manifest (a filter's block page), and the page itself must be its own version, so a block
+  page never replaces the copy; `repairMismatch` deletes a copy only after `siteReachable()` (sw.js really answered
+  within 8 s); persistent storage is asked at start-up too (`askPersist`, silent in Chrome, Edge and Safari), so the
+  browser does not evict the copy and the audio when the disk runs short. Google Drive is reached directly (Google's
+  addresses, not Cloudflare's); without the server the app falls back to the 1-hour token (§7). What cannot be helped:
+  a device that never opened the app, a reload that skips the service worker (Ctrl+Shift+R), and Safari's 7-day
+  deletion of a site's data when it is not installed on the home screen. Installing the app is the strongest guarantee.
 - GitHub's CDN keeps every address up to 10 minutes after a release and ignores `?query`, so in those minutes `index.html`
   can still be the previous version while `sw.js` is already the new one. `build.py` therefore also writes the page as
   `app-VERSION.html` (same content, so git stores it once; the previous one is deleted). The service worker installs that

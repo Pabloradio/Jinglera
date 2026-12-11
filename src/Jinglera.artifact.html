@@ -738,7 +738,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.51.0";
+const APP_VERSION = "0.51.1";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -5059,6 +5059,13 @@ async function findUpdate(install){
 /* «Comprobar actualizaciones»: says whether there is a new version and offers it; it does not install it on its own */
 function checkUpdates(){ return findUpdate(false); }
 function updateNow(){ return findUpdate(true); }
+/* Whether jinglera.com answers with Jinglera's own service worker (not an error, a block page or nothing) within 8 s */
+async function siteReachable(){
+  if(!navigator.onLine) return false;
+  const ac=new AbortController(), t=setTimeout(()=>ac.abort(), 8000);
+  try{ const r=await fetch("sw.js", { cache:"no-store", signal:ac.signal }); return r.ok && !r.redirected && (await r.text()).includes("Jinglera service worker"); }
+  catch(e){ return false; } finally{ clearTimeout(t); }
+}
 /* The installed copy of the app is a different version from its service worker: up to 0.35.2 GitHub's CDN could hand
    the service worker an older page while it installed, and the device stayed on that page with no update ever found.
    Repair: forget the installed copy and load the app again from the network (at most once every 10 minutes) */
@@ -5067,6 +5074,9 @@ async function repairMismatch(reg){
     const ks=(await caches.keys()).filter(k=>k.startsWith("jinglera-"));
     if(!ks.length || ks.includes("jinglera-"+APP_VERSION)) return false;
     const last=+(sessionStorage.getItem("jg-repairAt")||0); if(Date.now()-last<600000) return false;
+    // Only if jinglera.com answers right now with Jinglera's own files: without the network (or on a network that blocks
+    // the site) the copy in use, even if it is not the expected one, is what keeps the app working
+    if(!await siteReachable()) return false;
     sessionStorage.setItem("jg-repairAt", String(Date.now()));
     try{ if(dirty) await saveRemote(); }catch(e){}
     showProgress(tr("Actualizando Jinglera a la versión nueva…")); updating=true;
@@ -6933,6 +6943,7 @@ async function boot(){
   render();
   preloadAround();
   if(fromBundle) toast("Jingles cargados desde el archivo");
+  askPersist();   // so the browser does not evict the app's copy and the audio when the disk runs short
   if(await startupVersion()) return;   // only when a stuck copy is repaired (the page loads again); updates wait for the user
   if(DEV.lastVer!==APP_VERSION){ if(DEV.lastVer) setTimeout(()=>toast(tr("Jinglera se ha actualizado a la versión {1}.", APP_VERSION)), 1500); DEV.lastVer=APP_VERSION; persistDev(); }
   const gotLink=takeReceiveLink();   // a show someone sent: it goes before the welcome

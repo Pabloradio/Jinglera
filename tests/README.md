@@ -44,6 +44,7 @@ emails) must still be tried by hand on jinglera.com.
 | `show-save-as` | «Guardar como…» of a show: name asked, copy opened on the same panel, original untouched, repeated name, undo |
 | `logo-menu-check-updates` | logo menu submenus, «Comprobar actualizaciones» (offers a new version, installs it only on «Actualizar») |
 | `update-notices` | updates are optional: notice while the app is open, nothing installed on closing and opening or in the background, «Actualizar» opens the new version and drops the old copy, «se ha actualizado» |
+| `site-unreachable` | jinglera.com unreachable (no answer, or a filter's block page): the app opens from its copy, «Comprobar actualizaciones» says it cannot connect, a new version downloaded with block pages for images is not kept, a copy is never deleted to «repair» it while the site is blocked |
 | `update-stale-copy` | a stale page from the CDN during an update: the new version is still installed; a device stuck on an old page repairs itself |
 | `install-and-recents` | «Instalar» only when possible, its first tap, recent shows shared through the account |
 | `keys-fullscreen-rightclick` | F1–F12, full screen on the first tap, «your audio is yours» notice, right click |

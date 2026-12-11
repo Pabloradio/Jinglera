@@ -122,7 +122,10 @@ export async function token(req, env) {
   const s = await requireSession(req, env);
   await useLimit(env, s.sub, 'token');
   const a = await accessFor(env, s.sub, s.refreshEnc);
-  return json({ accessToken: a.accessToken, expiresIn: a.expiresIn, name: s.name });
+  // The cookie gets its full life again on every renewal, like the session row: a session ends after 90 days unused,
+  // not 90 days after signing in
+  return json({ accessToken: a.accessToken, expiresIn: a.expiresIn, name: s.name }, 200,
+    { 'Set-Cookie': sessionCookie(getCookie(req, COOKIE), SESSION_DAYS * 86400) });
 }
 
 // POST /auth/logout — ends this device's session.

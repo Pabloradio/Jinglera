@@ -149,6 +149,24 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.click('#st'); await page.waitForFunction(()=>GD.signedIn, null, {timeout:10000}).catch(()=>{});
   ok(!(await st()).srv, 'si la ventana conecta otra cuenta, deja de usar la sesión guardada');
 
+  // 7d) 0.50.2: the computer sleeps for hours. While asleep it wakes for a moment now and then without network: every renewal
+  // fails and the wait before the next try grows up to an hour. On waking the window was «visible» all along, so nothing says
+  // the user is back: the app notices the jump in time and renews at once, without «Conectar»
+  S.mode='up'; S.token={ status:200, body:{ accessToken:'SRV8', expiresIn:3599 } };
+  await start(); await page.evaluate(async()=>{ DEV.srv=true; persistDev(); await onGoogleExpired(true); });
+  S.mode='down';
+  let early=await page.evaluate(async()=>{ await GD.renewQuiet(true); return GD.srvFailSince; });
+  ok(early===0 && await page.evaluate(()=>GD.signedIn), 'una renovación anticipada que falla con el permiso aún válido no empieza a contar los 3 minutos');
+  await page.evaluate(async()=>{ for(let i=0;i<5;i++) await SRV.call("GET","/health",null,true).catch(()=>{}); GD.expire(); });
+  await page.waitForTimeout(400);
+  S.mode='up'; S.token.body.accessToken='SRV9';
+  await page.waitForTimeout(16000);
+  ok(!(await page.evaluate(()=>GD.signedIn)), 'sin despertar, la app respeta la espera acumulada (prueba de control)');
+  await page.evaluate(()=>{ lastTick=Date.now()-2*3600000; });   // the next 15 s tick sees two hours gone: the computer was asleep
+  await page.waitForFunction(()=>GD.signedIn, null, {timeout:20000}).catch(()=>{});
+  s=await st();
+  ok(s.tok==='SRV9' && s.srv && s.code===0 && s.pop===0 && !/Conectar/.test(await bannerText()), 'al despertar el ordenador se renueva sola, sin «Conectar» ni ventana: '+JSON.stringify(s));
+
   // 7c) «Cerrar sesión en todos los dispositivos»: the server ends every session and Google's permission is withdrawn
   S.mode='up'; S.token={ status:200, body:{ accessToken:'SRV7', expiresIn:3599 } };
   await start(); await page.evaluate(async()=>{ DEV.srv=true; persistDev(); await onGoogleExpired(true); });

@@ -108,6 +108,7 @@ describe('Google session', () => {
     const r = await call('/auth/token', { method: 'POST', cookie });
     expect(r.status).toBe(200);
     expect(r.data.accessToken).toBe('at-u1');
+    expect(r.res.headers.get('Set-Cookie')).toBe(cookie + '; Path=/; Max-Age=7776000; HttpOnly; Secure; SameSite=Lax'); // 90 days again
     expect((await call('/auth/token', { method: 'POST' })).data.error).toBe('no_session');
     expect((await call('/auth/token', { method: 'POST', cookie: '__Host-jinglera_session=forged' })).status).toBe(401);
   });

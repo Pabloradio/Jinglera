@@ -738,7 +738,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.50.1";
+const APP_VERSION = "0.50.2";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -862,7 +862,10 @@ const SRV = (() => {
   /* When Google is being prepared (also when the pointer goes near a Google button): the code flow is only offered when the
      server is known to answer; after a failure it is asked again only once the waiting time is over */
   function check(){ if(on && up!==true && !isDown() && !health) health=call("GET","/health").catch(()=>{}).finally(()=>{ health=null; }); }
-  return { call, check, get on(){ return on; }, get ready(){ return up===true && !isDown(); } };
+  /* The computer woke up, the network came back or the user returned to the app: failures before that (a computer that wakes
+     for a moment without network while asleep keeps failing, and the wait grows to an hour) say nothing about now */
+  const reset = () => { downUntil=0; wait=60000; };
+  return { call, check, reset, get on(){ return on; }, get ready(){ return up===true && !isDown(); } };
 })();
 const GD = (() => {
   let token=null, expires=0, tokenClient=null, email="", ready=null, askConsent=false;
@@ -895,12 +898,16 @@ const GD = (() => {
         // 401: the session ended on the server (no_session) or the user withdrew the permission in Google (reauth): use the popup
         if(r.status===401){ srvFailSince=0; endSrv(r.data.error==="reauth" ? "reauth" : "no_session"); renewFailAt=Date.now(); return false; }
       }catch(e){}
-      if(!srvFailSince) srvFailSince=Date.now();
+      // The 3 minutes of «Sin conexión» before asking for the tap count from when the token is really missing, not from a
+      // failed early renewal while the token still worked
+      if(!srvFailSince && !(token && Date.now()<expires-30000)) srvFailSince=Date.now();
       renewFailAt=Date.now(); return false;
     })();
     renewing.finally(()=>{ renewing=null; });
     return renewing;
   }
+  /* Back from sleep, from another app or from a network cut: start again, without the waits of earlier failures */
+  const fresh = () => { renewFailAt=0; srvFailSince=0; SRV.reset(); };
   const keepTok = () => { armExp(); try{ localStorage.setItem("jinglera-gtok", JSON.stringify({ t:token, e:expires })); }catch(e){} };
   // A script that failed to load (no network) is removed so the next try loads it again; it gives up after 20 s instead of waiting forever
   const loadScript = (src, loaded) => new Promise((res,rej)=>{
@@ -1131,7 +1138,7 @@ const GD = (() => {
   function needConsent(){ askConsent=true; expire(); }
   function expire(){ clearTimeout(expT); clearTimeout(renT); const was=!!token; token=null; expires=0; if(was) setTimeout(()=>{ if(typeof onGoogleExpired==="function") onGoogleExpired(); },0); try{ localStorage.removeItem("jinglera-gtok"); }catch(e){} }
   setTimeout(armExp,0);
-  return { prepare, signIn, renewQuiet, get srvFailSince(){ return srvFailSince; }, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, signOutAll, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
+  return { prepare, signIn, renewQuiet, fresh, get srvFailSince(){ return srvFailSince; }, needConsent, chooseIn, chooseAudio, chooseFolder, chooseShared, signOut, signOutAll, expire, whoAmI, get token(){ return token && Date.now()<expires-30000 ? token : null; }, get email(){ return email || DEV.gEmail || ""; }, get signedIn(){ return !!token && Date.now()<expires-30000; } };
 })();
 /* Why the saved session of this device ended, in «Almacenamiento y sesión» (helps to understand an unexpected «Conectar») */
 function srvEndText(){
@@ -2499,7 +2506,7 @@ function refreshAudio(a){ for(const p of PV()) for(const t of p.tiles) if(t.audi
    trashFile(audio)
    writePanel(json) */
 
-const LocalProvider = { kind:"local", label:"Solo en este dispositivo", writePanel:null, origin:async()=>"local" };
+const LocalProvider = { kind:"local", label:"En este navegador", writePanel:null, origin:async()=>"local" };
 
 /* ---------- Disk folder (Chrome / Edge, File System Access) ---------- */
 function FolderProvider(root){
@@ -6073,20 +6080,20 @@ function whereNow(){
   const k = provider ? (provider.web ? "gdrive" : provider.kind) : "local";
   if(k==="gdrive") return { k, title: GD.signedIn ? tr("Google Drive · {1}", GD.email||"—") : tr("Google Drive (sin conectar)"),
     hint: GD.signedIn ? tr("Se guarda solo en Mi unidad › {1} y se mantiene al día en todos los dispositivos donde conectes.", (DEV.gPath||"")+ROOT_NAME)+(DEV.srv ? " "+tr("Sesión guardada en este dispositivo: no tendrás que volver a conectar.") : "") : (DEV.srvEnd && DEV.srvEnd.at ? srvEndText()+" " : "")+tr("Tus jingles suenan desde este dispositivo. Conecta para guardar y traer los cambios.") };
-  if(k==="folder") return { k, title: tr("Carpeta «{1}»", provider.root ? provider.root.name : ""), hint: tr("Se guarda sola en esa carpeta de este ordenador: los audios en su subcarpeta Fonoteca y jinglera.json con los paneles y los ajustes.") };
-  return { k:"local", title: tr("Solo en este dispositivo"), hint: GDRIVE_OK ? tr("Se guarda en este navegador. Conecta Google Drive para tenerlo también en tus otros dispositivos y no perderlo si se borra el navegador.") : tr("Se guarda en este navegador. Usa las copias de seguridad para no perderlo si se borra el navegador.") };
+  if(k==="folder") return { k, title: tr("Carpeta «{1}»", provider.root ? provider.root.name : ""), hint: tr("Se guarda sola en esa carpeta de este ordenador: los audios en su subcarpeta Fonoteca y jinglera.json con los paneles y los ajustes. Son archivos que puedes ver y copiar, y no se pierden si se borran los datos del navegador.") };
+  return { k:"local", title: tr("En este navegador"), hint: GDRIVE_OK ? tr("Se guarda dentro del navegador, sin archivos a la vista. Conecta Google Drive para tenerlo también en tus otros dispositivos y no perderlo si se borran los datos del navegador.") : tr("Se guarda dentro del navegador, sin archivos a la vista. Usa las copias de seguridad para no perderlo si se borran los datos del navegador.") };
 }
 function dataSheet(){
   openSheet((sh, close)=>{
     const w = whereNow();
     const opts = [ GDRIVE_OK ? ["gdrive","Google Drive"] : null,
-      HAS_FSA && !IN_FRAME ? ["folder","Una carpeta de este ordenador"] : null, ["local","Solo este dispositivo"] ].filter(Boolean);
+      HAS_FSA && !IN_FRAME ? ["folder","Una carpeta de este ordenador"] : null, ["local","En este navegador"] ].filter(Boolean);
     sh.innerHTML=`<div class="sh-h"><h2>Almacenamiento y sesión</h2></div>
       <div class="sh-b">
         <div class="grp"><h3>Dónde se guardan</h3>
           <div class="where"><i class="${w.k==="local"?"":status.state==="err"?"err":"ok"}"></i><div><b data-notr></b><span></span></div></div>
           <div class="row"><span class="lb"></span><div class="ctl" id="dd-acts"></div></div>
-          <div class="row"><label for="dd-src">Guardar en<span class="hint">Al cambiar, tus shows y audios se llevan al nuevo sitio y no se borra nada del anterior.</span></label><div class="ctl"><select id="dd-src">${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div></div>
+          <div class="row"><label for="dd-src">Guardar en<span class="hint">Google Drive: al día en todos los dispositivos donde conectes. Una carpeta de este ordenador: archivos normales que puedes ver y copiar; si la carpeta está dentro de OneDrive o Dropbox, estos la copian también en la nube. En este navegador: se guarda dentro del navegador, sin archivos a la vista, y se pierde si se borran sus datos. Al cambiar, tus shows y audios se llevan al nuevo sitio y no se borra nada del anterior.</span></label><div class="ctl"><select id="dd-src">${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div></div>
         </div>
       </div>
       <div class="sh-f"><span style="flex:1"></span><button class="btn pri" id="dd-x">Cerrar</button></div>`;
@@ -6764,7 +6771,7 @@ function modeSheet(){
     sh.id="modesheet";
     sh.innerHTML=`<div class="sh-h"><h2>Bienvenido a Jinglera</h2></div><div class="sh-b"><div class="trust"><b>Tus audios son solo tuyos.</b> Jinglera no los guarda en ningún servidor propio: se quedan en tu Google Drive o en este dispositivo, y solo se comparten si tú lo decides.</div><p class="note" style="font-size:14px;margin:0">¿Dónde quieres guardar tus jingles?</p>
       <button class="wcard pri" id="md-cloud" data-google><i>${ICON.wdrive}</i><b>En tu Google Drive</b><span>Recomendado. Tus paneles, ajustes y audios, al día en todos tus dispositivos.</span></button>
-      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>Solo en este dispositivo</b><span>Sin cuenta. Puedes pasarte a Google Drive cuando quieras desde el indicador de arriba («Almacenamiento y sesión»).</span></button><div class="inst-slot"></div><p class="note legal" style="margin:0;font-size:12px"><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
+      <button class="wcard" id="md-local"><i>${ICON.wfile}</i><b>En este navegador</b><span>Sin cuenta, sin archivos a la vista. Puedes pasarte a Google Drive cuando quieras desde el indicador de arriba («Almacenamiento y sesión»).</span></button><div class="inst-slot"></div><p class="note legal" style="margin:0;font-size:12px"><a href="https://jinglera.com/acerca.html" target="_blank" rel="noopener">Qué es Jinglera</a> · <a href="https://jinglera.com/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://jinglera.com/condiciones.html" target="_blank" rel="noopener">Condiciones del servicio</a></p></div>`;
     $("#md-cloud",sh).onclick=async()=>{ close(); DEV.mode="cloud"; persistDev();
       const ok=await connectGoogle();
       if(!ok || !GD.signedIn){ DEV.mode=""; persistDev(); return modeSheet(); }
@@ -6924,7 +6931,7 @@ document.addEventListener("visibilitychange", ()=>{
   if(document.visibilityState==="hidden" && updReg && updReg.waiting && !dirty && !saving && !Audio_.anyPlaying()){ updating=true; updReg.waiting.postMessage("skipWaiting"); }
   if(document.visibilityState==="hidden" && dirty && set().autosave) saveRemote();
   if(document.visibilityState==="visible" && PWA_OK && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r && r.update()).catch(()=>{});
-  if(document.visibilityState==="visible"){ if(provider && provider.web && !GD.signedIn) onGoogleExpired(true); else if(provider && provider.web && (netDown || status.state==="err")) reconnectQuiet(); else softSync(true); }
+  if(document.visibilityState==="visible"){ GD.fresh(); if(provider && provider.web && !GD.signedIn) onGoogleExpired(true); else if(provider && provider.web && (netDown || status.state==="err")) reconnectQuiet(); else softSync(true); }
 });
 /* With Google Drive: checks every 15 s (and when changing panel or returning to the app) whether another device has saved changes, and fetches them */
 let polling=false, lastPoll=0;
@@ -6946,12 +6953,17 @@ async function softSync(force){
   }catch(e){ if(e && e.auth) onGoogleExpired(); }
   finally{ polling=false; }
 }
+/* A tick much later than 15 s means the computer was asleep. Its window often stays «visible» all along, so there is no
+   return to the app to notice: the session is renewed now, without the waits that failures during sleep piled up */
+let lastTick=Date.now();
 setInterval(()=>{
+  const now=Date.now(), woke=now-lastTick>60000; lastTick=now;
+  if(woke){ GD.fresh(); netWait=15000; if(provider && provider.web && !GD.signedIn){ onGoogleExpired(true); return; } }
   if(provider && provider.web && GD.signedIn && (netDown || status.state==="err") && navigator.onLine && document.visibilityState==="visible" && Date.now()-netTry>=netWait) reconnectQuiet();
   else if(provider && provider.web && !GD.signedIn && DEV.srv && navigator.onLine && document.visibilityState==="visible") onGoogleExpired();
   else softSync();
 }, 15000);
-window.addEventListener("online", ()=>{ netWait=15000; setTimeout(reconnectQuiet, 1500); });
+window.addEventListener("online", ()=>{ netWait=15000; GD.fresh(); setTimeout(reconnectQuiet, 1500); });
 window.addEventListener("offline", ()=>{ if(provider && provider.web && !saving) offlineBanner(); });
 window.addEventListener("hashchange", ()=>{ if(takeReceiveLink()) whenIdle(receiveSheet); });
 boot();

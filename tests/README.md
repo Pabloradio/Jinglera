@@ -31,7 +31,7 @@ emails) must still be tried by hand on jinglera.com.
 | `shows-across-devices` | shows merged one by one between devices, Shows folder, recovering from an older jinglera.json |
 | `conflicts-no-false-copies` | no false copies: jingle/general settings on one side and a panel change on the other, a show changed on both sides joined panel by panel and tile by tile (clashing tile to the first free place), adding audio to the same panel from two devices, the same file added on both (one audio, one file), the notice naming the open show, a failed save after a sync, a change wins over a deletion, master volume, no notice when another device saved nothing new |
 | `conflicts-status-versions` | same show changed on two devices in a way that cannot be joined (full panel: newest kept + copy), status texts, version history |
-| `older-version-guard` | an older Jinglera never saves over what a newer one saved |
+| `older-version-guard` | an older Jinglera never saves over what a newer one saved, and offers «Actualizar» instead of forcing it |
 | `offline-reconnect` | losing and getting back the network |
 | `google-popup-blocked` | Google's window blocked by the browser, the «Continuar» tap |
 | `server-session` | persistent sign-in through api.jinglera.com (server unreachable a moment → «Sin conexión», no «Conectar», back on its own; sign-out ends only this device; «Cerrar sesión en todos los dispositivos» with and without the server, and when Google does not confirm; reason of an ended session): code popup with `drive.file` alone, quiet renewal at expiry and on opening, 401 → «Conectar», server failing after the popup → «Continuar» → token popup, server down → token popup with no extra step, sign-out → `DELETE /me`, no flood of calls |
@@ -42,8 +42,8 @@ emails) must still be tried by hand on jinglera.com.
 | `settings-and-sharing` | Settings structure and search, sharing a show as a file, Android «Share → Jinglera» |
 | `show-name-menus-library` | show name in the top bar, Shows window, recent shows in the logo menu (as many as fit, the rest in «Recientes ›»), empty tile → Fonoteca |
 | `show-save-as` | «Guardar como…» of a show: name asked, copy opened on the same panel, original untouched, repeated name, undo |
-| `logo-menu-check-updates` | logo menu submenus, «Comprobar actualizaciones» |
-| `update-notices` | update notice while the app is open, update on demand, «se ha actualizado» |
+| `logo-menu-check-updates` | logo menu submenus, «Comprobar actualizaciones» (offers a new version, installs it only on «Actualizar») |
+| `update-notices` | updates are optional: notice while the app is open, nothing installed on closing and opening or in the background, «Actualizar» opens the new version and drops the old copy, «se ha actualizado» |
 | `update-stale-copy` | a stale page from the CDN during an update: the new version is still installed; a device stuck on an old page repairs itself |
 | `install-and-recents` | «Instalar» only when possible, its first tap, recent shows shared through the account |
 | `keys-fullscreen-rightclick` | F1–F12, full screen on the first tap, «your audio is yours» notice, right click |

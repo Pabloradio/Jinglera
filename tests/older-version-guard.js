@@ -17,6 +17,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.evaluate(async()=>{ openShow().name='Pisando'; touch(); await saveRemote(); }); await page.waitForTimeout(800);
   const now=JSON.parse(f.data.toString());
   const ban=await page.evaluate(()=>(document.querySelector('.banner')||{}).textContent||'');
-  ok(now.shows[0].name==='De la versión nueva' && /versión más nueva/.test(ban), 'la versión antigua no pisa lo guardado por una nueva y pide actualizar: «'+ban.slice(0,90)+'…»');
+  const btn=await page.evaluate(()=>[...document.querySelectorAll('.banner button')].map(x=>x.textContent).join(','));
+  ok(now.shows[0].name==='De la versión nueva' && /versión más nueva/.test(ban) && /Actualizar/.test(btn), 'la versión antigua no pisa lo guardado por una nueva y ofrece actualizar sin forzarlo: «'+ban.slice(0,110)+'…» ['+btn+']');
   console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
 })();

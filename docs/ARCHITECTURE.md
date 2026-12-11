@@ -190,9 +190,20 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   opens the link, signs in and confirms the file in Google's picker (required by `drive.file`).
 
 ## 8. Updates and installation
-- `updateFirst()` at start-up installs a waiting/new version before syncing anything; returning to the app checks again;
-  «Comprobar actualizaciones» does it on demand; an open app shows a notice, a dot on the logo and an item in its menu,
-  and updates itself when it goes to the background with nothing playing.
+- **Updates are optional (0.51):** a new version is downloaded in the background (the browser's own checks, every hour,
+  on returning to the app) into its own copy, `jinglera-VERSION`, next to the copy in use. The app says so without
+  interrupting: one notice with «Actualizar», a dot on the logo and «Actualizar a la versión nueva» at the top of its menu.
+  Nothing changes until the user taps one of them: not at start-up, not when the app goes to the background, not when it
+  is closed and opened again. «Comprobar actualizaciones» looks now and offers what it finds (it does not install it).
+  Why: a release with a bug must not reach someone in the middle of a live show; they update when it suits them.
+  How: the page writes the version it runs in the cache `jg-meta` (`current`) at every start; the service worker serves
+  that copy whatever its own version, so a new worker can take over at once (`skipWaiting` in `install`) without changing
+  the page. «Actualizar» writes the new version there and reloads. The new page deletes older copies; the worker's
+  `activate` keeps its own copy and the one in use. A copy counts only once complete (`jg-complete` entry, written last).
+  The service worker logic itself still changes with each release (it is small and only serves files).
+  The one exception: another device saved with a newer Jinglera (`savedBy`). This device then saves nothing over it (an
+  older version could drop fields the newer one wrote) and shows a banner with «Actualizar»; jingles keep sounding.
+  Up to 0.50 the update was installed by itself at start-up and when the app went to the background with nothing playing.
 - GitHub's CDN keeps every address up to 10 minutes after a release and ignores `?query`, so in those minutes `index.html`
   can still be the previous version while `sw.js` is already the new one. `build.py` therefore also writes the page as
   `app-VERSION.html` (same content, so git stores it once; the previous one is deleted). The service worker installs that

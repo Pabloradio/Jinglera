@@ -8,7 +8,7 @@ their version (English for unsupported languages), unless they picked a language
 Usage:  python3 tools/build_pages.py
 """
 import os, html
-from pages_content import LANGS, NAMES, GHL, GHUB, C, SUPPORT, EXTRA, SUM_NOTE, IP
+from pages_content import LANGS, NAMES, GHL, GHUB, C, SUPPORT, EXTRA, SUM_NOTE, IP, LIC
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -152,6 +152,7 @@ def terms(lang):
     c = C[lang]
     items = list(c["t"]); items.insert(6, (EXTRA[lang]["don_h"], EXTRA[lang]["don"]))
     if lang in IP: items.insert(8, IP[lang])
+    if lang in LIC: items[2:2] = LIC[lang]   # personal (free) and professional (paid) use, after «2. El servicio»
     items = [("%d. %s" % (i + 1, re.sub(r"^\d+\.\s*", "", h)), t) for i, (h, t) in enumerate(items)]   # renumber
     body = legal_head(lang, "terms", c["t_title"]) + "".join("<h2>%s</h2><p>%s</p>\n" % (h, fill(t, lang)) for h, t in items)
     body += '<p class="meta" style="margin-top:32px">© 2026 Juan Pablo Jiménez Carranza</p>\n'

@@ -120,3 +120,4 @@ MP3 encoding with LAME ([lamejs](https://github.com/zhuker/lamejs) 1.2.1, LGPL-3
 ## License
 
 Copyright (c) 2026 Juan Pablo Jiménez Carranza. All rights reserved: the code being public grants no licence to copy, modify, distribute or publish it (see `LICENSE`). Exceptions: the LAME MP3 encoder (LGPL-3.0) and the sound-effects pack (CC0).
+Using the app at jinglera.com is free for personal use; professional use (companies, stations, producers, paid presenters…) needs a paid licence, which is not on sale yet (see the terms of service, clauses 3–5).

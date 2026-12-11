@@ -12,7 +12,7 @@ GHUB = {"es": "es", "pt": "pt", "fr": "fr", "de": "de"}   # GitHub docs language
 C = {}
 
 C["es"] = dict(
-  updated="Última actualización: 8 de diciembre de 2026",
+  updated="Última actualización: 11 de diciembre de 2026",
   nav_open="Abrir Jinglera", nav_about="Qué es Jinglera", nav_priv="Privacidad", nav_terms="Condiciones del servicio", nav_contact="Contacto", lang_label="Idioma",
   note="",
   # about
@@ -20,7 +20,7 @@ C["es"] = dict(
   a_desc="Jinglera es una botonera de jingles para radio que funciona en el navegador: paneles de botones, latencia mínima y tus audios sincronizados con tu Google Drive.",
   a_logo="Logotipo de Jinglera",
   a_h1="La botonera de jingles para tu programa de radio",
-  a_lead="Lanza sintonías, cortinillas, ráfagas y efectos con un toque desde el ordenador, la tableta o el móvil. Sin instalar nada, gratis, y con tus jingles sincronizados en tu propio Google Drive.",
+  a_lead="Lanza sintonías, cortinillas, ráfagas y efectos con un toque desde el ordenador, la tableta o el móvil. Sin instalar nada, gratis para uso personal, y con tus jingles sincronizados en tu propio Google Drive.",
   a_cta="Abrir Jinglera →", a_sub="Funciona en Chrome, Edge, Safari y Firefox.",
   a_shot1="Jinglera en un ordenador: un panel con botones de colores para lanzar jingles", a_shot2="Jinglera en un móvil",
   a_what="Qué hace",
@@ -63,7 +63,7 @@ C["es"] = dict(
   # terms
   t_title="Condiciones del servicio",
   t=[("1. Aceptación","Al usar Jinglera (<a href='{APP}'>jinglera.com</a>) aceptas estas condiciones. Si no estás de acuerdo, no uses la app."),
-     ("2. El servicio","Jinglera es una app web gratuita para organizar y lanzar jingles y otros audios desde paneles de botones. Funciona en tu navegador y, si lo eliges, guarda tus datos en tu propia cuenta de Google Drive. Se ofrece «tal cual» y puede cambiar, mejorar o dejar de estar disponible en cualquier momento, sin previo aviso."),
+     ("2. El servicio","Jinglera es una app web para organizar y lanzar jingles y otros audios desde paneles de botones. Es gratuita para uso personal; el uso profesional necesita una licencia de pago (puntos 3 a 5). Funciona en tu navegador y, si lo eliges, guarda tus datos en tu propia cuenta de Google Drive. Se ofrece «tal cual» y puede cambiar, mejorar o dejar de estar disponible en cualquier momento, sin previo aviso."),
      ("3. Tus contenidos","Los audios, nombres y ajustes que añades son tuyos y Jinglera no adquiere ningún derecho sobre ellos. Eres responsable de tener los derechos o licencias necesarios para usar y emitir esos audios."),
      ("4. Uso aceptable","No uses Jinglera para actividades ilegales, para infringir derechos de terceros ni para intentar dañar, sobrecargar o acceder sin permiso a la app o a los servicios de los que depende."),
      ("5. Servicios de Google","Si conectas Google Drive, ese uso también se rige por las <a href='{GTERMS}'>Condiciones del servicio de Google</a>, y el espacio que ocupan tus datos cuenta para tu almacenamiento de Google. El tratamiento de tus datos se explica en la <a href='{PRIV}'>Política de privacidad</a>."),
@@ -549,7 +549,7 @@ C["eu"] = dict(
 
 # Support section on the about page (Ko-fi)
 SUPPORT = {
-  "es": ("Apoya Jinglera", "Jinglera es gratis y sin publicidad. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantenerla y a seguir mejorándola.", "Apoyar en Ko-fi ♥"),
+  "es": ("Apoya Jinglera", "Jinglera es gratis para uso personal y no tiene publicidad. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantenerla y a seguir mejorándola.", "Apoyar en Ko-fi ♥"),
   "en": ("Support Jinglera", "Jinglera is free and ad-free. If you find it useful, you can buy me a coffee on Ko-fi: it helps keep it running and improving.", "Support on Ko-fi ♥"),
   "pt": ("Apoie o Jinglera", "O Jinglera é grátis e sem anúncios. Se ele for útil para você, pode me pagar um café no Ko-fi: isso ajuda a mantê-lo e a continuar melhorando.", "Apoiar no Ko-fi ♥"),
   "fr": ("Soutenez Jinglera", "Jinglera est gratuit et sans publicité. S'il vous est utile, vous pouvez m'offrir un café sur Ko-fi : cela aide à le maintenir et à l'améliorer.", "Soutenir sur Ko-fi ♥"),
@@ -569,7 +569,7 @@ EXTRA = {
   rights_h="Tus derechos",
   rights="Sobre los datos que el desarrollador pueda tener (solo los de una donación), puedes pedir acceso, rectificación, supresión, limitación u oposición y la portabilidad, escribiendo al contacto del final. Si crees que no se respetan tus derechos, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es) o la autoridad de tu país. Los datos de tu Google Drive y de tu navegador los controlas tú directamente con las opciones de arriba.",
   don_h="Donaciones",
-  don="Las donaciones a través de Ko-fi son voluntarias y no dan acceso a funciones adicionales ni a soporte garantizado. Se rigen también por las condiciones de Ko-fi y de su procesador de pagos. Salvo error o lo que exija la ley, no son reembolsables."),
+  don="Las donaciones a través de Ko-fi son voluntarias y no dan acceso a funciones adicionales ni a soporte garantizado. Se rigen también por las condiciones de Ko-fi y de su procesador de pagos. Salvo error o lo que exija la ley, no son reembolsables. Una donación no sustituye a la licencia de uso profesional."),
  "en": dict(
   g_only="<b>Google only if you use it</b>: Google's code (sign-in and picker) is loaded only if you choose to save to Google Drive or add audio from Drive. If you use Jinglera “only on this device”, the app does not contact Google.",
   offline="If you install the app, the browser also keeps a copy of its files (not of your data) so that it works offline. The free effects pack is downloaded from the same website as the app, only when you ask for it.",
@@ -721,6 +721,15 @@ EXTRA["pl"] = dict(
 # Intellectual property clause of the terms (only Spanish while translations are paused)
 IP = {
  "es": ("Propiedad intelectual", "Jinglera (su código, diseño, textos e imágenes) es obra de Juan Pablo Jiménez Carranza, que conserva todos los derechos. Puedes usar la app, pero no copiar, modificar, distribuir ni publicar su código, ni crear otras obras a partir de él, sin su autorización por escrito. Que el código pueda verse en el navegador o en un repositorio público no concede ninguna licencia. Se exceptúan el codificador MP3 (con su propia licencia, indicada arriba) y el paquete de efectos de sonido gratuito (dominio público, CC0)."),
+}
+
+# Personal use free, professional use paid (only Spanish while translations are paused). Inserted after «2. El servicio».
+LIC = {
+ "es": [
+  ("Uso personal, gratis", "Puedes usar Jinglera gratis para uso personal: el de una persona, para sí misma y sin ánimo de lucro. Por ejemplo, como aficionado, para aprender o practicar, en tu propio podcast o canal mientras no te genere ingresos, o como colaborador sin sueldo de una radio comunitaria, escolar, universitaria o asociativa sin ánimo de lucro."),
+  ("Uso profesional, con licencia de pago", "Es uso profesional el que hace una empresa, una entidad o un profesional dentro de una actividad por la que cobra o que le genera ingresos. Por ejemplo: emisoras de radio y televisión, comerciales o públicas; productoras, agencias de publicidad y estudios de sonido; locutores, presentadores, técnicos, DJ o animadores que cobran por el programa, la sesión o el evento en que usan Jinglera; podcasts o canales con publicidad, patrocinios o suscripciones; y negocios que la usan en sus eventos o locales. El uso profesional necesita una licencia de pago. Su precio, lo que incluye y cómo se contrata se publicarán en las condiciones de contratación de la licencia, que se aceptan al contratarla. Si dudas de si tu caso es personal o profesional, escribe al contacto del final y te contestaremos."),
+  ("Hasta que la licencia profesional esté a la venta", "Mientras la licencia profesional no esté a la venta, también puedes usar Jinglera para uso profesional sin pagar. Cuando se ponga a la venta, se anunciará en esta página y en la app con al menos 30 días de antelación, y a partir de la fecha anunciada el uso profesional necesitará la licencia. En ningún caso pierdes lo que has guardado: tus paneles y tus audios siguen siendo tuyos y siguen en tu Google Drive o en tu dispositivo."),
+ ],
 }
 
 # «Send a show to a person» (0.29): what is shared and with whom

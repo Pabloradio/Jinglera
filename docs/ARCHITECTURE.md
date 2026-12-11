@@ -33,7 +33,9 @@ computer, or only in the browser. There is no Jinglera server today: the app run
   files over 5 minutes in them are decoded whole (more memory) instead of being streamed.
 - **Service worker** (`sw.js`, generated): caches the app for offline use; a new `APP_VERSION` means a new cache and an update.
 - **Manifest** (`manifest.webmanifest`): installable app, Android «Share → Jinglera» (`share_target`), «Open with» for `.zip` (`file_handlers`).
-- **Legal pages** in 10 languages, generated from `tools/pages_content.py`.
+- **Legal pages** in 10 languages, generated from `tools/pages_content.py`. Licence model (2026-12-11): free for personal use, paid licence for
+  professional use; while the licence is not on sale, professional use is free and the sale will be announced 30 days ahead
+  (terms clauses 3–5, `LIC` in `pages_content.py`, Spanish only while translations are paused; the translations say the Spanish text prevails).
 - **Cloudflare** (Workers static assets, `site/`) serves https://jinglera.com since 2026-12-09; pushing to `main` publishes (§9).
   GitHub Pages still builds every commit but no DNS points to it (kept for a quick way back; to be switched off).
 - **Server** (`server/`, being built; the app does not use it yet): a Cloudflare Worker + D1 at `api.jinglera.com`,

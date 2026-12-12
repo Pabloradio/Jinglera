@@ -1,9 +1,11 @@
 // Extracts the visible Spanish texts from the Jinglera code (literals, concatenations and templates).
-// Usage: node i18n/extract.js src/app.js out.json   (needs acorn and acorn-walk)
+// Usage: python3 tools/build.py && node i18n/extract.js index.html out.json   (needs acorn and acorn-walk)
+// Reads the app's whole script from the built page (src/app/*.js joined in build order).
 const fs = require('fs');
 const acorn = require('acorn');
 const walk = require('acorn-walk');
-const js = fs.readFileSync(process.argv[2], 'utf8');
+const html = fs.readFileSync(process.argv[2], 'utf8');
+const js = html.match(/<script id="jg-script">([\s\S]*?)<\/script>/)[1];
 const jsClean = js.replace(/\/\*I18N-START\*\/[\s\S]*?\/\*I18N-END\*\//, '{}');
 const ast = acorn.parse(jsClean, { ecmaVersion: 2022, sourceType: 'script' });
 const out = new Map();

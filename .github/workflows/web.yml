@@ -42,7 +42,7 @@ jobs:
           for u in / /index.html "/app-$v.html" /sw.js /manifest.webmanifest /acerca.html /assets/logo.svg; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8797$u"); echo "$u $code"; [ "$code" = 200 ] || exit 1
           done
-          for u in /src/app.js /tools/build.py /server/src/index.js; do
+          for u in /src/app/core.js /tools/build.py /server/src/index.js; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8797$u"); echo "$u $code"; [ "$code" = 404 ] || exit 1
           done
           curl -sI http://127.0.0.1:8797/ | grep -qi "^content-security-policy:.*frame-ancestors 'none'"

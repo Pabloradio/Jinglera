@@ -4,8 +4,8 @@ Usage:  python3 tools/build.py
 
 Sources (edit these, never index.html or sw.js):
   src/styles.css          the page's styles               -> <style id="jg-style">
-  src/app.js              the app's code                  -> <script id="jg-script">
-  src/i18n.json           the translations table (I18N), inserted in app.js between /*I18N-START*/ and /*I18N-END*/
+  src/app/*.js            the app's code, joined in the order of APP below -> <script id="jg-script">
+  src/i18n.json           the translations table (I18N), inserted in app/i18n.js between /*I18N-START*/ and /*I18N-END*/
   src/vendor/lame.min.js  MP3 encoder (lamejs, LGPL-3.0)  -> <script id="jg-lame" type="text/plain">
 The ids matter: the app reads these blocks back to save a copy of itself that works offline (see «export»).
 """
@@ -13,8 +13,15 @@ import os, re
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def src(name): return open(os.path.join(root, 'src', name), encoding='utf-8').read()
 css = src('styles.css')
-js = src('app.js')
-assert js.count('/*I18N-START*//*I18N-END*/') == 1, 'src/app.js must hold one empty /*I18N-START*//*I18N-END*/'
+# The app's code, one file per topic (see docs/ARCHITECTURE.md §3). They are joined as they are, in this order, into one
+# script: not ES modules, one shared scope («use strict» at the top of core.js covers all), so a file may use what an
+# earlier one defines; functions are hoisted, but a const or let must be defined before code that runs at load time uses it.
+APP = ['core', 'drive', 'i18n', 'data', 'codecs', 'audio', 'sync', 'actions', 'fonoteca', 'export', 'ui', 'input', 'pwa',
+       'shows', 'editor', 'status', 'menus', 'settings', 'boot']
+listed, found = set(APP), {f[:-3] for f in os.listdir(os.path.join(root, 'src', 'app')) if f.endswith('.js')}
+assert listed == found, 'src/app/ and APP in tools/build.py differ: ' + ', '.join(sorted(listed ^ found))
+js = ''.join(src(os.path.join('app', n + '.js')) for n in APP)
+assert js.count('/*I18N-START*//*I18N-END*/') == 1, 'src/app/i18n.js must hold one empty /*I18N-START*//*I18N-END*/'
 js = js.replace('/*I18N-START*//*I18N-END*/', '/*I18N-START*/' + src('i18n.json').strip() + '/*I18N-END*/')
 ver = re.search(r'APP_VERSION = "([^"]+)"', js).group(1)
 lame = ('<!-- MP3 encoder: LAME (lamejs 1.2.1, LGPL-3.0) · lame.sourceforge.net · github.com/zhuker/lamejs -->'

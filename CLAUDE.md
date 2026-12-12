@@ -34,7 +34,7 @@ Claude proposes, explains the trade-offs, builds, tests and publishes. Explain a
 - **The real app is https://jinglera.com.** Do not test or develop in the old Claude artifact version (it is outdated and writes an old format to Drive).
 
 ## 5. How to change the app
-- Source: `src/` (`app.js` the code, `styles.css`, `i18n.json` translations, `vendor/` the MP3 encoder); `tools/build.py` joins it into one page. Never edit `index.html` or `sw.js` by hand: `python3 tools/build.py` generates them. Legal pages: `tools/pages_content.py` → `python3 tools/build_pages.py`.
+- Source: `src/` (`app/*.js` the code, one file per topic, listed in `docs/ARCHITECTURE.md` §3; `styles.css`, `i18n.json` translations, `vendor/` the MP3 encoder); `tools/build.py` joins it into one page. Never edit `index.html` or `sw.js` by hand: `python3 tools/build.py` generates them. Legal pages: `tools/pages_content.py` → `python3 tools/build_pages.py`.
 - Every release: bump `APP_VERSION`, build, run the tests (`tests/README.md`), commit to `main`, push. GitHub Pages publishes in about a minute; check with `gh api repos/Pabloradio/Jinglera/actions/runs`.
 - Only one thread at a time edits the app's source in `src/` (two at once collide). Research, analysis, the server (`server/`) and documents can run in parallel.
 - Keep `docs/ARCHITECTURE.md` and `README.md` up to date with what you change (decisions and why, not a changelog).

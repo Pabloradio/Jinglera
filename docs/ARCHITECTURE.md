@@ -42,32 +42,47 @@ computer, or only in the browser. There is no Jinglera server today: the app run
   published by `.github/workflows/server.yml`. See §11 and `server/README.md`.
 
 ## 3. Map of the source (`src/`)
-The source is split by kind, and `tools/build.py` joins it back into one page (`index.html`, no ES modules, nothing loaded
-at runtime): `styles.css` → `<style id="jg-style">`, `app.js` → `<script id="jg-script">`, `i18n.json` (the translations
-table) is placed inside `app.js` between `/*I18N-START*/` and `/*I18N-END*/`, `vendor/lame.min.js` → `<script id="jg-lame">`.
-Why one page: the app saves an offline copy of itself by reading those blocks back from its own page (`export`), so the ids
-must stay. Why the split (since December 2026): the 500 KB translations line and the minified encoder made the code hard to
-read and search, and smaller files are easier to change without collisions. The split was checked byte by byte: the built
-`index.html` was identical to the one built from the old single file (`src/Jinglera.artifact.html`, in git history).
+`tools/build.py` joins the source back into one page (`index.html`, no ES modules, nothing loaded at runtime):
+`styles.css` → `<style id="jg-style">`; the files of `app/`, in the order listed in `APP` in `tools/build.py` →
+`<script id="jg-script">`; `i18n.json` (the translations table) goes inside `app/i18n.js` between `/*I18N-START*/` and
+`/*I18N-END*/`; `vendor/lame.min.js` → `<script id="jg-lame">`.
+- **Why one page:** the app saves an offline copy of itself by reading those blocks back from its own page (`export`), so
+  the ids must stay; and one file is what the service worker keeps for offline use.
+- **Why plain joining and not ES modules:** the code was written as one script with one shared scope. Joining keeps it
+  exactly as it runs today; modules would need every name imported and exported (a rewrite, with risk and no gain for users).
+  So a file may use anything an earlier one defines (`"use strict"` at the top of `core.js` covers all). Functions are
+  hoisted; a `const`/`let` must be defined before code that runs at load time uses it. A new file is added to `APP`
+  (the build stops if `app/` and `APP` differ).
+- **Why the split (December 2026):** the 1.2 MB single file (with a 500 KB translations line and a minified encoder) was
+  hard to read, search and change without collisions. It was done in two steps, each checked byte by byte: the built
+  `index.html` stayed identical to 0.59.1's (old single file: `src/Jinglera.artifact.html`, in git history). The files follow
+  the old sections in their old order, so a few functions sit where they were first written (`goPage` at the end of
+  `fonoteca.js`, `addSheet` in `boot.js`, the show and ⋮ menus in `shows.js`).
 
-`app.js` is split into sections marked `/* ---- name ---- */`, in this order:
-
-| Section | What it does |
+| File (`src/app/`) | What it does |
 | --- | --- |
-| constants, `DEFAULT_SETTINGS`, `DEVICE_DEFAULTS` | settings saved with the account vs. preferences of this device (`DEV`, localStorage) |
-| utils, IndexedDB | helpers; `IDB` stores audio blobs, the local copy of the state and the version history |
-| Google Drive (web) | `GD`: sign-in (Google Identity Services, 1-hour tokens), Picker, `gfetch`; `GDriveProvider` |
-| translations (`idiomas`) | `tr()`, the DOM translator, the I18N table (from `src/i18n.json`) |
-| state | the data model and `normalizeState` (validation and every migration of old formats) |
-| persistence | `touch()` (every change), `persistLocal`, `saveRemote`, automatic snapshots |
-| audio | `Audio_`: Web Audio mixer, voices, fades, ducking, streaming of long files, decode budget |
-| providers | `LocalProvider` (browser), `FolderProvider` (disk folder, File System Access) |
-| sync/merge | `syncNow`, `mergeStates` (show by show), `merge` (layout ↔ files in the Fonoteca folder) |
-| actions, gap engine, undo, Fonoteca, MP3, export | editing, moving tiles, history, library sheet, MP3 conversion, backups and .zip |
-| UI, gestures, file drop, keyboard | rendering the board, touch/mouse handling, F1–F12, drag and drop |
-| PWA, fullscreen, in unison, shows, audio analysis, tile editor | install/update, keyboard lock, synchronised starts, shows/sending/receiving, loudness/onset, tile options |
-| status / «Almacenamiento y sesión», page menu, settings | storage sheet, version history («Historial de tus shows»), settings (sections: sound, display («Pantalla y paneles»), controls, data, help) |
-| sources/boot | `connectSource`, `boot()`: update first, then connect storage, then welcome screens |
+| `core.js` | constants, `DEFAULT_SETTINGS` (saved with the account) and `DEVICE_DEFAULTS` (`DEV`, this device, localStorage), utils |
+| `drive.js` | `GD`: Google sign-in (Identity Services, 1-hour tokens, server session), Picker, `gfetch`; `GDriveProvider` |
+| `i18n.js` | `tr()`, the DOM translator, the I18N table (filled from `src/i18n.json`) |
+| `data.js` | `IDB` (audio blobs, local copy of the state, version history), the data model and `normalizeState` (validation and every migration of old formats), persistence: `touch()`, `persistLocal`, `saveRemote`, snapshots |
+| `codecs.js` | audio formats the browser does not decode (MP2, AIFF, ADPCM, RF64…) |
+| `audio.js` | `Audio_`: Web Audio mixer, voices, fades, ducking, streaming of long files, decode budget |
+| `sync.js` | `LocalProvider`, `FolderProvider`; `syncNow`, `mergeStates` (show by show), `merge` (layout ↔ Fonoteca files); storage room |
+| `actions.js` | editing actions, gap engine (moving tiles), undo/redo |
+| `fonoteca.js` | Fonoteca sheet and dock (`dockFit`), duplicates |
+| `export.js` | MP3 conversion (lamejs), offline copy of the app, backups and .zip |
+| `ui.js` | dialogs and toasts, info icons, `UI`: the page shell (top and bottom bars, their buttons, `lowFit`/`fitTopBtns`/`renderChrome`), panel tabs, the board, resize handles, transport, `render()` |
+| `input.js` | gestures (touch and mouse), file drop, keyboard (F1–F12), back button |
+| `pwa.js` | free sound-effects pack, Ko-fi, install/update (PWA), fullscreen, in unison |
+| `shows.js` | shows (open, save as, the show menu and the ⋮ menu `appMenu`), sending, links, inbox |
+| `editor.js` | audio analysis (loudness, onset), waveform, tile editor |
+| `status.js` | account, sync button, status chip, «Almacenamiento y sesión» |
+| `menus.js` | long press, `popMenu`, volume popup, panel menu (`pageCtx`), edit mode (`setEditMode`, `EditSel`: the edit bar), page menu |
+| `settings.js` | settings (sound, «Pantalla y paneles», controls, data, help), version history |
+| `boot.js` | `connectSource`, `boot()` (update first, then storage, then welcome screens), «Añadir audios» (`addSheet`), start over |
+
+Bars and menus (for the configurable bars): the bars' markup, buttons and fitting are in `ui.js` (`UI`), the edit bar in
+`menus.js` (`EditSel`), the show and ⋮ menus in `shows.js`, their look in `styles.css`.
 
 ## 4. Data model (persisted — see «Rules» in CLAUDE.md)
 `jinglera.json`, `version: 3`:
@@ -322,10 +337,8 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 
 ## 11. Technical debt and planned work
 1. **Split the source into modules**, with the build still producing one `index.html` (concatenation, no ES modules).
-   Phase 1 done (December 2026): styles, translations and the MP3 encoder in their own files (§3). Phase 2: `app.js`
-   cut into 10-15 files by topic (data model and merge, audio engine, Drive, sync, UI, bars…), in the current order,
-   checked byte by byte against the previous build. Reasons: any developer can find their way, smaller changes,
-   several threads can work in parallel.
+   Done in December 2026 (§3): styles, translations, the MP3 encoder and 19 code files by topic, byte-identical build.
+   Possible later step: move the few functions that sit far from their topic (§3), checked with the tests.
 2. **Cloudflare server** (`server/`, free Workers + D1, no R2). Published at api.jinglera.com; the app uses it for the
    session since 0.43 (§7); inbox and links are not used by the app yet. What it does and why:
    - **Session:** the app signs in with Google's popup in *code* mode and give the code to the server, which keeps

@@ -188,6 +188,17 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 - Sending a show to a person: the `.zip` goes to the sender's `Shows enviados`, is shared read-only with the recipient's Google
   account, and the sender's own email app opens with the message and a link (`#receive=<id>&show=<name>`; links sent before 0.35 use `#recibir=` and still work). The recipient
   opens the link, signs in and confirms the file in Google's picker (required by `drive.file`).
+- Sending a show with a link (0.57, first option of «Enviar»): for WhatsApp, Telegram, mail… and recipients without Google.
+  The `.zip` goes to `Shows enviados` as above; the server (`POST /links`) returns a random token and the app shows
+  `https://jinglera.com/#link=<token>&show=<name>` with «Copiar el enlace» and «Compartir…» (the phone's own share menu,
+  Web Share API). Opening it downloads the show at once (`GET /links/:token`, no session) and asks «Abrir el show».
+  The server streams the file from the sender's Drive with the sender's saved session; the link lasts 7 days and 50 downloads,
+  20 links a day per account. Why a server link and not a Drive file shared with «anyone with the link»: the link expires and
+  the file never becomes public in Drive. It needs the saved Google session (`DEV.srv`): without it, or with the server down
+  or the day's limit used, the app says so and offers the `.zip` file instead. A daily `limit_*` 429 (other than tokens) does
+  not mark the server as down. The `.zip` file stays as a smaller option below: it goes through the share menu only where
+  `navigator.canShare` accepts `.zip` files; browsers that keep to MDN's usual list (images, audio, video, text, PDF), as
+  Chrome on Android has done, only save it, which is why the file alone did not let people send a show by WhatsApp.
 
 ## 8. Updates and installation
 - **Updates are optional (0.51):** a new version is downloaded in the background (the browser's own checks, every hour,

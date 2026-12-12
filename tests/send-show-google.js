@@ -30,7 +30,7 @@ const pickerInit=()=>{ delete window.showOpenFilePicker; localStorage.setItem('j
   ok(menu.includes('Enviar este show…') && !menu.includes('Compartir este show…'), 'menú del show: «Enviar este show…» (un solo modo de compartir): '+menu.join(' · '));
   await A.click('.menu button:has-text("Enviar este show")'); await A.waitForTimeout(200);
   const opts=await A.$$eval('.scrim .wcard b, .scrim .linkbtn', e=>e.map(x=>x.textContent));
-  ok(opts[0]==='A su cuenta de Google' && opts.length>=2, 'ventana «Enviar»: '+opts.join(' · '));
+  ok(opts[0]==='Con un enlace' && opts[1]==='A su cuenta de Google' && opts.length>=3, 'ventana «Enviar» (0.57: primero el enlace para cualquiera): '+opts.join(' · '));
   await A.screenshot({path:SP+'v313-enviar.png'});
   await A.click('#sv-g'); await A.waitForTimeout(200);
   await A.screenshot({path:SP+'v29-enviar.png'});

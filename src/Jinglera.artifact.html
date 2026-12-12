@@ -780,7 +780,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.56.1";
+const APP_VERSION = "0.57.0";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -896,9 +896,11 @@ const SRV = (() => {
     try{ r=await fetch(API+path, { method, credentials:"include", signal:ac.signal, headers:Object.assign({ "X-Jinglera":"1" }, body?{ "Content-Type":"application/json" }:{}), body: body?JSON.stringify(body):undefined }); }
     catch(e){ if(navigator.onLine) markDown(); throw Object.assign(new Error("server"), { down:true }); }
     finally{ clearTimeout(t); }
-    if(r.status>=500 || r.status===429){ markDown(); throw Object.assign(new Error("server"), { down:true }); }
-    up=true; wait=60000;
     let data={}; try{ data=await r.json(); }catch(e){}
+    // a daily limit of one kind (links, sends) is an answer, not a server that is down: token renewal must not wait for it
+    const limit = r.status===429 && /^limit_/.test(data.error||"") && data.error!=="limit_token";
+    if(r.status>=500 || (r.status===429 && !limit)){ markDown(); throw Object.assign(new Error("server"), { down:true }); }
+    up=true; wait=60000;
     return { ok:r.ok, status:r.status, data };
   }
   /* When Google is being prepared (also when the pointer goes near a Google button): the code flow is only offered when the
@@ -907,7 +909,7 @@ const SRV = (() => {
   /* The computer woke up, the network came back or the user returned to the app: failures before that (a computer that wakes
      for a moment without network while asleep keeps failing, and the wait grows to an hour) say nothing about now */
   const reset = () => { downUntil=0; wait=60000; };
-  return { call, check, reset, get on(){ return on; }, get ready(){ return up===true && !isDown(); } };
+  return { call, check, reset, API, get on(){ return on; }, get ready(){ return up===true && !isDown(); } };
 })();
 const GD = (() => {
   let token=null, expires=0, tokenClient=null, email="", ready=null, askConsent=false;
@@ -5546,23 +5548,81 @@ async function sentFolder(){
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function sendShowDlg(sx){
   const x=sx||openShow(); if(!x){ toast(tr("Abre un show para enviarlo"), true); return; }
-  const PG = x===openShow() ? PV() : x.pages, share=canShareZip();
+  const PG = x===openShow() ? PV() : x.pages, share=canShareZip(), canLink=SRV.on;
+  if(GDRIVE_OK) GD.prepare().catch(()=>{});   // so Google's window (and the saved session the link needs) is ready at the tap
+  const fileLabel = share ? "Por WhatsApp, Telegram, correo…" : "Como archivo (.zip)";
+  const fileText = share ? "Se envía el archivo del show con sus audios. Quien lo recibe lo abre en su Jinglera, con o sin cuenta de Google." : "Se guarda el archivo del show con sus audios para que lo mandes como adjunto. Quien lo recibe lo abre en su Jinglera, con o sin cuenta de Google.";
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
-      ${GDRIVE_OK?`<button class="wcard pri" id="sv-g" data-google><i>${ICON.wdrive}</i><b>A su cuenta de Google</b><span>Le llega un enlace que abre el show en su Jinglera. Necesitáis cuenta de Google los dos (Gmail u otra).</span></button>`:''}
-      <button class="wcard${GDRIVE_OK?'':' pri'}" id="sv-app"><i>${ICON.wfile}</i><b>${share?"Por WhatsApp, Telegram, correo…":"Como archivo (.zip)"}</b><span>${share?"Se envía el archivo del show con sus audios. Quien lo recibe lo abre en su Jinglera, con o sin cuenta de Google.":"Se guarda el archivo del show con sus audios para que lo mandes como adjunto. Quien lo recibe lo abre en su Jinglera, con o sin cuenta de Google."}</span></button>
-      ${share?'<button class="linkbtn" id="sv-dl">…o guardar el archivo (.zip)</button>':''}
+      ${canLink?`<button class="wcard pri" id="sv-link" data-google><i>${ICON.wfile}</i><b>Con un enlace</b><span>Para WhatsApp, Telegram, correo… Copias el enlace o eliges la app con la que mandarlo. Quien lo recibe no necesita cuenta de Google. El enlace funciona 7 días.${provider && provider.web ? "" : " Para crearlo tienes que entrar con tu cuenta de Google: el show se guarda en tu Drive."}</span></button>`:''}
+      ${GDRIVE_OK?`<button class="wcard${canLink?'':' pri'}" id="sv-g" data-google><i>${ICON.wdrive}</i><b>A su cuenta de Google</b><span>Le llega un enlace que abre el show en su Jinglera. Necesitáis cuenta de Google los dos (Gmail u otra).</span></button>`:''}
+      ${canLink?`<button class="linkbtn" id="sv-app">${share?"…o enviar el archivo con los audios (.zip)":"…o guardar el archivo con los audios (.zip)"}</button>`
+        :`<button class="wcard${GDRIVE_OK?'':' pri'}" id="sv-app"><i>${ICON.wfile}</i><b>${fileLabel}</b><span>${fileText}</span></button>${share?'<button class="linkbtn" id="sv-dl">…o guardar el archivo (.zip)</button>':''}`}
       <p class="note" style="margin:6px 0 0">Paneles que se envían:</p><div class="pagelist" id="sv-l"></div></div>
       <div class="sh-f"><span style="flex:1"></span><button class="btn" id="sv-x">Cancelar</button></div>`;
     $("h2",sh).textContent=tr("Enviar el show «{1}»", x.name);
     const ids=pageChecks($("#sv-l",sh), new Set(PG.map(p=>p.id)), PG);
     const chosen=()=>{ const sel=PG.filter(p=>ids().includes(p.id)); if(!sel.length) toast("Marca al menos un panel", true); return sel.length ? sel : null; };
-    const asFile=async how=>{ const sel=chosen(); if(!sel) return; close();
-      const { zip, name, miss } = await buildShowZip(sel, x); if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el archivo.", miss), true); if(zip) await sharePanelsOut(zip, name, how); };
+    const asFile=async how=>{ const sel=chosen(); if(!sel) return; close(); await sendFile(x, sel, how); };
+    const lk=$("#sv-link",sh); if(lk) lk.onclick=()=>{ const sel=chosen(); if(!sel) return; close(); sendLink(x, sel); };
     const g=$("#sv-g",sh); if(g) g.onclick=()=>{ const sel=chosen(); if(!sel) return; close(); sendGoogleDlg(x, sel); };
     $("#sv-app",sh).onclick=()=>asFile(share ? "send" : "save");
     const d=$("#sv-dl",sh); if(d) d.onclick=()=>asFile("save");
     $("#sv-x",sh).onclick=close;
+  }, "small");
+}
+async function sendFile(x, pages, how){
+  const { zip, name, miss } = await buildShowZip(pages, x);
+  if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el archivo.", miss), true);
+  if(zip) await sharePanelsOut(zip, name, how);
+}
+/* ---------- With a link anyone can open (WhatsApp, Telegram, mail…): no Google account needed to receive it ----------
+   The .zip goes to the sender's Drive (Shows enviados, like a send to a Google account). Jinglera's server gives a random link
+   (only its hash is kept) and, when someone opens it, streams the file with the sender's permission: 7 days, 50 downloads.
+   It needs the saved Google session (DEV.srv), because the server reads the file with it */
+const showLink = (token, name) => (GDRIVE_OK ? location.origin+location.pathname : "https://jinglera.com/")+"#link="+encodeURIComponent(token)+(name ? "&show="+encodeURIComponent(String(name).slice(0,80)) : "");
+async function copyText(text, input){
+  try{ await navigator.clipboard.writeText(text); toast(tr("Enlace copiado")); return; }catch(e){}
+  try{ input.focus(); input.select(); if(document.execCommand("copy")){ toast(tr("Enlace copiado")); return; } }catch(e){}
+  toast(tr("Mantén pulsado el enlace para copiarlo"), true);
+}
+async function sendLink(x, pages){
+  // first thing in the tap: Google may need to open its window to sign in
+  try{ await GD.signIn(); }catch(e){ if(!e.quiet) toast(tr("No se pudo conectar con Google: {1}", errMsg(e)), true); return; }
+  const asFileInstead = async (title, text) => {
+    const share=canShareZip();
+    if(await confirmDlg(title, text, share ? tr("Enviar el archivo") : tr("Guardar el archivo"), tr("Cancelar"))) await sendFile(x, pages, share ? "send" : "save"); };
+  if(!DEV.srv){ await asFileInstead(tr("No se puede crear el enlace"), tr("Para crear enlaces, Jinglera tiene que poder guardar tu sesión de Google en su servidor, y ahora no lo consigue (sin conexión con el servidor o una red que lo bloquea). Puedes mandar el archivo del show, con sus audios.")); return; }
+  const { zip, name, miss } = await buildShowZip(pages, x); if(!zip) return;
+  showProgress(tr("Preparando el enlace de «{1}»…", x.name));
+  let fileId="", r=null, err="";
+  try{
+    fileId=(await driveUploadNew({ name, mimeType:"application/zip", parents:[await sentFolder()], appProperties:{ jinglera:"show" }, description:tr("Show de Jinglera") }, zip, "application/zip")).id;
+    r=await SRV.call("POST", "/links", { fileId, show:x.name }, true);
+  }catch(e){ err=e && e.down ? "down" : errMsg(e); }
+  hideProgress();
+  if(!r || !r.ok || !r.data.token){
+    // the file is of no use without its link: it does not stay in Shows enviados
+    if(fileId) gfetch(DRIVE_API+"/"+encodeURIComponent(fileId), { method:"DELETE" }).catch(()=>{});
+    if(r && r.status===429) await asFileInstead(tr("Hoy ya no se pueden crear más enlaces"), tr("Cada cuenta puede crear 20 enlaces al día. Mañana podrás crear más; mientras, puedes mandar el archivo del show, con sus audios."));
+    else if(r && r.status===401) await asFileInstead(tr("No se puede crear el enlace"), tr("Tu sesión de Google guardada ha terminado. Vuelve a conectar con Google y prueba otra vez, o manda el archivo del show."));
+    else if(err && err!=="down") toast(tr("No se pudo crear el enlace: {1}", err), true);
+    else await asFileInstead(tr("No se puede crear el enlace"), tr("El servidor de Jinglera no responde ahora mismo. Prueba dentro de un rato, o manda el archivo del show, con sus audios."));
+    return;
+  }
+  if(miss) toast(tr("{1} audio(s) no están en este dispositivo y no van en el show.", miss), true);
+  linkSheet(x.name, showLink(r.data.token, x.name));
+}
+function linkSheet(showName, link){
+  openSheet((sh, close)=>{
+    sh.innerHTML=`<div class="sh-h"><h2>El enlace está listo</h2></div><div class="sh-b">
+      <p class="note" style="font-size:14px;color:var(--fg);margin:0"></p><input type="text" id="sl-link" readonly></div>
+      <div class="sh-f"><button class="btn" id="sl-copy">Copiar el enlace</button>${navigator.share?'<button class="btn pri" id="sl-sh">Compartir…</button>':''}<span style="flex:1"></span><button class="btn" id="sl-ok">Hecho</button></div>`;
+    $(".note",sh).textContent=tr("Mándalo a quien quieras. Al abrirlo, «{1}» entra en su Jinglera como un show nuevo, sin cuenta de Google y sin tocar lo suyo. El enlace funciona 7 días.", showName);
+    const li=$("#sl-link",sh); li.value=link; li.onfocus=()=>li.select();
+    $("#sl-copy",sh).onclick=()=>copyText(link, li);
+    const ss=$("#sl-sh",sh); if(ss) ss.onclick=()=>navigator.share({ title:tr("Show de Jinglera: «{1}»", showName), text:tr("Te envío el show «{1}» para Jinglera. Ábrelo con este enlace:", showName), url:link }).catch(()=>{});
+    $("#sl-ok",sh).onclick=close;
   }, "small");
 }
 /* To a Google account: shared in Drive with that account only; a link opens it in their Jinglera */
@@ -5623,20 +5683,42 @@ async function sendShow(x, pages, to, msg){
     $("#se-mail",sh).onclick=()=>openUrl(mobile ? mailto : gmailUrl, !mobile);
     const mt=$("#se-mailto",sh); if(mt) mt.onclick=()=>openUrl(mailto, false);
     const li=$("#se-link",sh); li.value=link;
-    $("#se-copy",sh).onclick=async()=>{ try{ await navigator.clipboard.writeText(link); toast(tr("Enlace copiado")); }catch(e){ li.select(); } };
+    $("#se-copy",sh).onclick=()=>copyText(link, li);
     const ss=$("#se-sh",sh); if(ss) ss.onclick=()=>navigator.share({ title:subject, text:tr("Te he enviado el show «{1}» para Jinglera:", x.name), url:link }).catch(()=>{});
     $("#se-ok",sh).onclick=close;
   }, "small");
 }
-/* Opened from the link of a show someone sent: #receive=<Drive file id> */
-let receiveId="", receiveName="";
+/* Opened from the link of a show someone sent: #receive=<Drive file id> (to a Google account) or #link=<token> (anyone) */
+let receiveId="", receiveName="", linkToken="";
 function takeReceiveLink(){
-  const m=/[#&](?:receive|recibir)=([\w-]{2,200})/.exec(location.hash||""); if(!m) return false;   // «recibir» = links sent before 0.35
-  receiveId=m[1]; receiveName="";
-  { const n=/[#&]show=([^&]{1,300})/.exec(location.hash||""); if(n) try{ receiveName=decodeURIComponent(n[1]).slice(0,80); }catch(e){} } try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
-  return GDRIVE_OK;
+  const h=location.hash||"";
+  const m=/[#&](?:receive|recibir)=([\w-]{2,200})/.exec(h), k=/[#&]link=([A-Za-z0-9_-]{43})(?=&|$)/.exec(h); if(!m && !k) return false;   // «recibir» = links sent before 0.35
+  receiveId=m ? m[1] : ""; linkToken=k ? k[1] : ""; receiveName="";
+  { const n=/[#&]show=([^&]{1,300})/.exec(h); if(n) try{ receiveName=decodeURIComponent(n[1]).slice(0,80); }catch(e){} } try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
+  return linkToken ? SRV.on : GDRIVE_OK;
+}
+/* A link needs nothing from the person who opens it: the show is downloaded at once and Jinglera asks before adding it */
+async function openLinkShow(){
+  const token=linkToken; if(!token) return;
+  const nm=receiveName;
+  showProgress(nm ? tr("Descargando el show «{1}»…", nm) : tr("Descargando el show…"));
+  let f=null, why="";
+  try{
+    const r=await fetch(SRV.API+"/links/"+token, { cache:"no-store" });
+    if(r.ok) f=new File([await r.blob()], (nm||"show").replace(/[\\/:*?"<>|]/g,"-")+".zip", { type:"application/zip" });
+    else why = r.status===404 ? "gone" : r.status===410 ? "sender" : "server";
+  }catch(e){ why="net"; }
+  hideProgress(); linkToken="";
+  try{
+    if(f) await openCopyFile(f);
+    else toast(why==="gone" ? tr("Este enlace ya no funciona: caducó (duran 7 días) o se ha abierto demasiadas veces. Pide que te lo vuelvan a enviar.")
+      : why==="sender" ? tr("El show ya no está disponible en la cuenta de quien te lo envió. Pide que te lo vuelvan a enviar.")
+      : why==="net" ? tr("No se pudo descargar el show: comprueba la conexión y vuelve a abrir el enlace.")
+      : tr("No se pudo descargar el show ahora mismo. Vuelve a abrir el enlace dentro de un rato."), true);
+  } finally { if(needModeChoice()) whenIdle(modeSheet); }
 }
 function receiveSheet(){
+  if(linkToken) return openLinkShow();
   const id=receiveId; if(!id) return;
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b">
@@ -6905,7 +6987,7 @@ async function clearStaleMissing(){
   if(n){ persistLocal(); render(); }
 }
 const isAllEmpty = () => !S.audios.length;
-function maybeWelcome(){ if(isAllEmpty() && !receiveId) showWelcome(); }
+function maybeWelcome(){ if(isAllEmpty() && !receiveId && !linkToken) showWelcome(); }
 function showWelcome(manual){ if(!manual && needModeChoice()) return modeSheet(); if(manual) addSheet(PV()[cur]); else showStartSheet(); }
 /* Welcome, step 1: the show (create one with its name, or open one). Step 2 is adding its jingles (addSheet with start) */
 function showStartSheet(){

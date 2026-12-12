@@ -21,7 +21,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const sel=`.tile[data-id="${id0}"]`;
 
   // buttons
-  const where=await page.evaluate(()=>[document.querySelector('#topbtns').parentNode.className, !!document.querySelector('#setbtn'), !!document.querySelector('#editbtn'), document.querySelector('#libbtn').textContent.trim()]);
+  const where=await page.evaluate(()=>[document.querySelector('#libbtn').closest('.top,.bottom').className, !!document.querySelector('#setbtn'), !!document.querySelector('#editbtn'), document.querySelector('#libbtn').textContent.trim()]);
   ok(where[0]===(label==='ratón'?'top':'bottom') && !where[1] && where[2] && where[3]==='', label+': Fonoteca y Añadir solo con icono, en la barra '+(where[0]==='top'?'de arriba':'de abajo')+'; el engranaje ya no está y sí el lápiz');
   await page.screenshot({path:SP+'edit-mode-off-'+label+'.png'});
 

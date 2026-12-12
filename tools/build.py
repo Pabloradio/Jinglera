@@ -16,7 +16,7 @@ css = src('styles.css')
 # The app's code, one file per topic (see docs/ARCHITECTURE.md §3). They are joined as they are, in this order, into one
 # script: not ES modules, one shared scope («use strict» at the top of core.js covers all), so a file may use what an
 # earlier one defines; functions are hoisted, but a const or let must be defined before code that runs at load time uses it.
-APP = ['core', 'drive', 'i18n', 'data', 'codecs', 'audio', 'sync', 'actions', 'fonoteca', 'export', 'ui', 'input', 'pwa',
+APP = ['core', 'drive', 'i18n', 'data', 'codecs', 'audio', 'sync', 'actions', 'fonoteca', 'export', 'bars', 'ui', 'input', 'pwa',
        'shows', 'editor', 'status', 'menus', 'settings', 'boot']
 listed, found = set(APP), {f[:-3] for f in os.listdir(os.path.join(root, 'src', 'app')) if f.endswith('.js')}
 assert listed == found, 'src/app/ and APP in tools/build.py differ: ' + ', '.join(sorted(listed ^ found))

@@ -133,11 +133,11 @@ body.unison-arm .tile:not(.empty){animation:editbeat .7s ease-in-out infinite}
 .dz.lib{border-color:var(--accent);color:var(--accent)} .dz.del{border-color:var(--onair);color:var(--onair)}
 .dz.lib.hot{background:var(--accent);color:#fff} .dz.del.hot{background:var(--onair);color:#fff}
 .libbtn{flex:none}
-.topbtns{display:flex;gap:8px;flex:none}
+.slot{display:contents} .bar-off{display:none!important}
 .top .brand{cursor:pointer;border-radius:10px;padding:4px 6px;margin-left:-6px}
 .top .brand:hover,.side .brand:hover{background:var(--panel2)}
 #morebtn{position:relative}
-@media (max-width:640px){#fsbtn,#addbtn,#undobtn,#redobtn,.top .pagename .pnw{display:none}.top .brand .bt{display:inline;max-width:calc(100vw - 190px)}.top .chip{margin-left:auto}}
+@media (max-width:640px){.top .pagename .pnw{display:none}.top .brand .bt{display:inline;max-width:calc(100vw - 190px)}.top .chip{margin-left:auto}}
 body.app-mid .chip span{display:none} body.app-mid .chip{padding:0 10px}#morebtn.upd::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
 .top .brand::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--muted);margin-left:2px}
 @media (max-width:640px){.top .brand{padding:4px 0;margin-left:0;gap:3px}.top .brand::after{margin-left:0}.pagename .arrow{display:none}.pagename .pnum{display:none}}
@@ -350,10 +350,8 @@ body.low .bottom{grid-column:2;grid-row:5;padding-block:4px max(6px,env(safe-are
 body.low .side{display:flex;flex-direction:column;align-items:center;gap:6px;grid-row:2/-1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-block:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-bottom,0px))}
 body.low .side::-webkit-scrollbar{display:none}
 body.low .side.l{grid-column:1} body.low .side.r{grid-column:3}
-body.low .side .topbtns{display:flex;flex-direction:column;gap:6px}
 body.low .side .brand{padding:4px 0;cursor:pointer} body.low .side .brand .bt,body.low .side .brand::after{display:none}
 body.low .side .chip{padding:0 10px} body.low .side .chip span{display:none}
-body.low #addbtn,body.low #fsbtn,body.low #undobtn,body.low #redobtn{display:none}
 body.low .vol input,body.low .vol .mutelbl{display:none}
 body.low .bottom{flex-wrap:nowrap;gap:8px} body.low .bottom .tabs{flex:0 1 auto;max-width:50%} body.low .bottom .transport{order:0;flex:1 1 0;min-width:0} body.low .bottom .tab{height:36px}
 body.low .side .stop{margin-top:auto;flex:none;width:56px;height:56px;padding:0;justify-content:center} body.low .side .stop .lbl{display:none}

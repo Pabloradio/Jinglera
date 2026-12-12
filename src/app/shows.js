@@ -95,12 +95,12 @@ function showMenu(anchor){
 function appMenu(anchor){
   popMenu(anchor, "", [
     ...(updVer ? [{ label:tr("Actualizar a la versión nueva"), icon:"spark", run:applyUpdate }, "-"] : []),
-    // phones: undo, redo and full screen do not fit in the top bar, so they are here
-    ...(getComputedStyle($("#undobtn")).display==="none" ? [
+    // what is in no bar (Bars.off) is here: on phones undo, redo and full screen
+    ...(Bars.off("undo") ? [
       { label: hist.length ? tr("Deshacer: {1}", hist[hist.length-1].label) : tr("Nada que deshacer"), icon:"undo", disabled:!hist.length, run:undo },
       { label: redoSt.length ? tr("Rehacer: {1}", redoSt[redoSt.length-1].label) : tr("Nada que rehacer"), icon:"redo", disabled:!redoSt.length, run:redo },
       { label:tr("Historial de tus shows…"), icon:"clock", run:()=>backupsSheet() }, "-" ] : []),
-    ...(document.fullscreenEnabled && !IN_FRAME && getComputedStyle($("#fsbtn")).display==="none" ? [{ label: document.fullscreenElement ? tr("Salir de la pantalla completa") : tr("Pantalla completa"), icon: document.fullscreenElement ? "unfull" : "full", run:toggleFS, nofs:true }] : []),
+    ...(document.fullscreenEnabled && !IN_FRAME && Bars.off("fs") ? [{ label: document.fullscreenElement ? tr("Salir de la pantalla completa") : tr("Pantalla completa"), icon: document.fullscreenElement ? "unfull" : "full", run:toggleFS, nofs:true }] : []),
     { label:tr("Ajustes"), icon:"gear", run:()=>settingsSheet() },
     ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), icon:"install", run:installEntry, nofs:true }] : []),
     { label:tr("Ayuda"), icon:"help", sub:[ { label:tr("Ayuda y guía"), icon:"help", run:()=>settingsSheet("help") }, { label:tr("Comprobar actualizaciones"), icon:"refresh", run:checkUpdates }, { label:tr("Versión {1}", APP_VERSION), disabled:true, run:()=>{} } ] }

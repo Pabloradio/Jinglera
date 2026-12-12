@@ -170,7 +170,7 @@ const EditSel = (() => {
   function fit(){
     const bar=$("#editbar"); if(!bar || !arranging) return;
     const more=$("#eb-more"), lib=$("#eb-lib");
-    lib.dataset.off = $("#topbtns") && $("#topbtns").parentNode===$(".bottom") ? "1" : "";   // the Fonoteca button is already in the bottom bar
+    lib.dataset.off = Bars.off("lib") || Bars.inTop("lib") ? "" : "1";   // the Fonoteca button is already in sight (bottom or side bar)
     for(const id of OVER) $("#"+id).hidden = id==="eb-lib" && !!lib.dataset.off;
     more.hidden=true;
     const t=$("#eb-t"), tooTight=()=>bar.scrollWidth>bar.clientWidth+1 || t.clientWidth<70;

@@ -175,28 +175,30 @@ const UI = (() => {
     app.innerHTML = `
       <div id="bannerslot"></div>
       <div class="top">
-        <div class="brand"><span class="logo" id="livedot"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="jglg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f76707"/><stop offset="1" stop-color="#d9480f"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#jglg)"/><rect x="96" y="96" width="148" height="148" rx="30" fill="#14171c"/><rect x="268" y="96" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="96" y="268" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="268" y="268" width="148" height="148" rx="30" fill="#fff"/><path d="M150 130 L208 170 L150 210 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></svg></span><span class="bt">JINGLERA</span></div>
-        <span class="topbtns" id="topbtns"><button class="ib libbtn" id="libbtn" title="Fonoteca: todos tus audios" aria-label="Fonoteca">${ICON.lib}</button><button class="ib libbtn" id="addbtn" title="Añadir audios al panel que estás viendo" aria-label="Añadir audios">${ICON.addj}</button></span>
+        <span class="slot" id="sl-top0"><div class="brand"><span class="logo" id="livedot"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="jglg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f76707"/><stop offset="1" stop-color="#d9480f"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#jglg)"/><rect x="96" y="96" width="148" height="148" rx="30" fill="#14171c"/><rect x="268" y="96" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="96" y="268" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="268" y="268" width="148" height="148" rx="30" fill="#fff"/><path d="M150 130 L208 170 L150 210 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></svg></span><span class="bt">JINGLERA</span></div></span>
+        <span class="slot" id="sl-topA"><button class="ib libbtn" id="libbtn" title="Fonoteca: todos tus audios" aria-label="Fonoteca">${ICON.lib}</button><button class="ib libbtn" id="addbtn" title="Añadir audios al panel que estás viendo" aria-label="Añadir audios">${ICON.addj}</button></span>
         <div class="pagename"><button class="ib arrow" id="prevp" aria-label="Panel anterior">${ICON.left}</button><span class="pnw"><button class="shn" id="shn" data-notr hidden></button><button class="pn" id="pn" data-notr title="Menú del panel"></button></span><button class="ib arrow" id="nextp" aria-label="Panel siguiente">${ICON.right}</button></div>
-        <button class="chip" id="st" title="Almacenamiento y sesión: dónde se guardan tus jingles y tu sesión de Google Drive"></button>
+        <span class="slot" id="sl-topB"><button class="chip" id="st" title="Almacenamiento y sesión: dónde se guardan tus jingles y tu sesión de Google Drive"></button>
         <button class="ib" id="undobtn" title="Deshacer" disabled>${ICON.undo}</button><button class="ib" id="redobtn" title="Rehacer" disabled>${ICON.redo}</button>
-        <button class="ib" id="savebtn" title="Guardar" hidden>${ICON.save}</button>
         <button class="ib" id="fsbtn" title="Pantalla completa">${ICON.full}</button>
-        <button class="ib" id="editbtn" aria-pressed="false" title="Modo edición: mover casillas y cambiar filas y columnas">${ICON.edit}</button>
-        <button class="ib" id="morebtn" title="Ajustes, ayuda y más" aria-label="Más opciones">${ICON.more}</button>
+        <button class="ib" id="editbtn" aria-pressed="false" title="Modo edición: mover casillas y cambiar filas y columnas">${ICON.edit}</button></span>
+        <span class="slot" id="sl-topZ"><button class="ib" id="savebtn" title="Guardar" hidden>${ICON.save}</button>
+        <button class="ib" id="morebtn" title="Ajustes, ayuda y más" aria-label="Más opciones">${ICON.more}</button></span>
       </div>
       <div id="editbar" role="toolbar" aria-label="Modo edición"><button class="btn pri" id="eb-ok">Listo</button><span class="eb-t" id="eb-t"></span><span class="eb-b"><button class="btn eb-i" id="eb-undo" title="Deshacer" aria-label="Deshacer" disabled>${ICON.undo}</button><button class="btn eb-i" id="eb-redo" title="Rehacer" aria-label="Rehacer" disabled>${ICON.redo}</button><button class="btn" id="eb-lib" title="Fonoteca: todos tus audios, para arrastrarlos a las casillas">Fonoteca</button><button class="btn" id="eb-opt" title="Opciones del audio de la casilla marcada">Opciones…</button><button class="btn" id="eb-pin" title="Fijar las casillas marcadas: no se desplazan cuando se mueven las demás">Fijar</button><button class="btn" id="eb-mv" title="Mover las casillas marcadas a otro panel">Mover a…</button><button class="btn" id="eb-rm" title="Quitar las casillas marcadas del panel (los audios siguen en la Fonoteca)">Quitar</button><button class="btn" id="eb-all" title="Marcar todas las casillas de este panel">Todas</button><button class="btn eb-i" id="eb-more" title="Más acciones" aria-label="Más acciones" hidden>${ICON.more}</button></span></div>
       <div class="board" id="board"><div class="edgehint l" id="edgel"></div><div class="edgehint r" id="edger"></div><div class="track" id="track"></div>
         <div class="gh r" id="ghr" title="Arrastra para añadir o quitar columnas"></div><div class="gh b" id="ghb" title="Arrastra para añadir o quitar filas"></div><div class="gh c" id="ghc" title="Arrastra para cambiar filas y columnas"></div><div class="gridlabel" id="glabel"></div></div>
       <div class="swipezone" id="swz" title="Desliza para cambiar de panel; toca a la izquierda o a la derecha para ir al anterior o al siguiente"><i></i><span>Desliza aquí para cambiar de panel</span><i></i></div>
       <div class="bottom">
+        <span class="slot" id="sl-botA"></span>
         <div class="tabs" id="tabs"></div>
-        <button class="ib libbtn" id="instbtn" hidden title="Instalar Jinglera en este dispositivo">${ICON.install}<span class="lbl">Instalar</span></button>
-        <div class="transport" id="tport"><label class="tp-pin" id="tp-pin" hidden title="Este audio empezará siempre en el punto donde lo has pausado (en todas sus casillas). Se cambia en las opciones de la casilla → Empezar en."><input type="checkbox" id="tp-pinc"><span>Empezar siempre en</span></label><button class="ib" id="tp-play" aria-label="Pausa" title="Pausa" disabled>${ICON.play}</button><input type="range" id="tp-seek" min="0" max="1000" step="1" value="0" aria-label="Posición de la reproducción" title="Arrastra para adelantar o retrasar lo que suena" disabled><span class="tp-time" id="tp-time" data-notr>—</span><button class="ib tipbtn" id="loopbtn" data-tip="Bucle: repite lo que está sonando hasta que lo pares. Si no suena nada, el próximo jingle que lances sonará en bucle" aria-label="Bucle" aria-pressed="false">${ICON.loop}</button><button class="ib tipbtn" id="unibtn" data-tip="Al unísono: dos jingles que empiezan a la vez (por ejemplo, una base y una acapella)" aria-label="Al unísono">${ICON.link}</button></div>
-        <div class="vol"><button class="ib mute" id="mutebtn" title="Silenciar todo" aria-label="Silenciar todo" aria-pressed="false">${ICON.vol}</button><span class="mutelbl">SIN SONIDO</span><input type="range" id="mvol" min="0" max="1.5" step="0.01" title="Volumen general" aria-label="Volumen general"></div>
-        <button class="stop" id="stopall" title="Parar todo (Esc)"><span class="sq"></span><span class="lbl">PARAR</span></button>
+        <span class="slot" id="sl-botB"><button class="ib libbtn" id="instbtn" hidden title="Instalar Jinglera en este dispositivo">${ICON.install}<span class="lbl">Instalar</span></button>
+        <div class="transport" id="tport"><label class="tp-pin" id="tp-pin" hidden title="Este audio empezará siempre en el punto donde lo has pausado (en todas sus casillas). Se cambia en las opciones de la casilla → Empezar en."><input type="checkbox" id="tp-pinc"><span>Empezar siempre en</span></label><button class="ib" id="tp-play" aria-label="Pausa" title="Pausa" disabled>${ICON.play}</button><input type="range" id="tp-seek" min="0" max="1000" step="1" value="0" aria-label="Posición de la reproducción" title="Arrastra para adelantar o retrasar lo que suena" disabled><span class="tp-time" id="tp-time" data-notr>—</span><span class="slot" id="sl-tp"><button class="ib tipbtn" id="loopbtn" data-tip="Bucle: repite lo que está sonando hasta que lo pares. Si no suena nada, el próximo jingle que lances sonará en bucle" aria-label="Bucle" aria-pressed="false">${ICON.loop}</button><button class="ib tipbtn" id="unibtn" data-tip="Al unísono: dos jingles que empiezan a la vez (por ejemplo, una base y una acapella)" aria-label="Al unísono">${ICON.link}</button></span></div>
+        <div class="vol" id="volbox"><button class="ib mute" id="mutebtn" title="Silenciar todo" aria-label="Silenciar todo" aria-pressed="false">${ICON.vol}</button><span class="mutelbl">SIN SONIDO</span><input type="range" id="mvol" min="0" max="1.5" step="0.01" title="Volumen general" aria-label="Volumen general"></div>
+</span>
+        <span class="slot" id="sl-botZ"><button class="stop" id="stopall" title="Parar todo (Esc)"><span class="sq"></span><span class="lbl">PARAR</span></button></span>
       </div>
-      <div class="side l" id="sidel"></div><div class="side r" id="sider"></div>
+      <div class="side l" id="sidel"></div><div class="side r" id="sider"></div><span id="sl-off" hidden></span>
       <div class="trashzone" id="trashz"><div class="dz lib" id="dzlib">Quitar del panel</div><div class="dz del" id="dzdel" hidden>Eliminar</div></div>`;
     board=$("#board"); track=$("#track"); tabs=$("#tabs");
     bindHandle($("#ghr"),"r"); bindHandle($("#ghb"),"b"); bindHandle($("#ghc"),"c");
@@ -235,39 +237,9 @@ const UI = (() => {
     const mv=$("#mvol"); mv.value=set().masterVol; mv.oninput=()=>{ set().masterVol=+mv.value; if(muted) setMuted(false); else Audio_.setMaster(masterLevel()); };
     $("#mutebtn").onclick=()=>{ if(getComputedStyle(mv).display==="none") volPop($("#mutebtn")); else setMuted(!muted); }; mv.onchange=()=>touch({ keepShowDate:true });
     document.addEventListener("fullscreenchange", ()=>{ if(!document.fullscreenElement){ fsLostAt=Date.now(); try{ navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); }catch(_){} } $("#fsbtn").innerHTML = document.fullscreenElement?ICON.unfull:ICON.full; setTimeout(()=>positionTrack(false),50); });
-    let rz=0; window.addEventListener("resize", ()=>{ fitTopBtns(); positionTrack(false); clearTimeout(rz); rz=setTimeout(()=>{ if(!document.querySelector(".ghost")) render(); }, 150); });
+    let rz=0; window.addEventListener("resize", ()=>{ Bars.place(); positionTrack(false); clearTimeout(rz); rz=setTimeout(()=>{ if(!document.querySelector(".ghost")) render(); }, 150); });
     Gestures.bind(board);
     FileDrop.bind(board);
-  }
-  /* Fonoteca and «Añadir audios» go in the top bar, next to the logo, when they fit there without squeezing the panel
-     name; otherwise (a phone, the Fonoteca dock open) at the left of the bottom bar */
-  /* Phone held sideways (0.56): move the bar controls to the side bars and back. Decided by the space (under 500 px high and wider
-     than high), not by the device, like the other layouts. Returns true while the side bars are in use */
-  function lowFit(){
-    const top=$(".top"), bottom=$(".bottom"), L=$("#sidel"), R=$("#sider"), tp=$("#tport"); if(!top || !L || !R || !tp) return false;
-    const low=matchMedia("(max-height:500px) and (orientation:landscape)").matches;
-    if(low===document.body.classList.contains("low")) return low;
-    document.body.classList.toggle("low", low);
-    const brand=$(".brand"), st=$("#st"), g=$("#topbtns"), loop=$("#loopbtn"), uni=$("#unibtn"), edit=$("#editbtn"), more=$("#morebtn"), vol=$(".vol"), stop=$("#stopall");
-    if(low){ L.append(brand, st, g, loop, uni); R.append(edit, more, vol, stop); }
-    else {
-      top.insertBefore(brand, top.firstChild); top.insertBefore(st, $("#undobtn")); top.append(edit, more);
-      tp.append(loop, uni); bottom.append(vol, stop);   // #topbtns and .vol: fitTopBtns puts them where they fit
-    }
-    return low;
-  }
-  function fitTopBtns(){
-    const g=$("#topbtns"), top=$(".top"), bottom=$(".bottom"); if(!g || !top || !bottom) return;
-    if(lowFit()){ EditSel.fit(); return; }
-    // in edit mode the top bar is hidden (the orange bar takes its place): leave them where they are, so nothing moves below
-    if(!arranging){
-      if(g.parentNode!==top) top.insertBefore(g, $(".top .brand").nextSibling);
-      const pn=$(".top .pagename");
-      if(pn && pn.clientWidth<150 || matchMedia("(max-width:640px)").matches) bottom.insertBefore(g, bottom.firstChild);
-    }
-    const vol=$(".bottom .vol"), tp=$("#tport");
-    if(vol && tp){ if(matchMedia("(max-width:640px)").matches){ if(vol.parentNode!==tp) tp.appendChild(vol); } else if(vol.parentNode!==bottom) bottom.insertBefore(vol, $("#stopall")); }
-    EditSel.fit();
   }
   function renderChrome(){
     const V=PV(), p=V[cur];
@@ -290,7 +262,7 @@ const UI = (() => {
     markTabs();
     renderStatus();
     dockFit();
-    fitTopBtns();
+    Bars.place();
   }
   function tileHTML(t){
     const st=set();

@@ -63,9 +63,29 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.setViewportSize({ width:700, height:800 }); await page.waitForTimeout(400);
   ok(await page.evaluate(()=>{ const t=document.querySelector('.top'); return t.scrollWidth<=t.clientWidth+1; }), 'ventana estrecha: la barra de arriba no se desborda (lo que no cabe va a ⋮)');
   await page.setViewportSize({ width:1280, height:800 }); await page.waitForTimeout(400);
+  // 0.62: side bars on a big screen: while arranging, two places to drop on; a dropped icon makes the bar, an empty one goes
+  await page.click('#editbtn'); await page.click('#eb-bars'); await page.waitForTimeout(300);
+  let z=await page.evaluate(()=>['#sidel','#sider'].map(i=>{ const r=document.querySelector(i).getBoundingClientRect(); return r.width>30 && r.height>100; }));
+  ok(z[0] && z[1], '0.62: al ordenar las barras salen dos huecos, a izquierda y derecha');
+  await page.screenshot({path:SP+'v62-huecos.png'});
+  let [lx,ly]=await c('#sidel'); await drag('#unibtn', lx, ly);
+  ok(await slotOf('unibtn')==='sidel', '0.62: al soltar «Al unísono» en el hueco izquierdo nace una barra lateral');
+  let [rx,ry]=await c('#sider'); await drag('#volbox', rx, ry);
+  ok(await slotOf('volbox')==='sider', '0.62: y el volumen en el derecho');
+  const bw0=await page.evaluate(()=>document.querySelector('#board').getBoundingClientRect().width);
+  await page.click('#eb-ok'); await page.waitForTimeout(400);
+  z=await page.evaluate(()=>({ l:getComputedStyle(document.querySelector('#sidel')).display, r:getComputedStyle(document.querySelector('#sider')).display, w:document.querySelector('#board').getBoundingClientRect().width, top:document.querySelector('.top').getBoundingClientRect().width }));
+  ok(z.l==='flex' && z.r==='flex' && z.w<z.top-80, '0.62: fuera del modo edición se quedan las dos barras laterales, a los lados de las casillas');
+  await page.click('#mutebtn'); await page.waitForTimeout(200);
+  ok(await page.evaluate(()=>!!document.querySelector('.volpop')), '0.62: el altavoz de la barra lateral abre la ventana del volumen'); await shut();
+  await page.screenshot({path:SP+'v62-barras-laterales.png'});
+  await page.click('#editbtn'); await page.click('#eb-bars'); await page.waitForTimeout(300);
+  [tx,ty]=await c('#bartray'); await drag('#volbox', tx-150, ty); await page.click('#eb-ok'); await page.waitForTimeout(400);
+  z=await page.evaluate(()=>[getComputedStyle(document.querySelector('#sider')).display, document.body.classList.contains('side-l')]);
+  ok(z[0]==='none' && z[1], '0.62: la barra que se queda vacía desaparece (la otra sigue)');
   // restore
   await page.click('#editbtn'); await page.click('#eb-bars'); await page.waitForTimeout(200); await page.click('#bt-reset'); await page.waitForTimeout(250); await page.click('#eb-ok'); await page.waitForTimeout(250);
-  ok(await page.evaluate(()=>document.querySelector('#loopbtn').closest('.slot').id==='sl-tp' && !document.querySelector('#fsbtn').classList.contains('bar-off') && document.querySelector('#libbtn').closest('.slot').id==='sl-topA'), '«Restaurar las barras» vuelve a las de serie');
+  ok(await page.evaluate(()=>document.querySelector('#loopbtn').closest('.slot').id==='sl-tp' && !document.querySelector('#fsbtn').classList.contains('bar-off') && document.querySelector('#libbtn').closest('.slot').id==='sl-topA' && !document.body.classList.contains('sidebars')), '«Restaurar las barras» vuelve a las de serie (sin barras laterales)');
   await ctx.close();
 
   // phone: drag with the finger

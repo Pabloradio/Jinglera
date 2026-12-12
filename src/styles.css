@@ -355,6 +355,17 @@ body.low .side .chip{padding:0 10px} body.low .side .chip span{display:none}
 body.low .vol input,body.low .vol .mutelbl{display:none}
 body.low .bottom{flex-wrap:nowrap;gap:8px} body.low .bottom .tabs{flex:0 1 auto;max-width:50%} body.low .bottom .transport{order:0;flex:1 1 0;min-width:0} body.low .bottom .tab{height:36px}
 body.low .side .stop{margin-top:auto;flex:none;width:56px;height:56px;padding:0;justify-content:center} body.low .side .stop .lbl{display:none}
+/* side bars on big screens (0.62): the user drops icons on a side (edit mode → «Barras»); they sit beside the board, between the top
+   and bottom bars. While arranging, an empty side is a dashed place to drop on */
+body.sidebars #app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:8px}
+body.sidebars #bannerslot{grid-column:1/-1;grid-row:1} body.sidebars .top{grid-column:1/-1;grid-row:2} body.sidebars #editbar{grid-column:1/-1;grid-row:3}
+body.sidebars #bartray{grid-column:1/-1;grid-row:4} body.sidebars .board{grid-column:2;grid-row:5} body.sidebars .swipezone{grid-column:2;grid-row:6} body.sidebars .bottom{grid-column:1/-1;grid-row:7}
+body.side-l .side.l,body.side-r .side.r{display:flex;flex-direction:column;align-items:center;gap:8px;grid-row:5/7;min-height:0;overflow-y:auto;scrollbar-width:none;padding:4px 0}
+body.side-l .side.l{grid-column:1} body.side-r .side.r{grid-column:3}
+body.sidebars .side .brand .bt,body.sidebars .side .brand::after{display:none} body.sidebars .side .chip span{display:none} body.sidebars .side .chip{padding:0 10px}
+body.sidebars .side .vol input,body.sidebars .side .vol .mutelbl{display:none}
+body.barsedit.sidebars .side{min-width:60px;border:2px dashed var(--line);border-radius:12px;padding:8px 4px}
+body.barsedit.sidebars .side:empty::before{content:attr(data-hint);writing-mode:vertical-rl;transform:rotate(180deg);color:var(--muted);font-size:12.5px;margin:auto;text-align:center}
 #editbar .eb-t{flex:1 1 0;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#editbar .eb-b{display:flex;gap:6px;flex:none}
 #editbar .eb-i{padding:0;width:32px;justify-content:center}#editbar .eb-i svg{width:17px;height:17px}
 #editbar .btn.on{background:#fff;color:var(--accent)}

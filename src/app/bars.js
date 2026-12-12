@@ -27,7 +27,7 @@ const Bars = (() => {
   const SLOT = { top0:"#sl-top0", topA:"#sl-topA", topB:"#sl-topB", topZ:"#sl-topZ", botA:"#sl-botA", botB:"#sl-botB", botZ:"#sl-botZ",
     tp:"#sl-tp", left:"#sidel", right:"#sider" };
   // the slots the user arranges, per size (the others hold only fixed items)
-  const EDITABLE = { wide:["topA","topB","botA","botB","tp"], phone:["topA","topB","botA","botB","tp"], low:["left","right","botA","botB","tp"] };
+  const EDITABLE = { wide:["topA","topB","botA","botB","tp","left","right"], phone:["topA","topB","botA","botB","tp"], low:["left","right","botA","botB","tp"] };
   let size = "", where = {}, editing = false;
   const sizeNow = () => matchMedia("(max-height:500px) and (orientation:landscape)").matches ? "low"
     : matchMedia("(max-width:640px)").matches ? "phone" : "wide";
@@ -68,12 +68,22 @@ const Bars = (() => {
     if(force || s!==size || !arranging){
       size=s; document.body.classList.toggle("low", s==="low");
       const L=layout(s), off=$("#sl-off"); where={};
+      sides(s, L);
       for(const slot of Object.keys(SLOT)){ (L[slot]||[]).forEach(k=>where[k]=slot); put(slot, L[slot]||[]); }
       for(const k of Object.keys(EL)){ const e=$(EL[k]); if(!e) continue; const o=!where[k]; e.classList.toggle("bar-off", o); if(o && e.parentNode!==off) off.appendChild(e); }
       if(!editing) overflow(s, L);
       if(editing) tray();
     }
     EditSel.fit();
+  }
+  /* side bars on big screens (phase 3, 0.62): a side with icons is a bar beside the board; while arranging, both sides show,
+     an empty one as a place to drop an icon («Suelta aquí…»), so a bar is born by dropping and goes when emptied */
+  function sides(s, L){
+    const b=document.body.classList, was=b.contains("sidebars");
+    const l=s==="wide" && (L.left.length>0 || editing), r=s==="wide" && (L.right.length>0 || editing);
+    b.toggle("sidebars", l || r); b.toggle("side-l", l); b.toggle("side-r", r);
+    for(const id of ["#sidel","#sider"]){ const e=$(id); if(e) e.dataset.hint = tr("Suelta aquí un icono para crear una barra"); }
+    if(was!==(l || r)) setTimeout(()=>window.dispatchEvent(new Event("resize")), 0);   // the board changed width: lay the tiles out again
   }
   /* what does not fit goes into ⋮, never squeezed: first the Fonoteca and «Añadir» move from next to the show to the bottom
      bar when the panel name would be left with under 150 px (as before 0.60), then the top bar's last icons go to ⋮ */

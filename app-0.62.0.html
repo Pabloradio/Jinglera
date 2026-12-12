@@ -355,6 +355,17 @@ body.low .side .chip{padding:0 10px} body.low .side .chip span{display:none}
 body.low .vol input,body.low .vol .mutelbl{display:none}
 body.low .bottom{flex-wrap:nowrap;gap:8px} body.low .bottom .tabs{flex:0 1 auto;max-width:50%} body.low .bottom .transport{order:0;flex:1 1 0;min-width:0} body.low .bottom .tab{height:36px}
 body.low .side .stop{margin-top:auto;flex:none;width:56px;height:56px;padding:0;justify-content:center} body.low .side .stop .lbl{display:none}
+/* side bars on big screens (0.62): the user drops icons on a side (edit mode → «Barras»); they sit beside the board, between the top
+   and bottom bars. While arranging, an empty side is a dashed place to drop on */
+body.sidebars #app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:8px}
+body.sidebars #bannerslot{grid-column:1/-1;grid-row:1} body.sidebars .top{grid-column:1/-1;grid-row:2} body.sidebars #editbar{grid-column:1/-1;grid-row:3}
+body.sidebars #bartray{grid-column:1/-1;grid-row:4} body.sidebars .board{grid-column:2;grid-row:5} body.sidebars .swipezone{grid-column:2;grid-row:6} body.sidebars .bottom{grid-column:1/-1;grid-row:7}
+body.side-l .side.l,body.side-r .side.r{display:flex;flex-direction:column;align-items:center;gap:8px;grid-row:5/7;min-height:0;overflow-y:auto;scrollbar-width:none;padding:4px 0}
+body.side-l .side.l{grid-column:1} body.side-r .side.r{grid-column:3}
+body.sidebars .side .brand .bt,body.sidebars .side .brand::after{display:none} body.sidebars .side .chip span{display:none} body.sidebars .side .chip{padding:0 10px}
+body.sidebars .side .vol input,body.sidebars .side .vol .mutelbl{display:none}
+body.barsedit.sidebars .side{min-width:60px;border:2px dashed var(--line);border-radius:12px;padding:8px 4px}
+body.barsedit.sidebars .side:empty::before{content:attr(data-hint);writing-mode:vertical-rl;transform:rotate(180deg);color:var(--muted);font-size:12.5px;margin:auto;text-align:center}
 #editbar .eb-t{flex:1 1 0;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#editbar .eb-b{display:flex;gap:6px;flex:none}
 #editbar .eb-i{padding:0;width:32px;justify-content:center}#editbar .eb-i svg{width:17px;height:17px}
 #editbar .btn.on{background:#fff;color:var(--accent)}
@@ -787,7 +798,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.61.1";
+const APP_VERSION = "0.62.0";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -4092,7 +4103,7 @@ const Bars = (() => {
   const SLOT = { top0:"#sl-top0", topA:"#sl-topA", topB:"#sl-topB", topZ:"#sl-topZ", botA:"#sl-botA", botB:"#sl-botB", botZ:"#sl-botZ",
     tp:"#sl-tp", left:"#sidel", right:"#sider" };
   // the slots the user arranges, per size (the others hold only fixed items)
-  const EDITABLE = { wide:["topA","topB","botA","botB","tp"], phone:["topA","topB","botA","botB","tp"], low:["left","right","botA","botB","tp"] };
+  const EDITABLE = { wide:["topA","topB","botA","botB","tp","left","right"], phone:["topA","topB","botA","botB","tp"], low:["left","right","botA","botB","tp"] };
   let size = "", where = {}, editing = false;
   const sizeNow = () => matchMedia("(max-height:500px) and (orientation:landscape)").matches ? "low"
     : matchMedia("(max-width:640px)").matches ? "phone" : "wide";
@@ -4133,12 +4144,22 @@ const Bars = (() => {
     if(force || s!==size || !arranging){
       size=s; document.body.classList.toggle("low", s==="low");
       const L=layout(s), off=$("#sl-off"); where={};
+      sides(s, L);
       for(const slot of Object.keys(SLOT)){ (L[slot]||[]).forEach(k=>where[k]=slot); put(slot, L[slot]||[]); }
       for(const k of Object.keys(EL)){ const e=$(EL[k]); if(!e) continue; const o=!where[k]; e.classList.toggle("bar-off", o); if(o && e.parentNode!==off) off.appendChild(e); }
       if(!editing) overflow(s, L);
       if(editing) tray();
     }
     EditSel.fit();
+  }
+  /* side bars on big screens (phase 3, 0.62): a side with icons is a bar beside the board; while arranging, both sides show,
+     an empty one as a place to drop an icon («Suelta aquí…»), so a bar is born by dropping and goes when emptied */
+  function sides(s, L){
+    const b=document.body.classList, was=b.contains("sidebars");
+    const l=s==="wide" && (L.left.length>0 || editing), r=s==="wide" && (L.right.length>0 || editing);
+    b.toggle("sidebars", l || r); b.toggle("side-l", l); b.toggle("side-r", r);
+    for(const id of ["#sidel","#sider"]){ const e=$(id); if(e) e.dataset.hint = tr("Suelta aquí un icono para crear una barra"); }
+    if(was!==(l || r)) setTimeout(()=>window.dispatchEvent(new Event("resize")), 0);   // the board changed width: lay the tiles out again
   }
   /* what does not fit goes into ⋮, never squeezed: first the Fonoteca and «Añadir» move from next to the show to the bottom
      bar when the panel name would be left with under 150 px (as before 0.60), then the top bar's last icons go to ⋮ */
@@ -7049,7 +7070,7 @@ function settingsSheet(tab="sound"){
         <div><b>Deshacer</b>: botón ↶ de arriba (en el móvil, en el menú ⋮; en modo edición, en la barra naranja) o Ctrl+Z; mantenerlo pulsado o Ctrl+Y para rehacer. Sirve para mover, quitar, añadir, huecos, tamaños, paneles y ajustes. Los archivos quitados esperan 12 s antes de ir a la papelera; después, deshacer recupera la casilla, y el archivo se puede sacar de la papelera de Drive.</div>
         <div><b>Fonoteca</b> (botón de arriba, junto al logo; en pantallas estrechas, abajo a la izquierda): todos tus audios. Cada uno puede estar en los paneles que quieras: toca «Paneles» junto al audio y marca dónde lo quieres; mantén pulsado un audio para seleccionar varios. Quitar un jingle de un panel (arrastrándolo abajo o desde sus ajustes) nunca lo borra: sigue en la Fonoteca. Para borrarlo del todo, «Eliminar de Jinglera» en la Fonoteca o en los ajustes de la casilla. Los ajustes de un jingle (nombre, color, volumen, recorte…) son del audio: valen para todas sus casillas. Para que una casilla tenga los suyos, «Duplicar como audio independiente».</div>
         <div><b>Modo edición</b> (botón del lápiz, arriba): los jingles no suenan. Arrastra una casilla para moverla; toca casillas para marcarlas y usa la barra naranja (opciones del audio, mover a otro panel, quitar del panel); mantén una casilla pulsada sin moverla, o haz doble clic, para abrir sus opciones. Los tiradores naranjas y el pellizco con dos dedos cambian filas y columnas. «Listo» vuelve al modo normal, que es el de antena: ahí tocar solo hace sonar y nada se mueve. La app se abre siempre en modo normal.</div>
-        <div><b>Barras</b> (modo edición → «Barras» en la barra naranja): arrastra los iconos para cambiarlos de sitio dentro de su barra o a otra, o sácalos a la bandeja «Fuera de las barras» o sobre ⋮; lo que quede fuera sigue en el menú ⋮. El show, ⋮, PARAR y la barra de tiempo no se mueven. Las barras se guardan en este dispositivo y por tamaño de pantalla (móvil, móvil tumbado, pantallas grandes). «Restaurar las barras» vuelve a las de serie.</div>
+        <div><b>Barras</b> (modo edición → «Barras» en la barra naranja): arrastra los iconos para cambiarlos de sitio dentro de su barra o a otra, o sácalos a la bandeja «Fuera de las barras» o sobre ⋮; lo que quede fuera sigue en el menú ⋮. En pantallas grandes, suelta un icono en un lado para crear una barra lateral; si la vacías, desaparece. El show, ⋮, PARAR y la barra de tiempo no se mueven. Las barras se guardan en este dispositivo y por tamaño de pantalla (móvil, móvil tumbado, pantallas grandes). «Restaurar las barras» vuelve a las de serie.</div>
         <div><b>Clic derecho</b> (con ratón): en una casilla, sus opciones, sin que suene; en una pestaña, en el nombre del panel o en el fondo del panel, el menú del panel; en el nombre del show, el menú del show.</div>
         <div><b>Casillas vacías</b>: en modo edición, arrástralas para moverlas. Sirven de separadores: llévala entre dos jingles para abrir un hueco, o abajo para quitarla. Lo que pase con el resto depende de Ajustes → Manejo → Comportamiento de los huecos.</div>
         <div><b>Al soltar</b> una casilla que arrastras: en el centro de otra, se intercambian (se marca su borde); entre dos casillas, se inserta y desplaza a las demás hacia la derecha (verás cómo se apartan y una barra naranja).</div>

@@ -57,7 +57,8 @@ emails) must still be tried by hand on jinglera.com.
 | `audio-back-from-background` | back from another app (iPhone): an interrupted context or one with its clock stopped is replaced on the first touch and the jingle sounds; a healthy one, and what plays, are kept |
 | `audio-formats` | MP2, MP2 inside a broadcast WAV, MPEG-2 low rates, AIFF and ADPCM decoded by Jinglera; ordinary WAV still by the browser; playing, MP3 conversion, unplayable files |
 | `color-categories-drag` | creating, deleting and dragging categories (mouse and touch) |
-| `menus-tablet` | one menu per thing: panel name → panel menu (tap and right click, no show items), show name → show menu (also its own button on phones), ⋮ → settings; tablet held upright keeps room for the panel tabs |
+| `edit-bar` | 0.55: edit bar on one line in place of the top bar (overflow ⋮ on phones), tick boxes, «Fijar» only in the bar, tiles and Fonoteca audios dropped on «+» make a new panel (one undo), phone top bar and ⋮ undo, Bucle/Al unísono by the time bar |
+| `menus-tablet` | one menu per thing: panel name → panel menu (tap and right click, no show items), show name → show menu (in the phone's top bar since 0.55; the open panel's tab opens the panel menu), ⋮ → settings; tablet held upright keeps room for the panel tabs |
 | `ui-polish` | a playing tile's text keeps its contrast (halo, little brightening), the phone volume window (slider, mute, Back closes it), mute on a computer does not move the speaker, the «playing» dot does not move the tabs, edit mode beats (all tiles, not while dragging, not with reduced motion) |
 | `start-point-pause` | «Empezar siempre en» while paused (sets/unsets the audio's start point, undo, saved), time bar counted from «Empezar en» |
 | `drag-to-panel-tab` | dragging a tile onto a panel's name in the bottom bar, resting there to open it, undo (mouse and touch) |

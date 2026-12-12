@@ -64,9 +64,10 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   ok(noSheet && await page.evaluate(id=>findTile(id).t.pos, id0)===5, label+': arrastrar mueve en el acto, sin abrir las opciones');
   // Fijar from the bar; dragging one of several marked tiles moves them all
   await page.evaluate(()=>EditSel.clear()); [x,y]=await centre(sel); await down(x,y); await page.waitForTimeout(80); await up(); await page.waitForTimeout(200);
-  await page.click('#eb-pin'); await page.waitForTimeout(200);
+  const ebClick=async id=>{ if(await page.$eval('#'+id, b=>b.hidden)){ await page.click('#eb-more'); await page.waitForTimeout(150); const t=await page.$eval('#'+id, b=>b.getAttribute('aria-label')||b.textContent); await page.click(`.menu button:has-text("${t}")`); } else await page.click('#'+id); };
+  await ebClick('eb-pin'); await page.waitForTimeout(200);
   const pinned=await page.evaluate(id=>[findTile(id).t.pinned, document.querySelector('#eb-pin').textContent], id0);
-  await page.click('#eb-pin'); await page.waitForTimeout(200);
+  await ebClick('eb-pin'); await page.waitForTimeout(200);
   ok(pinned[0]===true && pinned[1]==='Soltar' && await page.evaluate(id=>!findTile(id).t.pinned, id0), label+': «Fijar» en la barra fija y suelta la casilla marcada');
   [x1,y1]=await centre(`.tile[data-id="${id1}"]`); await down(x1,y1); await page.waitForTimeout(80); await up(); await page.waitForTimeout(200);
   const before=await page.evaluate(([a,b])=>[findTile(a).t.pos, findTile(b).t.pos], [id0,id1]);

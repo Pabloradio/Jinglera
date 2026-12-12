@@ -27,14 +27,14 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   ok(m && m.b.includes('Ajustes') && !m.b.includes('Pantalla completa'), 'ordenador: ⋮ con Ajustes; la pantalla completa sigue en su botón: '+(m&&m.b.join(' · ')));
   await ctx.close();
 
-  // phone: the show name is its own button above the panel name; full screen goes into ⋮
+  // phone (0.55): the show name is in the top bar, the panel name only in the bottom bar; full screen goes into ⋮
   [ctx,page]=await open(devices['Pixel 7']);
-  const shn=await page.evaluate(()=>{ const s=document.querySelector('#shn'); return s && !s.hidden && getComputedStyle(s).display!=='none' && s.textContent; });
-  ok(shn==='Mañanas', 'móvil: el nombre del show se ve encima del panel ('+shn+')');
-  await page.tap('#shn'); await page.waitForTimeout(250); m=await menu(page);
+  const shn=await page.evaluate(()=>{ const s=document.querySelector('.top .brand .bt'); return s && getComputedStyle(s).display!=='none' && s.textContent; });
+  ok(shn==='Mañanas', 'móvil: el nombre del show se ve en la barra de arriba ('+shn+')');
+  await page.tap('.top .brand'); await page.waitForTimeout(250); m=await menu(page);
   ok(m && m.b[0]==='Cambiar el nombre del show…', 'móvil: tocar el nombre del show abre el menú del show (no el del panel)');
-  await shut(page); await page.tap('#pn'); await page.waitForTimeout(250); m=await menu(page);
-  ok(m && /Cortinillas/i.test(m.t), 'móvil: tocar el nombre del panel abre el menú del panel');
+  await shut(page); await page.tap('#tabs .tab.on'); await page.waitForTimeout(250); m=await menu(page);
+  ok(m && /Cortinillas/i.test(m.t), 'móvil: tocar el nombre del panel abierto (abajo) abre el menú del panel');
   await shut(page); await page.tap('#morebtn'); await page.waitForTimeout(250); m=await menu(page);
   ok(m && m.b.includes('Ajustes') && await page.evaluate(()=>getComputedStyle(document.querySelector('#fsbtn')).display==='none') === m.b.includes('Pantalla completa'), 'móvil: ⋮ con Ajustes (y pantalla completa si el navegador la permite): '+(m&&m.b.join(' · ')));
   await page.screenshot({path:SP+'v54-movil-menu.png'});

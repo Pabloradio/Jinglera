@@ -37,7 +37,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
     // edit mode with marked tiles: first the marks, then edit mode
     await page.evaluate(()=>{ setEditMode(true); const t=PV()[cur].tiles; if(t.length) EditSel.toggle(t[0].id); });
     const hadTile=await page.evaluate(()=>EditSel.ids().length>0);
-    await tap('.top .brand'); await page.keyboard.press('Escape'); await page.evaluate(()=>document.querySelectorAll('.menuscrim,.menu').forEach(x=>x.remove())); await page.waitForTimeout(200);
+    await tap('#eb-t'); await page.keyboard.press('Escape'); await page.evaluate(()=>document.querySelectorAll('.menuscrim,.menu').forEach(x=>x.remove())); await page.waitForTimeout(200);
     ok(hadTile, dev.name+': una casilla marcada en modo edición');
     if(hadTile){ await back(); s=await open(); ok(s.edit && !s.marked, dev.name+': en modo edición, Atrás primero desmarca las casillas'); }
     await back(); s=await open(); ok(!s.edit && /localhost/.test(s.url), dev.name+': y después sale del modo edición');

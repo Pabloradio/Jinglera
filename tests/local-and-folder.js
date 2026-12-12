@@ -44,7 +44,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.evaluate(()=>closeDock());
   // tile sheet
   await page.evaluate(()=>tileSheet(S.pages[0].tiles[0].id)); await page.waitForTimeout(200);
-  ok(await page.$eval('#te-refs', e=>e.textContent.length>10) && !!(await page.$('#te-pin')), 'ficha: aviso de casillas y «Fijar en esta casilla»');
+  ok(await page.$eval('#te-refs', e=>e.textContent.length>10) && !(await page.$('#te-pin')), 'ficha: aviso de casillas, sin «Fijar en esta casilla» (0.55: se fija desde la barra de edición)');
   await page.screenshot({path:SP+'v26-ficha.png'});
   await page.evaluate(()=>document.querySelector('.scrim').remove());
   // share a show and open it

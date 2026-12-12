@@ -137,7 +137,7 @@ body.unison-arm .tile:not(.empty){animation:editbeat .7s ease-in-out infinite}
 .top .brand{cursor:pointer;border-radius:10px;padding:4px 6px;margin-left:-6px}
 .top .brand:hover{background:var(--panel2)}
 #morebtn{position:relative}
-@media (max-width:640px){#fsbtn{display:none}}
+@media (max-width:640px){#fsbtn,#addbtn,#undobtn,#redobtn,.top .pagename .pnw{display:none}.top .brand .bt{display:inline;max-width:calc(100vw - 190px)}.top .chip{margin-left:auto}}
 body.app-mid .chip span{display:none} body.app-mid .chip{padding:0 10px}#morebtn.upd::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
 .top .brand::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--muted);margin-left:2px}
 @media (max-width:640px){.top .brand{padding:4px 0;margin-left:0;gap:3px}.top .brand::after{margin-left:0}.pagename .arrow{display:none}.pagename .pnum{display:none}}
@@ -160,6 +160,7 @@ body.app-mid .chip span{display:none} body.app-mid .chip{padding:0 10px}#morebtn
 .pagename .pn{min-width:0}
 /* text of icon buttons on hover (devices with a mouse) */
 .tipbtn{position:relative}
+@media (hover:hover){ .bottom .tipbtn:hover::after{top:auto;bottom:calc(100% + 8px);left:auto;right:0} }
 @media (hover:hover){ .tipbtn:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:0;z-index:70;background:var(--fg);color:var(--bg);
   font-size:12.5px;font-weight:600;line-height:1.35;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)} }
 .guide{margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px}
@@ -238,7 +239,7 @@ details.more>.grp{margin-top:6px}
 .tab .pl{width:7px;height:7px;border-radius:50%;background:var(--onair);display:none;position:absolute;left:4px;top:50%;margin-top:-3.5px}
 .tab.has-play .pl{display:block}
 .tab.add{color:var(--muted);font-weight:400;font-size:18px}
-body.tiledrag .tab[data-i]:not(.on){border-style:dashed;border-color:var(--accent)}
+body.tiledrag .tab[data-i]:not(.on),body.tiledrag .tab.add,body.libdrag .tab.add{border-style:dashed;border-color:var(--accent)}
 .tab.droptab,body.tiledrag .tab.droptab{background:var(--accent);color:#fff;border:1px solid var(--accent)}
 .tab.setchip{display:inline-flex;align-items:center;gap:6px;color:var(--accent);border-color:var(--accent)} .tab.setchip svg{width:16px;height:16px;flex:none}
 .vol{display:flex;align-items:center;gap:6px;color:var(--muted);position:relative}
@@ -331,15 +332,16 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .gh.c{width:20px;height:20px;border-radius:50%;cursor:nwse-resize}
 body.arranging .gh{display:block}
 #editbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-#editbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--accent);color:#fff;border-radius:12px;padding:6px 8px 6px 12px;margin-bottom:6px;font-size:14px}
-body.arranging #editbar{display:flex}
-#editbar .eb-t{flex:1 1 0;font-weight:600;min-width:0}#editbar .eb-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#editbar{display:none;align-items:center;gap:8px;background:var(--accent);color:#fff;border-radius:12px;padding:0 6px;margin:max(8px,env(safe-area-inset-top,0px)) 0 6px;height:38px;font-size:14px;overflow:hidden}
+body.arranging #editbar{display:flex} body.arranging .top{display:none}
+#editbar .eb-t{flex:1 1 0;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#editbar .eb-b{display:flex;gap:6px;flex:none}
+#editbar .eb-i{padding:0;width:32px;justify-content:center}#editbar .eb-i svg{width:17px;height:17px}
 #editbar .btn.on{background:#fff;color:var(--accent)}
-#editbar .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;padding:6px 10px;min-height:34px}
+#editbar .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;padding:0 10px;min-height:0;height:30px;white-space:nowrap}#editbar .btn[hidden]{display:none}
 #editbar .btn:disabled{opacity:.45}
 #editbar .btn.pri{background:#fff;color:var(--accent);border-color:#fff}
-@media (max-width:900px){#editbar{justify-content:center}#editbar .eb-t{flex-basis:100%;text-align:center}#editbar .eb-sp{display:none}}
-@media (max-width:640px){#editbar{gap:6px;padding:6px}#editbar .eb-b{gap:6px}#editbar .eb-t{font-size:13px}#editbar .btn{padding:5px 9px;min-height:32px;font-size:13px}}
+@media (max-width:640px){#editbar{gap:6px}#editbar .eb-t{font-size:13px}#editbar .btn{padding:0 8px;font-size:13px}}
+
 .ghost.empty{background:var(--panel2);border-style:solid}
 .swipezone{height:30px;min-height:30px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:11.5px;letter-spacing:.02em;
   touch-action:none;cursor:grab;border-radius:10px;background:color-mix(in srgb,var(--panel2) 70%,transparent);flex:none}
@@ -378,7 +380,8 @@ ol.crules{display:flex;flex-direction:column;gap:6px}
 .trust b{color:var(--ok)}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.5}
 body.arranging .tile[data-id]{outline:2px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:-2px;cursor:grab}
-body.arranging .tile[data-id]::after{content:"⠿";position:absolute;right:8px;top:6px;font-size:16px;line-height:1;opacity:.7;pointer-events:none}
+body.arranging .tile[data-id]::after{content:"";position:absolute;right:7px;top:7px;width:16px;height:16px;border:2px solid currentColor;border-radius:5px;background:rgba(0,0,0,.18);opacity:.85;pointer-events:none;font:700 14px/16px var(--font,system-ui);text-align:center}
+body.arranging .tile.sel[data-id]::after{content:"✓";background:#fff;border-color:#fff;color:var(--accent);opacity:1}
 .ghost .grpn{position:absolute;right:-10px;top:-10px;min-width:26px;height:26px;border-radius:13px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 /* edit mode: every tile beats together (shrinks and grows back every 1.3 s), so the mode is obvious at a glance; still while dragging */
 body.arranging .page .tile{animation:editbeat 1.3s ease-in-out infinite}
@@ -751,7 +754,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.54.0";
+const APP_VERSION = "0.55.0";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -3140,6 +3143,7 @@ function checkpoint(label, state){
 }
 function clearHistory(){ hist.length=0; redoSt.length=0; updateUndoBtn(); }
 function updateUndoBtn(){
+  const eu=document.getElementById("eb-undo"), er=document.getElementById("eb-redo"); if(eu){ eu.disabled=!hist.length; er.disabled=!redoSt.length; }
   const b=document.getElementById("undobtn"), r=document.getElementById("redobtn"); if(!b) return;
   b.disabled=!hist.length;
   b.title = hist.length ? tr("Deshacer: {1} (Ctrl+Z)", hist[hist.length-1].label) : tr("Nada que deshacer");
@@ -3284,16 +3288,26 @@ function audioGroups(){
   return S.audios.map(a=>({ k:a.id, t:a, pages:on.get(a.id)||[] }));
 }
 /* «+ Nuevo panel» from the Fonoteca: a new panel of the open show with these audios (its name is asked, with a default) */
-async function newPanelWith(keys){
+async function newPanelWith(keys, ask=true){
   if(!openShow()) return null;
   let n=S.pages.length+1; while(S.pages.some(x=>x.name===tr("Panel {1}", n))) n++;
-  const name=((await promptDlg(tr("Nuevo panel"), tr("Panel {1}", n), tr("Crear")))||"").trim(); if(!name) return null;
+  const name=(ask ? (await promptDlg(tr("Nuevo panel"), tr("Panel {1}", n), tr("Crear")))||"" : tr("Panel {1}", n)).trim(); if(!name) return null;
   checkpoint("Nuevo panel «"+name+"»");
   const p=newPage(name); S.pages.push(p); let k=0;
   for(const id of keys){ const a=audioById(id); if(a && placeInPanel(a, p)) k++; }
   touch(); render(true); preloadAround();
   toast(tr("Panel «{1}» creado con {2} audio(s)", name, k), false, { label:"Deshacer", fn:undo });
   return p;
+}
+/* A tile (or the marked ones) dropped on «+» of the panel tabs: a new panel with them, opened. One undo step */
+function newPanelFromTiles(ids){
+  if(!openShow() || !ids.length) return;
+  let n=S.pages.length+1; while(S.pages.some(x=>x.name===tr("Panel {1}", n))) n++; const name=tr("Panel {1}", n);
+  const snap=snapS(), p=newPage(name); S.pages.push(p); let k=0;
+  for(const id of ids){ const ft=findTile(id); if(!ft) continue; let fp=freePos(p); if(fp<0){ ensureRoom(p); fp=freePos(p); } if(fp<0) break;
+    if(commitOp({ page:ft.p, tile:ft.t, idx:ft.t.pos }, { mode:"move", page:p, pos:fp })) k++; }
+  checkpoint(tr("Nuevo panel «{1}»", name), snap); EditSel.clear(); cur=Math.max(0, PV().indexOf(p)); touch(); render(true); preloadAround();
+  toast(tr("Panel «{1}» creado con {2} audio(s). Toca su nombre para cambiarlo.", name, k), false, { label:"Deshacer", fn:undo });
 }
 /* Checkboxes per panel: ticking adds the audio (or the selected ones) to that panel; unticking takes it off there */
 function panelsDlg(keys, after){
@@ -3449,12 +3463,12 @@ function libDrag(e, a){
     if(over){ over.classList.remove("dropfile","droptab"); } clearTimeout(tabTimer);
     over=el; if(!el) return;
     if(el.classList.contains("tile")){ el.classList.add("dropfile"); el.dataset.droplabel = el.dataset.id ? tr("Soltar para cambiar su audio") : tr("Soltar para ponerlo aquí"); }
-    else { el.classList.add("droptab"); const i=+el.dataset.i; if(i!==cur) tabTimer=setTimeout(()=>{ goPage(i); }, 700); }
+    else { el.classList.add("droptab"); if(el.dataset.i==null) return; const i=+el.dataset.i; if(i!==cur) tabTimer=setTimeout(()=>{ goPage(i); }, 700); }
   };
   const move=ev=>{ ghost.style.transform=`translate(${ev.clientX+14}px,${ev.clientY+14}px)`;
     // under the finger there may be a notice (toast) or the dragged label: look through them
-    const el=document.elementsFromPoint(ev.clientX, ev.clientY).find(x=>x.closest("#board .tile, #tabs .tab[data-i], #libdock, .scrim"));
-    mark(el ? el.closest("#board .tile, #tabs .tab[data-i]") : null); };
+    const el=document.elementsFromPoint(ev.clientX, ev.clientY).find(x=>x.closest("#board .tile, #tabs .tab[data-i], #tabs .tab.add, #libdock, .scrim"));
+    mark(el ? el.closest("#board .tile, #tabs .tab[data-i], #tabs .tab.add") : null); };
   const end=ev=>{ window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
     clearTimeout(tabTimer); const target=ev.type==="pointerup" ? over : null; mark(null);
     ghost.remove(); document.body.classList.remove("libdrag");
@@ -3464,6 +3478,7 @@ function libDrag(e, a){
 }
 function dropLibAudio(id, el){
   const a=audioById(id); if(!a) return; const nm=a.name||stripExt(a.file||"");
+  if(el.classList.contains("add")){ newPanelWith([id], false); return; }
   if(el.classList.contains("tab")){
     const p=PV()[+el.dataset.i]; if(!p) return;
     if(p.tiles.some(t=>t.audio===id)){ toast(tr("«{1}» ya está en «{2}»", nm, p.name)); return; }
@@ -4188,8 +4203,6 @@ const UI = (() => {
       <div class="top">
         <div class="brand"><span class="logo" id="livedot"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="jglg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f76707"/><stop offset="1" stop-color="#d9480f"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#jglg)"/><rect x="96" y="96" width="148" height="148" rx="30" fill="#14171c"/><rect x="268" y="96" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="96" y="268" width="148" height="148" rx="30" fill="#fff" opacity=".9"/><rect x="268" y="268" width="148" height="148" rx="30" fill="#fff"/><path d="M150 130 L208 170 L150 210 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></svg></span><span class="bt">JINGLERA</span></div>
         <span class="topbtns" id="topbtns"><button class="ib libbtn" id="libbtn" title="Fonoteca: todos tus audios" aria-label="Fonoteca">${ICON.lib}</button><button class="ib libbtn" id="addbtn" title="Añadir audios al panel que estás viendo" aria-label="Añadir audios">${ICON.addj}</button></span>
-        <button class="ib tipbtn" id="loopbtn" data-tip="Bucle: repite lo que está sonando hasta que lo pares. Si no suena nada, el próximo jingle que lances sonará en bucle" aria-label="Bucle" aria-pressed="false">${ICON.loop}</button>
-        <button class="ib tipbtn" id="unibtn" data-tip="Al unísono: dos jingles que empiezan a la vez (por ejemplo, una base y una acapella)" aria-label="Al unísono">${ICON.link}</button>
         <div class="pagename"><button class="ib arrow" id="prevp" aria-label="Panel anterior">${ICON.left}</button><span class="pnw"><button class="shn" id="shn" data-notr hidden></button><button class="pn" id="pn" data-notr title="Menú del panel"></button></span><button class="ib arrow" id="nextp" aria-label="Panel siguiente">${ICON.right}</button></div>
         <button class="chip" id="st" title="Almacenamiento y sesión: dónde se guardan tus jingles y tu sesión de Google Drive"></button>
         <button class="ib" id="undobtn" title="Deshacer" disabled>${ICON.undo}</button><button class="ib" id="redobtn" title="Rehacer" disabled>${ICON.redo}</button>
@@ -4198,14 +4211,14 @@ const UI = (() => {
         <button class="ib" id="editbtn" aria-pressed="false" title="Modo edición: mover casillas y cambiar filas y columnas">${ICON.edit}</button>
         <button class="ib" id="morebtn" title="Ajustes, ayuda y más" aria-label="Más opciones">${ICON.more}</button>
       </div>
-      <div id="editbar" role="toolbar" aria-label="Modo edición"><span class="eb-t" id="eb-t"></span><span class="eb-b"><button class="btn" id="eb-opt" title="Opciones del audio de la casilla marcada">Opciones…</button><button class="btn" id="eb-pin" title="Fijar las casillas marcadas: no se desplazan cuando se mueven las demás">Fijar</button><button class="btn" id="eb-mv" title="Mover las casillas marcadas a otro panel">Mover a…</button><button class="btn" id="eb-rm" title="Quitar las casillas marcadas del panel (los audios siguen en la Fonoteca)">Quitar</button><button class="btn" id="eb-all" title="Marcar todas las casillas de este panel">Todas</button><button class="btn pri" id="eb-ok">Listo</button></span><span class="eb-t eb-sp" aria-hidden="true"></span></div>
+      <div id="editbar" role="toolbar" aria-label="Modo edición"><button class="btn pri" id="eb-ok">Listo</button><span class="eb-t" id="eb-t"></span><span class="eb-b"><button class="btn eb-i" id="eb-undo" title="Deshacer" aria-label="Deshacer" disabled>${ICON.undo}</button><button class="btn eb-i" id="eb-redo" title="Rehacer" aria-label="Rehacer" disabled>${ICON.redo}</button><button class="btn" id="eb-lib" title="Fonoteca: todos tus audios, para arrastrarlos a las casillas">Fonoteca</button><button class="btn" id="eb-opt" title="Opciones del audio de la casilla marcada">Opciones…</button><button class="btn" id="eb-pin" title="Fijar las casillas marcadas: no se desplazan cuando se mueven las demás">Fijar</button><button class="btn" id="eb-mv" title="Mover las casillas marcadas a otro panel">Mover a…</button><button class="btn" id="eb-rm" title="Quitar las casillas marcadas del panel (los audios siguen en la Fonoteca)">Quitar</button><button class="btn" id="eb-all" title="Marcar todas las casillas de este panel">Todas</button><button class="btn eb-i" id="eb-more" title="Más acciones" aria-label="Más acciones" hidden>${ICON.more}</button></span></div>
       <div class="board" id="board"><div class="edgehint l" id="edgel"></div><div class="edgehint r" id="edger"></div><div class="track" id="track"></div>
         <div class="gh r" id="ghr" title="Arrastra para añadir o quitar columnas"></div><div class="gh b" id="ghb" title="Arrastra para añadir o quitar filas"></div><div class="gh c" id="ghc" title="Arrastra para cambiar filas y columnas"></div><div class="gridlabel" id="glabel"></div></div>
       <div class="swipezone" id="swz" title="Desliza para cambiar de panel; toca a la izquierda o a la derecha para ir al anterior o al siguiente"><i></i><span>Desliza aquí para cambiar de panel</span><i></i></div>
       <div class="bottom">
         <div class="tabs" id="tabs"></div>
         <button class="ib libbtn" id="instbtn" hidden title="Instalar Jinglera en este dispositivo">${ICON.install}<span class="lbl">Instalar</span></button>
-        <div class="transport" id="tport"><label class="tp-pin" id="tp-pin" hidden title="Este audio empezará siempre en el punto donde lo has pausado (en todas sus casillas). Se cambia en las opciones de la casilla → Empezar en."><input type="checkbox" id="tp-pinc"><span>Empezar siempre en</span></label><button class="ib" id="tp-play" aria-label="Pausa" title="Pausa" disabled>${ICON.play}</button><input type="range" id="tp-seek" min="0" max="1000" step="1" value="0" aria-label="Posición de la reproducción" title="Arrastra para adelantar o retrasar lo que suena" disabled><span class="tp-time" id="tp-time" data-notr>—</span></div>
+        <div class="transport" id="tport"><label class="tp-pin" id="tp-pin" hidden title="Este audio empezará siempre en el punto donde lo has pausado (en todas sus casillas). Se cambia en las opciones de la casilla → Empezar en."><input type="checkbox" id="tp-pinc"><span>Empezar siempre en</span></label><button class="ib" id="tp-play" aria-label="Pausa" title="Pausa" disabled>${ICON.play}</button><input type="range" id="tp-seek" min="0" max="1000" step="1" value="0" aria-label="Posición de la reproducción" title="Arrastra para adelantar o retrasar lo que suena" disabled><span class="tp-time" id="tp-time" data-notr>—</span><button class="ib tipbtn" id="loopbtn" data-tip="Bucle: repite lo que está sonando hasta que lo pares. Si no suena nada, el próximo jingle que lances sonará en bucle" aria-label="Bucle" aria-pressed="false">${ICON.loop}</button><button class="ib tipbtn" id="unibtn" data-tip="Al unísono: dos jingles que empiezan a la vez (por ejemplo, una base y una acapella)" aria-label="Al unísono">${ICON.link}</button></div>
         <div class="vol"><button class="ib mute" id="mutebtn" title="Silenciar todo" aria-label="Silenciar todo" aria-pressed="false">${ICON.vol}</button><span class="mutelbl">SIN SONIDO</span><input type="range" id="mvol" min="0" max="1.5" step="0.01" title="Volumen general" aria-label="Volumen general"></div>
         <button class="stop" id="stopall" title="Parar todo (Esc)"><span class="sq"></span><span class="lbl">PARAR</span></button>
       </div>
@@ -4255,9 +4268,15 @@ const UI = (() => {
      name; otherwise (a phone, the Fonoteca dock open) at the left of the bottom bar */
   function fitTopBtns(){
     const g=$("#topbtns"), top=$(".top"), bottom=$(".bottom"); if(!g || !top || !bottom) return;
-    if(g.parentNode!==top) top.insertBefore(g, $(".top .brand").nextSibling);
-    const pn=$(".top .pagename");
-    if(pn && pn.clientWidth<150) bottom.insertBefore(g, bottom.firstChild);
+    // in edit mode the top bar is hidden (the orange bar takes its place): leave them where they are, so nothing moves below
+    if(!arranging){
+      if(g.parentNode!==top) top.insertBefore(g, $(".top .brand").nextSibling);
+      const pn=$(".top .pagename");
+      if(pn && pn.clientWidth<150 || matchMedia("(max-width:640px)").matches) bottom.insertBefore(g, bottom.firstChild);
+    }
+    const vol=$(".bottom .vol"), tp=$("#tport");
+    if(vol && tp){ if(matchMedia("(max-width:640px)").matches){ if(vol.parentNode!==tp) tp.appendChild(vol); } else if(vol.parentNode!==bottom) bottom.insertBefore(vol, $("#stopall")); }
+    EditSel.fit();
   }
   function renderChrome(){
     const V=PV(), p=V[cur];
@@ -4270,7 +4289,7 @@ const UI = (() => {
     V.forEach((pg,i)=>{
       const b=document.createElement("button"); b.className="tab"+(i===cur?" on":""); b.dataset.i=i;
       b.innerHTML='<span class="pl"></span><span data-notr></span>'; b.lastChild.textContent=pg.name;
-      longPress(b, ()=>{ goPage(i); pageCtx(V[i], tabs.querySelector(`.tab[data-i="${i}"]`)||b); }, ()=>goPage(i));
+      longPress(b, ()=>{ goPage(i); pageCtx(V[i], tabs.querySelector(`.tab[data-i="${i}"]`)||b); }, ()=>{ if(i===cur) pageCtx(V[i], b); else goPage(i); });   // tapping the open panel's name opens its menu
       tabs.appendChild(b);
     });
     const add=document.createElement("button"); add.className="tab add"; add.textContent="+"; add.title="Nuevo panel";
@@ -4681,7 +4700,7 @@ const Gestures = (() => {
     const tab = drag.id && !drag.zone ? tabUnder(drag.x, drag.y) : null;
     if(tab!==drag.tab){
       clearTimeout(drag.tabTimer); drag.tab=tab; markDropTab(); drag.ghost.classList.toggle("ontab", tab!=null);
-      if(tab!=null && tab!==cur) drag.tabTimer=setTimeout(()=>{ if(!drag || drag.tab!==tab) return; clearPreview(); drag.tkey=""; drag.target=null; goPage(tab); markDropTab(); }, 700);
+      if(tab!=null && tab>=0 && tab!==cur) drag.tabTimer=setTimeout(()=>{ if(!drag || drag.tab!==tab) return; clearPreview(); drag.tkey=""; drag.target=null; goPage(tab); markDropTab(); }, 700);
     }
     updateTarget(drag.trashHot || tab!=null);
     // edges: change panel
@@ -4709,11 +4728,12 @@ const Gestures = (() => {
       const r=b.getBoundingClientRect();
       if(x>=Math.max(r.left,br.left) && x<=Math.min(r.right,br.right)) return +b.dataset.i;
     }
+    const add=bar.querySelector(".tab.add"); if(add){ const r=add.getBoundingClientRect(); if(x>=r.left && x<=r.right) return -1; }   // «+»: a new panel
     return null;
   }
   function markDropTab(){
     document.querySelectorAll("#tabs .tab.droptab").forEach(b=>b.classList.remove("droptab"));
-    if(drag && drag.tab!=null){ const b=document.querySelector(`#tabs .tab[data-i="${drag.tab}"]`); if(b) b.classList.add("droptab"); }
+    if(drag && drag.tab!=null){ const b=document.querySelector(drag.tab<0 ? "#tabs .tab.add" : `#tabs .tab[data-i="${drag.tab}"]`); if(b) b.classList.add("droptab"); }
   }
   /* Drop target when dragging: centre of a tile = swap; strip between two tiles = insert */
   function dragSource(){
@@ -4798,6 +4818,7 @@ const Gestures = (() => {
       return;
     }
     if(!d.moved){ tileSheet(d.id); return; }
+    if(d.tab===-1){ newPanelFromTiles(d.group ? EditSel.ids() : [d.id]); return; }
     if(d.group){
       if(d.zone){ EditSel.removeAll(); return; }
       if(d.tab!=null){ EditSel.moveTo(PV()[d.tab]); return; }
@@ -5208,7 +5229,7 @@ function unisonButton(){
 function unisonGuide(then){
   openSheet((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2>Al unísono</h2></div><div class="sh-b"><p class="note" style="font-size:14px;color:var(--fg);margin:0">Lanza dos jingles exactamente a la vez, por ejemplo una base (cama) y una acapella.</p>
-      <ol class="guide"><li><b>Toca «Al unísono»</b> (el botón del enlace, arriba).</li><li><b>Toca el primer jingle</b>, normalmente la acapella: no suena, se queda esperando, marcada con un icono de enlace.</li><li><b>Toca el segundo</b>, normalmente la base: empiezan los dos a la vez.</li></ol>
+      <ol class="guide"><li><b>Toca «Al unísono»</b> (el botón del enlace, abajo, junto a la barra de tiempo).</li><li><b>Toca el primer jingle</b>, normalmente la acapella: no suena, se queda esperando, marcada con un icono de enlace.</li><li><b>Toca el segundo</b>, normalmente la base: empiezan los dos a la vez.</li></ol>
       <p class="note" style="margin:0">Si la acapella tiene activado «Bajar el volumen de los demás mientras suena» (ducking), la base suena por debajo mientras habla la voz. Para cancelar: toca otra vez «Al unísono», el jingle enlazado, PARAR o Esc.</p></div>
       <div class="sh-f"><span style="flex:1"></span><button class="btn pri" id="ug-ok">Entendido</button></div>`;
     $("#ug-ok",sh).onclick=()=>{ DEV.unisonHelp=Date.now(); persistDev(); close(); if(then) then(); };
@@ -5331,7 +5352,11 @@ function showMenu(anchor){
 function appMenu(anchor){
   popMenu(anchor, "", [
     ...(updVer ? [{ label:tr("Actualizar a la versión nueva"), icon:"spark", run:applyUpdate }, "-"] : []),
-    // phones: the full-screen button does not fit in the top bar, so it is here
+    // phones: undo, redo and full screen do not fit in the top bar, so they are here
+    ...(getComputedStyle($("#undobtn")).display==="none" ? [
+      { label: hist.length ? tr("Deshacer: {1}", hist[hist.length-1].label) : tr("Nada que deshacer"), icon:"undo", disabled:!hist.length, run:undo },
+      { label: redoSt.length ? tr("Rehacer: {1}", redoSt[redoSt.length-1].label) : tr("Nada que rehacer"), icon:"redo", disabled:!redoSt.length, run:redo },
+      { label:tr("Historial de tus shows…"), icon:"clock", run:()=>backupsSheet() }, "-" ] : []),
     ...(document.fullscreenEnabled && !IN_FRAME && getComputedStyle($("#fsbtn")).display==="none" ? [{ label: document.fullscreenElement ? tr("Salir de la pantalla completa") : tr("Pantalla completa"), icon: document.fullscreenElement ? "unfull" : "full", run:toggleFS, nofs:true }] : []),
     { label:tr("Ajustes"), icon:"gear", run:()=>settingsSheet() },
     ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), icon:"install", run:installEntry, nofs:true }] : []),
@@ -6033,10 +6058,9 @@ function tileSheet(id){
             <option value="">Como en Ajustes</option><option value="always">Mezclar siempre</option></select></div></div>
           <div class="row"><label for="te-key">Tecla de atajo<span class="hint">Pulsa una tecla en el recuadro</span></label><div class="ctl"><input type="text" id="te-key" style="width:90px" maxlength="1" placeholder="—"><button class="btn" id="te-keyx">Quitar</button></div></div>
         </div>
-        <div class="grp"><h3>Esta casilla</h3>
-          <div class="row"><label for="te-pin">Fijar en esta casilla<span class="hint">No se mueve cuando otros jingles se desplazan al mover, quitar o insertar casillas. Tú sí puedes moverlo arrastrándolo.</span></label><div class="ctl"><input type="checkbox" id="te-pin"></div></div>
-          ${others ? `<div class="row"><span class="lb">Ajustes propios para esta casilla<span class="hint">Crea en la Fonoteca un audio independiente con el mismo archivo, solo para esta casilla: a partir de ahí, cambiar sus ajustes no afecta a las demás casillas.</span></span><div class="ctl"><button class="btn" id="te-dup">Duplicar como audio independiente</button></div></div>` : ""}
-        </div>
+        ${others ? `<div class="grp"><h3>Esta casilla</h3>
+          <div class="row"><span class="lb">Ajustes propios para esta casilla<span class="hint">Crea en la Fonoteca un audio independiente con el mismo archivo, solo para esta casilla: a partir de ahí, cambiar sus ajustes no afecta a las demás casillas.</span></span><div class="ctl"><button class="btn" id="te-dup">Duplicar como audio independiente</button></div></div>
+        </div>` : ""}
       </div>
       <div class="sh-f">
         <button class="btn danger" id="te-del">Eliminar de Jinglera…</button>
@@ -6070,7 +6094,6 @@ function tileSheet(id){
     const rt=$("#te-retap",sh); rt.value=a.retap||""; rt.onchange=()=>a.retap=rt.value;
     const mx=$("#te-mix",sh); mx.value=a.mix||""; mx.onchange=()=>a.mix=mx.value;
     const dk=$("#te-duck",sh); dk.checked=!!a.duck; dk.onchange=()=>{ a.duck=dk.checked; };
-    const pn=$("#te-pin",sh); pn.checked=!!t.pinned; pn.onchange=()=>{ t.pinned=pn.checked; };
     const nv=$("#te-normv",sh), showNorm=()=>{ nv.textContent = a.norm ? fmtDb(a.norm) : a.nf ? tr("Archivo a {1} LUFS", a.nf) : tr("No"); $("#te-normx",sh).disabled=!a.norm; };
     showNorm();
     $("#te-norm",sh).onclick=async()=>{
@@ -6314,7 +6337,7 @@ let arranging=false;
 function setEditMode(on){
   arranging=!!on; document.body.classList.toggle("arranging", arranging);
   const b=$("#editbtn"); if(b){ b.classList.toggle("on", arranging); b.setAttribute("aria-pressed", arranging ? "true" : "false"); b.title = arranging ? tr("Terminar de editar") : tr("Modo edición: mover, marcar y quitar casillas, cambiar filas y columnas"); }
-  EditSel.clear(); render();
+  EditSel.clear(); render(); updateUndoBtn(); EditSel.fit();
 }
 const EditSel = (() => {
   const sel=new Set();
@@ -6329,6 +6352,7 @@ const EditSel = (() => {
     const pinned=ids.length && ids.every(id=>findTile(id).t.pinned), pb=$("#eb-pin");
     pb.disabled=!ids.length; pb.textContent = pinned ? tr("Soltar") : tr("Fijar"); pb.classList.toggle("on", !!pinned);
     pb.title = pinned ? tr("Dejar de fijar las casillas marcadas") : tr("Fijar las casillas marcadas: no se desplazan cuando se mueven las demás");
+    fit();
   }
   function toggle(id){ if(sel.has(id)) sel.delete(id); else sel.add(id); mark(); }
   function only(id){ sel.clear(); sel.add(id); mark(); }
@@ -6375,8 +6399,29 @@ const EditSel = (() => {
     return true;
   }
   const has=id=>sel.has(id) && sel.size>1;
+  /* the bar is one line: the actions that do not fit go into its ⋮, last ones first */
+  const OVER=["eb-all","eb-rm","eb-pin","eb-opt","eb-lib","eb-redo"];
+  function fit(){
+    const bar=$("#editbar"); if(!bar || !arranging) return;
+    const more=$("#eb-more"), lib=$("#eb-lib");
+    lib.dataset.off = $("#topbtns") && $("#topbtns").parentNode===$(".bottom") ? "1" : "";   // the Fonoteca button is already in the bottom bar
+    for(const id of OVER) $("#"+id).hidden = id==="eb-lib" && !!lib.dataset.off;
+    more.hidden=true;
+    const t=$("#eb-t"), tooTight=()=>bar.scrollWidth>bar.clientWidth+1 || t.clientWidth<70;
+    if(!tooTight()) return;
+    more.hidden=false;
+    for(const id of OVER){ const b=$("#"+id); if(b.hidden) continue; b.hidden=true; if(!tooTight()) break; }
+  }
+  function moreMenu(){
+    const items=OVER.slice().reverse().map(id=>$("#"+id)).filter(b=>b.hidden && !(b.id==="eb-lib" && b.dataset.off))
+      .map(b=>({ label:b.getAttribute("aria-label")||b.textContent, disabled:b.disabled, run:()=>b.click() }));
+    popMenu($("#eb-more"), "", items);
+  }
   function bind(){
     $("#eb-ok").onclick=()=>setEditMode(false);
+    $("#eb-undo").onclick=()=>undo(); $("#eb-redo").onclick=()=>redo();
+    $("#eb-lib").onclick=()=>{ if(document.getElementById("libdock")) closeDock(); else librarySheet(); };
+    $("#eb-more").onclick=moreMenu;
     $("#eb-pin").onclick=pin;
     $("#eb-opt").onclick=()=>{ const ids=live(); if(ids.length===1) tileSheet(ids[0]); };
     $("#eb-rm").onclick=removeAll;
@@ -6384,7 +6429,7 @@ const EditSel = (() => {
     $("#eb-mv").onclick=()=>{ const here=PV()[cur]; popMenu($("#eb-mv"), tr("Mover a"), PV().filter(p=>p!==here).map(p=>({ label:p.name, run:()=>moveTo(p) }))); };
     mark();
   }
-  return { bind, mark, toggle, only, clear, has, ids:live, removeAll, moveTo, dropGroup };
+  return { bind, mark, fit, toggle, only, clear, has, ids:live, removeAll, moveTo, dropGroup };
 })();
 /* An anchor for popMenu at the mouse pointer (right click on the board) */
 function pointAnchor(e){ const x=e.clientX, y=e.clientY; return { getBoundingClientRect:()=>({ left:x, right:x, top:y, bottom:y, width:0, height:0 }) }; }
@@ -6563,23 +6608,23 @@ function settingsSheet(tab="sound"){
         </div></details>`,
       help:()=>`<div class="grp"><div class="row"><span class="lb">Versión ${APP_VERSION}<span class="hint">Cuando hay una versión nueva, Jinglera te avisa y tú decides cuándo actualizar. Aquí puedes buscarla sin esperar.</span></span><div class="ctl"><button class="btn" id="s-upd">Comprobar actualizaciones</button></div></div></div><div class="grp"><div class="row"><span class="lb">Apoya Jinglera<span class="hint">Jinglera es gratis y sin publicidad. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantenerla y a seguir mejorándola.</span></span><div class="ctl"><button class="btn pri" id="s-kofi">Apoyar en Ko-fi ♥</button></div></div>
         <div class="row"><span class="lb">Efectos de sonido gratis<span class="hint">20 efectos creados para Jinglera, de uso libre (dominio público, CC0), también para emitir. Se añaden en un panel nuevo.</span></span><div class="ctl"><button class="btn" id="s-sfx">Añadir…</button></div></div>
-        <div class="row"><span class="lb">Al unísono<span class="hint">Botón del enlace, arriba: toca «Al unísono», luego el jingle que espera (por ejemplo, la acapella) y luego el otro (la base): empiezan exactamente a la vez.</span></span><div class="ctl"><button class="btn" id="s-uni">Ver la guía</button></div></div></div>
+        <div class="row"><span class="lb">Al unísono<span class="hint">Botón del enlace, abajo, junto a la barra de tiempo: toca «Al unísono», luego el jingle que espera (por ejemplo, la acapella) y luego el otro (la base): empiezan exactamente a la vez.</span></span><div class="ctl"><button class="btn" id="s-uni">Ver la guía</button></div></div></div>
       <div class="grp note" style="font-size:13.5px;line-height:1.6">
         <h3>Uso</h3>
         <div><b>Tocar</b> una casilla: suena. Tocar una vacía: elegir un audio.</div>
-        <div><b>Deshacer</b>: botón ↶ de arriba o Ctrl+Z; mantenerlo pulsado o Ctrl+Y para rehacer. Sirve para mover, quitar, añadir, huecos, tamaños, paneles y ajustes. Los archivos quitados esperan 12 s antes de ir a la papelera; después, deshacer recupera la casilla, y el archivo se puede sacar de la papelera de Drive.</div>
+        <div><b>Deshacer</b>: botón ↶ de arriba (en el móvil, en el menú ⋮; en modo edición, en la barra naranja) o Ctrl+Z; mantenerlo pulsado o Ctrl+Y para rehacer. Sirve para mover, quitar, añadir, huecos, tamaños, paneles y ajustes. Los archivos quitados esperan 12 s antes de ir a la papelera; después, deshacer recupera la casilla, y el archivo se puede sacar de la papelera de Drive.</div>
         <div><b>Fonoteca</b> (botón de arriba, junto al logo; en pantallas estrechas, abajo a la izquierda): todos tus audios. Cada uno puede estar en los paneles que quieras: toca «Paneles» junto al audio y marca dónde lo quieres; mantén pulsado un audio para seleccionar varios. Quitar un jingle de un panel (arrastrándolo abajo o desde sus ajustes) nunca lo borra: sigue en la Fonoteca. Para borrarlo del todo, «Eliminar de Jinglera» en la Fonoteca o en los ajustes de la casilla. Los ajustes de un jingle (nombre, color, volumen, recorte…) son del audio: valen para todas sus casillas. Para que una casilla tenga los suyos, «Duplicar como audio independiente».</div>
         <div><b>Modo edición</b> (botón del lápiz, arriba): los jingles no suenan. Arrastra una casilla para moverla; toca casillas para marcarlas y usa la barra naranja (opciones del audio, mover a otro panel, quitar del panel); mantén una casilla pulsada sin moverla, o haz doble clic, para abrir sus opciones. Los tiradores naranjas y el pellizco con dos dedos cambian filas y columnas. «Listo» vuelve al modo normal, que es el de antena: ahí tocar solo hace sonar y nada se mueve. La app se abre siempre en modo normal.</div>
         <div><b>Clic derecho</b> (con ratón): en una casilla, sus opciones, sin que suene; en una pestaña, en el nombre del panel o en el fondo del panel, el menú del panel; en el nombre del show, el menú del show.</div>
         <div><b>Casillas vacías</b>: en modo edición, arrástralas para moverlas. Sirven de separadores: llévala entre dos jingles para abrir un hueco, o abajo para quitarla. Lo que pase con el resto depende de Ajustes → Manejo → Comportamiento de los huecos.</div>
         <div><b>Al soltar</b> una casilla que arrastras: en el centro de otra, se intercambian (se marca su borde); entre dos casillas, se inserta y desplaza a las demás hacia la derecha (verás cómo se apartan y una barra naranja).</div>
         <div><b>En modo edición, arrastrar</b>: mover. Para pasarla a otro panel, suéltala sobre su nombre en la barra de abajo (si te detienes encima, se abre ese panel y eliges la casilla) o llévala al borde izquierdo o derecho. Para quitarla, llévala arriba, a «Quitar del panel». </div>
-        <div><b>El nombre del panel</b> (arriba): tócalo, mantenlo pulsado o haz clic derecho para abrir el menú del panel (filas y columnas, nombre, orden…), el mismo que el de su pestaña.</div>
-        <div><b>Al unísono</b> (botón del enlace, arriba): tócalo, toca el jingle que debe esperar (por ejemplo, la acapella; se marca con un icono de enlace) y luego el otro (la base): empiezan exactamente a la vez. Si la acapella tiene ducking, la base suena por debajo.</div>
-        <div><b>Bucle</b> (botón de arriba, junto al nombre del show): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
+        <div><b>El nombre del panel</b> (arriba; en el móvil, su pestaña de abajo): tócalo, mantenlo pulsado o haz clic derecho para abrir el menú del panel (filas y columnas, nombre, orden…). En las pestañas de abajo, tocar la del panel abierto también abre su menú.</div>
+        <div><b>Al unísono</b> (botón del enlace, abajo, junto a la barra de tiempo): tócalo, toca el jingle que debe esperar (por ejemplo, la acapella; se marca con un icono de enlace) y luego el otro (la base): empiezan exactamente a la vez. Si la acapella tiene ducking, la base suena por debajo.</div>
+        <div><b>Bucle</b> (abajo, junto a la barra de tiempo): repite en bucle lo que está sonando; si no suena nada, el próximo jingle que lances sonará en bucle. Se quita solo al parar. Para que un jingle suene siempre en bucle, actívalo en sus ajustes.</div>
         <div><b>Ducking</b>: en los ajustes de una casilla, «Bajar el volumen de los demás mientras suena» hace que ese jingle no corte lo que suena, sino que lo baje mientras se oye. Ideal para acapellas y voces.</div>
-        <div><b>Fijar una casilla</b> (en sus ajustes): no se mueve cuando otros jingles se desplazan.</div>
-        <div><b>Shows</b> (toca el logo y el nombre del show, arriba a la izquierda; en el móvil, el nombre del show encima del panel): cada show es una botonera completa, con sus paneles, para un programa o un DJ. Ese menú empieza por lo del show abierto: cambiarle el nombre, guardar una copia con otro nombre para hacer otra versión («Guardar como…»), enviarlo por WhatsApp, Telegram, correo… (un archivo .zip que quien lo recibe abre en su Jinglera), cerrarlo o eliminarlo. Debajo, los recientes y abrir o crear otros shows. La Fonoteca es común a todos los shows.</div>
+        <div><b>Fijar casillas</b> (modo edición: márcalas y pulsa «Fijar» en la barra naranja): no se mueven cuando otros jingles se desplazan.</div>
+        <div><b>Shows</b> (toca el logo y el nombre del show, arriba a la izquierda): cada show es una botonera completa, con sus paneles, para un programa o un DJ. Ese menú empieza por lo del show abierto: cambiarle el nombre, guardar una copia con otro nombre para hacer otra versión («Guardar como…»), enviarlo por WhatsApp, Telegram, correo… (un archivo .zip que quien lo recibe abre en su Jinglera), cerrarlo o eliminarlo. Debajo, los recientes y abrir o crear otros shows. La Fonoteca es común a todos los shows.</div>
         <div><b>Menú ⋮</b> (arriba a la derecha): Ajustes, Ayuda, instalar Jinglera y actualizar a una versión nueva cuando la haya (el punto verde lo avisa).</div>
         <div><b>Mantener pulsada la pestaña de un panel</b> (abajo), o clic derecho: filas y columnas con + y −, y más opciones.</div>
         <div><b>Franja de deslizar</b> (encima de las pestañas): desliza para cambiar de panel sin tocar las casillas; tocar su tercio izquierdo o derecho va al panel anterior o siguiente. Las pestañas también cambian de panel con un toque.</div>

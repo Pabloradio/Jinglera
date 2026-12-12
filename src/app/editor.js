@@ -195,7 +195,26 @@ function ruleMatches(r, t){
     if(c.t==="duck") return !!t.duck;
     return false; });
 }
-function ruleFor(t){ for(const r of set().colorRules||[]) if(r.on && ruleMatches(r, t)) return r; return null; }
+/* The category of a jingle: the one chosen by hand (if it still exists and is active), else the first whose conditions it meets */
+function ruleFor(t){ const rs=set().colorRules||[];
+  if(t.cat){ const r=rs.find(x=>x.id===t.cat); if(r && r.on) return r; }
+  for(const r of rs) if(r.on && ruleMatches(r, t)) return r; return null; }
+/* Options of a «Categoría» dropdown: «Automática» (by conditions) and every category, the disabled ones marked */
+function catOptions(sel, cur){
+  sel.innerHTML=""; const add=(v, txt)=>{ const o=document.createElement("option"); o.value=v; o.textContent=txt; sel.appendChild(o); return o; };
+  add("", tr("Sin categoría (automática)"));
+  for(const r of set().colorRules||[]) add(r.id, "● "+(ruleLabel(r)||tr("Sin nombre"))+(r.on?"":" "+tr("(desactivada)"))).style.color=r.c;
+  if(cur && ![...sel.options].some(o=>o.value===cur)) cur="";
+  sel.value=cur||"";
+}
+/* Gives audios a category by hand: its colour shows at once (a colour chosen by hand would hide it, so it goes). One undo step */
+function setAudiosCat(keys, cat){
+  const as=keys.map(audioById).filter(a=>a && (a.cat!==cat || (cat && a.color))); if(!as.length) return;
+  const r=(set().colorRules||[]).find(x=>x.id===cat);
+  checkpoint(r ? tr("Categoría «{1}»", ruleLabel(r)) : tr("Quitar la categoría"));
+  as.forEach(a=>{ a.cat=cat; if(cat) a.color=""; });
+  touch(); render();
+}
 function ruleSummary(r){
   const n=v=>String(v).replace(".", ",");
   const p=(r.conds||[]).filter(condReady).map(c=> c.t==="name" ? tr("con «{1}» en el nombre", c.q) : c.t==="noname" ? tr("sin «{1}» en el nombre", c.q)
@@ -333,7 +352,7 @@ function tileSheet(id){
           <div class="note" id="te-file"></div>
           <div class="note" id="te-refs"></div>
         </div>
-        <div class="grp"><h3>Color</h3><div class="swatches" id="te-sw"></div></div>
+        <div class="grp"><h3>Color</h3><div class="row"><label for="te-cat">Categoría</label><div class="ctl"><select id="te-cat"></select></div></div><div class="swatches" id="te-sw"></div></div>
         <div class="grp"><h3>Sonido</h3>
           <div class="row"><label for="te-vol">Volumen<span class="hint" id="te-volv"></span></label><div class="ctl"><input type="range" id="te-vol" min="0" max="2" step="0.01"></div></div>
           <div class="row"><label for="te-norm">Normalizar<span class="hint">Ajusta el volumen de este audio al nivel elegido en Ajustes (${st.normTarget} LUFS), sin pasar de −1 dB en los picos. En Ajustes eliges si se hace al reproducir (una ganancia, sin tocar el archivo) o creando un archivo normalizado.</span></label><div class="ctl"><span class="note" id="te-normv" data-notr></span><button class="btn" id="te-norm">Normalizar</button><button class="btn" id="te-normx">Quitar</button></div></div>
@@ -377,8 +396,11 @@ function tileSheet(id){
     sw.addEventListener("click", e=>{ const b=e.target.closest(".sw"); if(!b) return; a.color=b.dataset.c; sw.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===b)); render(); });
     custom.addEventListener("input", ()=>{ a.color=custom.value; sw.querySelectorAll(".sw").forEach(x=>x.classList.remove("on")); render(); why(); });
     const whyEl=document.createElement("div"); whyEl.id="te-why"; whyEl.className="note"; whyEl.style.cssText="margin-top:4px;font-size:12px"; sw.after(whyEl);
-    const why=()=>{ const r=!a.color && ruleFor(a); whyEl.textContent = r ? tr("Automático: «{1}» (Ajustes → Pantalla y paneles → Colores automáticos).", ruleLabel(r)) : ""; };
+    const why=()=>{ const r=!a.color && ruleFor(a); whyEl.textContent = r && r.id===a.cat ? tr("Color de su categoría «{1}».", ruleLabel(r)) : r ? tr("Automático: «{1}» (Ajustes → Pantalla y paneles → Colores automáticos).", ruleLabel(r)) : ""; };
     sw.addEventListener("click", ()=>setTimeout(why,0)); why();
+    // a category chosen by hand: its colour shows (the colour chosen by hand goes back to «Automático»)
+    const cs=$("#te-cat",sh); catOptions(cs, a.cat);
+    cs.onchange=()=>{ a.cat=cs.value; if(a.cat){ a.color=""; sw.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on", x===auto)); } render(); why(); };
     const vol=$("#te-vol",sh), volv=$("#te-volv",sh);
     const showVol=()=>{ const v=+vol.value; volv.textContent = v<=0.0001 ? "silencio" : (20*Math.log10(v)>=0?"+":"")+(20*Math.log10(v)).toFixed(1)+" dB"; };
     vol.value=a.vol; showVol(); vol.oninput=()=>{ a.vol=+vol.value; showVol(); };

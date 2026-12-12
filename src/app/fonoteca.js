@@ -192,7 +192,7 @@ async function markDuplicates(list){
 }
 const dupNote = n => tr("{1} audio(s) ya estaban en tu Fonoteca y no se han duplicado", n);
 /* Settings that make two audios with the same file sound and look the same (what a tile shows) */
-const audioLook = a => JSON.stringify([a.name, a.color, a.vol, a.fadeIn, a.fadeOut, a.loop, a.trimStart, a.trimEnd, a.retap, a.mix, a.hotkey, a.duck, a.norm, a.nf]);
+const audioLook = a => JSON.stringify([a.name, a.color, a.vol, a.fadeIn, a.fadeOut, a.loop, a.trimStart, a.trimEnd, a.retap, a.mix, a.hotkey, a.duck, a.norm, a.nf, a.cat]);
 /* Audios of the Fonoteca repeated (same file content) that can go: [{keep, drop:[…]}].
    The one on most tiles stays; a copy goes if it is on no tile, or if it looks and sounds exactly like the one that stays
    (copies made on purpose with «Duplicar como audio independiente» have their own name or settings and stay) */
@@ -245,8 +245,28 @@ function openDock(build){
   sh._close=close;
   document.body.appendChild(sh); document.body.classList.add("dock-open"); { const b=$("#libbtn"); if(b) b.classList.add("on"); }
   build(sh, close);
+  dockWidth(sh);
   window.dispatchEvent(new Event("resize"));   // the board is narrower now: lay it out again (dockFit too)
   return close;
+}
+/* The Fonoteca's width: its right edge can be dragged (mouse, finger or pen) to see long names; saved on this device (DEV.libW).
+   Not on narrow screens (phone held upright), where the board needs what is left. Double click or double tap: the usual width */
+function applyDockW(){ const w=+DEV.libW||0, st=document.documentElement.style;
+  if(w){ st.setProperty("--dockw-user", w+"px"); document.documentElement.classList.add("dockw-set"); }
+  else { st.removeProperty("--dockw-user"); document.documentElement.classList.remove("dockw-set"); } }
+function dockWidth(sh){
+  applyDockW();
+  const h=document.createElement("div"); h.className="lib-resize"; h.title=tr("Arrastra para cambiar el ancho de la Fonoteca (doble clic: ancho normal)"); h.setAttribute("aria-hidden","true");
+  sh.appendChild(h);
+  let raf=0; const relayout=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; window.dispatchEvent(new Event("resize")); }); };
+  h.addEventListener("pointerdown", e=>{ if(e.button>0) return; e.preventDefault(); e.stopPropagation();
+    try{ h.setPointerCapture(e.pointerId); }catch(_){}
+    const x0=e.clientX, w0=sh.getBoundingClientRect().width; document.body.classList.add("dock-resizing");
+    const mv=ev=>{ DEV.libW=Math.round(Math.max(260, Math.min(innerWidth-320, 900, w0+ev.clientX-x0))); applyDockW(); relayout(); };
+    const up=()=>{ h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+      document.body.classList.remove("dock-resizing"); persistDev(); relayout(); };
+    h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up); });
+  h.addEventListener("dblclick", ()=>{ DEV.libW=0; persistDev(); applyDockW(); relayout(); });
 }
 /* With the Fonoteca open the board is narrower than the window, so the narrow-screen layout cannot come from @media (window width):
    these classes say how wide the app really is (CSS below, body.dock-open.app-*) */
@@ -303,7 +323,7 @@ function librarySheet(){
   openDock((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2>Fonoteca</h2><span class="note" id="lib-n"></span><button class="ib" id="lib-close" title="Cerrar la Fonoteca" aria-label="Cerrar la Fonoteca">✕</button></div>
       <div class="sh-b">
-        <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button><button class="btn" id="lib-sfx" title="20 efectos de sonido de uso libre, en un panel nuevo">Efectos gratis…</button></div>
+        <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option><optgroup label="Categoría" id="lib-fc"></optgroup></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button><button class="btn" id="lib-sfx" title="20 efectos de sonido de uso libre, en un panel nuevo">Efectos gratis…</button></div>
         <div class="lib-drop" id="lib-drop">Arrastra aquí tus audios (o una carpeta) para cargarlos a la Fonoteca</div>
         <div class="lib-more" id="lib-more" hidden><span data-notr></span>${GDRIVE_OK?'<button class="btn" id="lib-more-gd" data-google>Buscar en Google Drive</button>':''}<button class="btn" id="lib-more-dev">Buscar en este dispositivo</button></div>
         <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
@@ -329,18 +349,21 @@ function librarySheet(){
           toast(tr("{1} audio(s) eliminados", ks.length), false, { label:"Deshacer", fn:undo }); };
         $("#lf-x",sh).onclick=()=>{ selMode=false; sel.clear(); draw(); };
       } else {
-        foot.innerHTML='<span class="note" style="flex:1;align-self:center">Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic).</span><button class="btn" id="lib-zip" title="Un archivo .zip con todos tus shows, la Fonoteca y sus audios, para guardarlo donde quieras o llevarlo a otro equipo">Descargar copia</button><button class="btn pri" id="lib-x">Hecho</button>';
+        foot.innerHTML='<span class="note" style="flex:1;align-self:center">Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Toca el color de un audio para elegir su categoría. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic).</span><button class="btn" id="lib-zip" title="Un archivo .zip con todos tus shows, la Fonoteca y sus audios, para guardarlo donde quieras o llevarlo a otro equipo">Descargar copia</button><button class="btn pri" id="lib-x">Hecho</button>';
         $("#lib-zip",sh).onclick=()=>exportZip();
         $("#lib-x",sh).onclick=close;
       }
     };
     const draw=()=>{
+      fillCats();
       // alphabetical order, fixed while the Fonoteca is open: ticking a panel neither moves nor hides the audio
       const all=audioGroups();
       if(all.some(g=>!order.has(g.k))){ const byName=[...all].sort((a,b)=>(a.t.name||a.t.file||"").localeCompare(b.t.name||b.t.file||"", LANG, { numeric:true, sensitivity:"base" })); order.clear(); byName.forEach((g,i)=>order.set(g.k,i)); }
       all.sort((a,b)=>order.get(a.k)-order.get(b.k));
       for(const k of [...sel]) if(!all.some(g=>g.k===k)) sel.delete(k);
-      const items=all.filter(g=>(filt==="all" || sticky.has(g.k) || (filt==="free")===!g.pages.length) && (!q || ((g.t.name||"")+" "+(g.t.file||"")).toLowerCase().includes(q)));
+      const fcat = filt.startsWith("cat:") ? filt.slice(4) : null;
+      const okF = g => filt==="all" || sticky.has(g.k) || (fcat!=null ? ((ruleFor(g.t)||{}).id||"")===fcat : (filt==="free")===!g.pages.length);
+      const items=all.filter(g=>okF(g) && (!q || ((g.t.name||"")+" "+(g.t.file||"")).toLowerCase().includes(q)));
       $("#lib-n",sh).textContent = tr("{1} audio(s) · {2} sin panel", all.length, all.filter(g=>!g.pages.length).length);
       $("#lib-sel",sh).hidden = selMode; shown=items.map(g=>g.k);
       list.innerHTML="";
@@ -348,10 +371,12 @@ function librarySheet(){
       else if(!items.length) list.innerHTML='<div class="note">Ningún audio coincide con la búsqueda.</div>';
       const makeRow=g=>{ const t=g.t;
         const r=document.createElement("div"); r.className="lib-row"+(t.missing?" missing":"")+(sel.has(g.k)?" sel":""); r.dataset.k=g.k;
-        r.innerHTML=(selMode?'<input type="checkbox" class="lib-ck">':'<span class="lib-grip" title="Arrastra a una casilla del panel">⠿</span>')+'<span class="sw0"></span><div class="t"><b data-notr></b><span data-notr></span></div><button class="btn" data-a="play" title="Probar">▶</button>'+(selMode?'':'<button class="btn lib-del" data-a="del" title="Eliminar de Jinglera" aria-label="Eliminar de Jinglera">'+ICON.trash+'</button>')+'<div class="lib-pans"></div>';
+        r.innerHTML=(selMode?'<input type="checkbox" class="lib-ck">':'<span class="lib-grip" title="Arrastra a una casilla del panel">⠿</span>')+'<label class="sw0" title="Categoría"><select class="lib-cat" data-a="cat" aria-label="Categoría"></select></label><div class="t"><b data-notr></b><span data-notr></span></div><button class="btn" data-a="play" title="Probar">▶</button>'+(selMode?'':'<button class="btn lib-del" data-a="del" title="Eliminar de Jinglera" aria-label="Eliminar de Jinglera">'+ICON.trash+'</button>')+'<div class="lib-pans"></div>';
         if(selMode) r.querySelector(".lib-ck").checked=sel.has(g.k);
-        r.querySelector(".sw0").style.background=t.color||"var(--line)";
-        r.querySelector("b").textContent=t.name||stripExt(t.file);
+        { const rc=ruleFor(t); r.querySelector(".sw0").style.background=tileColor(t);
+          const cs=r.querySelector(".lib-cat"); catOptions(cs, t.cat); r.querySelector(".sw0").title=tr("Categoría")+": "+(rc ? ruleLabel(rc) : tr("ninguna"))+" · "+tr("toca para cambiarla");
+          cs.onchange=()=>{ sticky.add(g.k); setAudiosCat(selMode && sel.has(g.k) ? [...sel] : [g.k], cs.value); draw(); }; }
+        { const nm=t.name||stripExt(t.file); r.querySelector("b").textContent=nm; r.querySelector("b").title = t.file && t.file!==nm ? nm+"\n"+t.file : nm; }
         r.querySelector(".t span").textContent=(g.pages.length ? "" : tr("Sin panel")+(t.duration?" · ":""))+(t.duration?fmtTime(t.duration):"");
         const pans=r.querySelector(".lib-pans");
         PV().forEach(p=>{ const on=g.pages.includes(p); const c=document.createElement("button"); c.className="pchip"+(on?" on":""); c.dataset.a="pc"; c.setAttribute("data-notr",""); c.textContent=p.name;
@@ -403,6 +428,10 @@ function librarySheet(){
       if(more>0){ const mb=document.createElement("button"); mb.className="btn"; mb.style.alignSelf="center"; mb.textContent=tr("Mostrar {1} más", Math.min(100, more)); mb.onclick=()=>{ limit+=100; draw(); }; list.appendChild(mb); }
       drawFoot();
     };
+    // the category filter lists the categories as they are now (they can change in Settings while the Fonoteca is open)
+    const fillCats=()=>{ const og=$("#lib-fc",sh); og.innerHTML=""; for(const r of set().colorRules||[]){ if(!r.on) continue; const o=document.createElement("option"); o.value="cat:"+r.id; o.textContent="● "+(ruleLabel(r)||tr("Sin nombre")); o.style.color=r.c; og.appendChild(o); }
+      const o=document.createElement("option"); o.value="cat:"; o.textContent=tr("Sin categoría"); og.appendChild(o);
+      if(![...$("#lib-f",sh).options].some(o=>o.value===filt)) filt="all"; $("#lib-f",sh).value=filt; };
     $("#lib-f",sh).onchange=e=>{ filt=e.target.value; sticky.clear(); limit=100; draw(); };
     $("#lib-o",sh).value=sortBy; $("#lib-o",sh).onchange=e=>{ sortBy=e.target.value; DEV.libSort=sortBy; persistDev(); limit=100; draw(); };
     $("#lib-close",sh).onclick=close;

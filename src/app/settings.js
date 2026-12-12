@@ -57,7 +57,7 @@ function settingsSheet(tab="sound"){
         ${chk("pulse","Mover la casilla mientras suena","La casilla late con el sonido, como cuando se pulsa, para ver de un vistazo qué está sonando")}
         </div>
         <div class="grp"><h3>Colores automáticos</h3>
-        <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Escribe el nombre y elige las condiciones; las que dejes vacías no cuentan. Si un jingle encaja en varias, manda la que esté más arriba: ordénalas arrastrando ⠿ o con ↑ ↓.</p>
+        <p class="note" style="margin:0">Colorea los jingles por tipo, sin ir uno a uno. Solo los que no tienen un color elegido a mano. Escribe el nombre y elige las condiciones; las que dejes vacías no cuentan. Si un jingle encaja en varias, manda la que esté más arriba: ordénalas arrastrando ⠿ o con ↑ ↓. También puedes dar una categoría a un audio a mano (en la Fonoteca, tocando su color, o en sus opciones): esa manda sobre las condiciones, y una categoría sin condiciones sirve solo para eso.</p>
         <div id="s-crules" class="crules"></div>
         </div>
         <div class="grp"><h3>Aspecto e idioma</h3>

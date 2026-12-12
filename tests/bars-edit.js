@@ -82,7 +82,16 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await pp.waitForTimeout(300);
   ok(await pp.evaluate(()=>document.querySelector('#st').closest('#bartray')!==null), 'móvil: con el dedo, el estado arrastrado a la bandeja');
   await pp.screenshot({path:SP+'v61-barras-movil.png'});
-  await pp.evaluate(()=>setEditMode(false)); await pp.waitForTimeout(200); await pp.tap('#morebtn'); await pp.waitForTimeout(200);
+  // 0.61.1: «Listo» on the right while arranging the bars; «Barras» visible on the phone's orange bar
+  ok(await pp.evaluate(()=>{ const ok=document.querySelector('#eb-ok').getBoundingClientRect(), bb=document.querySelector('#eb-bars').getBoundingClientRect(); return ok.left>bb.right-1; }), '0.61.1: con «Barras», «Listo» queda a la derecha');
+  // the same buttons on the phone held sideways
+  await pp.setViewportSize({ width:915, height:412 }); await pp.waitForTimeout(400);
+  ok(await pp.evaluate(()=>document.querySelector('#st').closest('#bartray')!==null && Bars.size()==='low'), '0.61.1: tumbado, el estado también está fuera de las barras (los mismos botones que en vertical)');
+  await pp.setViewportSize({ width:412, height:915 }); await pp.waitForTimeout(400);
+  // the pencil ends both modes
+  await pp.tap('#editbtn'); await pp.waitForTimeout(250);
+  ok(await pp.evaluate(()=>!arranging && !Bars.editing()), '0.61.1: el lápiz cierra a la vez las barras y el modo edición');
+  await pp.tap('#morebtn'); await pp.waitForTimeout(200);
   const pm=await pp.evaluate(()=>[...document.querySelectorAll('.menu button')].map(x=>x.textContent.trim()));
   ok(pm.includes('Almacenamiento y sesión…'), 'móvil: ⋮ ofrece «Almacenamiento y sesión…»');
   console.log('    ERRORES: '+(errs.length?errs.join(' | '):'ninguno'));

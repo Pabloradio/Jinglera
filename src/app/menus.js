@@ -167,7 +167,7 @@ const EditSel = (() => {
   }
   const has=id=>sel.has(id) && sel.size>1;
   /* the bar is one line: the actions that do not fit go into its ⋮, last ones first */
-  const OVER=["eb-all","eb-rm","eb-pin","eb-opt","eb-lib","eb-bars","eb-redo"];
+  const OVER=["eb-all","eb-rm","eb-pin","eb-opt","eb-lib","eb-redo","eb-bars"];   // «Barras» the last to go
   function fit(){
     const bar=$("#editbar"); if(!bar || !arranging) return;
     const more=$("#eb-more"), lib=$("#eb-lib");

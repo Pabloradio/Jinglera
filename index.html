@@ -364,6 +364,7 @@ body.low .side .stop{margin-top:auto;flex:none;width:56px;height:56px;padding:0;
 /* arranging the bars (edit mode → «Barras», 0.61): the top bar comes back under the orange bar, every icon that can move has a
    dotted outline, and the tray holds the icons that are in no bar */
 body.barsedit:not(.low) .top{display:flex}
+body.barsedit #eb-ok{order:9;margin-left:auto}   /* arranging the bars: «Listo» on the right, where a finished drag ends */
 #bartray{display:none} body.barsedit #bartray{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:52px;margin:0 0 6px;padding:6px 10px;border:2px dashed var(--line);border-radius:12px}
 #bartray .bt-l{font-weight:600;font-size:13px;color:var(--muted)} #bartray .bt-items{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #bartray .note{flex:1;min-width:140px;font-size:12.5px} #bartray .note[hidden]{display:none} #bartray #bt-reset{margin-left:auto}
@@ -786,7 +787,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.61.0";
+const APP_VERSION = "0.61.1";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -4099,18 +4100,23 @@ const Bars = (() => {
   /* the layout for a size: the default, with the user's arrangement of the editable slots on top. Anything the saved layout
      does not mention (an item added in a later version) stays where the default puts it; fixed items cannot be lost */
   function layout(s){
-    const L=clone(DEFAULTS[s]), u=DEV.bars && DEV.bars[s];
-    if(!u || typeof u!=="object") return L;
-    const seen=new Set(), off=new Set((Array.isArray(u.off)?u.off:[]).filter(k=>MOVABLE.includes(k)));
+    const L=clone(DEFAULTS[s]), all=DEV.bars||{}, u=all[s] && typeof all[s]==="object" ? all[s] : null;
+    // a phone upright and sideways shows the same buttons (only their places differ): one «off» list for both
+    const shared = s!=="wide" && Array.isArray(all.mobileOff) ? all.mobileOff : null;
+    if(!u && !shared) return L;
+    const seen=new Set(), off=new Set(((shared || (u && u.off)) || []).filter(k=>MOVABLE.includes(k)));
     for(const slot of EDITABLE[s]){
-      const list=Array.isArray(u[slot]) ? u[slot] : DEFAULTS[s][slot];
+      const list=u && Array.isArray(u[slot]) ? u[slot] : DEFAULTS[s][slot];
       L[slot]=list.filter(k=>MOVABLE.includes(k) && !seen.has(k) && !off.has(k) && seen.add(k));
     }
     // fixed items keep their default slot and their place in it
     for(const slot of EDITABLE[s]) DEFAULTS[s][slot].forEach((k,i)=>{ if(FIXED.includes(k)) L[slot].splice(Math.min(i, L[slot].length), 0, k); });
     if(s==="low"){ L.left=["show", ...L.left.filter(k=>k!=="show")]; L.right=[...L.right.filter(k=>k!=="stop"), "stop"]; }
     // new items, unknown to the saved layout: where the default has them
-    for(const slot of EDITABLE[s]) DEFAULTS[s][slot].forEach(k=>{ if(MOVABLE.includes(k) && !seen.has(k) && !off.has(k)) L[slot].push(k); });
+    for(const slot of EDITABLE[s]) DEFAULTS[s][slot].forEach(k=>{ if(MOVABLE.includes(k) && !seen.has(k) && !off.has(k)){ L[slot].push(k); seen.add(k); } });
+    // shown on the other phone layout but in no slot of this one: at the end of the main bar (top on a phone, left side bar sideways)
+    if(shared) for(const k of MOVABLE) if(!seen.has(k) && !off.has(k)){ const sl = s==="low" ? "left" : "topB"; L[sl].push(k); seen.add(k); }
+    if(s==="low"){ L.left=["show", ...L.left.filter(k=>k!=="show")]; L.right=[...L.right.filter(k=>k!=="stop"), "stop"]; }
     return L;
   }
   function put(slot, items){
@@ -4149,11 +4155,11 @@ const Bars = (() => {
   function save(L){
     const u={ off:MOVABLE.filter(k=>!Object.values(L).some(v=>v.includes(k))) };
     for(const slot of EDITABLE[size]) u[slot]=L[slot].filter(k=>MOVABLE.includes(k));
-    DEV.bars={ ...(DEV.bars||{}), [size]:u }; persistDev();
+    DEV.bars={ ...(DEV.bars||{}), [size]:u }; if(size!=="wide") DEV.bars.mobileOff=u.off; persistDev();
     if(!DEV.barsTold){ DEV.barsTold=1; persistDev(); toast(tr("Las barras se guardan en este dispositivo: el móvil y el ordenador pueden tener las suyas.")); }
   }
   function restore(){
-    if(DEV.bars && DEV.bars[size]){ const b={...DEV.bars}; delete b[size]; DEV.bars=b; persistDev(); }
+    if(DEV.bars){ const b={...DEV.bars}; delete b[size]; if(size!=="wide") delete b.mobileOff; DEV.bars=b; persistDev(); }
     place(true); toast(tr("Barras como al principio"));
   }
   function tray(){
@@ -4233,7 +4239,8 @@ const Bars = (() => {
     };
     document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
     // while arranging the bars, the icons are things to move, not buttons
-    document.addEventListener("click", e=>{ if(editing && e.target.closest(".bar-it")){ e.preventDefault(); e.stopPropagation(); } }, true);
+    // (the pencil still ends edit mode, bars included: the way in is the way out)
+    document.addEventListener("click", e=>{ if(editing && e.target.closest(".bar-it") && !e.target.closest("#editbtn")){ e.preventDefault(); e.stopPropagation(); } }, true);
   }
   function bind(){
     $("#eb-bars").onclick=()=>setEditing(!editing);
@@ -6825,7 +6832,7 @@ const EditSel = (() => {
   }
   const has=id=>sel.has(id) && sel.size>1;
   /* the bar is one line: the actions that do not fit go into its ⋮, last ones first */
-  const OVER=["eb-all","eb-rm","eb-pin","eb-opt","eb-lib","eb-bars","eb-redo"];
+  const OVER=["eb-all","eb-rm","eb-pin","eb-opt","eb-lib","eb-redo","eb-bars"];   // «Barras» the last to go
   function fit(){
     const bar=$("#editbar"); if(!bar || !arranging) return;
     const more=$("#eb-more"), lib=$("#eb-lib");

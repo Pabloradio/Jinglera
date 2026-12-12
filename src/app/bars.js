@@ -35,18 +35,23 @@ const Bars = (() => {
   /* the layout for a size: the default, with the user's arrangement of the editable slots on top. Anything the saved layout
      does not mention (an item added in a later version) stays where the default puts it; fixed items cannot be lost */
   function layout(s){
-    const L=clone(DEFAULTS[s]), u=DEV.bars && DEV.bars[s];
-    if(!u || typeof u!=="object") return L;
-    const seen=new Set(), off=new Set((Array.isArray(u.off)?u.off:[]).filter(k=>MOVABLE.includes(k)));
+    const L=clone(DEFAULTS[s]), all=DEV.bars||{}, u=all[s] && typeof all[s]==="object" ? all[s] : null;
+    // a phone upright and sideways shows the same buttons (only their places differ): one «off» list for both
+    const shared = s!=="wide" && Array.isArray(all.mobileOff) ? all.mobileOff : null;
+    if(!u && !shared) return L;
+    const seen=new Set(), off=new Set(((shared || (u && u.off)) || []).filter(k=>MOVABLE.includes(k)));
     for(const slot of EDITABLE[s]){
-      const list=Array.isArray(u[slot]) ? u[slot] : DEFAULTS[s][slot];
+      const list=u && Array.isArray(u[slot]) ? u[slot] : DEFAULTS[s][slot];
       L[slot]=list.filter(k=>MOVABLE.includes(k) && !seen.has(k) && !off.has(k) && seen.add(k));
     }
     // fixed items keep their default slot and their place in it
     for(const slot of EDITABLE[s]) DEFAULTS[s][slot].forEach((k,i)=>{ if(FIXED.includes(k)) L[slot].splice(Math.min(i, L[slot].length), 0, k); });
     if(s==="low"){ L.left=["show", ...L.left.filter(k=>k!=="show")]; L.right=[...L.right.filter(k=>k!=="stop"), "stop"]; }
     // new items, unknown to the saved layout: where the default has them
-    for(const slot of EDITABLE[s]) DEFAULTS[s][slot].forEach(k=>{ if(MOVABLE.includes(k) && !seen.has(k) && !off.has(k)) L[slot].push(k); });
+    for(const slot of EDITABLE[s]) DEFAULTS[s][slot].forEach(k=>{ if(MOVABLE.includes(k) && !seen.has(k) && !off.has(k)){ L[slot].push(k); seen.add(k); } });
+    // shown on the other phone layout but in no slot of this one: at the end of the main bar (top on a phone, left side bar sideways)
+    if(shared) for(const k of MOVABLE) if(!seen.has(k) && !off.has(k)){ const sl = s==="low" ? "left" : "topB"; L[sl].push(k); seen.add(k); }
+    if(s==="low"){ L.left=["show", ...L.left.filter(k=>k!=="show")]; L.right=[...L.right.filter(k=>k!=="stop"), "stop"]; }
     return L;
   }
   function put(slot, items){
@@ -85,11 +90,11 @@ const Bars = (() => {
   function save(L){
     const u={ off:MOVABLE.filter(k=>!Object.values(L).some(v=>v.includes(k))) };
     for(const slot of EDITABLE[size]) u[slot]=L[slot].filter(k=>MOVABLE.includes(k));
-    DEV.bars={ ...(DEV.bars||{}), [size]:u }; persistDev();
+    DEV.bars={ ...(DEV.bars||{}), [size]:u }; if(size!=="wide") DEV.bars.mobileOff=u.off; persistDev();
     if(!DEV.barsTold){ DEV.barsTold=1; persistDev(); toast(tr("Las barras se guardan en este dispositivo: el móvil y el ordenador pueden tener las suyas.")); }
   }
   function restore(){
-    if(DEV.bars && DEV.bars[size]){ const b={...DEV.bars}; delete b[size]; DEV.bars=b; persistDev(); }
+    if(DEV.bars){ const b={...DEV.bars}; delete b[size]; if(size!=="wide") delete b.mobileOff; DEV.bars=b; persistDev(); }
     place(true); toast(tr("Barras como al principio"));
   }
   function tray(){
@@ -169,7 +174,8 @@ const Bars = (() => {
     };
     document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
     // while arranging the bars, the icons are things to move, not buttons
-    document.addEventListener("click", e=>{ if(editing && e.target.closest(".bar-it")){ e.preventDefault(); e.stopPropagation(); } }, true);
+    // (the pencil still ends edit mode, bars included: the way in is the way out)
+    document.addEventListener("click", e=>{ if(editing && e.target.closest(".bar-it") && !e.target.closest("#editbtn")){ e.preventDefault(); e.stopPropagation(); } }, true);
   }
   function bind(){
     $("#eb-bars").onclick=()=>setEditing(!editing);

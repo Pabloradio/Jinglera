@@ -7,7 +7,7 @@
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.60.0";
+const APP_VERSION = "0.61.0";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }

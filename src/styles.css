@@ -343,10 +343,10 @@ body.arranging #editbar{display:flex} body.arranging .top{display:none}
    (lowFit moves them): left, what belongs to the show (show, status, Fonoteca, loop, unison); right, edit, ⋮, volume and PARAR at the
    bottom, under the right thumb; one thin row at the bottom with the panel tabs and the time bar */
 .side{display:none}
-body.low #app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto auto;column-gap:8px}
+body.low #app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;column-gap:8px}
 body.low #bannerslot{grid-column:1/-1;grid-row:1} body.low .top{display:none}
-body.low #editbar{grid-column:2;grid-row:2} body.low .board{grid-column:2;grid-row:3} body.low .swipezone{grid-column:2;grid-row:4}
-body.low .bottom{grid-column:2;grid-row:5;padding-block:4px max(6px,env(safe-area-inset-bottom,0px))}
+body.low #editbar{grid-column:2;grid-row:2} body.low #bartray{grid-column:2;grid-row:3} body.low .board{grid-column:2;grid-row:4} body.low .swipezone{grid-column:2;grid-row:5}
+body.low .bottom{grid-column:2;grid-row:6;padding-block:4px max(6px,env(safe-area-inset-bottom,0px))}
 body.low .side{display:flex;flex-direction:column;align-items:center;gap:6px;grid-row:2/-1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-block:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-bottom,0px))}
 body.low .side::-webkit-scrollbar{display:none}
 body.low .side.l{grid-column:1} body.low .side.r{grid-column:3}
@@ -361,6 +361,17 @@ body.low .side .stop{margin-top:auto;flex:none;width:56px;height:56px;padding:0;
 #editbar .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;padding:0 10px;min-height:0;height:30px;white-space:nowrap}#editbar .btn[hidden]{display:none}
 #editbar .btn:disabled{opacity:.45}
 #editbar .btn.pri{background:#fff;color:var(--accent);border-color:#fff}
+/* arranging the bars (edit mode → «Barras», 0.61): the top bar comes back under the orange bar, every icon that can move has a
+   dotted outline, and the tray holds the icons that are in no bar */
+body.barsedit:not(.low) .top{display:flex}
+#bartray{display:none} body.barsedit #bartray{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:52px;margin:0 0 6px;padding:6px 10px;border:2px dashed var(--line);border-radius:12px}
+#bartray .bt-l{font-weight:600;font-size:13px;color:var(--muted)} #bartray .bt-items{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#bartray .note{flex:1;min-width:140px;font-size:12.5px} #bartray .note[hidden]{display:none} #bartray #bt-reset{margin-left:auto}
+#bartray.drop{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+body.barsedit .bar-it{outline:2px dashed var(--accent);outline-offset:2px;cursor:grab;touch-action:none}
+.bar-dragging{opacity:.3} #morebtn.drop{outline:3px solid var(--accent);outline-offset:2px}
+.barghost{position:fixed;z-index:90;pointer-events:none;margin:0;opacity:.92;box-shadow:0 8px 24px rgba(0,0,0,.3);outline:2px solid var(--accent)!important}
+#barmark{position:fixed;z-index:89;background:var(--accent);border-radius:2px;pointer-events:none}
 @media (max-width:640px){#editbar{gap:6px}#editbar .eb-t{font-size:13px}#editbar .btn{padding:0 8px;font-size:13px}}
 
 .ghost.empty{background:var(--panel2);border-style:solid}

@@ -101,6 +101,7 @@ function pageCtx(p, anchor){
    options; handles and pinching change rows and columns. Not remembered: the app always opens ready to play. */
 let arranging=false;
 function setEditMode(on){
+  if(!on && Bars.editing()) Bars.setEditing(false);
   arranging=!!on; document.body.classList.toggle("arranging", arranging);
   const b=$("#editbtn"); if(b){ b.classList.toggle("on", arranging); b.setAttribute("aria-pressed", arranging ? "true" : "false"); b.title = arranging ? tr("Terminar de editar") : tr("Modo edición: mover, marcar y quitar casillas, cambiar filas y columnas"); }
   EditSel.clear(); render(); updateUndoBtn(); EditSel.fit();
@@ -113,7 +114,7 @@ const EditSel = (() => {
     document.querySelectorAll(".tile.sel").forEach(t=>{ if(!sel.has(t.dataset.id)) t.classList.remove("sel"); });
     for(const id of ids){ const t=document.querySelector(`.tile[data-id="${CSS.escape(id)}"]`); if(t) t.classList.add("sel"); }
     const tx=$("#eb-t"); if(!tx) return;
-    tx.textContent = ids.length ? tr("{1} marcada(s)", ids.length) : tr("Editando: arrastra para mover, toca para marcar");
+    tx.textContent = Bars.editing() ? tr("Arrastra los iconos de las barras") : ids.length ? tr("{1} marcada(s)", ids.length) : tr("Editando: arrastra para mover, toca para marcar");
     $("#eb-opt").disabled = ids.length!==1; $("#eb-mv").disabled = !ids.length || PV().length<2; $("#eb-rm").disabled = !ids.length;
     const pinned=ids.length && ids.every(id=>findTile(id).t.pinned), pb=$("#eb-pin");
     pb.disabled=!ids.length; pb.textContent = pinned ? tr("Soltar") : tr("Fijar"); pb.classList.toggle("on", !!pinned);
@@ -166,12 +167,14 @@ const EditSel = (() => {
   }
   const has=id=>sel.has(id) && sel.size>1;
   /* the bar is one line: the actions that do not fit go into its ⋮, last ones first */
-  const OVER=["eb-all","eb-rm","eb-pin","eb-opt","eb-lib","eb-redo"];
+  const OVER=["eb-all","eb-rm","eb-pin","eb-opt","eb-lib","eb-bars","eb-redo"];
   function fit(){
     const bar=$("#editbar"); if(!bar || !arranging) return;
     const more=$("#eb-more"), lib=$("#eb-lib");
     lib.dataset.off = Bars.off("lib") || Bars.inTop("lib") ? "" : "1";   // the Fonoteca button is already in sight (bottom or side bar)
-    for(const id of OVER) $("#"+id).hidden = id==="eb-lib" && !!lib.dataset.off;
+    const be=Bars.editing(), TILE=["eb-all","eb-rm","eb-pin","eb-opt","eb-mv","eb-lib"];
+    for(const id of OVER) $("#"+id).hidden = id==="eb-lib" && !!lib.dataset.off || be && TILE.includes(id);
+    $("#eb-mv").hidden = be;   // arranging the bars: the tiles' actions step aside
     more.hidden=true;
     const t=$("#eb-t"), tooTight=()=>bar.scrollWidth>bar.clientWidth+1 || t.clientWidth<70;
     if(!tooTight()) return;
@@ -179,7 +182,7 @@ const EditSel = (() => {
     for(const id of OVER){ const b=$("#"+id); if(b.hidden) continue; b.hidden=true; if(!tooTight()) break; }
   }
   function moreMenu(){
-    const items=OVER.slice().reverse().map(id=>$("#"+id)).filter(b=>b.hidden && !(b.id==="eb-lib" && b.dataset.off))
+    const items=OVER.slice().reverse().map(id=>$("#"+id)).filter(b=>b.hidden && !(b.id==="eb-lib" && b.dataset.off) && !(Bars.editing() && ["eb-all","eb-rm","eb-pin","eb-opt","eb-lib"].includes(b.id)))
       .map(b=>({ label:b.getAttribute("aria-label")||b.textContent, disabled:b.disabled, run:()=>b.click() }));
     popMenu($("#eb-more"), "", items);
   }

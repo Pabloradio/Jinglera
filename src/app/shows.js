@@ -100,6 +100,11 @@ function appMenu(anchor){
       { label: hist.length ? tr("Deshacer: {1}", hist[hist.length-1].label) : tr("Nada que deshacer"), icon:"undo", disabled:!hist.length, run:undo },
       { label: redoSt.length ? tr("Rehacer: {1}", redoSt[redoSt.length-1].label) : tr("Nada que rehacer"), icon:"redo", disabled:!redoSt.length, run:redo },
       { label:tr("Historial de tus shows…"), icon:"clock", run:()=>backupsSheet() }, "-" ] : []),
+    ...(!Bars.off("undo") && Bars.off("redo") ? [{ label: redoSt.length ? tr("Rehacer: {1}", redoSt[redoSt.length-1].label) : tr("Nada que rehacer"), icon:"redo", disabled:!redoSt.length, run:redo }, "-"] : []),
+    // the other icons that the user took out of the bars (edit mode → Barras): same action as their button
+    ...[["lib","Fonoteca","lib"],["add","Añadir audios…","addj"],["loop","Bucle","loop"],["uni","Al unísono","link"],["edit","Modo edición","edit"],["st","Almacenamiento y sesión…",""]]
+      .filter(([k])=>Bars.off(k)).map(([k,l,ic])=>({ label:tr(l), icon:ic, run:()=>{ const b=document.querySelector({lib:"#libbtn",add:"#addbtn",loop:"#loopbtn",uni:"#unibtn",edit:"#editbtn",st:"#st"}[k]); if(b) b.click(); } })),
+    ...(Bars.off("vol") ? [{ label:tr("Volumen general"), icon:"vol", run:()=>volPop(anchor) }] : []),
     ...(document.fullscreenEnabled && !IN_FRAME && Bars.off("fs") ? [{ label: document.fullscreenElement ? tr("Salir de la pantalla completa") : tr("Pantalla completa"), icon: document.fullscreenElement ? "unfull" : "full", run:toggleFS, nofs:true }] : []),
     { label:tr("Ajustes"), icon:"gear", run:()=>settingsSheet() },
     ...(canOfferInstall() ? [{ label:tr("Instalar Jinglera…"), icon:"install", run:installEntry, nofs:true }] : []),

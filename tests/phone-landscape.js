@@ -37,6 +37,12 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
     ok(await page.evaluate(()=>!document.querySelector('.volpop')), '0.56.1: tocar otra vez el altavoz cierra la ventana del volumen (no hace falta mantenerlo)'); }
   await shut();
   await page.screenshot({path:SP+'v56-tumbado.png'});
+  // 0.59.2: the Fonoteca's footer is one compact row (its explanation hid the list)
+  await page.tap('#libbtn'); await page.waitForTimeout(500);
+  const lib=await page.evaluate(()=>{ const d=document.querySelector('#libdock'), f=d.querySelector('.sh-f'), b=d.querySelector('.sh-b'); return [Math.round(f.getBoundingClientRect().height), Math.round(b.getBoundingClientRect().height), getComputedStyle(f.querySelector('.note')).display, !!f.querySelector('#lib-zip')]; });
+  ok(lib[0]<=60 && lib[1]>200 && lib[2]==='none' && lib[3], 'Fonoteca: pie de una fila ('+lib[0]+' px), la lista tiene sitio ('+lib[1]+' px), «Descargar copia» sigue');
+  await page.screenshot({path:SP+'v59-tumbado-fonoteca.png'});
+  await page.tap('#lib-x'); await page.waitForTimeout(300);
   // edit mode: the orange bar over the board, between the side bars
   await page.tap('#editbtn'); await page.waitForTimeout(300);
   const e=await page.evaluate(()=>{ const r=document.querySelector('#editbar').getBoundingClientRect(), l=document.querySelector('#sidel').getBoundingClientRect(), rr=document.querySelector('#sider').getBoundingClientRect(); return [arranging, r.height, r.left>=l.right-1, r.right<=rr.left+1]; });

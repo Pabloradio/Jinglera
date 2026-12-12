@@ -204,6 +204,8 @@ body.libdrag .tab[data-i]:not(.on){border-style:dashed;border-color:var(--accent
 .libdock .sh-h,.libdock .sh-b{padding-left:12px;padding-right:12px}
 @media (max-width:700px){ .libdock .sh-f > .note, .libdock .lib-drop{display:none} .libdock .lib-tools{gap:6px} .libdock .lib-tools .btn{height:34px;padding:0 10px} .libdock .sh-h h2{font-size:16px} .libdock .lib-row{padding:6px} .libdock .lib-pans{padding-left:0} }
 @media (hover:none){ .libdock .lib-drop{display:none} }
+/* low screens (phone held sideways): the footer's explanation took most of the height and hid the list; buttons on one compact row */
+@media (max-height:500px){ .libdock .sh-f > .note, .libdock .lib-drop{display:none} .libdock .sh-h{padding-top:8px;padding-bottom:8px} .libdock .sh-f{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))} .libdock .sh-f .btn{height:36px} .libdock .lib-tools{gap:6px} .libdock .lib-tools .btn,.libdock .lib-tools select,.libdock .lib-tools input{height:34px} }
 body.app-mid .bottom{flex-wrap:wrap} body.app-mid .transport{order:-1;flex:1 1 100%}
 body.app-narrow .libbtn .lbl,body.app-narrow .chip span,body.app-narrow .vol input,body.app-narrow.muted .vol .mutelbl,body.app-narrow .brand .bt,body.app-narrow .stop .lbl,body.app-narrow .pagename .arrow,body.app-narrow .pagename .pnum{display:none}
 body.app-narrow .stop{padding:0 14px} body.app-narrow .top{gap:5px}

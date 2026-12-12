@@ -1,16 +1,24 @@
-"""Builds index.html (the standalone web app) from src/Jinglera.artifact.html (the Claude artifact version).
+"""Builds index.html (the web app, one self-contained file), app-VERSION.html and sw.js from the sources in src/.
 
 Usage:  python3 tools/build.py
+
+Sources (edit these, never index.html or sw.js):
+  src/styles.css          the page's styles               -> <style id="jg-style">
+  src/app.js              the app's code                  -> <script id="jg-script">
+  src/i18n.json           the translations table (I18N), inserted in app.js between /*I18N-START*/ and /*I18N-END*/
+  src/vendor/lame.min.js  MP3 encoder (lamejs, LGPL-3.0)  -> <script id="jg-lame" type="text/plain">
+The ids matter: the app reads these blocks back to save a copy of itself that works offline (see «export»).
 """
 import os, re
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-s = open(os.path.join(root, 'src', 'Jinglera.artifact.html'), encoding='utf-8').read()
-css = re.search(r'<style id="jg-style">(.*?)</style>', s, re.S).group(1)
-js = re.search(r'<script id="jg-script">(.*?)</script>', s, re.S).group(1)
+def src(name): return open(os.path.join(root, 'src', name), encoding='utf-8').read()
+css = src('styles.css')
+js = src('app.js')
+assert js.count('/*I18N-START*//*I18N-END*/') == 1, 'src/app.js must hold one empty /*I18N-START*//*I18N-END*/'
+js = js.replace('/*I18N-START*//*I18N-END*/', '/*I18N-START*/' + src('i18n.json').strip() + '/*I18N-END*/')
 ver = re.search(r'APP_VERSION = "([^"]+)"', js).group(1)
-m = re.search(r'<script id="jg-lame" type="text/plain">(.*?)</script>', s, re.S)
 lame = ('<!-- MP3 encoder: LAME (lamejs 1.2.1, LGPL-3.0) · lame.sourceforge.net · github.com/zhuker/lamejs -->'
-        '<script id="jg-lame" type="text/plain">' + m.group(1) + '</script>') if m else ''
+        '<script id="jg-lame" type="text/plain">' + src(os.path.join('vendor', 'lame.min.js')) + '</script>')
 # Content Security Policy for the web build: the page may only talk to itself, to its server (api.jinglera.com: quiet
 # renewal of the Google session) and to Google (sign-in, Drive, picker).
 # This limits where data could be sent if anything ever injected code. Inline code is needed by the single-file app.

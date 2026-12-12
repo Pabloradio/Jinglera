@@ -20,7 +20,7 @@ computer, or only in the browser. There is no Jinglera server today: the app run
 | Almacenamiento y sesión (until 0.46 «Tus jingles») | storage / provider | where everything is saved (Drive, folder, browser) and the Google session; opened from the status chip and Settings → Datos |
 
 ## 2. Runtime pieces
-- **One HTML page** (`index.html`, built from `src/Jinglera.artifact.html`): CSS, the app script, the MP3 encoder (lamejs) and the
+- **One HTML page** (`index.html`, built by `tools/build.py` from `src/`): CSS, the app script, the MP3 encoder (lamejs) and the
   translations, all inline. No framework, no dependencies loaded at runtime except Google's scripts, and only for users who choose Drive.
 - **Audio formats the browser does not decode** (`AudioCodecs`, `Codecs`, before the audio section): MPEG-1/2 Layer II (MP2,
   common in radio, alone or inside a broadcast WAV/BWF), AIFF/AIFC (Chrome, Edge and Firefox do not read them), WAV with IMA or
@@ -41,15 +41,23 @@ computer, or only in the browser. There is no Jinglera server today: the app run
 - **Server** (`server/`, being built; the app does not use it yet): a Cloudflare Worker + D1 at `api.jinglera.com`,
   published by `.github/workflows/server.yml`. See §11 and `server/README.md`.
 
-## 3. Map of `src/Jinglera.artifact.html`
-The script is one file split into sections marked `/* ---- name ---- */`, in this order:
+## 3. Map of the source (`src/`)
+The source is split by kind, and `tools/build.py` joins it back into one page (`index.html`, no ES modules, nothing loaded
+at runtime): `styles.css` → `<style id="jg-style">`, `app.js` → `<script id="jg-script">`, `i18n.json` (the translations
+table) is placed inside `app.js` between `/*I18N-START*/` and `/*I18N-END*/`, `vendor/lame.min.js` → `<script id="jg-lame">`.
+Why one page: the app saves an offline copy of itself by reading those blocks back from its own page (`export`), so the ids
+must stay. Why the split (since December 2026): the 500 KB translations line and the minified encoder made the code hard to
+read and search, and smaller files are easier to change without collisions. The split was checked byte by byte: the built
+`index.html` was identical to the one built from the old single file (`src/Jinglera.artifact.html`, in git history).
+
+`app.js` is split into sections marked `/* ---- name ---- */`, in this order:
 
 | Section | What it does |
 | --- | --- |
 | constants, `DEFAULT_SETTINGS`, `DEVICE_DEFAULTS` | settings saved with the account vs. preferences of this device (`DEV`, localStorage) |
 | utils, IndexedDB | helpers; `IDB` stores audio blobs, the local copy of the state and the version history |
 | Google Drive (web) | `GD`: sign-in (Google Identity Services, 1-hour tokens), Picker, `gfetch`; `GDriveProvider` |
-| translations (`idiomas`) | `tr()`, the DOM translator, the inline I18N block |
+| translations (`idiomas`) | `tr()`, the DOM translator, the I18N table (from `src/i18n.json`) |
 | state | the data model and `normalizeState` (validation and every migration of old formats) |
 | persistence | `touch()` (every change), `persistLocal`, `saveRemote`, automatic snapshots |
 | audio | `Audio_`: Web Audio mixer, voices, fades, ducking, streaming of long files, decode budget |
@@ -310,12 +318,14 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
 | Nothing moves under the finger (0.53) | a control that shifts after a tap gets missed on the next one. The waveform's scroll bar is always there (greyed out without zoom), «▶ Desde aquí» / «■ Parar» keep one width, a panel tab's «playing» dot sits in its padding |
 | The text of a playing tile stays readable (0.53) | the «moves with the sound» effect used to brighten the tile up to 160 % plus a white inner glow, which washed white text out (contrast fell to about 1.3:1 on orange). Now at most 122 % and a softer glow at the edges, and while playing the text gets a halo in the opposite colour of its ink (`ink-dark` marks tiles with dark text) |
 | The back button goes back inside the app (0.52, `Back`) | on Android it used to leave the app at once, even on air. Each press closes one thing: an info bubble, the menu or window on top (Esc does the same; a window that asks counts it as «No» or its first answer, as Esc), the Fonoteca, the marked tiles, edit mode. With nothing open the first press says «Pulsa Atrás otra vez para salir de Jinglera» and the second leaves: a web page cannot close an installed app by itself, so a «Salir» button would not always work. The app keeps up to 3 history entries of its own (`{jg:n}`), added only right after a tap or a key: Chrome makes the back button skip a page that adds entries without the user's action, so they cannot be re-added from `popstate`. Many presses in a row with no tap in between use them up (then the app warns and leaves with the next one) |
-| One HTML file | the app started as a Claude artifact and must still build into one file for offline copies; see debt |
+| One HTML page, several source files | the app must still be one file for offline copies (it saves itself from its own page); the source is split for people (§3) |
 
 ## 11. Technical debt and planned work
-1. **Split the single file into modules** (data model and merge, audio engine, translations, Drive, sync, UI…), in phases,
-   with the build still producing one `index.html`. Reasons: any developer can find their way, tests per module, several
-   threads/agents can work in parallel. Do it with the tests as a safety net, one module at a time.
+1. **Split the source into modules**, with the build still producing one `index.html` (concatenation, no ES modules).
+   Phase 1 done (December 2026): styles, translations and the MP3 encoder in their own files (§3). Phase 2: `app.js`
+   cut into 10-15 files by topic (data model and merge, audio engine, Drive, sync, UI, bars…), in the current order,
+   checked byte by byte against the previous build. Reasons: any developer can find their way, smaller changes,
+   several threads can work in parallel.
 2. **Cloudflare server** (`server/`, free Workers + D1, no R2). Published at api.jinglera.com; the app uses it for the
    session since 0.43 (§7); inbox and links are not used by the app yet. What it does and why:
    - **Session:** the app signs in with Google's popup in *code* mode and give the code to the server, which keeps

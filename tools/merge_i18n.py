@@ -1,5 +1,5 @@
 """Inserts the translations from i18n/<lang>.txt (one line per text, in the order of i18n/keys.json)
-into src/Jinglera.artifact.html.
+into src/i18n.json (tools/build.py puts that table inside the app's code).
 
 Usage:  python3 i18n/check.py en pt fr it de ca gl eu pl  # checks line count and {n} placeholders
         python3 tools/merge_i18n.py
@@ -20,9 +20,5 @@ for l in ORDER:
         cols[l] = lines
 table = {k: [cols[l][i] if l in cols else "" for l in ORDER] for i, k in enumerate(keys)}
 js = json.dumps(table, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-p = os.path.join(root, 'src', 'Jinglera.artifact.html')
-s = open(p, encoding='utf-8').read()
-s, n = re.subn(r'/\*I18N-START\*/.*?/\*I18N-END\*/', lambda m: '/*I18N-START*/' + js + '/*I18N-END*/', s, flags=re.S)
-assert n == 1
-open(p, 'w', encoding='utf-8').write(s)
+open(os.path.join(root, 'src', 'i18n.json'), 'w', encoding='utf-8').write(js)
 print('languages:', ', '.join(cols), '·', len(keys), 'texts')

@@ -30,7 +30,7 @@ const readPage=html=>{ V=/APP_VERSION = "([^"]+)"/.exec(html)[1];
                   '/assets/icon-512.png','/assets/sfx/applause.mp3']){
     const r=await get(u); ok(r.status===200, u+' → '+r.status); await r.arrayBuffer(); }
   // 2. Only the website is published, not sources, tests, tools or the server's code
-  for(const u of ['/src/Jinglera.artifact.html','/tests/run.sh','/tools/build.py','/server/src/index.js','/server/wrangler.toml',
+  for(const u of ['/src/app.js','/tests/run.sh','/tools/build.py','/server/src/index.js','/server/wrangler.toml',
                   '/i18n/keys.json','/.github/workflows/server.yml','/site/wrangler.toml']){
     const r=await get(u); ok(r.status===404, u+' no se publica ('+r.status+')'); await r.arrayBuffer(); }
   // 3. Security headers; the CSP header is the page's own policy plus frame-ancestors

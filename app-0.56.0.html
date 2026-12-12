@@ -135,7 +135,7 @@ body.unison-arm .tile:not(.empty){animation:editbeat .7s ease-in-out infinite}
 .libbtn{flex:none}
 .topbtns{display:flex;gap:8px;flex:none}
 .top .brand{cursor:pointer;border-radius:10px;padding:4px 6px;margin-left:-6px}
-.top .brand:hover{background:var(--panel2)}
+.top .brand:hover,.side .brand:hover{background:var(--panel2)}
 #morebtn{position:relative}
 @media (max-width:640px){#fsbtn,#addbtn,#undobtn,#redobtn,.top .pagename .pnw{display:none}.top .brand .bt{display:inline;max-width:calc(100vw - 190px)}.top .chip{margin-left:auto}}
 body.app-mid .chip span{display:none} body.app-mid .chip{padding:0 10px}#morebtn.upd::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
@@ -334,6 +334,24 @@ body.arranging .gh{display:block}
 #editbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #editbar{display:none;align-items:center;gap:8px;background:var(--accent);color:#fff;border-radius:12px;padding:0 6px;margin:max(8px,env(safe-area-inset-top,0px)) 0 6px;height:38px;font-size:14px;overflow:hidden}
 body.arranging #editbar{display:flex} body.arranging .top{display:none}
+/* Low screens (a phone held sideways, 0.56): the top and bottom bars would take half the height, so the controls go to the sides
+   (lowFit moves them): left, what belongs to the show (show, status, Fonoteca, loop, unison); right, edit, ⋮, volume and PARAR at the
+   bottom, under the right thumb; one thin row at the bottom with the panel tabs and the time bar */
+.side{display:none}
+body.low #app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto auto;column-gap:8px}
+body.low #bannerslot{grid-column:1/-1;grid-row:1} body.low .top{display:none}
+body.low #editbar{grid-column:2;grid-row:2} body.low .board{grid-column:2;grid-row:3} body.low .swipezone{grid-column:2;grid-row:4}
+body.low .bottom{grid-column:2;grid-row:5;padding-block:4px max(6px,env(safe-area-inset-bottom,0px))}
+body.low .side{display:flex;flex-direction:column;align-items:center;gap:6px;grid-row:2/-1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-block:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-bottom,0px))}
+body.low .side::-webkit-scrollbar{display:none}
+body.low .side.l{grid-column:1} body.low .side.r{grid-column:3}
+body.low .side .topbtns{display:flex;flex-direction:column;gap:6px}
+body.low .side .brand{padding:4px 0;cursor:pointer} body.low .side .brand .bt,body.low .side .brand::after{display:none}
+body.low .side .chip{padding:0 10px} body.low .side .chip span{display:none}
+body.low #addbtn,body.low #fsbtn,body.low #undobtn,body.low #redobtn{display:none}
+body.low .vol input,body.low .vol .mutelbl{display:none}
+body.low .bottom{flex-wrap:nowrap;gap:8px} body.low .bottom .tabs{flex:0 1 auto;max-width:50%} body.low .bottom .transport{order:0;flex:1 1 0;min-width:0} body.low .bottom .tab{height:36px}
+body.low .side .stop{margin-top:auto;flex:none;width:56px;height:56px;padding:0;justify-content:center} body.low .side .stop .lbl{display:none}
 #editbar .eb-t{flex:1 1 0;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#editbar .eb-b{display:flex;gap:6px;flex:none}
 #editbar .eb-i{padding:0;width:32px;justify-content:center}#editbar .eb-i svg{width:17px;height:17px}
 #editbar .btn.on{background:#fff;color:var(--accent)}
@@ -754,7 +772,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.55.0";
+const APP_VERSION = "0.56.0";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -4222,6 +4240,7 @@ const UI = (() => {
         <div class="vol"><button class="ib mute" id="mutebtn" title="Silenciar todo" aria-label="Silenciar todo" aria-pressed="false">${ICON.vol}</button><span class="mutelbl">SIN SONIDO</span><input type="range" id="mvol" min="0" max="1.5" step="0.01" title="Volumen general" aria-label="Volumen general"></div>
         <button class="stop" id="stopall" title="Parar todo (Esc)"><span class="sq"></span><span class="lbl">PARAR</span></button>
       </div>
+      <div class="side l" id="sidel"></div><div class="side r" id="sider"></div>
       <div class="trashzone" id="trashz"><div class="dz lib" id="dzlib">Quitar del panel</div><div class="dz del" id="dzdel" hidden>Eliminar</div></div>`;
     board=$("#board"); track=$("#track"); tabs=$("#tabs");
     bindHandle($("#ghr"),"r"); bindHandle($("#ghb"),"b"); bindHandle($("#ghc"),"c");
@@ -4266,8 +4285,24 @@ const UI = (() => {
   }
   /* Fonoteca and «Añadir audios» go in the top bar, next to the logo, when they fit there without squeezing the panel
      name; otherwise (a phone, the Fonoteca dock open) at the left of the bottom bar */
+  /* Phone held sideways (0.56): move the bar controls to the side bars and back. Decided by the space (under 500 px high and wider
+     than high), not by the device, like the other layouts. Returns true while the side bars are in use */
+  function lowFit(){
+    const top=$(".top"), bottom=$(".bottom"), L=$("#sidel"), R=$("#sider"), tp=$("#tport"); if(!top || !L || !R || !tp) return false;
+    const low=matchMedia("(max-height:500px) and (orientation:landscape)").matches;
+    if(low===document.body.classList.contains("low")) return low;
+    document.body.classList.toggle("low", low);
+    const brand=$(".brand"), st=$("#st"), g=$("#topbtns"), loop=$("#loopbtn"), uni=$("#unibtn"), edit=$("#editbtn"), more=$("#morebtn"), vol=$(".vol"), stop=$("#stopall");
+    if(low){ L.append(brand, st, g, loop, uni); R.append(edit, more, vol, stop); }
+    else {
+      top.insertBefore(brand, top.firstChild); top.insertBefore(st, $("#undobtn")); top.append(edit, more);
+      tp.append(loop, uni); bottom.append(vol, stop);   // #topbtns and .vol: fitTopBtns puts them where they fit
+    }
+    return low;
+  }
   function fitTopBtns(){
     const g=$("#topbtns"), top=$(".top"), bottom=$(".bottom"); if(!g || !top || !bottom) return;
+    if(lowFit()){ EditSel.fit(); return; }
     // in edit mode the top bar is hidden (the orange bar takes its place): leave them where they are, so nothing moves below
     if(!arranging){
       if(g.parentNode!==top) top.insertBefore(g, $(".top .brand").nextSibling);
@@ -4281,7 +4316,7 @@ const UI = (() => {
   function renderChrome(){
     const V=PV(), p=V[cur];
     const pn=$("#pn"); pn.innerHTML="";
-    { const bt=$(".top .brand .bt"), o=openShow(); if(bt){ bt.textContent = o ? o.name : "Jinglera"; bt.classList.toggle("app", !o); bt.setAttribute("data-notr",""); bt.parentNode.title = o ? tr("Show: «{1}»", o.name)+" · "+tr("Opciones del show y otros shows") : tr("Shows"); } }
+    { const bt=$(".brand .bt"), o=openShow(); if(bt){ bt.textContent = o ? o.name : "Jinglera"; bt.classList.toggle("app", !o); bt.setAttribute("data-notr",""); bt.parentNode.title = o ? tr("Show: «{1}»", o.name)+" · "+tr("Opciones del show y otros shows") : tr("Shows"); } }
     if(!p){ pn.textContent=tr("Ningún show abierto"); $("#shn").hidden=true; tabs.innerHTML=""; $("#prevp").disabled=$("#nextp").disabled=true; renderStatus(); return; } { const o=openShow(), sn=$("#shn"); sn.hidden=!o; sn.textContent=o ? o.name : ""; sn.title=o ? tr("Show: «{1}»", o.name) : ""; } pn.append(document.createTextNode(p.name)); const s=document.createElement("span"); s.className="pnum"; s.textContent=(cur+1)+"/"+V.length; pn.append(s);
     $("#prevp").disabled = cur===0; $("#nextp").disabled = cur===V.length-1;
     $("#prevp").style.opacity = cur===0?.35:1; $("#nextp").style.opacity = cur===V.length-1?.35:1;

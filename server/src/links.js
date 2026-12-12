@@ -1,14 +1,13 @@
 // Download links for people without a Google account. The link carries a random token; only its hash is stored.
-import { DAY, HttpError, json, readJson, cleanText } from './http.js';
+import { DAY, HttpError, json, readJson, cleanText, shareDays } from './http.js';
 import { randomId, sha256 } from './crypto.js';
 import { requireSession } from './auth.js';
 import { checkFileId, checkShowFile, streamShow } from './inbox.js';
 import { useLimit } from './limits.js';
 
-export const LINK_DAYS = 7;
-export const LINK_MAX_DOWNLOADS = 50;
+export const LINK_MAX_DOWNLOADS = 100;
 
-// POST /links {fileId, show}
+// POST /links {fileId, show, days} — days: 7, 30 or 90 (default 30)
 export async function create(req, env) {
   const s = await requireSession(req, env);
   const body = await readJson(req);
@@ -18,11 +17,12 @@ export async function create(req, env) {
   await checkShowFile(env, s, fileId);
   const token = randomId(32);
   const now = Date.now();
+  const expiresAt = now + shareDays(body.days) * DAY;
   await env.DB.prepare(
     `INSERT INTO links (token_hash, from_sub, file_id, show_name, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)`
-  ).bind(await sha256(token), s.sub, fileId, show, now, now + LINK_DAYS * DAY).run();
+  ).bind(await sha256(token), s.sub, fileId, show, now, expiresAt).run();
   const base = String(env.APP_URL || 'https://jinglera.com').replace(/\/$/, '');
-  return json({ ok: true, token, url: `${base}/#link=${token}`, expiresAt: now + LINK_DAYS * DAY });
+  return json({ ok: true, token, url: `${base}/#link=${token}`, expiresAt: expiresAt });
 }
 
 // GET /links/:token — public: whoever has the link can download the show until it expires.

@@ -308,10 +308,10 @@ describe('download links', () => {
     expect((await call('/links/' + r.data.token, { appHeader: false })).status).toBe(404);
   });
 
-  it('stops after 50 downloads', async () => {
+  it('stops after 100 downloads', async () => {
     const { cookie } = await signIn('u1');
     const r = await call('/links', { method: 'POST', cookie, body: { fileId: addShow('u1'), show: 'S' } });
-    await env.DB.prepare('UPDATE links SET downloads = 50').run();
+    await env.DB.prepare('UPDATE links SET downloads = 100').run();
     expect((await call('/links/' + r.data.token, { appHeader: false })).status).toBe(404);
   });
 
@@ -320,6 +320,22 @@ describe('download links', () => {
     const r = await call('/links', { method: 'POST', cookie, body: { fileId: addShow('u1'), show: 'S' } });
     const row = await env.DB.prepare('SELECT token_hash FROM links').first();
     expect(row.token_hash).not.toBe(r.data.token);
+  });
+});
+
+describe('how long a send lasts', () => {
+  const DAY = 86400000;
+  const daysOf = (r) => Math.round((r.data.expiresAt - Date.now()) / DAY);
+  it('links and inbox items last 7, 30 or 90 days as the sender picks; 30 by default or for any other value', async () => {
+    const { cookie } = await signIn('u1');
+    for (const [days, want] of [[7, 7], [30, 30], [90, 90], [undefined, 30], [365, 30], ['x', 30]]) {
+      const l = await call('/links', { method: 'POST', cookie, body: { fileId: addShow('u1'), show: 'S', days } });
+      expect(daysOf(l)).toBe(want);
+      const i = await call('/inbox', { method: 'POST', cookie, body: { to: 'b@x.com', fileId: addShow('u1'), show: 'S', days } });
+      expect(daysOf(i)).toBe(want);
+    }
+    const row = await env.DB.prepare('SELECT MAX(expires_at) AS e FROM inbox').first();
+    expect(Math.round((row.e - Date.now()) / DAY)).toBe(90);
   });
 });
 

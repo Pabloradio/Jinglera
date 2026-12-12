@@ -37,20 +37,18 @@ const pickerInit=()=>{ delete window.showOpenFilePicker; localStorage.setItem('j
   await A.fill('#se-to','no-es-un-correo'); await A.click('#se-go'); await A.waitForTimeout(150);
   ok(!!(await A.$('#se-to')), 'un correo mal escrito no se envía');
   await A.fill('#se-to','colega@gmail.com'); await A.fill('#se-msg','Para el programa del lunes'); await A.click('#se-go');
-  await A.waitForSelector('.scrim h2:has-text("Falta enviarle el correo")', {timeout:15000});
+  await A.waitForSelector('.scrim h2:has-text("Enviado")', {timeout:15000});
   await A.screenshot({path:SP+'v312-enviado.png'});
   const link=await A.inputValue('#se-link');
-  let gmailUrl=''; await ca.route('https://mail.google.com/**', r=>{ gmailUrl=r.request().url(); r.fulfill({ status:200, contentType:'text/html', body:'ok' }); });
-  const [gm]=await Promise.all([ca.waitForEvent('page'), A.click('#se-mail')]); await gm.waitForLoadState().catch(()=>{}); await A.waitForTimeout(300);
-  const gu=new URL(gmailUrl||'http://x/'); const body=gu.searchParams.get('body')||'';
-  ok(gu.hostname==='mail.google.com' && gu.searchParams.get('to')==='colega@gmail.com' && body.includes(link) && body.includes('Para el programa del lunes') && /Seleccionar/.test(body), 'se abre Gmail con el correo escrito: «'+(gu.searchParams.get('su'))+'» · '+body.replace(/\n/g,' ⏎ ').slice(0,260));
-  await gm.close();
+  ok(/Google le ha mandado a colega@gmail.com un correo/.test(await A.textContent('.scrim .note')), 'sin el servidor: Google le manda el correo (no hay que escribirlo): '+(await A.textContent('.scrim .note')));
+  await A.click('#se-ok');
   console.log('NAMES', [...drive.files.values()].map(f=>f.name+'@'+f.parents+'#'+JSON.stringify(f.appProperties)).join(' | '));
   const zipf=[...drive.files.values()].find(f=>/\.zip$/.test(f.name)), sent=[...drive.files.values()].find(f=>f.appProperties.jinglera==='sent'), root=[...drive.files.values()].find(f=>f.appProperties.jinglera==='root');
   ok(zipf && sent && zipf.parents[0]===sent.id && sent.parents[0]===root.id && sent.name==='Shows enviados', 'en el Drive de A: Jinglera › Shows enviados › La mañana.zip');
   const p=perms[0];
-  ok(p && p.id===zipf.id && p.body.emailAddress==='colega@gmail.com' && p.body.role==='reader' && p.notify==='false' && link.includes('#receive='+zipf.id+'&show='),
-    'compartido solo con colega@gmail.com (lectura), sin el aviso de Google en texto plano; enlace: '+link);
+  ok(p && p.id===zipf.id && p.body.emailAddress==='colega@gmail.com' && p.body.role==='reader' && p.notify==='true' && link.includes('#receive='+zipf.id+'&show=') && !link.includes('&in='),
+    'compartido solo con colega@gmail.com (lectura), con el correo de Google; enlace: '+link);
+  ok(p && p.msg.includes(link) && p.msg.includes('Para el programa del lunes'), 'el correo de Google lleva el mensaje y el enlace: '+(p&&p.msg||'').replace(/\n/g,' ⏎ '));
   ok(await A.evaluate(()=>DEV.sendTo[0]==='colega@gmail.com'), 'A recuerda el destinatario (solo en este dispositivo)');
   // ---- B opens the link (Google only lets the app read the file once it is picked)
   const [cb,B]=await mk('B', devices['Pixel 7']);

@@ -25,12 +25,12 @@ It does three things:
 | `POST /auth/logout` | end this device's session | yes |
 | `POST /auth/logout-all` | end the sessions of every device and withdraw Google's permission; returns `{revoked}` | yes |
 | `DELETE /me` | revoke Google access and delete everything about the user | yes |
-| `POST /inbox` `{to, fileId, show, message}` | send a show (file in the sender's Drive) | yes |
+| `POST /inbox` `{to, fileId, show, message, days}` | send a show (file in the sender's Drive); `days` 7, 30 or 90 (default 30) | yes |
 | `GET /inbox` | shows sent to me | yes |
 | `GET /inbox/:id/file` | download one (streamed from the sender's Drive) | yes, recipient only |
 | `POST /inbox/:id/dismiss` | remove it from my inbox | yes |
 | `POST /blocks` `{inboxId}` | block that item's sender | yes |
-| `POST /links` `{fileId, show}` | download link for people without Google (7 days, 50 downloads) | yes |
+| `POST /links` `{fileId, show, days}` | download link for people without Google (`days` 7, 30 or 90, default 30; 100 downloads) | yes |
 | `GET /links/:token` | download with the link | public (unguessable token) |
 
 Every route except the two public ones needs the header `X-Jinglera: 1` and, when the browser sends `Origin`,

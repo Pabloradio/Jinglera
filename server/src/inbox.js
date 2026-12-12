@@ -1,12 +1,11 @@
 // Inbox: a show sent to a person appears in their Jinglera. The .zip stays in the sender's Drive and is
 // streamed to the recipient on demand, never stored here.
-import { DAY, HttpError, json, readJson, cleanText } from './http.js';
+import { DAY, HttpError, json, readJson, cleanText, shareDays } from './http.js';
 import { randomId, emailHash } from './crypto.js';
 import { requireSession, accessFor } from './auth.js';
 import { fileMeta, fileStream } from './google.js';
 import { useLimit } from './limits.js';
 
-export const INBOX_DAYS = 7;
 export const MAX_SHOW_BYTES = 2 * 1024 * 1024 * 1024; // 2 GB
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 const FILE_ID_RE = /^[A-Za-z0-9_-]{10,200}$/;
@@ -27,7 +26,7 @@ export async function checkShowFile(env, s, fileId) {
   return m;
 }
 
-// POST /inbox {to, fileId, show, message}
+// POST /inbox {to, fileId, show, message, days} — days: 7, 30 or 90 (default 30)
 export async function send(req, env) {
   const s = await requireSession(req, env);
   const body = await readJson(req);
@@ -36,6 +35,7 @@ export async function send(req, env) {
   const fileId = checkFileId(body.fileId);
   const show = cleanText(body.show, 120) || 'Show';
   const message = cleanText(body.message, 500);
+  const expiresAt = Date.now() + shareDays(body.days) * DAY;
   await useLimit(env, s.sub, 'send');
   await checkShowFile(env, s, fileId);
 
@@ -44,15 +44,15 @@ export async function send(req, env) {
   const recipient = await env.DB.prepare('SELECT sub FROM users WHERE email_hash = ?1').bind(toHash).first();
   if (recipient) {
     const blocked = await env.DB.prepare('SELECT 1 FROM blocks WHERE owner_sub = ?1 AND blocked_sub = ?2').bind(recipient.sub, s.sub).first();
-    if (blocked) return json({ ok: true, id: randomId(16), expiresAt: Date.now() + INBOX_DAYS * DAY });
+    if (blocked) return json({ ok: true, id: randomId(16), expiresAt });
   }
   const id = randomId(16);
   const now = Date.now();
   await env.DB.prepare(
     `INSERT INTO inbox (id, to_hash, from_sub, from_name, file_id, show_name, message, created_at, expires_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`
-  ).bind(id, toHash, s.sub, s.name, fileId, show, message, now, now + INBOX_DAYS * DAY).run();
-  return json({ ok: true, id, expiresAt: now + INBOX_DAYS * DAY });
+  ).bind(id, toHash, s.sub, s.name, fileId, show, message, now, expiresAt).run();
+  return json({ ok: true, id, expiresAt });
 }
 
 // GET /inbox

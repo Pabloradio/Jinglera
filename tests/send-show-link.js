@@ -40,7 +40,9 @@ const PORT=8797, TOKEN='T'.repeat(20)+'abcdefghijklmnopqrstuvw';   // 43 charact
   await A.evaluate(()=>{ openShow().name='La mañana'; touch(); document.querySelectorAll('.scrim').forEach(x=>x.remove()); sendShowDlg(); }); await A.waitForTimeout(300);
   const opts=await A.$$eval('.scrim .wcard b, .scrim .linkbtn', e=>e.map(x=>x.textContent));
   ok(opts[0]==='Con un enlace' && opts[1]==='A su cuenta de Google' && /archivo/.test(opts[2]||'') && opts.length===3, 'ventana «Enviar»: primero «Con un enlace», luego su cuenta de Google y el archivo: '+opts.join(' · '));
-  ok(/no necesita cuenta de Google/.test(await A.textContent('#sv-link')) && /7 días/.test(await A.textContent('#sv-link')), 'la opción explica que quien lo recibe no necesita Google y que dura 7 días');
+  ok(/no necesita cuenta de Google/.test(await A.textContent('#sv-link')), 'la opción explica que quien lo recibe no necesita Google');
+  const daysOpts=await A.$$eval('#sv-days option', e=>e.map(x=>x.value+'='+x.textContent));
+  ok(daysOpts.join(',')==='7=1 semana,30=1 mes,90=3 meses' && await A.inputValue('#sv-days')==='30', 'plazo a elegir (1 mes por defecto): '+daysOpts.join(', '));
   await A.screenshot({path:SP+'v57-enviar.png'});
   await A.click('#sv-link');
   await A.waitForSelector('.scrim h2:has-text("El enlace está listo")', {timeout:15000});
@@ -48,7 +50,8 @@ const PORT=8797, TOKEN='T'.repeat(20)+'abcdefghijklmnopqrstuvw';   // 43 charact
   const link=await A.inputValue('#sl-link');
   const zipf=[...drive.files.values()].find(f=>/\.zip$/.test(f.name)), sent=[...drive.files.values()].find(f=>f.appProperties.jinglera==='sent');
   const post=S.calls.find(c=>c.p==='/links');
-  ok(zipf && sent && zipf.parents[0]===sent.id && post && JSON.parse(post.body).fileId===zipf.id && JSON.parse(post.body).show==='La mañana' && post.cred, 'el show va a Shows enviados y el servidor crea el enlace de ese archivo');
+  ok(zipf && sent && zipf.parents[0]===sent.id && post && JSON.parse(post.body).fileId===zipf.id && JSON.parse(post.body).show==='La mañana' && JSON.parse(post.body).days===30 && post.cred, 'el show va a Shows enviados y el servidor crea el enlace de ese archivo, para 1 mes');
+  ok(/funciona 1 mes/.test(await A.textContent('.scrim .note')), 'la ventana dice cuánto dura el enlace');
   ok(link==='http://localhost:'+PORT+'/#link='+TOKEN+'&show=La%20ma%C3%B1ana', 'enlace: '+link);
   const btns=await A.$$eval('.scrim .sh-f button', e=>e.map(x=>x.textContent));
   ok(btns.includes('Copiar el enlace') && btns.includes('Compartir…'), 'botones: '+btns.join(' · '));
@@ -76,6 +79,15 @@ const PORT=8797, TOKEN='T'.repeat(20)+'abcdefghijklmnopqrstuvw';   // 43 charact
   await C.goto('http://localhost:'+PORT+'/#link='+'X'.repeat(43)+'&show=Viejo'); await C.waitForTimeout(1500);
   const t=await C.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' | '));
   ok(/ya no funciona/.test(t), 'un enlace caducado lo dice claro: '+t);
+
+  // ---- the sender picks 3 months: remembered on this device for the next time
+  await A.evaluate(()=>sendShowDlg()); await A.waitForTimeout(200); await A.selectOption('#sv-days','90'); await A.click('#sv-link');
+  await A.waitForSelector('.scrim h2:has-text("El enlace está listo")', {timeout:15000});
+  const post2=S.calls.filter(c=>c.p==='/links' && c.m==='POST').pop();
+  ok(JSON.parse(post2.body).days===90 && /funciona 3 meses/.test(await A.textContent('.scrim .note')), 'enlace de 3 meses');
+  await A.click('#sl-ok'); await A.evaluate(()=>sendShowDlg()); await A.waitForTimeout(200);
+  ok(await A.inputValue('#sv-days')==='90', 'el plazo elegido se recuerda');
+  await A.click('#sv-x');
 
   // ---- daily limit: an honest message, the file is offered instead, and the session is not treated as «server down»
   S.mode='limit'; const before=drive.files.size;

@@ -93,3 +93,11 @@ export function cleanText(v, max) {
 export function today() {
   return new Date().toISOString().slice(0, 10);
 }
+
+/** How long a sent show or a link lasts: the sender picks 7, 30 or 90 days; anything else gets the default (30). */
+export const SHARE_DAYS = [7, 30, 90];
+export const SHARE_DAYS_DEFAULT = 30;
+export function shareDays(v) {
+  const n = Number(v);
+  return SHARE_DAYS.includes(n) ? n : SHARE_DAYS_DEFAULT;
+}

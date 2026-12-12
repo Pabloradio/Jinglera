@@ -27,5 +27,14 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.click('#libbtn'); await page.waitForSelector('#lib-zip');
   const [dl]=await Promise.all([page.waitForEvent('download',{timeout:20000}), page.click('#lib-zip')]);
   ok(/\.zip$/.test(dl.suggestedFilename()), 'la Fonoteca descarga la copia completa: '+dl.suggestedFilename());
+  // 0.62.1: on a phone, the buttons of «Almacenamiento y sesión» wrap into rows at their own width (Google Drive has four)
+  { const pc=await b.newContext({ viewport:{width:412,height:915}, isMobile:true, hasTouch:true, serviceWorkers:'block', locale:'es-ES' }); const pp=await pc.newPage(); pp.on('pageerror', e=>errs.push(e.message));
+    await pp.goto(page.url()); await pp.waitForTimeout(500); if(await pp.$('#md-local')){ await pp.click('#md-local'); await pp.waitForTimeout(200); } if(await pp.$('#ws-x')){ await pp.click('#ws-x'); await pp.waitForTimeout(300); }
+    await pp.tap('#st'); await pp.waitForSelector('#dd-src');
+    const r=await pp.evaluate(()=>{ let a=document.querySelector('#dd-acts'); if(!a){ const row=document.createElement('div'); row.className='row'; row.innerHTML='<span class="lb"></span><div class="ctl" id="dd-acts"></div>'; document.querySelector('#dd-src').closest('.row').before(row); a=row.querySelector('#dd-acts'); }
+      a.innerHTML=''; for(const t of ['Ver la carpeta en Drive ↗','Cambiar de ubicación…','Cerrar sesión','Cerrar sesión en todos los dispositivos']){ const x=document.createElement('button'); x.className='btn'; x.textContent=t; a.appendChild(x); }
+      const sheet=a.closest('.sheet').getBoundingClientRect(); return [...a.children].map(x=>{ const q=x.getBoundingClientRect(); return [Math.round(q.height), q.right<=sheet.right+1]; }); });
+    ok(r.every(([h,inside])=>h<=48 && inside), 'móvil: los botones de «Almacenamiento y sesión» van en filas, sin partir palabras ni salirse ('+r.map(x=>x[0]).join(',')+' px)');
+    await pp.screenshot({path:SP+'v62-almacenamiento-movil.png'}); await pc.close(); }
   console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
 })();

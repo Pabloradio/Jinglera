@@ -40,7 +40,7 @@ emails) must still be tried by hand on jinglera.com.
 | `send-show-inbox` | to a Google account with the saved session: dot on the show menu, «Shows recibidos» (Abrir, Rechazar, Bloquear, earlier and expired ones), the email's link without the picker, chosen expiry |
 | `send-show-link` | send a show with a link (no Google needed to receive): copy, share menu, download and open, expired link, daily limit, server down, no saved session |
 | `site-cloudflare` | the website as Cloudflare serves it (`site/`, run locally with Wrangler; needs `cd server && npm ci`; `SITE_URL=…` checks a real address): same addresses as GitHub Pages, nothing private published, security headers, the app starts, its service worker installs and it opens offline, no CSP blocks |
-| `storage-sheet` | the status chip's window «Almacenamiento y sesión» (no «Añadir», no download), not in the logo menu, the full copy (.zip) from the Fonoteca |
+| `storage-sheet` | the status chip's window «Almacenamiento y sesión» (no «Añadir», no download), not in the logo menu, the full copy (.zip) from the Fonoteca ; 0.62.1: on a phone its buttons wrap into rows |
 | `settings-and-sharing` | Settings structure (five sections, no repeated groups) and search, sharing a show as a file, Android «Share → Jinglera» |
 | `show-name-menus-library` | show name in the top bar, Shows window, recent shows in the logo menu (as many as fit, the rest in «Recientes ›»), empty tile → Fonoteca |
 | `show-save-as` | «Guardar como…» of a show: name asked, copy opened on the same panel, original untouched, repeated name, undo |

@@ -291,6 +291,8 @@ body.muted .vol input{opacity:.35}
 .row>label,.row>.lb{flex:1 1 200px;min-width:0}
 .row .hint{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .row .ctl{display:flex;align-items:center;gap:8px;flex:0 1 auto}
+/* «Almacenamiento y sesión»: its buttons wrap into rows at their own width (on a phone they were squeezed into one row, words broken) */
+.row:has(#dd-acts) .lb{display:none} #dd-acts{flex:1 1 100%;flex-wrap:wrap} #dd-acts .btn{white-space:nowrap;flex:0 0 auto}
 input[type=text],input[type=search],input[type=number],select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;height:36px;padding:0 10px;min-width:0}
 input[type=number]{width:90px}
 input[type=text]{width:100%}

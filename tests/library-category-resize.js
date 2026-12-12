@@ -9,6 +9,16 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const ctx=await b.newContext({ viewport:{width:vp.width,height:vp.height}, hasTouch:!!vp.touch, serviceWorkers:'block', locale:'es-ES' }); await ctx.addInitScript(()=>{ delete window.showOpenFilePicker; });
   const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(e.message)); page.on('console', m=>{ if(m.type()==='error' && !/status of 404/.test(m.text())) errs.push('C '+m.text()); });
   await page.goto('http://localhost:8851/'); await page.waitForTimeout(600); await page.click('#md-local'); await page.waitForTimeout(200); await page.click('#ws-x'); await page.evaluate(()=>{ set().detectAcapella=false; });
+  // 0.63.1: no footer; help behind ⓘ, copy and free effects in ⋮; an empty Fonoteca offers to add audio or the free effects
+  await page.click('#libbtn'); await page.waitForSelector('#libdock');
+  let e0=await page.evaluate(()=>({ foot:document.querySelector('#lib-foot').hidden, add:!!document.querySelector('.lib-empty [data-e="add"]'), sfx:!!document.querySelector('.lib-empty [data-e="sfx"]') }));
+  ok(e0.foot && e0.add && e0.sfx, vp.name+': Fonoteca vacía: sin pie, con «Añadir audios…» y «Efectos de sonido gratis…» ('+JSON.stringify(e0)+')');
+  await page.click('#lib-info'); await page.waitForSelector('.infopop');
+  ok(/Arrastra un audio/.test(await page.textContent('.infopop')), vp.name+': la explicación está en el icono ⓘ');
+  await page.click('#lib-menu'); await page.waitForSelector('.menu');
+  e0=await page.evaluate(()=>[...document.querySelectorAll('.menu button')].map(b=>b.textContent).join('|'));
+  ok(/Efectos de sonido gratis/.test(e0) && /Descargar una copia de todo/.test(e0), vp.name+': el menú ⋮ de la Fonoteca: '+e0);
+  await page.keyboard.press('Escape'); await page.click('#lib-close'); await page.waitForTimeout(150);
   const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(()=>{ pickFiles(true).then(fs=>addToLibrary(fs)); })]); await fc.setFiles([D+'Base.wav',D+'E.wav',D+'Flojo.wav']);
   await page.waitForFunction(()=>S.audios.length===3);
   await page.evaluate(()=>{ const a=S.audios.find(a=>a.name==='Flojo'); a.name='Cuña de la campaña de Navidad del patrocinador principal'; placeInPanel(a, S.pages[0]); placeInPanel(S.audios.find(a=>a.name==='E'), S.pages[0]); touch(); render(); });

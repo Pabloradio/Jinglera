@@ -24,9 +24,9 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const sb=await page.$eval('#s-bk', e=>e.closest('.row').querySelector('.lb').firstChild.textContent);
   ok(sb==='Historial de tus shows' && await page.textContent('#s-bk')==='Ver historial…', 'Ajustes → Datos: «'+sb+'»');
   await page.click('#s-bk'); await page.waitForSelector('.sheet .sh-h h2:has-text("Historial de tus shows")'); await page.click('#bk-x'); await page.waitForTimeout(200);
-  await page.click('#libbtn'); await page.waitForSelector('#lib-zip');
-  const [dl]=await Promise.all([page.waitForEvent('download',{timeout:20000}), page.click('#lib-zip')]);
-  ok(/\.zip$/.test(dl.suggestedFilename()), 'la Fonoteca descarga la copia completa: '+dl.suggestedFilename());
+  await page.click('#libbtn'); await page.waitForSelector('#lib-menu'); await page.click('#lib-menu');
+  const [dl]=await Promise.all([page.waitForEvent('download',{timeout:20000}), page.click('.menu button:has-text("Descargar una copia de todo")')]);
+  ok(/\.zip$/.test(dl.suggestedFilename()), 'el menú ⋮ de la Fonoteca descarga la copia completa: '+dl.suggestedFilename());
   // 0.62.1: on a phone, the buttons of «Almacenamiento y sesión» wrap into rows at their own width (Google Drive has four)
   { const pc=await b.newContext({ viewport:{width:412,height:915}, isMobile:true, hasTouch:true, serviceWorkers:'block', locale:'es-ES' }); const pp=await pc.newPage(); pp.on('pageerror', e=>errs.push(e.message));
     await pp.goto(page.url()); await pp.waitForTimeout(500); if(await pp.$('#md-local')){ await pp.click('#md-local'); await pp.waitForTimeout(200); } if(await pp.$('#ws-x')){ await pp.click('#ws-x'); await pp.waitForTimeout(300); }

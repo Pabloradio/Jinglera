@@ -166,8 +166,6 @@ body.app-mid .chip span{display:none} body.app-mid .chip{padding:0 10px}#morebtn
 .guide{margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .lib-tools{display:flex;gap:8px;flex-wrap:wrap}
 .lib-more{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)} .lib-more span{flex:1 1 100%}
-.lib-drop{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:13px;text-align:center}
-.sheet.dropping .lib-drop{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
 .pickhint{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;background:var(--fg);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
 .lib-tools input{flex:1 1 200px}
 .lib-list{display:flex;flex-direction:column;gap:6px}
@@ -202,6 +200,11 @@ body.dock-resizing,body.dock-resizing *{cursor:ew-resize!important;-webkit-user-
 .sheet.libdock{position:fixed;left:0;top:0;bottom:0;width:var(--dockw);max-width:none;max-height:none;border-radius:0 16px 16px 0;z-index:55;box-shadow:4px 0 24px rgba(0,0,0,.25);
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px)}
 .libdock .sh-h .ib{height:32px;min-width:32px}
+.libdock .sh-h .info{margin:0 auto 0 -4px;flex:none} .libdock .sh-h #lib-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0} .libdock .sh-h{gap:8px}
+@media (max-width:700px){ .libdock .sh-h #lib-n{display:none} }
+.libdock .sh-f[hidden]{display:none}
+.sheet.libdock.dropping{outline:3px dashed var(--accent);outline-offset:-6px}
+.lib-empty{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .libdock .lib-tools select{max-width:100%}
 .lib-grip{cursor:grab;touch-action:none;font-size:18px;color:var(--muted);padding:6px 4px 6px 0;flex:none;line-height:1}
 .lib-sec{font-weight:700;font-size:13px;color:var(--muted);margin:8px 2px 0}
@@ -211,10 +214,9 @@ body.libdrag,body.libdrag *{cursor:grabbing!important}
 body.libdrag .tab[data-i]:not(.on){border-style:dashed;border-color:var(--accent)}
 #libbtn.on{border-color:var(--accent);color:var(--accent)}
 .libdock .sh-h,.libdock .sh-b{padding-left:12px;padding-right:12px}
-@media (max-width:700px){ .libdock .sh-f > .note, .libdock .lib-drop{display:none} .libdock .lib-tools{gap:6px} .libdock .lib-tools .btn{height:34px;padding:0 10px} .libdock .sh-h h2{font-size:16px} .libdock .lib-row{padding:6px} .libdock .lib-pans{padding-left:0} }
-@media (hover:none){ .libdock .lib-drop{display:none} }
+@media (max-width:700px){ .libdock .lib-tools{gap:6px} .libdock .lib-tools .btn{height:34px;padding:0 10px} .libdock .sh-h h2{font-size:16px} .libdock .lib-row{padding:6px} .libdock .lib-pans{padding-left:0} }
 /* low screens (phone held sideways): the footer's explanation took most of the height and hid the list; buttons on one compact row */
-@media (max-height:500px){ .libdock .sh-f > .note, .libdock .lib-drop{display:none} .libdock .sh-h{padding-top:8px;padding-bottom:8px} .libdock .sh-f{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))} .libdock .sh-f .btn{height:36px} .libdock .lib-tools{gap:6px} .libdock .lib-tools .btn,.libdock .lib-tools select,.libdock .lib-tools input{height:34px} }
+@media (max-height:500px){ .libdock .sh-h{padding-top:8px;padding-bottom:8px} .libdock .sh-f{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))} .libdock .sh-f .btn{height:36px} .libdock .lib-tools{gap:6px} .libdock .lib-tools .btn,.libdock .lib-tools select,.libdock .lib-tools input{height:34px} }
 body.app-mid .bottom{flex-wrap:wrap} body.app-mid .transport{order:-1;flex:1 1 100%}
 body.app-narrow .libbtn .lbl,body.app-narrow .chip span,body.app-narrow .vol input,body.app-narrow.muted .vol .mutelbl,body.app-narrow .brand .bt,body.app-narrow .stop .lbl,body.app-narrow .pagename .arrow,body.app-narrow .pagename .pnum{display:none}
 body.app-narrow .stop{padding:0 14px} body.app-narrow .top{gap:5px}
@@ -809,7 +811,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.63.0";
+const APP_VERSION = "0.63.1";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -3578,10 +3580,9 @@ function librarySheet(){
   const open=document.getElementById("libdock"); if(open){ if(open._refresh) open._refresh(); return; }
   let q="", filt="all", sortBy=DEV.libSort==="panel"?"panel":"name", selMode=false, anchor="", shown=[], limit=100; const sel=new Set(), order=new Map(), sticky=new Set();
   openDock((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Fonoteca</h2><span class="note" id="lib-n"></span><button class="ib" id="lib-close" title="Cerrar la Fonoteca" aria-label="Cerrar la Fonoteca">✕</button></div>
+    sh.innerHTML=`<div class="sh-h"><h2>Fonoteca</h2><button type="button" class="info" id="lib-info" aria-label="Más información">i</button><span class="note" id="lib-n"></span><button class="ib" id="lib-menu" title="Más opciones de la Fonoteca" aria-label="Más opciones de la Fonoteca">${ICON.more}</button><button class="ib" id="lib-close" title="Cerrar la Fonoteca" aria-label="Cerrar la Fonoteca">✕</button></div>
       <div class="sh-b">
-        <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option><optgroup label="Categoría" id="lib-fc"></optgroup></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button><button class="btn" id="lib-sfx" title="20 efectos de sonido de uso libre, en un panel nuevo">Efectos gratis…</button></div>
-        <div class="lib-drop" id="lib-drop">Arrastra aquí tus audios (o una carpeta) para cargarlos a la Fonoteca</div>
+        <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option><optgroup label="Categoría" id="lib-fc"></optgroup></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button></div>
         <div class="lib-more" id="lib-more" hidden><span data-notr></span>${GDRIVE_OK?'<button class="btn" id="lib-more-gd" data-google>Buscar en Google Drive</button>':''}<button class="btn" id="lib-more-dev">Buscar en este dispositivo</button></div>
         <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
         <div class="lib-list" id="lib-list"></div>
@@ -3605,11 +3606,9 @@ function librarySheet(){
           checkpoint(tr("Eliminar {1} audio(s)", ks.length)); ks.forEach(deleteAudio); sel.clear(); touch(); render(); draw();
           toast(tr("{1} audio(s) eliminados", ks.length), false, { label:"Deshacer", fn:undo }); };
         $("#lf-x",sh).onclick=()=>{ selMode=false; sel.clear(); draw(); };
-      } else {
-        foot.innerHTML='<span class="note" style="flex:1;align-self:center">Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Toca el color de un audio para elegir su categoría. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic).</span><button class="btn" id="lib-zip" title="Un archivo .zip con todos tus shows, la Fonoteca y sus audios, para guardarlo donde quieras o llevarlo a otro equipo">Descargar copia</button><button class="btn pri" id="lib-x">Hecho</button>';
-        $("#lib-zip",sh).onclick=()=>exportZip();
-        $("#lib-x",sh).onclick=close;
       }
+      // outside selection there is no footer: ✕ closes, the help is behind ⓘ and the rest in ⋮ (room kept for what comes next)
+      foot.hidden=!selMode;
     };
     const draw=()=>{
       fillCats();
@@ -3624,7 +3623,8 @@ function librarySheet(){
       $("#lib-n",sh).textContent = tr("{1} audio(s) · {2} sin panel", all.length, all.filter(g=>!g.pages.length).length);
       $("#lib-sel",sh).hidden = selMode; shown=items.map(g=>g.k);
       list.innerHTML="";
-      if(!all.length) list.innerHTML='<div class="note">La Fonoteca está vacía. Aquí están todos tus audios, y cada uno puede estar en los paneles que quieras.</div>';
+      if(!all.length){ list.innerHTML='<div class="note">La Fonoteca está vacía. Aquí están todos tus audios, y cada uno puede estar en los paneles que quieras.</div><div class="lib-empty"><button class="btn pri" data-e="add">Añadir audios…</button><button class="btn" data-e="sfx" title="20 efectos de sonido de uso libre, en un panel nuevo">Efectos de sonido gratis…</button></div>';
+        list.querySelector('[data-e="add"]').onclick=()=>addSheet("lib", { after:draw }); list.querySelector('[data-e="sfx"]').onclick=()=>loadSfxPack(); }
       else if(!items.length) list.innerHTML='<div class="note">Ningún audio coincide con la búsqueda.</div>';
       const makeRow=g=>{ const t=g.t;
         const r=document.createElement("div"); r.className="lib-row"+(t.missing?" missing":"")+(sel.has(g.k)?" sel":""); r.dataset.k=g.k;
@@ -3703,7 +3703,10 @@ function librarySheet(){
     $("#lib-q",sh).oninput=e=>{ q=e.target.value.trim().toLowerCase(); limit=100; showMore(); draw(); };
     $("#lib-sel",sh).onclick=()=>{ selMode=true; draw(); };
     $("#lib-add",sh).onclick=()=>addSheet("lib", { after:draw });
-    $("#lib-sfx",sh).onclick=()=>loadSfxPack();
+    $("#lib-info",sh).dataset.info=tr("Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Toca el color de un audio para elegir su categoría. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic). Para cargar audios desde el ordenador, suéltalos sobre la Fonoteca (también carpetas enteras).");
+    $("#lib-menu",sh).onclick=()=>popMenu($("#lib-menu",sh), tr("Fonoteca"), [
+      { label:tr("Efectos de sonido gratis…"), run:()=>loadSfxPack() },
+      { label:tr("Descargar una copia de todo (.zip)"), run:()=>exportZip() } ]);
     // repeated audio (the same file loaded more than once): offer to remove the copies
     let repeated=[];
     const checkRepeated=async()=>{ repeated=await findRepeated(); const n=repeated.reduce((s,g)=>s+g.drop.length,0), b=$("#lib-rep",sh); if(!b) return;

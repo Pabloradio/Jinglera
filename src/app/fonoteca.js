@@ -321,10 +321,9 @@ function librarySheet(){
   const open=document.getElementById("libdock"); if(open){ if(open._refresh) open._refresh(); return; }
   let q="", filt="all", sortBy=DEV.libSort==="panel"?"panel":"name", selMode=false, anchor="", shown=[], limit=100; const sel=new Set(), order=new Map(), sticky=new Set();
   openDock((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Fonoteca</h2><span class="note" id="lib-n"></span><button class="ib" id="lib-close" title="Cerrar la Fonoteca" aria-label="Cerrar la Fonoteca">✕</button></div>
+    sh.innerHTML=`<div class="sh-h"><h2>Fonoteca</h2><button type="button" class="info" id="lib-info" aria-label="Más información">i</button><span class="note" id="lib-n"></span><button class="ib" id="lib-menu" title="Más opciones de la Fonoteca" aria-label="Más opciones de la Fonoteca">${ICON.more}</button><button class="ib" id="lib-close" title="Cerrar la Fonoteca" aria-label="Cerrar la Fonoteca">✕</button></div>
       <div class="sh-b">
-        <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option><optgroup label="Categoría" id="lib-fc"></optgroup></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button><button class="btn" id="lib-sfx" title="20 efectos de sonido de uso libre, en un panel nuevo">Efectos gratis…</button></div>
-        <div class="lib-drop" id="lib-drop">Arrastra aquí tus audios (o una carpeta) para cargarlos a la Fonoteca</div>
+        <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option><optgroup label="Categoría" id="lib-fc"></optgroup></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button></div>
         <div class="lib-more" id="lib-more" hidden><span data-notr></span>${GDRIVE_OK?'<button class="btn" id="lib-more-gd" data-google>Buscar en Google Drive</button>':''}<button class="btn" id="lib-more-dev">Buscar en este dispositivo</button></div>
         <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
         <div class="lib-list" id="lib-list"></div>
@@ -348,11 +347,9 @@ function librarySheet(){
           checkpoint(tr("Eliminar {1} audio(s)", ks.length)); ks.forEach(deleteAudio); sel.clear(); touch(); render(); draw();
           toast(tr("{1} audio(s) eliminados", ks.length), false, { label:"Deshacer", fn:undo }); };
         $("#lf-x",sh).onclick=()=>{ selMode=false; sel.clear(); draw(); };
-      } else {
-        foot.innerHTML='<span class="note" style="flex:1;align-self:center">Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Toca el color de un audio para elegir su categoría. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic).</span><button class="btn" id="lib-zip" title="Un archivo .zip con todos tus shows, la Fonoteca y sus audios, para guardarlo donde quieras o llevarlo a otro equipo">Descargar copia</button><button class="btn pri" id="lib-x">Hecho</button>';
-        $("#lib-zip",sh).onclick=()=>exportZip();
-        $("#lib-x",sh).onclick=close;
       }
+      // outside selection there is no footer: ✕ closes, the help is behind ⓘ and the rest in ⋮ (room kept for what comes next)
+      foot.hidden=!selMode;
     };
     const draw=()=>{
       fillCats();
@@ -367,7 +364,8 @@ function librarySheet(){
       $("#lib-n",sh).textContent = tr("{1} audio(s) · {2} sin panel", all.length, all.filter(g=>!g.pages.length).length);
       $("#lib-sel",sh).hidden = selMode; shown=items.map(g=>g.k);
       list.innerHTML="";
-      if(!all.length) list.innerHTML='<div class="note">La Fonoteca está vacía. Aquí están todos tus audios, y cada uno puede estar en los paneles que quieras.</div>';
+      if(!all.length){ list.innerHTML='<div class="note">La Fonoteca está vacía. Aquí están todos tus audios, y cada uno puede estar en los paneles que quieras.</div><div class="lib-empty"><button class="btn pri" data-e="add">Añadir audios…</button><button class="btn" data-e="sfx" title="20 efectos de sonido de uso libre, en un panel nuevo">Efectos de sonido gratis…</button></div>';
+        list.querySelector('[data-e="add"]').onclick=()=>addSheet("lib", { after:draw }); list.querySelector('[data-e="sfx"]').onclick=()=>loadSfxPack(); }
       else if(!items.length) list.innerHTML='<div class="note">Ningún audio coincide con la búsqueda.</div>';
       const makeRow=g=>{ const t=g.t;
         const r=document.createElement("div"); r.className="lib-row"+(t.missing?" missing":"")+(sel.has(g.k)?" sel":""); r.dataset.k=g.k;
@@ -446,7 +444,10 @@ function librarySheet(){
     $("#lib-q",sh).oninput=e=>{ q=e.target.value.trim().toLowerCase(); limit=100; showMore(); draw(); };
     $("#lib-sel",sh).onclick=()=>{ selMode=true; draw(); };
     $("#lib-add",sh).onclick=()=>addSheet("lib", { after:draw });
-    $("#lib-sfx",sh).onclick=()=>loadSfxPack();
+    $("#lib-info",sh).dataset.info=tr("Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Toca el color de un audio para elegir su categoría. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic). Para cargar audios desde el ordenador, suéltalos sobre la Fonoteca (también carpetas enteras).");
+    $("#lib-menu",sh).onclick=()=>popMenu($("#lib-menu",sh), tr("Fonoteca"), [
+      { label:tr("Efectos de sonido gratis…"), run:()=>loadSfxPack() },
+      { label:tr("Descargar una copia de todo (.zip)"), run:()=>exportZip() } ]);
     // repeated audio (the same file loaded more than once): offer to remove the copies
     let repeated=[];
     const checkRepeated=async()=>{ repeated=await findRepeated(); const n=repeated.reduce((s,g)=>s+g.drop.length,0), b=$("#lib-rep",sh); if(!b) return;

@@ -39,10 +39,10 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.screenshot({path:SP+'v56-tumbado.png'});
   // 0.59.2: the Fonoteca's footer is one compact row (its explanation hid the list)
   await page.tap('#libbtn'); await page.waitForTimeout(500);
-  const lib=await page.evaluate(()=>{ const d=document.querySelector('#libdock'), f=d.querySelector('.sh-f'), b=d.querySelector('.sh-b'); return [Math.round(f.getBoundingClientRect().height), Math.round(b.getBoundingClientRect().height), getComputedStyle(f.querySelector('.note')).display, !!f.querySelector('#lib-zip')]; });
-  ok(lib[0]<=60 && lib[1]>200 && lib[2]==='none' && lib[3], 'Fonoteca: pie de una fila ('+lib[0]+' px), la lista tiene sitio ('+lib[1]+' px), «Descargar copia» sigue');
+  const lib=await page.evaluate(()=>{ const d=document.querySelector('#libdock'), f=d.querySelector('.sh-f'), b=d.querySelector('.sh-b'); return [f.hidden, Math.round(b.getBoundingClientRect().height), !!d.querySelector('#lib-info'), !!d.querySelector('#lib-menu')]; });
+  ok(lib[0] && lib[1]>200 && lib[2] && lib[3], 'Fonoteca: sin pie (la ayuda en ⓘ, la copia en ⋮), la lista tiene sitio ('+lib[1]+' px)');
   await page.screenshot({path:SP+'v59-tumbado-fonoteca.png'});
-  await page.tap('#lib-x'); await page.waitForTimeout(300);
+  await page.tap('#lib-close'); await page.waitForTimeout(300);
   // edit mode: the orange bar over the board, between the side bars
   await page.tap('#editbtn'); await page.waitForTimeout(300);
   const e=await page.evaluate(()=>{ const r=document.querySelector('#editbar').getBoundingClientRect(), l=document.querySelector('#sidel').getBoundingClientRect(), rr=document.querySelector('#sider').getBoundingClientRect(); return [arranging, r.height, r.left>=l.right-1, r.right<=rr.left+1]; });

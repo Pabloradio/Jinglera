@@ -17,6 +17,15 @@ const next=require('./lib/nextver.js')(ROOT);
   await page.click('.top .brand'); const m1=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
   await page.screenshot({path:SP+'v54-menu-show.png'});
   ok(m1[0]==='Cambiar el nombre del show…' && m1.includes('Guardar como…') && m1.includes('Enviar este show…') && m1.includes('Eliminar este show…') && m1.indexOf('Noche')>m1.indexOf('Eliminar este show…') && m1.includes('Tarde') && !m1.includes('Recientes ›') && m1.includes('Abrir un show…') && m1.includes('Nuevo show…') && !m1.includes('Ajustes') && !m1.includes('Ayuda ›'), 'menú del show: primero lo del show abierto, luego los recientes y los demás shows, sin Ajustes ni Ayuda: '+m1.join(' · '));
+  // 0.59.1: «Abrir un show desde un archivo…» is at the top of the «Abrir un show…» window, not in the menu
+  ok(!m1.some(x=>/desde un archivo/.test(x)), 'el menú ya no lleva «Abrir un show desde un archivo…»');
+  await page.click('.menu button:has-text("Abrir un show…")'); await page.waitForSelector('.scrim h2:has-text("Shows")');
+  const first=await page.$eval('.scrim .sh-b > *', e=>e.id+':'+e.textContent);
+  ok(/^ss-imp:Abrir un show desde un archivo…/.test(first), 'arriba de la ventana «Shows»: '+first.slice(0,60));
+  await page.screenshot({path:SP+'v591-abrir.png'});
+  await page.evaluate(()=>{ window.__pick=0; window.pickCopyFile=async()=>{ window.__pick++; return null; }; });
+  await page.click('#ss-imp'); await page.waitForTimeout(200); ok(await page.evaluate(()=>window.__pick)===1, 'abre el selector de archivos');
+  await page.evaluate(()=>document.querySelectorAll('.scrim').forEach(x=>x.remove()));
   await page.keyboard.press('Escape');
   await page.click('#morebtn'); const m2=await page.$$eval('.menu button', e=>e.map(x=>x.textContent));
   await page.screenshot({path:SP+'v54-menu-app.png'});

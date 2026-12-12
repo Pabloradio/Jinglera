@@ -775,7 +775,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.59.0";
+const APP_VERSION = "0.59.1";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -3938,8 +3938,12 @@ async function openPicker(title, accept, exts, multiple, id){
       try{ const hs=await window.showOpenFilePicker({ id, multiple, types:[{ description:title, accept:Object.fromEntries(accept.split(",").map(m=>[m.trim(), exts])) }] }); return await Promise.all(hs.map(h=>h.getFile())); }
       catch(e){ if(e && e.name==="AbortError") return []; }
     }
+    // the input is put in the page (hidden) before the click: a file window opened from an input outside the page was
+    // sometimes lost (seen in the automated tests about 1 time in 3; some mobile browsers are stricter about it too)
     return await new Promise(res=>{ const i=document.createElement("input"); i.type="file"; i.accept=accept+","+exts.join(","); i.multiple=multiple;
-      i.onchange=()=>res([...i.files]); i.addEventListener("cancel", ()=>res([])); i.click(); });
+      i.hidden=true; document.body.appendChild(i);
+      const end=v=>{ i.remove(); res(v); };
+      i.onchange=()=>end([...i.files]); i.addEventListener("cancel", ()=>end([])); i.click(); });
   } finally { done(); }
 }
 async function pickCopyFile(title){ const fs=await openPicker(title || tr("Abrir una copia o un show (.zip)"), "application/zip,application/json", [".zip",".json"], false, "jinglera-zip"); return fs[0]||null; }
@@ -5385,8 +5389,7 @@ function showMenu(anchor){
     ...(more.length || !direct.length ? [{ label:tr("Recientes"), icon:"clock", sub: more.length ? more.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) : [{ label:tr("Todavía no hay shows recientes"), disabled:true, run:()=>{} }] }] : []),
     { label:tr("Abrir un show…"), icon:"wfolder", run:()=>showsSheet() },
     ...(DEV.srv || rcvList().length ? [{ label:tr("Shows recibidos"), icon:"send", dot:rcvList().some(r=>r.state==="new"), run:receivedSheet }] : []),
-    { label:tr("Nuevo show…"), icon:"plus", run:newShowDlg },
-    { label:tr("Abrir un show desde un archivo…"), icon:"wfile", run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } }
+    { label:tr("Nuevo show…"), icon:"plus", run:newShowDlg }
   ]);
 }
 /* The ⋮ button (top right): what belongs to the app, not to the show — settings, help, installing and updating */
@@ -5407,8 +5410,8 @@ function appMenu(anchor){
 /* All the shows: open, rename, save as (copy), delete */
 function showsSheet(){
   openSheet((sh, close)=>{
-    sh.innerHTML=`<div class="sh-h"><h2>Shows</h2></div><div class="sh-b"><p class="note" style="margin:0">Cada show es una botonera completa (sus paneles con sus jingles), por ejemplo la de un programa o la de un DJ. La Fonoteca es común a todos los shows. Cada dispositivo abre el show que quieras.</p><div class="pagelist" id="ss-l"></div></div>
-      <div class="sh-f"><button class="btn" id="ss-imp">Abrir desde un archivo…</button>${provider && provider.web && provider.showsFolder ? '<button class="btn" id="ss-drive" data-google>Carpeta Shows de Drive…</button>' : ''}<span style="flex:1"></span><button class="btn" id="ss-new">+ Nuevo show</button><button class="btn pri" id="ss-ok">Hecho</button></div>`;
+    sh.innerHTML=`<div class="sh-h"><h2>Shows</h2></div><div class="sh-b"><button class="wcard" id="ss-imp"><i>${ICON.wfile}</i><b>Abrir un show desde un archivo…</b><span>Un show que te han enviado como archivo (.zip), o una copia tuya. Se añade como un show nuevo, sin tocar lo que tienes.</span></button><p class="note" style="margin:0">Cada show es una botonera completa (sus paneles con sus jingles), por ejemplo la de un programa o la de un DJ. La Fonoteca es común a todos los shows. Cada dispositivo abre el show que quieras.</p><div class="pagelist" id="ss-l"></div></div>
+      <div class="sh-f">${provider && provider.web && provider.showsFolder ? '<button class="btn" id="ss-drive" data-google>Carpeta Shows de Drive…</button>' : ''}<span style="flex:1"></span><button class="btn" id="ss-new">+ Nuevo show</button><button class="btn pri" id="ss-ok">Hecho</button></div>`;
     const l=$("#ss-l",sh);
     const order=[...S.shows].sort((a,b)=>{ const r=DEV.recentShows||[]; const ia=r.indexOf(a.id), ib=r.indexOf(b.id); return (b.openedAt||0)-(a.openedAt||0) || (ia<0?999:ia)-(ib<0?999:ib) || a.name.localeCompare(b.name, LANG); });
     const draw=()=>{ l.innerHTML="";
@@ -5496,7 +5499,7 @@ async function buildShowZip(pages, sx){
     const state={ version:2, audios, pages:JSON.parse(JSON.stringify(pages)).map(p=>Object.assign(p,{ tiles:p.tiles.filter(t=>ok.has(t.audio)) })) };
     if(SX) state.show=SX.name;
     files.push({ path:top+"show.json", data:JSON.stringify({ app:"jinglera-show", version:2, savedAt:new Date().toISOString(), by:"Jinglera "+APP_VERSION, state, files:map }) });
-    files.push({ path:top+"LEEME.txt", data:[tr("Show de Jinglera."), tr("Ábrelo en Jinglera: toca el logo de arriba a la izquierda → «Abrir un show desde un archivo…» y elige este .zip. Se añade como un show nuevo, sin cambiar nada de lo que tienes."), "", "https://jinglera.com/"].join("\r\n") });
+    files.push({ path:top+"LEEME.txt", data:[tr("Show de Jinglera."), tr("Ábrelo en Jinglera: toca el logo de arriba a la izquierda → «Abrir un show…» → «Abrir un show desde un archivo…» y elige este .zip. Se añade como un show nuevo, sin cambiar nada de lo que tienes."), "", "https://jinglera.com/"].join("\r\n") });
     zip=await makeZip(files);
     name=(SX ? SX.name : pages.length===1 ? pages[0].name : tr("{1} paneles", pages.length)).replace(/[\\/:*?"<>|]/g,"-")+".zip";
   } finally { hideProgress(); }

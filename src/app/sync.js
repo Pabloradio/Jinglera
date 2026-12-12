@@ -154,6 +154,7 @@ async function syncNow(opts={}){
     if(changedFromRemote()){ await saveRemote({ fresh:true }); if(twins.length && provider.trashFile && !saveFailed) for(const a of twins){ try{ await provider.trashFile(a); }catch(e){ console.warn("twin", e); } } } else { DEV.pending=false; DEV.lastRemoteAt=(remote&&remote.updatedAt)||0; markKnown(); persistDev(); if(!writeShowsLater.done){ writeShowsLater.done=true; writeShowsLater(); } }
     gcBlobs();
     if(status.state!=="err") setStatus("ok", provider.label);
+    setTimeout(autoDedupe, 1500);
     if(opts.toast) toast(direction==="pull" ? "Disposición traída de "+whereName() : direction==="push" ? "Disposición enviada a "+whereName() : tr("Al día con {1}", whereName()));
   }catch(e){
     console.error(e);

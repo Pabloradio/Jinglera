@@ -7,7 +7,7 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   const b=await chromium.launch(); const errs=[];
   const ctx=await b.newContext({ viewport:{width:1280,height:800}, serviceWorkers:'block', locale:'es-ES' }); await ctx.addInitScript(()=>{ delete window.showOpenFilePicker; });
   const page=await ctx.newPage(); page.on('pageerror', e=>errs.push(e.message)); page.on('console', m=>{ if(m.type()==='error' && !/status of 404/.test(m.text())) errs.push('C '+m.text()); });
-  await page.goto('http://localhost:8821/'); await page.waitForTimeout(600); await page.click('#md-local'); await page.waitForTimeout(200); await page.click('#ws-x'); await page.evaluate(()=>{ set().detectAcapella=false; });
+  await page.goto('http://localhost:8821/'); await page.waitForTimeout(600); await page.click('#md-local'); await page.waitForTimeout(200); await page.click('#ws-x'); await page.evaluate(()=>{ set().detectAcapella=false; set().autoDedupe=false; });   // this test is about the manual button (the automatic pass: library-auto-dedupe)
   const pick=async(fn, files)=>{ const [fc]=await Promise.all([page.waitForEvent('filechooser'), page.evaluate(fn)]); await fc.setFiles(files.map(f=>D+f)); };
   const toasts=()=>page.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' / '));
   await pick(()=>{ pickFiles(true).then(fs=>addFiles(PV()[0], fs)); }, ['Base.wav','E.wav']);

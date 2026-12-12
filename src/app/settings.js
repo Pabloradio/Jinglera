@@ -108,6 +108,7 @@ function settingsSheet(tab="sound"){
         </div>
         <div class="grp"><h3>Guardado y sincronización</h3>
         ${chk("autosave","Guardado automático","Si lo desactivas, aparece un botón Guardar arriba")}
+        ${chk("autoDedupe","Quitar solos los audios repetidos","Si el mismo archivo está más de una vez en la Fonoteca (por ejemplo, cargado desde dos dispositivos), se queda uno y las casillas pasan a usarlo. Solo cuando el contenido es idéntico; te avisa y puedes deshacerlo")}
         ${""&&sel("conflict","Si la disposición guardada y la de este dispositivo no coinciden","Pasa cuando este dispositivo tiene cambios sin enviar y, mientras tanto, la disposición guardada también ha cambiado (por ejemplo, desde otro dispositivo). Si no hay cambios sin enviar, siempre se trae la más reciente.",[["newest","Preguntarme"],["remote","Usar siempre la guardada"],["local","Usar siempre la de este dispositivo"]])}
         <div class="row"><label for="s-uplocal">Si este dispositivo tiene shows o audios que no están en Drive o en la carpeta<span class="hint">Por ejemplo, al conectar este dispositivo a otra cuenta o a una carpeta vacía. Es una opción de este dispositivo.</span></label><div class="ctl"><select id="s-uplocal"><option value="ask">Preguntarme</option><option value="yes">Subirlos</option><option value="no">Empezar sin nada allí</option></select></div></div>
         ${sel("missing","Si un audio desaparece de su carpeta","",[["keep","Mantener la casilla marcada"],["remove","Quitar la casilla"]])}

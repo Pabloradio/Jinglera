@@ -196,7 +196,7 @@ const audioLook = a => JSON.stringify([a.name, a.color, a.vol, a.fadeIn, a.fadeO
 /* Audios of the Fonoteca repeated (same file content) that can go: [{keep, drop:[…]}].
    The one on most tiles stays; a copy goes if it is on no tile, or if it looks and sounds exactly like the one that stays
    (copies made on purpose with «Duplicar como audio independiente» have their own name or settings and stay) */
-async function findRepeated(){
+async function findRepeated(sure){
   const live=S.audios.filter(a=>!a.missing), parent=new Map(live.map(a=>[a,a]));
   const root=a=>{ while(parent.get(a)!==a) a=parent.get(a); return a; };
   const join=(a,b)=>{ const x=root(a), y=root(b); if(x!==y) parent.set(y,x); };
@@ -206,7 +206,8 @@ async function findRepeated(){
     const info=[]; for(const a of same) info.push([a, await storedFingerprint(a)]);
     for(let i=0;i<info.length;i++) for(let j=i+1;j<info.length;j++){
       const [a,x]=info[i], [b,y]=info[j];
-      if(x && y ? (x.fp && x.fp===y.fp) : (a.file && a.file===b.file)) join(a,b);
+      // with both files on this device their content decides; otherwise the same name and size (a good guess, not proof: never automatic)
+      if(x && y ? (x.fp && x.fp===y.fp) : (!sure && a.file && a.file===b.file)) join(a,b);
     } }
   const groups=new Map(); for(const a of live){ const r=root(a); if(!groups.has(r)) groups.set(r,[]); groups.get(r).push(a); }
   const refs=new Map(); for(const p of allPages()) for(const t of p.tiles) refs.set(t.audio, (refs.get(t.audio)||0)+1);
@@ -218,10 +219,11 @@ async function findRepeated(){
   }
   return out;
 }
-/* Removes the repeated copies: their tiles (in every show) now use the audio that stays, and their files go to the trash */
-async function removeRepeated(groups){
+/* Removes the repeated copies: their tiles (in every show) now use the audio that stays, and their files go to the trash.
+   auto: without asking (setting «Quitar solos los audios repetidos»); the notice offers to undo, and an undone copy is kept from then on */
+async function removeRepeated(groups, auto){
   const n=groups.reduce((s,g)=>s+g.drop.length,0); if(!n) return;
-  const ok=await confirmDlg(tr("Quitar {1} audio(s) repetido(s)", n),
+  const ok=auto || await confirmDlg(tr("Quitar {1} audio(s) repetido(s)", n),
     tr("Son copias del mismo archivo. De cada audio se queda uno, y las casillas que usaban las copias pasan a usar el que se queda.")+" "+(provider && provider.trashFile ? tr("Los archivos repetidos van a la papelera de {1} (se pueden recuperar).", whereName()) : "")+" "+tr("Puedes deshacerlo."),
     "Quitar los repetidos", "Cancelar");
   if(!ok) return;
@@ -236,7 +238,40 @@ async function removeRepeated(groups){
     deleteAudio(d.id);
   }
   touch(); render(); preloadAround();
-  toast(tr("{1} audio(s) repetido(s) quitados de la Fonoteca", n), false, { label:"Deshacer", fn:undo });
+  if(!auto){ toast(tr("{1} audio(s) repetido(s) quitados de la Fonoteca", n), false, { label:"Deshacer", fn:undo }); return; }
+  const ids=groups.flatMap(g=>g.drop.map(d=>d.id)), lvl=hist.length;
+  toast(tr("Había {1} audio(s) repetido(s) en la Fonoteca (el mismo archivo más de una vez): se ha quedado uno de cada.", n), false, { label:"Deshacer", fn:()=>{
+    if(hist.length===lvl) undo();
+    DEV.dupKeep=[...new Set([...(DEV.dupKeep||[]), ...ids])].slice(-500); persistDev();
+    toast(tr("Los repetidos se quedan. Para que no se quiten solos: Ajustes → Datos → «Quitar solos los audios repetidos»."));
+  } });
+}
+/* «Ver los repetidos»: each audio that stays, with the copies that would go and how many tiles use each */
+function repeatedSheet(groups, onRemove){
+  const refs=new Map(); for(const x of S.shows) for(const p of x.pages) for(const t of p.tiles) refs.set(t.audio, (refs.get(t.audio)||0)+1);
+  const nm=a=>(a.name||stripExt(a.file||""))+" · "+(refs.get(a.id) ? tr("{1} casilla(s)", refs.get(a.id)) : tr("sin casillas"));
+  openSheet((sh, close)=>{
+    sh.innerHTML='<div class="sh-h"><h2>Ver los repetidos</h2></div><div class="sh-b"><p class="note" style="margin:0">Cada grupo es el mismo archivo cargado más de una vez. Se queda el primero, y las casillas de las copias pasan a usarlo.</p><div class="pagelist" id="rp-l"></div></div><div class="sh-f"><span style="flex:1"></span><button class="btn" id="rp-x">Cerrar</button><button class="btn pri" id="rp-go">Quitar los repetidos</button></div>';
+    const l=$("#rp-l",sh);
+    for(const g of groups){ const box=document.createElement("div"); box.className="rp-g";
+      const k=document.createElement("div"); k.className="rp-k"; k.setAttribute("data-notr",""); k.textContent="✓ "+nm(g.keep); box.appendChild(k);
+      for(const d of g.drop){ const r=document.createElement("div"); r.className="rp-d"; r.setAttribute("data-notr",""); r.textContent="✕ "+nm(d); box.appendChild(r); }
+      l.appendChild(box); }
+    $("#rp-x",sh).onclick=close; $("#rp-go",sh).onclick=()=>{ close(); onRemove(); };
+  }, "small");
+}
+/* The automatic pass: only copies whose content is certainly the same, never while something is on air (a copy's tile may be sounding),
+   never with a window open (the user is in the middle of something), and not the copies the user brought back with «Deshacer» */
+let dedupeBusy=false;
+async function autoDedupe(){
+  if(dedupeBusy || !set().autoDedupe || !S || !S.audios || S.audios.length<2) return;
+  if(Audio_.anyPlaying() || document.querySelector(".scrim, .menuscrim") || (typeof arranging!=="undefined" && arranging)){ clearTimeout(autoDedupe.t); autoDedupe.t=setTimeout(autoDedupe, 20000); return; }
+  dedupeBusy=true;
+  try{
+    const keep=new Set(DEV.dupKeep||[]);
+    const groups=(await findRepeated(true)).map(g=>({ keep:g.keep, drop:g.drop.filter(d=>!keep.has(d.id)) })).filter(g=>g.drop.length);
+    if(groups.length && !Audio_.anyPlaying()) await removeRepeated(groups, true);
+  } finally { dedupeBusy=false; }
 }
 /* A panel on the left of the board (the Fonoteca). The board shrinks to make room and stays usable */
 function openDock(build){
@@ -343,7 +378,7 @@ function librarySheet(){
       <div class="sh-b">
         <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option><optgroup label="Categoría" id="lib-fc"></optgroup></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button></div>
         <div class="lib-more" id="lib-more" hidden><span data-notr></span>${GDRIVE_OK?'<button class="btn" id="lib-more-gd" data-google>Buscar en Google Drive</button>':''}<button class="btn" id="lib-more-dev">Buscar en este dispositivo</button></div>
-        <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
+        <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-see">Ver los repetidos</button><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
         <div class="lib-list" id="lib-list"></div>
       </div>
       <div class="sh-f" id="lib-foot"></div>`;
@@ -475,6 +510,7 @@ function librarySheet(){
     const checkRepeated=async()=>{ repeated=await findRepeated(); const n=repeated.reduce((s,g)=>s+g.drop.length,0), b=$("#lib-rep",sh); if(!b) return;
       b.hidden=!n; if(n) $("span",b).textContent=tr("Hay {1} audio(s) repetido(s) en la Fonoteca: el mismo archivo cargado más de una vez.", n); };
     $("#lib-rep-go",sh).onclick=async()=>{ await removeRepeated(repeated); draw(); checkRepeated(); };
+    $("#lib-rep-see",sh).onclick=()=>repeatedSheet(repeated, async()=>{ await removeRepeated(repeated); draw(); checkRepeated(); });
     draw(); checkRepeated();
   });
 }

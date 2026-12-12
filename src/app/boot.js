@@ -299,6 +299,7 @@ async function boot(){
   setTimeout(maybeOfferInstall, 4000);
   setTimeout(maybeAskSupport, 90000);
   setTimeout(maybeOfferMp3, 45000);
+  setTimeout(autoDedupe, 6000);
 }
 window.addEventListener("beforeunload", e=>{ if(dirty && provider && provider.writePanel){ e.preventDefault(); e.returnValue=""; } });
 window.addEventListener("pagehide", ()=>Audio_.onShown(false));

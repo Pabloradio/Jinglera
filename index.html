@@ -227,6 +227,7 @@ body.app-narrow .stop{padding:0 14px} body.app-narrow .top{gap:5px}
 .lib-row .lib-del svg{display:block}
 .lib-rep{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--accent);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:14px}
 .lib-rep span{flex:1 1 200px}
+.rp-g{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px} .rp-k{font-weight:700} .rp-d{color:var(--muted)}
 .linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:2px 4px;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
 #sbody{position:relative}
 .ssec{display:flex;flex-direction:column;gap:14px}
@@ -814,7 +815,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.64.0";
+const APP_VERSION = "0.65.0";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -836,6 +837,7 @@ const DEFAULT_SETTINGS = {
   trigger:"down",          // "down" = plays on touch (lowest latency), "up" = on finger release
   others:"crossfade",      // when firing another one: "crossfade" (fade out) | "cut" | "mix"
   crossfadeMs:300,
+  autoDedupe:true,         // repeated audio (the same file content loaded more than once) is merged on its own, with «Deshacer»
   retap:"stop",            // when tapping one that is playing: "stop" | "restart" | "ignore" | "overlap"
   stopFadeMs:150,
   stopAllFadeMs:600,
@@ -880,7 +882,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, knownSig:null, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gLibraryId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, srv:false, srvEnd:null, shareDays:30, received:[], gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"", libW:0 };
+const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, knownSig:null, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gLibraryId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, srv:false, srvEnd:null, shareDays:30, received:[], gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"", libW:0, dupKeep:[] };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -2732,6 +2734,7 @@ async function syncNow(opts={}){
     if(changedFromRemote()){ await saveRemote({ fresh:true }); if(twins.length && provider.trashFile && !saveFailed) for(const a of twins){ try{ await provider.trashFile(a); }catch(e){ console.warn("twin", e); } } } else { DEV.pending=false; DEV.lastRemoteAt=(remote&&remote.updatedAt)||0; markKnown(); persistDev(); if(!writeShowsLater.done){ writeShowsLater.done=true; writeShowsLater(); } }
     gcBlobs();
     if(status.state!=="err") setStatus("ok", provider.label);
+    setTimeout(autoDedupe, 1500);
     if(opts.toast) toast(direction==="pull" ? "Disposición traída de "+whereName() : direction==="push" ? "Disposición enviada a "+whereName() : tr("Al día con {1}", whereName()));
   }catch(e){
     console.error(e);
@@ -3458,7 +3461,7 @@ const audioLook = a => JSON.stringify([a.name, a.color, a.vol, a.fadeIn, a.fadeO
 /* Audios of the Fonoteca repeated (same file content) that can go: [{keep, drop:[…]}].
    The one on most tiles stays; a copy goes if it is on no tile, or if it looks and sounds exactly like the one that stays
    (copies made on purpose with «Duplicar como audio independiente» have their own name or settings and stay) */
-async function findRepeated(){
+async function findRepeated(sure){
   const live=S.audios.filter(a=>!a.missing), parent=new Map(live.map(a=>[a,a]));
   const root=a=>{ while(parent.get(a)!==a) a=parent.get(a); return a; };
   const join=(a,b)=>{ const x=root(a), y=root(b); if(x!==y) parent.set(y,x); };
@@ -3468,7 +3471,8 @@ async function findRepeated(){
     const info=[]; for(const a of same) info.push([a, await storedFingerprint(a)]);
     for(let i=0;i<info.length;i++) for(let j=i+1;j<info.length;j++){
       const [a,x]=info[i], [b,y]=info[j];
-      if(x && y ? (x.fp && x.fp===y.fp) : (a.file && a.file===b.file)) join(a,b);
+      // with both files on this device their content decides; otherwise the same name and size (a good guess, not proof: never automatic)
+      if(x && y ? (x.fp && x.fp===y.fp) : (!sure && a.file && a.file===b.file)) join(a,b);
     } }
   const groups=new Map(); for(const a of live){ const r=root(a); if(!groups.has(r)) groups.set(r,[]); groups.get(r).push(a); }
   const refs=new Map(); for(const p of allPages()) for(const t of p.tiles) refs.set(t.audio, (refs.get(t.audio)||0)+1);
@@ -3480,10 +3484,11 @@ async function findRepeated(){
   }
   return out;
 }
-/* Removes the repeated copies: their tiles (in every show) now use the audio that stays, and their files go to the trash */
-async function removeRepeated(groups){
+/* Removes the repeated copies: their tiles (in every show) now use the audio that stays, and their files go to the trash.
+   auto: without asking (setting «Quitar solos los audios repetidos»); the notice offers to undo, and an undone copy is kept from then on */
+async function removeRepeated(groups, auto){
   const n=groups.reduce((s,g)=>s+g.drop.length,0); if(!n) return;
-  const ok=await confirmDlg(tr("Quitar {1} audio(s) repetido(s)", n),
+  const ok=auto || await confirmDlg(tr("Quitar {1} audio(s) repetido(s)", n),
     tr("Son copias del mismo archivo. De cada audio se queda uno, y las casillas que usaban las copias pasan a usar el que se queda.")+" "+(provider && provider.trashFile ? tr("Los archivos repetidos van a la papelera de {1} (se pueden recuperar).", whereName()) : "")+" "+tr("Puedes deshacerlo."),
     "Quitar los repetidos", "Cancelar");
   if(!ok) return;
@@ -3498,7 +3503,40 @@ async function removeRepeated(groups){
     deleteAudio(d.id);
   }
   touch(); render(); preloadAround();
-  toast(tr("{1} audio(s) repetido(s) quitados de la Fonoteca", n), false, { label:"Deshacer", fn:undo });
+  if(!auto){ toast(tr("{1} audio(s) repetido(s) quitados de la Fonoteca", n), false, { label:"Deshacer", fn:undo }); return; }
+  const ids=groups.flatMap(g=>g.drop.map(d=>d.id)), lvl=hist.length;
+  toast(tr("Había {1} audio(s) repetido(s) en la Fonoteca (el mismo archivo más de una vez): se ha quedado uno de cada.", n), false, { label:"Deshacer", fn:()=>{
+    if(hist.length===lvl) undo();
+    DEV.dupKeep=[...new Set([...(DEV.dupKeep||[]), ...ids])].slice(-500); persistDev();
+    toast(tr("Los repetidos se quedan. Para que no se quiten solos: Ajustes → Datos → «Quitar solos los audios repetidos»."));
+  } });
+}
+/* «Ver los repetidos»: each audio that stays, with the copies that would go and how many tiles use each */
+function repeatedSheet(groups, onRemove){
+  const refs=new Map(); for(const x of S.shows) for(const p of x.pages) for(const t of p.tiles) refs.set(t.audio, (refs.get(t.audio)||0)+1);
+  const nm=a=>(a.name||stripExt(a.file||""))+" · "+(refs.get(a.id) ? tr("{1} casilla(s)", refs.get(a.id)) : tr("sin casillas"));
+  openSheet((sh, close)=>{
+    sh.innerHTML='<div class="sh-h"><h2>Ver los repetidos</h2></div><div class="sh-b"><p class="note" style="margin:0">Cada grupo es el mismo archivo cargado más de una vez. Se queda el primero, y las casillas de las copias pasan a usarlo.</p><div class="pagelist" id="rp-l"></div></div><div class="sh-f"><span style="flex:1"></span><button class="btn" id="rp-x">Cerrar</button><button class="btn pri" id="rp-go">Quitar los repetidos</button></div>';
+    const l=$("#rp-l",sh);
+    for(const g of groups){ const box=document.createElement("div"); box.className="rp-g";
+      const k=document.createElement("div"); k.className="rp-k"; k.setAttribute("data-notr",""); k.textContent="✓ "+nm(g.keep); box.appendChild(k);
+      for(const d of g.drop){ const r=document.createElement("div"); r.className="rp-d"; r.setAttribute("data-notr",""); r.textContent="✕ "+nm(d); box.appendChild(r); }
+      l.appendChild(box); }
+    $("#rp-x",sh).onclick=close; $("#rp-go",sh).onclick=()=>{ close(); onRemove(); };
+  }, "small");
+}
+/* The automatic pass: only copies whose content is certainly the same, never while something is on air (a copy's tile may be sounding),
+   never with a window open (the user is in the middle of something), and not the copies the user brought back with «Deshacer» */
+let dedupeBusy=false;
+async function autoDedupe(){
+  if(dedupeBusy || !set().autoDedupe || !S || !S.audios || S.audios.length<2) return;
+  if(Audio_.anyPlaying() || document.querySelector(".scrim, .menuscrim") || (typeof arranging!=="undefined" && arranging)){ clearTimeout(autoDedupe.t); autoDedupe.t=setTimeout(autoDedupe, 20000); return; }
+  dedupeBusy=true;
+  try{
+    const keep=new Set(DEV.dupKeep||[]);
+    const groups=(await findRepeated(true)).map(g=>({ keep:g.keep, drop:g.drop.filter(d=>!keep.has(d.id)) })).filter(g=>g.drop.length);
+    if(groups.length && !Audio_.anyPlaying()) await removeRepeated(groups, true);
+  } finally { dedupeBusy=false; }
 }
 /* A panel on the left of the board (the Fonoteca). The board shrinks to make room and stays usable */
 function openDock(build){
@@ -3605,7 +3643,7 @@ function librarySheet(){
       <div class="sh-b">
         <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option><optgroup label="Categoría" id="lib-fc"></optgroup></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button></div>
         <div class="lib-more" id="lib-more" hidden><span data-notr></span>${GDRIVE_OK?'<button class="btn" id="lib-more-gd" data-google>Buscar en Google Drive</button>':''}<button class="btn" id="lib-more-dev">Buscar en este dispositivo</button></div>
-        <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
+        <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-see">Ver los repetidos</button><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
         <div class="lib-list" id="lib-list"></div>
       </div>
       <div class="sh-f" id="lib-foot"></div>`;
@@ -3737,6 +3775,7 @@ function librarySheet(){
     const checkRepeated=async()=>{ repeated=await findRepeated(); const n=repeated.reduce((s,g)=>s+g.drop.length,0), b=$("#lib-rep",sh); if(!b) return;
       b.hidden=!n; if(n) $("span",b).textContent=tr("Hay {1} audio(s) repetido(s) en la Fonoteca: el mismo archivo cargado más de una vez.", n); };
     $("#lib-rep-go",sh).onclick=async()=>{ await removeRepeated(repeated); draw(); checkRepeated(); };
+    $("#lib-rep-see",sh).onclick=()=>repeatedSheet(repeated, async()=>{ await removeRepeated(repeated); draw(); checkRepeated(); });
     draw(); checkRepeated();
   });
 }
@@ -7134,6 +7173,7 @@ function settingsSheet(tab="sound"){
         </div>
         <div class="grp"><h3>Guardado y sincronización</h3>
         ${chk("autosave","Guardado automático","Si lo desactivas, aparece un botón Guardar arriba")}
+        ${chk("autoDedupe","Quitar solos los audios repetidos","Si el mismo archivo está más de una vez en la Fonoteca (por ejemplo, cargado desde dos dispositivos), se queda uno y las casillas pasan a usarlo. Solo cuando el contenido es idéntico; te avisa y puedes deshacerlo")}
         ${""&&sel("conflict","Si la disposición guardada y la de este dispositivo no coinciden","Pasa cuando este dispositivo tiene cambios sin enviar y, mientras tanto, la disposición guardada también ha cambiado (por ejemplo, desde otro dispositivo). Si no hay cambios sin enviar, siempre se trae la más reciente.",[["newest","Preguntarme"],["remote","Usar siempre la guardada"],["local","Usar siempre la de este dispositivo"]])}
         <div class="row"><label for="s-uplocal">Si este dispositivo tiene shows o audios que no están en Drive o en la carpeta<span class="hint">Por ejemplo, al conectar este dispositivo a otra cuenta o a una carpeta vacía. Es una opción de este dispositivo.</span></label><div class="ctl"><select id="s-uplocal"><option value="ask">Preguntarme</option><option value="yes">Subirlos</option><option value="no">Empezar sin nada allí</option></select></div></div>
         ${sel("missing","Si un audio desaparece de su carpeta","",[["keep","Mantener la casilla marcada"],["remove","Quitar la casilla"]])}
@@ -7596,6 +7636,7 @@ async function boot(){
   setTimeout(maybeOfferInstall, 4000);
   setTimeout(maybeAskSupport, 90000);
   setTimeout(maybeOfferMp3, 45000);
+  setTimeout(autoDedupe, 6000);
 }
 window.addEventListener("beforeunload", e=>{ if(dirty && provider && provider.writePanel){ e.preventDefault(); e.returnValue=""; } });
 window.addEventListener("pagehide", ()=>Audio_.onShown(false));

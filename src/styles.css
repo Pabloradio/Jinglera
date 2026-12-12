@@ -203,6 +203,9 @@ body.dock-resizing,body.dock-resizing *{cursor:ew-resize!important;-webkit-user-
 .libdock .sh-h .info{margin:0 auto 0 -4px;flex:none} .libdock .sh-h #lib-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0} .libdock .sh-h{gap:8px}
 @media (max-width:700px){ .libdock .sh-h #lib-n{display:none} }
 .libdock .sh-f[hidden]{display:none}
+/* selection bar: the count on its own line on narrow panels, then compact buttons that wrap from the left */
+.libdock .sh-f.lib-selfoot{flex-wrap:wrap;justify-content:flex-start;gap:6px} .libdock .lib-selfoot .btn{height:36px;padding:0 10px} .libdock .lib-selfoot #lf-x{margin-left:auto}
+@media (max-width:700px){ .libdock .lib-selfoot > .note{flex:1 1 100%!important} }
 .sheet.libdock.dropping{outline:3px dashed var(--accent);outline-offset:-6px}
 .lib-empty{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .libdock .lib-tools select{max-width:100%}

@@ -275,15 +275,16 @@ window.addEventListener("resize", dockFit);
 function closeDock(){ const d=document.getElementById("libdock"); if(d) d._close(); }
 /* Dragging an audio of the Fonoteca onto the board (mouse, touch or pen): an empty slot gets it, a full tile changes to it,
    a panel's name in the bottom bar puts it in that panel's first free slot (resting on the name opens that panel) */
-function libDrag(e, a){
-  const ghost=document.createElement("div"); ghost.className="libghost"; ghost.textContent=a.name||stripExt(a.file||"");
+function libDrag(e, a, keys){
+  keys = keys && keys.length>1 ? keys : [a.id];
+  const ghost=document.createElement("div"); ghost.className="libghost"; ghost.textContent = keys.length>1 ? tr("{1} audios", keys.length) : a.name||stripExt(a.file||"");
   document.body.appendChild(ghost); document.body.classList.add("libdrag");
   let over=null, tabTimer=0;
   const mark=el=>{
     if(el===over) return;
     if(over){ over.classList.remove("dropfile","droptab"); } clearTimeout(tabTimer);
     over=el; if(!el) return;
-    if(el.classList.contains("tile")){ el.classList.add("dropfile"); el.dataset.droplabel = el.dataset.id ? tr("Soltar para cambiar su audio") : tr("Soltar para ponerlo aquí"); }
+    if(el.classList.contains("tile")){ el.classList.add("dropfile"); el.dataset.droplabel = keys.length>1 ? tr("Soltar para ponerlos desde aquí") : el.dataset.id ? tr("Soltar para cambiar su audio") : tr("Soltar para ponerlo aquí"); }
     else { el.classList.add("droptab"); if(el.dataset.i==null) return; const i=+el.dataset.i; if(i!==cur) tabTimer=setTimeout(()=>{ goPage(i); }, 700); }
   };
   const move=ev=>{ ghost.style.transform=`translate(${ev.clientX+14}px,${ev.clientY+14}px)`;
@@ -293,9 +294,26 @@ function libDrag(e, a){
   const end=ev=>{ window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
     clearTimeout(tabTimer); const target=ev.type==="pointerup" ? over : null; mark(null);
     ghost.remove(); document.body.classList.remove("libdrag");
-    if(target) dropLibAudio(a.id, target); };
+    if(target){ if(keys.length>1) dropLibAudios(keys, target); else dropLibAudio(a.id, target); } };
   window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
   move(e);
+}
+/* Several marked audios dropped at once: on a tile, from that slot on (the free ones; full tiles keep theirs); on a panel's
+   name, in its free slots; on «+», a new panel with them. Audio already in that panel is not repeated. One undo step */
+function dropLibAudios(keys, el){
+  if(el.classList.contains("add")){ newPanelWith(keys, false); return; }
+  const p = el.classList.contains("tab") ? PV()[+el.dataset.i] : PV()[+el.dataset.pi]; if(!p) return;
+  const from = el.classList.contains("tab") ? 0 : +el.dataset.pos;
+  const todo=keys.map(audioById).filter(a=>a && !p.tiles.some(t=>t.audio===a.id));
+  if(!todo.length){ toast(tr("Ya están todos en «{1}»", p.name)); return; }
+  checkpoint(tr("Añadir {1} audio(s) a «{2}»", todo.length, p.name));
+  let k=0;
+  for(const a of todo){ let fp=freePos(p, from); if(fp<0){ ensureRoom(p); fp=freePos(p, from); }
+    if(fp<0){ toast(tr("El panel «{1}» está lleno ({2} casillas).", p.name, MAX_TILES), true); break; }
+    p.tiles.push(newTile(a, fp)); k++; }
+  if(!k){ hist.pop(); updateUndoBtn(); return; }
+  touch(); render(); preloadAround();
+  toast(tr("{1} audio(s) puestos en «{2}»", k, p.name)+(k<keys.length && k===todo.length ? " "+tr("(los demás ya estaban)") : ""), false, { label:"Deshacer", fn:undo });
 }
 function dropLibAudio(id, el){
   const a=audioById(id); if(!a) return; const nm=a.name||stripExt(a.file||"");
@@ -336,9 +354,12 @@ function librarySheet(){
     sh.addEventListener("drop", async e=>{ e.preventDefault(); sh.classList.remove("dropping"); const fs=await FileDrop.filesFromDrop(e.dataTransfer); if(fs.length){ await addAudioFiles("lib", fs); draw(); } });
     const drawFoot=()=>{
       if(selMode){
-        foot.innerHTML='<span class="note" style="flex:1;align-self:center" data-notr></span><button class="btn" id="lf-all">Todos</button><button class="btn" id="lf-pan">Paneles…</button><button class="btn" id="lf-mp3" title="Convertir a MP3 los seleccionados que estén en WAV, AIFF o FLAC">MP3</button><button class="btn danger" id="lf-del">Eliminar de Jinglera</button><button class="btn pri" id="lf-x">Listo</button>';
+        foot.innerHTML='<span class="note" style="flex:1;align-self:center" data-notr></span><button class="btn" id="lf-all">Todos</button><button class="btn" id="lf-pan">Paneles…</button><button class="btn" id="lf-cat">Categoría…</button><button class="btn" id="lf-mp3" title="Convertir a MP3 los seleccionados que estén en WAV, AIFF o FLAC">MP3</button><button class="btn danger" id="lf-del" title="Eliminar de Jinglera los audios seleccionados">Eliminar…</button><button class="btn pri" id="lf-x">Listo</button>';
         foot.querySelector(".note").textContent=tr("{1} seleccionado(s)", sel.size);
-        $("#lf-pan",sh).disabled = $("#lf-del",sh).disabled = !sel.size;
+        $("#lf-pan",sh).disabled = $("#lf-del",sh).disabled = $("#lf-cat",sh).disabled = !sel.size;
+        $("#lf-cat",sh).onclick=()=>{ const ks=[...sel];
+          popMenu($("#lf-cat",sh), tr("Categoría de {1} audio(s)", ks.length), [ ...(set().colorRules||[]).filter(r=>r.on).map(r=>({ label:"● "+(ruleLabel(r)||tr("Sin nombre")), run:()=>{ setAudiosCat(ks, r.id); draw(); toast(tr("{1} audio(s) en «{2}»", ks.length, ruleLabel(r)), false, { label:"Deshacer", fn:undo }); } })),
+            "-", { label:tr("Sin categoría (automática)"), run:()=>{ setAudiosCat(ks, ""); draw(); } } ]); };
         $("#lf-all",sh).onclick=()=>{ const vis=[...list.querySelectorAll(".lib-row")].map(r=>r.dataset.k); const allOn=vis.length && vis.every(k=>sel.has(k)); vis.forEach(k=>allOn?sel.delete(k):sel.add(k)); draw(); };
         $("#lf-pan",sh).onclick=()=>panelsDlg([...sel], draw);
         $("#lf-mp3",sh).onclick=async()=>{ const ks=[...sel]; close(); await convertExisting(ks); };
@@ -349,7 +370,7 @@ function librarySheet(){
         $("#lf-x",sh).onclick=()=>{ selMode=false; sel.clear(); draw(); };
       }
       // outside selection there is no footer: ✕ closes, the help is behind ⓘ and the rest in ⋮ (room kept for what comes next)
-      foot.hidden=!selMode;
+      foot.hidden=!selMode; foot.classList.toggle("lib-selfoot", selMode);
     };
     const draw=()=>{
       fillCats();
@@ -369,7 +390,7 @@ function librarySheet(){
       else if(!items.length) list.innerHTML='<div class="note">Ningún audio coincide con la búsqueda.</div>';
       const makeRow=g=>{ const t=g.t;
         const r=document.createElement("div"); r.className="lib-row"+(t.missing?" missing":"")+(sel.has(g.k)?" sel":""); r.dataset.k=g.k;
-        r.innerHTML=(selMode?'<input type="checkbox" class="lib-ck">':'<span class="lib-grip" title="Arrastra a una casilla del panel">⠿</span>')+'<label class="sw0" title="Categoría"><select class="lib-cat" data-a="cat" aria-label="Categoría"></select></label><div class="t"><b data-notr></b><span data-notr></span></div><button class="btn" data-a="play" title="Probar">▶</button>'+(selMode?'':'<button class="btn lib-del" data-a="del" title="Eliminar de Jinglera" aria-label="Eliminar de Jinglera">'+ICON.trash+'</button>')+'<div class="lib-pans"></div>';
+        r.innerHTML=(selMode?'<input type="checkbox" class="lib-ck">':'')+'<span class="lib-grip" title="Arrastra a una casilla del panel">⠿</span>'+'<label class="sw0" title="Categoría"><select class="lib-cat" data-a="cat" aria-label="Categoría"></select></label><div class="t"><b data-notr></b><span data-notr></span></div><button class="btn" data-a="play" title="Probar">▶</button>'+(selMode?'':'<button class="btn lib-del" data-a="del" title="Eliminar de Jinglera" aria-label="Eliminar de Jinglera">'+ICON.trash+'</button>')+'<div class="lib-pans"></div>';
         if(selMode) r.querySelector(".lib-ck").checked=sel.has(g.k);
         { const rc=ruleFor(t); r.querySelector(".sw0").style.background=tileColor(t);
           const cs=r.querySelector(".lib-cat"); catOptions(cs, t.cat); r.querySelector(".sw0").title=tr("Categoría")+": "+(rc ? ruleLabel(rc) : tr("ninguna"))+" · "+tr("toca para cambiarla");
@@ -391,11 +412,12 @@ function librarySheet(){
         r.addEventListener("pointerdown", e=>{ if(selMode || e.shiftKey || e.ctrlKey || e.metaKey || e.target.closest("[data-a]")) return; lpDone=false; lp=setTimeout(()=>{ lpDone=true; selMode=true; sel.add(g.k); anchor=g.k; draw(); }, 500); });
         ["pointerup","pointerleave","pointercancel"].forEach(ev=>r.addEventListener(ev, ()=>clearTimeout(lp)));
         // drag onto the board: from the grip (touch or mouse), or the whole row with the mouse
-        const grip=r.querySelector(".lib-grip"); if(grip) grip.addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); clearTimeout(lp); libDrag(e, t); });
-        r.addEventListener("pointerdown", e=>{ if(selMode || e.pointerType!=="mouse" || e.button!==0 || e.shiftKey || e.ctrlKey || e.metaKey || e.target.closest("[data-a],.lib-grip,input")) return;
+        const many=()=>selMode && sel.has(g.k) ? [...sel] : [g.k];
+        const grip=r.querySelector(".lib-grip"); if(grip) grip.addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); clearTimeout(lp); libDrag(e, t, many()); });
+        r.addEventListener("pointerdown", e=>{ if(e.pointerType!=="mouse" || e.button!==0 || e.shiftKey || e.ctrlKey || e.metaKey || e.target.closest("[data-a],.lib-grip,input")) return;
           const x0=e.clientX, y0=e.clientY;
           const off=()=>{ window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", off); };
-          const mv=ev=>{ if(Math.hypot(ev.clientX-x0, ev.clientY-y0)>6){ off(); clearTimeout(lp); r._dragged=true; libDrag(ev, t); } };
+          const mv=ev=>{ if(Math.hypot(ev.clientX-x0, ev.clientY-y0)>6){ off(); clearTimeout(lp); r._dragged=true; libDrag(ev, t, many()); } };
           window.addEventListener("pointermove", mv); window.addEventListener("pointerup", off); });
         r.addEventListener("click", async e=>{
           if(r._dragged){ r._dragged=false; return; }
@@ -444,7 +466,7 @@ function librarySheet(){
     $("#lib-q",sh).oninput=e=>{ q=e.target.value.trim().toLowerCase(); limit=100; showMore(); draw(); };
     $("#lib-sel",sh).onclick=()=>{ selMode=true; draw(); };
     $("#lib-add",sh).onclick=()=>addSheet("lib", { after:draw });
-    $("#lib-info",sh).dataset.info=tr("Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Toca el color de un audio para elegir su categoría. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic). Para cargar audios desde el ordenador, suéltalos sobre la Fonoteca (también carpetas enteras).");
+    $("#lib-info",sh).dataset.info=tr("Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Toca el color de un audio para elegir su categoría. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic); con varios marcados, arrastra uno de ellos para llevarlos todos, o usa los botones de abajo. Para cargar audios desde el ordenador, suéltalos sobre la Fonoteca (también carpetas enteras).");
     $("#lib-menu",sh).onclick=()=>popMenu($("#lib-menu",sh), tr("Fonoteca"), [
       { label:tr("Efectos de sonido gratis…"), run:()=>loadSfxPack() },
       { label:tr("Descargar una copia de todo (.zip)"), run:()=>exportZip() } ]);

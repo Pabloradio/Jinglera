@@ -1,4 +1,9 @@
 /* ------------------------------ Fonoteca ------------------------------ */
+/* When each audio last sounded, on this device (DEV.played): for «Sonados hace poco». Kept on the device so playing a jingle
+   never rewrites the saved file in Drive; saved a few seconds later, not on every tap */
+let playedT=0;
+function notePlayed(x){ const k=audioKey(x); if(!k) return; const m=DEV.played||(DEV.played={}); m[k]=Date.now();
+  clearTimeout(playedT); playedT=setTimeout(()=>{ const ks=Object.keys(m); if(ks.length>3000) ks.sort((a,b)=>m[a]-m[b]).slice(0, ks.length-3000).forEach(k=>delete m[k]); persistDev(); }, 5000); }
 /* The audio a tile holds, or the audio itself */
 const audioKey = x => isTile(x) ? x.audio : x.id;
 /* Tiles (in any panel) that hold an audio */
@@ -246,6 +251,24 @@ async function removeRepeated(groups, auto){
     toast(tr("Los repetidos se quedan. Para que no se quiten solos: Ajustes → Datos → «Quitar solos los audios repetidos»."));
   } });
 }
+/* ---- folders of the Fonoteca: a path on each audio ("Cuñas/Navidad"); a folder exists while some audio is in it ---- */
+function allFolders(){ const set_=new Set(); for(const a of S.audios){ if(!a.folder) continue; const ps=a.folder.split("/"); for(let i=1;i<=ps.length;i++) set_.add(ps.slice(0,i).join("/")); }
+  return [...set_].sort((a,b)=>a.localeCompare(b, LANG, { numeric:true, sensitivity:"base" })); }
+const folderLabel = f => { const ps=f.split("/"); return "\u2003".repeat(ps.length-1)+"📁 "+ps[ps.length-1]; };
+/* Moves audios to a folder ("" = none). One undo step */
+function setAudiosFolder(keys, path){
+  const as=keys.map(audioById).filter(a=>a && a.folder!==path); if(!as.length) return;
+  checkpoint(path ? tr("Mover {1} audio(s) a «{2}»", as.length, path) : tr("Sacar {1} audio(s) de su carpeta", as.length));
+  as.forEach(a=>{ a.folder=path; }); touch(); render();
+  toast(path ? tr("{1} audio(s) en «{2}»", as.length, path.split("/").pop()) : tr("{1} audio(s) sin carpeta", as.length), false, { label:"Deshacer", fn:undo });
+}
+/* Renames a folder (its subfolders follow); to its parent ("" = none) to remove it. One undo step */
+function renameFolder(from, to, remove){
+  const as=S.audios.filter(a=>a.folder===from || (a.folder||"").startsWith(from+"/")); if(!as.length) return;
+  checkpoint(remove ? tr("Quitar la carpeta «{1}»", from) : tr("Carpeta «{1}» → «{2}»", from, to));
+  as.forEach(a=>{ a.folder=folderPath(to+a.folder.slice(from.length)); }); touch(); render();
+  toast(!remove ? tr("Carpeta renombrada") : tr("Carpeta quitada: sus audios siguen en la Fonoteca"), false, { label:"Deshacer", fn:undo });
+}
 /* «Ver los repetidos»: each audio that stays, with the copies that would go and how many tiles use each */
 function repeatedSheet(groups, onRemove){
   const refs=new Map(); for(const x of S.shows) for(const p of x.pages) for(const t of p.tiles) refs.set(t.audio, (refs.get(t.audio)||0)+1);
@@ -372,11 +395,11 @@ function dropLibAudio(id, el){
 /* The Fonoteca: a panel on the left of the board (the board stays usable, so audio can be dragged onto its tiles) */
 function librarySheet(){
   const open=document.getElementById("libdock"); if(open){ if(open._refresh) open._refresh(); return; }
-  let q="", filt="all", sortBy=DEV.libSort==="panel"?"panel":"name", selMode=false, anchor="", shown=[], limit=100; const sel=new Set(), order=new Map(), sticky=new Set();
+  let q="", filt="all", fold=DEV.libFolder||"*", sortBy=["panel","size","added","played"].includes(DEV.libSort)?DEV.libSort:"name", selMode=false, anchor="", shown=[], limit=100; const sel=new Set(), order=new Map(), sticky=new Set();
   openDock((sh, close)=>{
     sh.innerHTML=`<div class="sh-h"><h2>Fonoteca</h2><button type="button" class="info" id="lib-info" aria-label="Más información">i</button><span class="note" id="lib-n"></span><button class="ib" id="lib-menu" title="Más opciones de la Fonoteca" aria-label="Más opciones de la Fonoteca">${ICON.more}</button><button class="ib" id="lib-close" title="Cerrar la Fonoteca" aria-label="Cerrar la Fonoteca">✕</button></div>
       <div class="sh-b">
-        <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option><optgroup label="Categoría" id="lib-fc"></optgroup></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button></div>
+        <div class="lib-tools"><input type="text" id="lib-q" placeholder="Buscar…" autocomplete="off"><select id="lib-f"><option value="all">Todos</option><option value="free">Sin panel</option><option value="used">En los paneles</option><optgroup label="Categoría" id="lib-fc"></optgroup></select><select id="lib-d" title="Carpeta" aria-label="Carpeta"></select><select id="lib-o" title="Orden"><option value="name">Por nombre</option><option value="panel">Por panel</option><option value="size">Por tamaño</option><option value="added">Añadidos hace poco</option><option value="played">Sonados hace poco</option></select><button class="btn" id="lib-sel">Seleccionar</button><button class="btn" id="lib-add">Añadir…</button></div>
         <div class="lib-more" id="lib-more" hidden><span data-notr></span>${GDRIVE_OK?'<button class="btn" id="lib-more-gd" data-google>Buscar en Google Drive</button>':''}<button class="btn" id="lib-more-dev">Buscar en este dispositivo</button></div>
         <div class="lib-rep" id="lib-rep" hidden><span data-notr></span><button class="btn" id="lib-rep-see">Ver los repetidos</button><button class="btn" id="lib-rep-go">Quitar los repetidos</button></div>
         <div class="lib-list" id="lib-list"></div>
@@ -389,9 +412,15 @@ function librarySheet(){
     sh.addEventListener("drop", async e=>{ e.preventDefault(); sh.classList.remove("dropping"); const fs=await FileDrop.filesFromDrop(e.dataTransfer); if(fs.length){ await addAudioFiles("lib", fs); draw(); } });
     const drawFoot=()=>{
       if(selMode){
-        foot.innerHTML='<span class="note" style="flex:1;align-self:center" data-notr></span><button class="btn" id="lf-all">Todos</button><button class="btn" id="lf-pan">Paneles…</button><button class="btn" id="lf-cat">Categoría…</button><button class="btn" id="lf-mp3" title="Convertir a MP3 los seleccionados que estén en WAV, AIFF o FLAC">MP3</button><button class="btn danger" id="lf-del" title="Eliminar de Jinglera los audios seleccionados">Eliminar…</button><button class="btn pri" id="lf-x">Listo</button>';
+        foot.innerHTML='<span class="note" style="flex:1;align-self:center" data-notr></span><button class="btn" id="lf-all">Todos</button><button class="btn" id="lf-pan">Paneles…</button><button class="btn" id="lf-cat">Categoría…</button><button class="btn" id="lf-dir">Carpeta…</button><button class="btn" id="lf-mp3" title="Convertir a MP3 los seleccionados que estén en WAV, AIFF o FLAC">MP3</button><button class="btn danger" id="lf-del" title="Eliminar de Jinglera los audios seleccionados">Eliminar…</button><button class="btn pri" id="lf-x">Listo</button>';
         foot.querySelector(".note").textContent=tr("{1} seleccionado(s)", sel.size);
-        $("#lf-pan",sh).disabled = $("#lf-del",sh).disabled = $("#lf-cat",sh).disabled = !sel.size;
+        $("#lf-pan",sh).disabled = $("#lf-del",sh).disabled = $("#lf-cat",sh).disabled = $("#lf-dir",sh).disabled = !sel.size;
+        $("#lf-dir",sh).onclick=()=>{ const ks=[...sel];
+          const to=async path=>{ if(path==null) return; setAudiosFolder(ks, path); if(fold!=="*" && fold!=="" && path!==fold && !path.startsWith(fold+"/")) ks.forEach(k=>sticky.add(k)); draw(); };
+          popMenu($("#lf-dir",sh), tr("Carpeta de {1} audio(s)", ks.length), [
+            { label:tr("Nueva carpeta…"), run:async()=>{ const v=folderPath(await promptDlg(tr("Nueva carpeta"), fold!=="*" && fold ? fold+"/" : "", tr("Crear"))||""); if(v) to(v); } },
+            ...allFolders().map(f=>({ label:folderLabel(f), run:()=>to(f) })),
+            "-", { label:tr("Sin carpeta"), run:()=>to("") } ]); };
         $("#lf-cat",sh).onclick=()=>{ const ks=[...sel];
           popMenu($("#lf-cat",sh), tr("Categoría de {1} audio(s)", ks.length), [ ...(set().colorRules||[]).filter(r=>r.on).map(r=>({ label:"● "+(ruleLabel(r)||tr("Sin nombre")), run:()=>{ setAudiosCat(ks, r.id); draw(); toast(tr("{1} audio(s) en «{2}»", ks.length, ruleLabel(r)), false, { label:"Deshacer", fn:undo }); } })),
             "-", { label:tr("Sin categoría (automática)"), run:()=>{ setAudiosCat(ks, ""); draw(); } } ]); };
@@ -409,14 +438,20 @@ function librarySheet(){
     };
     const draw=()=>{
       fillCats();
-      // alphabetical order, fixed while the Fonoteca is open: ticking a panel neither moves nor hides the audio
+      // the chosen order, fixed while the Fonoteca is open: ticking a panel (or playing an audio) neither moves nor hides it
       const all=audioGroups();
-      if(all.some(g=>!order.has(g.k))){ const byName=[...all].sort((a,b)=>(a.t.name||a.t.file||"").localeCompare(b.t.name||b.t.file||"", LANG, { numeric:true, sensitivity:"base" })); order.clear(); byName.forEach((g,i)=>order.set(g.k,i)); }
+      if(all.some(g=>!order.has(g.k))){ const byName=(a,b)=>(a.t.name||a.t.file||"").localeCompare(b.t.name||b.t.file||"", LANG, { numeric:true, sensitivity:"base" });
+        const pl=DEV.played||{}, val = sortBy==="size" ? g=>+g.t.size||0 : sortBy==="added" ? g=>+g.t.addedAt||0 : sortBy==="played" ? g=>pl[g.k]||0 : null;
+        // biggest / newest first; what has no date (added before 0.66, never played here) goes last, by name
+        const sorted=[...all].sort(val ? (a,b)=>(val(b)-val(a)) || byName(a,b) : byName); order.clear(); sorted.forEach((g,i)=>order.set(g.k,i)); }
       all.sort((a,b)=>order.get(a.k)-order.get(b.k));
       for(const k of [...sel]) if(!all.some(g=>g.k===k)) sel.delete(k);
       const fcat = filt.startsWith("cat:") ? filt.slice(4) : null;
       const okF = g => filt==="all" || sticky.has(g.k) || (fcat!=null ? ((ruleFor(g.t)||{}).id||"")===fcat : (filt==="free")===!g.pages.length);
-      const items=all.filter(g=>okF(g) && (!q || ((g.t.name||"")+" "+(g.t.file||"")).toLowerCase().includes(q)));
+      if(fold!=="*" && fold!=="" && !allFolders().includes(fold)) fold="*";
+      fillFolders();
+      const okD = g => fold==="*" || sticky.has(g.k) || (fold==="" ? !g.t.folder : g.t.folder===fold || (g.t.folder||"").startsWith(fold+"/"));
+      const items=all.filter(g=>okF(g) && okD(g) && (!q || ((g.t.name||"")+" "+(g.t.file||"")).toLowerCase().includes(q)));
       $("#lib-n",sh).textContent = tr("{1} audio(s) · {2} sin panel", all.length, all.filter(g=>!g.pages.length).length);
       $("#lib-sel",sh).hidden = selMode; shown=items.map(g=>g.k);
       list.innerHTML="";
@@ -431,7 +466,12 @@ function librarySheet(){
           const cs=r.querySelector(".lib-cat"); catOptions(cs, t.cat); r.querySelector(".sw0").title=tr("Categoría")+": "+(rc ? ruleLabel(rc) : tr("ninguna"))+" · "+tr("toca para cambiarla");
           cs.onchange=()=>{ sticky.add(g.k); setAudiosCat(selMode && sel.has(g.k) ? [...sel] : [g.k], cs.value); draw(); }; }
         { const nm=t.name||stripExt(t.file); r.querySelector("b").textContent=nm; r.querySelector("b").title = t.file && t.file!==nm ? nm+"\n"+t.file : nm; }
-        r.querySelector(".t span").textContent=(g.pages.length ? "" : tr("Sin panel")+(t.duration?" · ":""))+(t.duration?fmtTime(t.duration):"");
+        { const bits=[]; if(t.folder && t.folder!==fold) bits.push("▸ "+(fold!=="*" && fold && t.folder.startsWith(fold+"/") ? t.folder.slice(fold.length+1) : t.folder));
+          if(!g.pages.length) bits.push(tr("Sin panel")); if(t.duration) bits.push(fmtTime(t.duration));
+          if(sortBy==="size" && t.size) bits.push((t.size/1048576).toFixed(1)+" MB");
+          if(sortBy==="added" && t.addedAt) bits.push(new Date(t.addedAt).toLocaleDateString(LANG));
+          if(sortBy==="played"){ const w=(DEV.played||{})[g.k]; if(w) bits.push(new Date(w).toLocaleString(LANG, { dateStyle:"short", timeStyle:"short" })); }
+          r.querySelector(".t span").textContent=bits.join(" · "); }
         const pans=r.querySelector(".lib-pans");
         PV().forEach(p=>{ const on=g.pages.includes(p); const c=document.createElement("button"); c.className="pchip"+(on?" on":""); c.dataset.a="pc"; c.setAttribute("data-notr",""); c.textContent=p.name;
           c.title = on ? tr("Quitar de «{1}»", p.name) : tr("Añadir a «{1}»", p.name); c.setAttribute("aria-pressed", on?"true":"false");
@@ -488,7 +528,12 @@ function librarySheet(){
       const o=document.createElement("option"); o.value="cat:"; o.textContent=tr("Sin categoría"); og.appendChild(o);
       if(![...$("#lib-f",sh).options].some(o=>o.value===filt)) filt="all"; $("#lib-f",sh).value=filt; };
     $("#lib-f",sh).onchange=e=>{ filt=e.target.value; sticky.clear(); limit=100; draw(); };
-    $("#lib-o",sh).value=sortBy; $("#lib-o",sh).onchange=e=>{ sortBy=e.target.value; DEV.libSort=sortBy; persistDev(); limit=100; draw(); };
+    $("#lib-o",sh).value=sortBy; $("#lib-o",sh).onchange=e=>{ sortBy=e.target.value; DEV.libSort=sortBy; persistDev(); order.clear(); limit=100; draw(); };
+    // folders: «Todas las carpetas», «Sin carpeta» and every folder (subfolders indented under theirs); a folder shows its subfolders' audio too
+    const fillFolders=()=>{ const d=$("#lib-d",sh); d.innerHTML=""; const add=(v,t)=>{ const o=document.createElement("option"); o.value=v; o.textContent=t; d.appendChild(o); };
+      add("*", tr("Todas las carpetas")); const fs=allFolders(); if(fs.length) add("", tr("Sin carpeta")); fs.forEach(f=>add(f, folderLabel(f)));
+      d.value=fold; d.hidden=!fs.length && fold==="*"; };
+    $("#lib-d",sh).onchange=e=>{ fold=e.target.value; DEV.libFolder=fold; persistDev(); sticky.clear(); limit=100; draw(); };
     $("#lib-close",sh).onclick=close;
     sh._refresh=draw;   // the board changed (a drop, undo, sync…): the list follows it
     // what is not in the Fonoteca yet can be searched for in Google Drive (its picker opens with the words already typed)
@@ -501,8 +546,11 @@ function librarySheet(){
     $("#lib-q",sh).oninput=e=>{ q=e.target.value.trim().toLowerCase(); limit=100; showMore(); draw(); };
     $("#lib-sel",sh).onclick=()=>{ selMode=true; draw(); };
     $("#lib-add",sh).onclick=()=>addSheet("lib", { after:draw });
-    $("#lib-info",sh).dataset.info=tr("Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Toca el color de un audio para elegir su categoría. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic); con varios marcados, arrastra uno de ellos para llevarlos todos, o usa los botones de abajo. Para cargar audios desde el ordenador, suéltalos sobre la Fonoteca (también carpetas enteras).");
+    $("#lib-info",sh).dataset.info=tr("Arrastra un audio (⠿) a una casilla o al nombre de un panel, o toca un panel para ponerlo o quitarlo. Toca el color de un audio para elegir su categoría. Para seleccionar varios, mantén pulsado un audio (o usa Ctrl o Mayús al hacer clic); con varios marcados, arrastra uno de ellos para llevarlos todos, o usa los botones de abajo. Para cargar audios desde el ordenador, suéltalos sobre la Fonoteca: si sueltas carpetas, se crean las mismas carpetas aquí. Para meter audios en una carpeta, márcalos y pulsa «Carpeta…».");
     $("#lib-menu",sh).onclick=()=>popMenu($("#lib-menu",sh), tr("Fonoteca"), [
+      ...(fold!=="*" && fold ? [
+        { label:tr("Cambiar el nombre de «{1}»…", fold.split("/").pop()), run:async()=>{ const v=folderPath(await promptDlg(tr("Nombre de la carpeta"), fold, tr("Guardar"))||""); if(v && v!==fold){ renameFolder(fold, v); fold=v; DEV.libFolder=v; persistDev(); draw(); } } },
+        { label:tr("Quitar la carpeta «{1}» (los audios se quedan)", fold.split("/").pop()), run:()=>{ const up=fold.split("/").slice(0,-1).join("/"); renameFolder(fold, up, true); fold=up||"*"; DEV.libFolder=fold; persistDev(); draw(); } }, "-" ] : []),
       { label:tr("Efectos de sonido gratis…"), run:()=>loadSfxPack() },
       { label:tr("Descargar una copia de todo (.zip)"), run:()=>exportZip() } ]);
     // repeated audio (the same file loaded more than once): offer to remove the copies

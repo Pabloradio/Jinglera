@@ -26,7 +26,7 @@ async function importFiles(list, each){
     const same = f._same || (f._twin && made.get(f._twin));
     if(same){ out.push({ a:same, sub:f._sub||"", dup:true }); if(each) each(same); continue; }
     if(f._twin) continue;
-    const a=newAudio({ name:stripExt(f.name), file:f.name, size:f.size, srcHash:f._fp||"" }); a.blobKey="u:"+uid();
+    const a=newAudio({ name:stripExt(f.name), file:f.name, size:f.size, srcHash:f._fp||"", folder:folderPath(f._dir||""), addedAt:Date.now() }); a.blobKey="u:"+uid();
     if(f._fp) made.set(f._fp, a);
     try{ await IDB.set("blobs", a.blobKey, f); }catch(e){ if(isQuota(e)){ quotaToast(); break; } throw e; }
     S.audios.push(a); out.push({ a, sub:f._sub||"" }); persistLocal();
@@ -54,7 +54,7 @@ async function prepareFiles(files, label, place){
   const wel=document.getElementById("welcome"); if(wel) wel.remove();
   const rest=new Set(await relinkMissing(list.filter(isNew)));
   list=list.filter(f=>!isNew(f) || rest.has(f)); if(!list.length) return null;
-  if(set().mp3Mode!=="off"){ const conv=[]; for(const f of list){ const c=isNew(f) ? await maybeMp3(f) : f; if(c!==f){ c._sub=f._sub; c._fp=f._fp; } conv.push(c); } list=conv; }
+  if(set().mp3Mode!=="off"){ const conv=[]; for(const f of list){ const c=isNew(f) ? await maybeMp3(f) : f; if(c!==f){ c._sub=f._sub; c._fp=f._fp; c._dir=f._dir; } conv.push(c); } list=conv; }
   return list;
 }
 /* To the Fonoteca only */

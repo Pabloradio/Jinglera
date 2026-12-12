@@ -219,8 +219,8 @@ const GD = (() => {
       const kids=async id=>{ try{ return (await (await gfetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent("'"+id+"' in parents and trashed = false")+"&fields="+encodeURIComponent("files(id,name,mimeType)")+"&pageSize=1000")).json()).files||[]; }catch(e){ if(e.auth) throw e; return []; } };
       showProgress(tr("Leyendo carpetas de Google Drive…")); let n0=docs.length;
       try{ for(const fo of folders){ for(const k of await kids(fo.id)){
-          if(k.mimeType===FOLDER){ if(folders.length===1) for(const x of await kids(k.id)) if(x.mimeType!==FOLDER && isAud(x)) docs.push(Object.assign(x, { _sub:k.name })); }
-          else if(isAud(k)) docs.push(Object.assign(k, { _sub: folders.length>1 ? fo.name : "" })); } } }
+          if(k.mimeType===FOLDER){ if(folders.length===1) for(const x of await kids(k.id)) if(x.mimeType!==FOLDER && isAud(x)) docs.push(Object.assign(x, { _sub:k.name, _dir:fo.name+"/"+k.name })); }
+          else if(isAud(k)) docs.push(Object.assign(k, { _sub: folders.length>1 ? fo.name : "", _dir:fo.name })); } } }
       finally{ hideProgress(); }
       if(docs.length===n0) toast(tr("No he podido ver audios dentro de «{1}». Si los tiene, Google no deja a la app mirar dentro de las carpetas: entra en ella, selecciona sus audios y pulsa «Seleccionar».", folders.map(f=>f.name).join(", ")), true);
     }
@@ -230,7 +230,7 @@ const GD = (() => {
       for(let i=0;i<docs.length;i++){
         const txt=tr("Descargando de Google Drive {1}/{2}…", i+1, docs.length);
         setStatus("busy", txt); showProgress(txt, i/docs.length);
-        try{ const f=await download(docs[i]); f._sub=docs[i]._sub||""; out.push(f); }catch(e){ fail++; toast(tr("No se pudo descargar «{1}» de Google Drive: {2}", docs[i].name, errMsg(e)), true); }
+        try{ const f=await download(docs[i]); f._sub=docs[i]._sub||""; f._dir=docs[i]._dir||""; out.push(f); }catch(e){ fail++; toast(tr("No se pudo descargar «{1}» de Google Drive: {2}", docs[i].name, errMsg(e)), true); }
         showProgress(txt, (i+1)/docs.length);
       }
     } finally { hideProgress(); }

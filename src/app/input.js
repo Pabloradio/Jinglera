@@ -330,7 +330,7 @@ const FileDrop = (() => {
     const entries = items.map(i=>i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
     if(entries.length && entries.some(en=>en.isDirectory)){
       const walk = en => new Promise(res=>{
-        if(en.isFile) en.file(f=>{ out.push(f); res(); }, ()=>res());
+        if(en.isFile) en.file(f=>{ try{ f._path=(en.fullPath||"").replace(/^\//,""); }catch(e){} out.push(f); res(); }, ()=>res());
         else if(en.isDirectory){ const r=en.createReader(); const all=[]; const read=()=>r.readEntries(async es=>{ if(!es.length){ for(const x of all) await walk(x); res(); } else { all.push(...es); read(); } }, ()=>res()); read(); }
         else res();
       });

@@ -132,6 +132,7 @@ const Audio_ = (() => {
     unlock();
     const buf = bufferOf(tile);
     if(!buf){ whenReady([tile], ()=>play(tile)); return false; }
+    notePlayed(tile);
     const st = set();
     const mine = playing(tile.id);
     const pz = mine.find(v=>v.paused); if(pz){ resume(pz); return true; }   // touching a paused jingle carries on

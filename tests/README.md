@@ -53,6 +53,7 @@ emails) must still be tried by hand on jinglera.com.
 | `keys-fullscreen-rightclick` | F1–F12, full screen never turns on by itself, «your audio is yours» notice, right click |
 | `old-names-compat` | links, .zip files and device settings from before 0.35 (Spanish names) still work |
 | `library-duplicates` | the same file never enters the Fonoteca twice, «Quitar los repetidos», delete and «+ Nuevo panel» on each audio |
+| `library-folders` | a dropped folder tree becomes Fonoteca folders, the folder selector (subfolders included), «Carpeta…» → new folder, rename / remove a folder, orders by recently added / recently played / size, the .zip with real folders |
 | `library-auto-dedupe` | repeated audio removed on its own (setting on by default): only identical content, not while something sounds, tiles of other shows move to the audio that stays, «Deshacer» brings them back and they are kept, «Ver los repetidos», setting off |
 | `library-bulk` | several marked Fonoteca audios dragged at once to a tile (free slots from there), a panel name (no repeats), «+» (new panel), one undo; an unmarked row drags alone; «Categoría…» for the marked ones |
 | `library-category-resize` | widening the Fonoteca from its edge (kept per device, capped, double click resets; no handle on a phone held upright), long names on two lines with the whole name on hover, a category chosen by hand from the colour strip and from the jingle's options (colour, filter, undo, disabled category, saved) |

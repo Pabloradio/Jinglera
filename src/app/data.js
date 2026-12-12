@@ -48,9 +48,12 @@ function newShow(name){ return { id:uid(), name, updatedAt:Date.now(), pages:[ne
 function newPage(name){ return { id:uid(), name, rows:null, cols:null, tiles:[] }; }
 /* An audio of the Fonoteca: its file and everything about how it sounds and looks. Every tile that holds it shares all of this */
 const AUDIO_DEFAULTS = { name:"", file:"", driveId:"", mtime:"", size:0, blobKey:"", duration:0, color:"", vol:1, fadeIn:0, fadeOut:0, loop:false,
-  trimStart:0, trimEnd:0, retap:"", mix:"", hotkey:"", missing:false, duck:false, norm:0, nf:0, pack:"", srcHash:"", cat:"" };
+  trimStart:0, trimEnd:0, retap:"", mix:"", hotkey:"", missing:false, duck:false, norm:0, nf:0, pack:"", srcHash:"", cat:"", folder:"", addedAt:0 };
+/* folder: the Fonoteca folder it is in, a path like "Cuñas/Navidad" ("" = none); addedAt: when it was added (0 = before 0.66) */
 /* cat: id of the colour category (Settings → colorRules) chosen by hand for this audio; "" = none (the conditions decide) */
 /* srcHash: fingerprint of the file as it was added (before any MP3 conversion), to recognise the same file if it is added again */
+/* A folder path, cleaned: "/"-separated names without empty parts, at most 8 levels */
+const folderPath = v => (typeof v==="string" ? v : "").slice(0,400).split("/").map(x=>x.trim().slice(0,60)).filter(Boolean).slice(0,8).join("/");
 function newAudio(p){ return Object.assign({ id:uid() }, AUDIO_DEFAULTS, p||{}); }
 /* A tile of a panel only says where it is, which audio it holds and whether it is pinned.
    Every other field (name, file, volume…) is read from and written to its audio. Only id/pos/audio/pinned are saved */
@@ -180,7 +183,7 @@ function normalizeState(s){
   const cleanAudio = a => { a = (a && typeof a==="object") ? a : {};
     const o = newAudio(); for(const k of Object.keys(AUDIO_DEFAULTS)) if(k in a) o[k]=a[k];
     o.id=str(a.id,64)||uid(); o.name=str(o.name,200); o.file=str(o.file,255); o.blobKey=str(o.blobKey,600); o.driveId=str(o.driveId,200); o.mtime=str(o.mtime,64);
-    o.color = /^#[0-9a-f]{3,8}$/i.test(o.color||"") ? o.color : ""; o.hotkey=str(o.hotkey,1); o.retap=str(o.retap,16); o.mix=str(o.mix,16); o.pack=str(o.pack,32); o.cat=str(o.cat,40); o.srcHash=/^[0-9a-f]{32}$/.test(o.srcHash||"") ? o.srcHash : "";
+    o.color = /^#[0-9a-f]{3,8}$/i.test(o.color||"") ? o.color : ""; o.hotkey=str(o.hotkey,1); o.retap=str(o.retap,16); o.mix=str(o.mix,16); o.pack=str(o.pack,32); o.cat=str(o.cat,40); o.folder=folderPath(o.folder); o.addedAt=num(o.addedAt,0,1e14,0); o.srcHash=/^[0-9a-f]{32}$/.test(o.srcHash||"") ? o.srcHash : "";
     o.vol=num(o.vol,0,4,1); o.fadeIn=num(o.fadeIn,0,600000,0); o.fadeOut=num(o.fadeOut,0,600000,0);
     o.trimStart=num(o.trimStart,0,86400,0); o.trimEnd=num(o.trimEnd,0,86400,0); o.duration=num(o.duration,0,86400,0); o.size=num(o.size,0,1e13,0);
     o.norm=num(o.norm,0,16,0); o.nf=num(o.nf,-60,0,0); o.loop=o.loop===true; o.duck=o.duck===true; o.missing=o.missing===true;
@@ -238,7 +241,7 @@ function persistDev(){ IDB.set("kv","device",{...DEV}); }
 let saving = null, saveAgain = false, saveFailed = false;
 const whereName = () => provider && provider.kind==="folder" ? "la carpeta" : provider && provider.web ? "Google Drive" : "Drive";
 function layoutSig(st){ if(!st) return ""; return JSON.stringify([(st.shows||[]).map(x=>[x.id,x.name,(x.pages||[]).map(p=>[p.name,p.rows,p.cols,(p.tiles||[]).map(t=>[t.pos,t.audio,t.pinned]).sort()])]),
-  (st.audios||[]).map(a=>[a.id,a.name,a.file,a.color,a.vol,a.loop,a.hotkey,a.duck,a.norm,a.trimStart,a.trimEnd,a.cat]).sort()]); }
+  (st.audios||[]).map(a=>[a.id,a.name,a.file,a.color,a.vol,a.loop,a.hotkey,a.duck,a.norm,a.trimStart,a.trimEnd,a.cat,a.folder]).sort()]); }
 const hasContent = st => !!st && ((st.audios||[]).length>0 || (st.shows||[]).some(x=>(x.pages||[]).some(p=>(p.tiles||[]).length)));
 /* Automatic backup shortly after each change: the layout is saved here and its audio stays stored on this device */
 let autoBackupTimer=0;

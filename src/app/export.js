@@ -154,6 +154,8 @@ async function saveFile(filename, blob){
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 4000);
   return true;
 }
+/* A folder name that every system accepts (Windows forbids some characters and a trailing dot or space) */
+const safeName = s => String(s).replace(/[<>:"\\|?*\u0000-\u001f]/g, "_").replace(/[. ]+$/, "") || "_";
 async function exportZip(){
   showProgress(tr("Preparando la copia…"));
   try{
@@ -164,13 +166,15 @@ async function exportZip(){
   files.push({ path: top+"jinglera.json", data: panelJSON() });
   files.push({ path: top+"LEEME.txt", data:
 ["JINGLERA "+APP_VERSION, "", tr("1. Descomprime esta carpeta donde quieras (por ejemplo en Documentos)."), tr("2. Abre Jinglera.html con Edge o Chrome (doble clic)."),
-   tr("3. Pulsa «Abrir carpeta Jinglera» y elige ESTA carpeta (la que contiene jinglera.json)."), "   "+tr("Todos los audios están en la subcarpeta Fonoteca. Los que copies allí aparecen en la Fonoteca de la app."), "",
+   tr("3. Pulsa «Abrir carpeta Jinglera» y elige ESTA carpeta (la que contiene jinglera.json)."), "   "+tr("Todos los audios están en la subcarpeta Fonoteca, en las mismas carpetas que tienen en la app. Los que copies allí aparecen en la Fonoteca de la app."), "",
    tr("Si tu navegador no permite abrir carpetas (Firefox), usa «Importar carpeta»: los audios se guardan dentro del navegador."), ""].join("\r\n") });
   const used = new Set(), map = {}, libDir = top+tr("Fonoteca")+"/";
   for(const {a,blob} of out){
     if(Object.values(map).includes(a.blobKey)) continue;   // duplicates share the file
     const f=a.file||((a.name||"jingle")+".mp3");
-    let path = libDir+f; let i=2; while(used.has(path)){ path=libDir+stripExt(f)+" ("+(i++)+")"+f.slice(stripExt(f).length); } used.add(path);
+    // the Fonoteca's folders become real folders in the .zip, so the audio is where the user expects it
+    const dir = libDir+(a.folder ? a.folder.split("/").map(safeName).join("/")+"/" : "");
+    let path = dir+f; let i=2; while(used.has(path)){ path=dir+stripExt(f)+" ("+(i++)+")"+f.slice(stripExt(f).length); } used.add(path);
     files.push({ path, data: blob }); map[path]=a.blobKey;
   }
   // backup.json lets this same .zip be opened as an exact backup (positions, colours, settings and Library)
@@ -258,7 +262,7 @@ async function openCopyFile(file){
   if(j && j.app==="jinglera-show"){ await importShow(j, byPath); return; }
   if(!(j && (j.app==="jinglera-backup" || j.app==="jinglera-copia") && j.state && (j.state.version===2 || j.state.version===3))){
     // not a Jinglera backup: its audio goes to the Fonoteca (folders → panels, if you want)
-    const loose=entries.filter(x=>isAudioName(x.path.split("/").pop())).map(x=>{ const parts=x.path.split("/"); const f=new File([x.blob], parts.pop(), { type:mimeFor(x.path) }); f._sub=parts.length ? parts[parts.length-1] : ""; return f; });
+    const loose=entries.filter(x=>isAudioName(x.path.split("/").pop())).map(x=>{ const parts=x.path.split("/"); const f=new File([x.blob], parts.pop(), { type:mimeFor(x.path) }); f._sub=parts.length ? parts[parts.length-1] : ""; f._dir=parts.join("/"); return f; });
     if(!loose.length){ toast("No he encontrado audios en esa carpeta", true); return; }
     const subs=new Set(loose.map(f=>f._sub)); if(subs.size<=1) loose.forEach(f=>{ f._sub=""; });
     await addAudioFiles("lib", loose); librarySheet(); return;

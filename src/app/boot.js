@@ -192,6 +192,8 @@ function pickFolderFiles(){
 async function addAudioFiles(dest, files, startPos){
   const audio=[...files].filter(f=>isAudioName(f.name) || /^audio\//.test(f.type));
   if(!audio.length){ toast("No he encontrado archivos de audio", true); return; }
+  // the folders they came in (a folder picked or dropped) become Fonoteca folders
+  for(const f of audio) if(f._dir==null){ const parts=(f.webkitRelativePath||f._path||"").split("/"); parts.pop(); f._dir=parts.join("/"); }
   for(const f of audio) if(f._sub==null){ const parts=(f.webkitRelativePath||"").split("/"); f._sub = parts.length>=3 ? parts[parts.length-2] : ""; }
   const page = dest==="lib" ? null : dest;
   const wasEmpty = !!page && !page.tiles.length;

@@ -31,7 +31,11 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.tap('#morebtn'); await page.waitForTimeout(250); m=await menu();
   ok(m && m.some(x=>/deshacer/i.test(x)) && m.includes('Pantalla completa') && m.includes('Ajustes'), '⋮ con deshacer, pantalla completa y Ajustes: '+(m&&m.join(' · '))); await shut();
   await page.tap('#mutebtn'); await page.waitForTimeout(250);
-  ok(await page.evaluate(()=>!!document.querySelector('.menu input[type=range], .volpop input[type=range], .menu #vp-vol') || [...document.querySelectorAll('input[type=range]')].some(i=>i.id!=='mvol'&&i.id!=='tp-seek'&&i.offsetParent)), 'el altavoz abre la ventana del volumen'); await shut();
+  ok(await page.evaluate(()=>!!document.querySelector('.menu input[type=range], .volpop input[type=range], .menu #vp-vol') || [...document.querySelectorAll('input[type=range]')].some(i=>i.id!=='mvol'&&i.id!=='tp-seek'&&i.offsetParent)), 'el altavoz abre la ventana del volumen');
+  { const r=await page.evaluate(()=>{ const b=document.querySelector('#mutebtn').getBoundingClientRect(); return [b.x+b.width/2, b.y+b.height/2]; });
+    await page.touchscreen.tap(r[0], r[1]); await page.waitForTimeout(400);
+    ok(await page.evaluate(()=>!document.querySelector('.volpop')), '0.56.1: tocar otra vez el altavoz cierra la ventana del volumen (no hace falta mantenerlo)'); }
+  await shut();
   await page.screenshot({path:SP+'v56-tumbado.png'});
   // edit mode: the orange bar over the board, between the side bars
   await page.tap('#editbtn'); await page.waitForTimeout(300);
@@ -43,6 +47,12 @@ const ok=(c,m)=>console.log((c?'OK  ':'FAIL')+' '+m);
   await page.setViewportSize({ width:412, height:915 }); await page.waitForTimeout(400); s=await lay();
   const back=await page.evaluate(()=>[!!document.querySelector('.top .brand'), document.querySelector('#loopbtn').parentNode.id, document.querySelector('#stopall').parentNode.className, !!document.querySelector('.top #editbtn'), !!document.querySelector('.top #morebtn'), !!document.querySelector('.top #st')]);
   ok(!s.low && s.L.length===0 && s.R.length===0 && back.join()==='true,tport,bottom,true,true,true', 'en vertical vuelve todo a su sitio ('+back.join()+')');
+  await page.tap('#morebtn'); await page.waitForTimeout(250);
+  { const r=await page.evaluate(()=>{ const b=document.querySelector('#morebtn').getBoundingClientRect(); return [b.x+b.width/2, b.y+b.height/2]; });
+    await page.touchscreen.tap(r[0], r[1]); await page.waitForTimeout(400); ok(!(await menu()), '0.56.1 (vertical): tocar otra vez ⋮ cierra su menú'); }
+  await page.tap('#mutebtn'); await page.waitForTimeout(250);
+  { const r=await page.evaluate(()=>{ const b=document.querySelector('#mutebtn').getBoundingClientRect(); return [b.x+b.width/2, b.y+b.height/2]; });
+    await page.touchscreen.tap(r[0], r[1]); await page.waitForTimeout(400); ok(await page.evaluate(()=>!document.querySelector('.volpop')), '0.56.1 (vertical): tocar otra vez el altavoz cierra la ventana del volumen'); }
   await page.setViewportSize({ width:915, height:412 }); await page.waitForTimeout(400); s=await lay();
   ok(s.low && s.R.join()==='editbtn,morebtn,vol,stopall', 'y al tumbarlo otra vez, vuelven a los lados');
   // a computer window is not «low»

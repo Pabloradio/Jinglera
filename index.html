@@ -772,7 +772,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.56.0";
+const APP_VERSION = "0.56.1";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -6316,7 +6316,14 @@ function popMenu(anchor, title, items, titleIsData){
     b.onclick=()=>{ close(); if(it.sub) popMenu(anchor, it.label, [{ label:"‹ "+tr("Atrás"), run:()=>popMenu(anchor, title, items, titleIsData) }, "-", ...it.sub]); else it.run(); }; m.appendChild(b);
   }
   // the menu opens when the long press is released: ignore that first pointerup
-  scrim.addEventListener("pointerdown", close);
+  scrim.addEventListener("pointerdown", e=>{
+    close();
+    // a tap on the button that opened the menu closes it: swallow the click that follows, or it would open the menu again
+    if(anchor instanceof Element && anchor.contains(document.elementFromPoint(e.clientX, e.clientY))){
+      const eat=ev=>{ ev.stopPropagation(); ev.preventDefault(); };
+      document.addEventListener("click", eat, { capture:true, once:true }); setTimeout(()=>document.removeEventListener("click", eat, true), 600);
+    }
+  });
   document.body.append(scrim, m);
   const r=anchor.getBoundingClientRect(), mr=m.getBoundingClientRect();
   let left=clamp(r.left+r.width/2-mr.width/2, 12, innerWidth-mr.width-12);
@@ -6339,7 +6346,10 @@ function volPop(anchor){
   mb.onclick=()=>{ setMuted(!muted); upd(); };
   const close=()=>{ scrim.remove(); m.remove(); document.removeEventListener("keydown", onKey, true); };
   const onKey=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } };
-  scrim._close=close; scrim.addEventListener("pointerdown", close);
+  scrim._close=close;
+  // closes on the click, not on pointerdown: otherwise the scrim was gone before the click, which then landed on the speaker
+  // under it and opened the window again (only a long press closed it)
+  scrim.addEventListener("click", e=>{ e.stopPropagation(); close(); });
   document.body.append(scrim, m);
   const a=anchor.getBoundingClientRect(), mr=m.getBoundingClientRect();
   m.style.left=clamp(a.left+a.width/2-mr.width/2, 12, innerWidth-mr.width-12)+"px";

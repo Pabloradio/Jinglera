@@ -310,6 +310,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .menu button:hover,.menu button:focus-visible{background:var(--panel2);outline:none}
 .menu button.danger{color:var(--onair)}
 .menu button.recent{padding:9px 12px;font-size:14px}
+.menu button.ndot::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--ok);margin-left:auto;flex:none}
+.top .brand .logo,#shn{position:relative}
+.top .brand.rcv .logo::after,#shn.rcv::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
 .menu button svg{width:18px;height:18px;flex:none;color:var(--muted)}.menu button.danger svg{color:inherit}
 .menu button:disabled{opacity:.4;cursor:default}
 .menu.volpop{width:min(280px,calc(100vw - 24px));padding:6px}
@@ -772,7 +775,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
    Runs on the web at jinglera.com (Google Drive, disk folder or browser storage)
    and as a downloaded file (disk folder or browser storage).
    ===================================================================== */
-const APP_VERSION = "0.58.0";
+const APP_VERSION = "0.59.0";
 /* Mute (the speaker by the volume): only on this device and until the app is closed, so it never stays silent by surprise */
 let muted=false;
 function masterLevel(){ return muted ? 0 : set().masterVol; }
@@ -838,7 +841,7 @@ const DEFAULT_SETTINGS = {
   normMode:"gain",         // "gain" = a gain stored in the tile | "file" = a normalized copy of the file replaces it
   detectAcapella:true      // offer ducking for audio whose name says it is an a cappella
 };
-const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, knownSig:null, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gLibraryId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, srv:false, srvEnd:null, shareDays:30, gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
+const DEVICE_DEFAULTS = { appInstalled:false, lastVer:"", knownShows:[], knownAudios:[], knownAt:{}, knownSig:null, openShow:"", recentShows:[], sendTo:[], uploadLocal:"ask", gLibraryId:"", mp3AskAt:0, firstUse:0, supportAskAt:0, installAskAt:0, gPath:"", mode:"", pickerOk:false, gEmail:"", gStore:false, srv:false, srvEnd:null, shareDays:30, received:[], gRootId:"", lastRemoteAt:0, lang:"auto", source:"auto", sinkId:"", driveRootId:"", lastPage:0, appCopySig:"", pending:false, unisonHelp:0, activeSet:"" };
 
 /* ------------------------------- utils ------------------------------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -5381,6 +5384,7 @@ function showMenu(anchor){
     ...direct.map(x=>({ label:x.name, recent:true, icon:"clock", run:()=>openShowById(x.id) })),
     ...(more.length || !direct.length ? [{ label:tr("Recientes"), icon:"clock", sub: more.length ? more.map(x=>({ label:x.name, run:()=>openShowById(x.id) })) : [{ label:tr("Todavía no hay shows recientes"), disabled:true, run:()=>{} }] }] : []),
     { label:tr("Abrir un show…"), icon:"wfolder", run:()=>showsSheet() },
+    ...(DEV.srv || rcvList().length ? [{ label:tr("Shows recibidos"), icon:"send", dot:rcvList().some(r=>r.state==="new"), run:receivedSheet }] : []),
     { label:tr("Nuevo show…"), icon:"plus", run:newShowDlg },
     { label:tr("Abrir un show desde un archivo…"), icon:"wfile", run: async()=>{ const f=await pickCopyFile(tr("Abrir un show (.zip)")); if(f) openCopyFile(f); } }
   ]);
@@ -5750,43 +5754,84 @@ async function receiveShow(id){
   finally{ if(needModeChoice()) whenIdle(modeSheet); }
 }
 /* ---------- Shows sent to this person's Jinglera (inbox on Jinglera's server) ----------
-   Checked when the app opens and when the user comes back to it (at most every 10 minutes), only with the saved session,
-   and shown only while nothing is playing.
-   Nothing comes in without a tap: «Abrir», «Ahora no» (asks again next time the app opens), «Rechazar», «Bloquear»
-   (that sender's shows are removed and nothing more of theirs arrives; the sender is not told) */
-let inboxAt=0, inboxBusy=false; const inboxLater=new Set();
+   Checked when the app opens and when the user comes back to it (at most every 10 minutes), only with the saved session.
+   Nothing interrupts: a new one puts a dot on the show menu (logo and show name), like the dot of a new version, its line
+   «Shows recibidos» has the dot too, and one small notice says it once. The window lists what waits (Abrir, Rechazar,
+   Bloquear) and what came before. That history is kept on this device only (DEV.received, 3 months after it ends): the server
+   forgets a send when it ends on purpose, so an expired one is listed but cannot be opened */
+let inboxAt=0, inboxBusy=false;
+const RCV_KEEP=90*864e5;
+const rcvList = () => Array.isArray(DEV.received) ? DEV.received : (DEV.received=[]);
+const rcvWaiting = () => rcvList().filter(r=>r.state==="new" || r.state==="seen");
+function rcvDot(){
+  const on=rcvList().some(r=>r.state==="new");
+  for(const el of [document.querySelector(".top .brand"), document.querySelector("#shn")]) if(el) el.classList.toggle("rcv", on);
+}
+function rcvSet(id, state, extra){ const r=rcvList().find(x=>x.id===id); if(r){ Object.assign(r, { state, at:Date.now() }, extra||{}); persistDev(); rcvDot(); } }
 async function checkInbox(force){
-  if(inboxBusy || !DEV.srv || !SRV.on || !navigator.onLine || linkToken || receiveId) return;
+  if(inboxBusy || !DEV.srv || !SRV.on || !navigator.onLine) return;
   if(!force && Date.now()-inboxAt < 600000) return;
   inboxBusy=true; inboxAt=Date.now();
   try{
-    const r=await SRV.call("GET", "/inbox");
-    const items=(r.ok && Array.isArray(r.data.items) ? r.data.items : []).filter(it=>it && it.id && !inboxLater.has(it.id));
-    for(const it of items) if(!await inboxSheet(it)) break;
+    const r=await SRV.call("GET", "/inbox"); if(!r.ok || !Array.isArray(r.data.items)) return;
+    const list=rcvList(), now=Date.now(), onServer=new Set(), fresh=[];
+    for(const it of r.data.items){ if(!it || !it.id) continue; onServer.add(it.id);
+      if(!list.some(x=>x.id===it.id)){ const x={ id:String(it.id).slice(0,64), from:String(it.from||"").slice(0,80), show:String(it.show||"").slice(0,120), message:String(it.message||"").slice(0,500), sentAt:+it.sentAt||now, expiresAt:+it.expiresAt||now, state:"new", at:now }; list.unshift(x); fresh.push(x); } }
+    // what waited here and is no longer on the server: it ended (expired), or was opened or turned down on another device
+    for(const x of list) if((x.state==="new" || x.state==="seen") && !onServer.has(x.id)){ x.state = x.expiresAt<=now ? "expired" : "gone"; x.at=now; }
+    DEV.received=list.filter(x=>x.state==="new" || x.state==="seen" || now-Math.max(x.at||0, x.expiresAt||0) < RCV_KEEP).slice(0,60);
+    persistDev(); rcvDot();
+    if(fresh.length) toast(fresh.length===1 ? (fresh[0].from ? tr("{1} te ha enviado el show «{2}»", fresh[0].from, fresh[0].show) : tr("Te han enviado el show «{1}»", fresh[0].show)) : tr("Te han enviado {1} shows", fresh.length), false, { label:tr("Ver"), fn:receivedSheet });
   }catch(e){}
   finally{ inboxBusy=false; }
 }
-/* One show waiting: resolves false when the user leaves the rest for later */
-function inboxSheet(it){
-  // never in the middle of a jingle: it waits until nothing is playing and no window is open
-  const quiet=fn=>{ const w=()=>{ if(Audio_.anyPlaying() || document.querySelector(".scrim")) return setTimeout(w, 3000); fn(); }; setTimeout(w, 300); };
-  return new Promise(done=>{ quiet(()=>openSheet((sh, close)=>{
-    const from=String(it.from||"").slice(0,80), show=String(it.show||"").slice(0,120);
-    sh.innerHTML=`<div class="sh-h"><h2></h2></div><div class="sh-b"><p class="note" id="ib-msg" style="font-size:15px;color:var(--fg);margin:0;white-space:pre-wrap"></p>
-      <p class="note" id="ib-info" style="margin:0"></p>${from?'<button class="linkbtn" id="ib-block"></button>':''}</div>
-      <div class="sh-f"><button class="btn" id="ib-no">Rechazar</button><span style="flex:1"></span><button class="btn" id="ib-later">Ahora no</button><button class="btn pri" id="ib-open">Abrir</button></div>`;
-    $("h2",sh).textContent = from ? tr("{1} te ha enviado el show «{2}»", from, show) : tr("Te han enviado el show «{1}»", show);
-    const m=$("#ib-msg",sh); if(it.message) m.textContent="«"+String(it.message).slice(0,500)+"»"; else m.remove();
-    $("#ib-info",sh).textContent=tr("Se abre como un show nuevo, sin tocar lo tuyo. Puedes abrirlo hasta el {1}.", new Date(+it.expiresAt||Date.now()).toLocaleDateString(LANG, { day:"numeric", month:"long" }));
-    const bl=$("#ib-block",sh); if(bl) bl.textContent=tr("Bloquear a {1}: no volverás a recibir nada suyo", from);
-    let left=false; const finish=v=>{ if(left) return; left=true; close(); done(v); };
-    $("#ib-later",sh).onclick=()=>{ inboxLater.add(it.id); finish(false); };
-    $("#ib-no",sh).onclick=async()=>{ finish(true); try{ await SRV.call("POST", "/inbox/"+encodeURIComponent(it.id)+"/dismiss", null, true); toast(tr("Show rechazado")); }catch(e){ toast(tr("No se pudo conectar con Jinglera: prueba más tarde"), true); } };
-    if(bl) bl.onclick=async()=>{ finish(true);
-      if(!await confirmDlg(tr("¿Bloquear a {1}?", from), tr("Se quita todo lo que te haya enviado y no volverás a recibir shows suyos en Jinglera. No se le avisa."), tr("Bloquear"), tr("Cancelar"))) return;
-      try{ const r=await SRV.call("POST", "/blocks", { inboxId:it.id }, true); toast(r.ok ? tr("{1} está bloqueado", from) : tr("No se pudo bloquear: prueba más tarde"), !r.ok); }catch(e){ toast(tr("No se pudo bloquear: prueba más tarde"), true); } };
-    $("#ib-open",sh).onclick=async()=>{ finish(true); await openInboxItem(it); };
-  }, "small")); });
+function receivedSheet(){
+  // opening the window is seeing them: the dot goes; what waits stays in «Pendientes» until it is opened or turned down
+  for(const r of rcvList()) if(r.state==="new") r.state="seen";
+  persistDev(); rcvDot(); checkInbox(true);
+  const day = t => new Date(+t||Date.now()).toLocaleDateString(LANG, { day:"numeric", month:"long" });
+  openSheet((sh, close)=>{
+    sh.innerHTML=`<div class="sh-h"><h2>Shows recibidos</h2></div><div class="sh-b"><div class="pagelist" id="rc-l"></div></div>
+      <div class="sh-f"><span style="flex:1"></span><button class="btn pri" id="rc-ok">Hecho</button></div>`;
+    const l=$("#rc-l",sh);
+    const draw=()=>{ l.innerHTML="";
+      const wait=rcvWaiting(), past=rcvList().filter(r=>!wait.includes(r));
+      const head=t=>{ const h=document.createElement("p"); h.className="note"; h.style.margin="6px 0 0"; h.textContent=t; l.appendChild(h); };
+      if(!wait.length && !past.length){ head(DEV.srv ? tr("Todavía no has recibido ningún show. Cuando alguien te envíe uno a tu cuenta de Google, aparecerá aquí.") : tr("Para recibir shows aquí, conecta con tu cuenta de Google.")); return; }
+      if(wait.length){ head(tr("Pendientes"));
+        for(const r of wait){ const row=document.createElement("div"); row.className="pl-row shrow";
+          row.innerHTML='<span class="t" data-notr></span><span class="s"></span><i class="br"></i><span class="s m" data-notr style="flex-basis:100%"></span><button class="btn pri" data-a="open">Abrir</button><button class="btn" data-a="no">Rechazar</button>'+(r.from?'<button class="btn danger" data-a="block">Bloquear</button>':'');
+          row.querySelector(".t").textContent="«"+r.show+"»";
+          row.querySelector(".s").textContent=(r.from ? tr("De {1}", r.from)+" · " : "")+tr("hasta el {1}", day(r.expiresAt));
+          const m=row.querySelector(".m"); if(r.message) m.textContent="«"+r.message+"»"; else m.remove();
+          row.addEventListener("click", async e=>{ const b=e.target.closest("[data-a]"); if(!b) return;
+            if(b.dataset.a==="open"){ close(); await openInboxItem(r); }
+            if(b.dataset.a==="no"){ try{ const x=await SRV.call("POST", "/inbox/"+encodeURIComponent(r.id)+"/dismiss", null, true); if(x.ok || x.status===404){ rcvSet(r.id, "rejected"); draw(); } }catch(e2){ toast(tr("No se pudo conectar con Jinglera: prueba más tarde"), true); } }
+            if(b.dataset.a==="block"){
+              if(!await confirmDlg(tr("¿Bloquear a {1}?", r.from), tr("Se quita todo lo que te haya enviado y no volverás a recibir shows suyos en Jinglera. No se le avisa."), tr("Bloquear"), tr("Cancelar"))) return;
+              try{ const x=await SRV.call("POST", "/blocks", { inboxId:r.id }, true);
+                if(x.ok){ for(const y of rcvWaiting()) if(y.from===r.from) rcvSet(y.id, "blocked"); toast(tr("{1} está bloqueado", r.from)); draw(); }
+                else toast(tr("No se pudo bloquear: prueba más tarde"), true); }catch(e2){ toast(tr("No se pudo bloquear: prueba más tarde"), true); } } });
+          l.appendChild(row); } }
+      if(past.length){ head(tr("Anteriores"));
+        for(const r of past){ const row=document.createElement("div"); row.className="pl-row shrow";
+          const sh2=r.state==="opened" && S.shows.find(x=>x.id===r.showId);
+          row.innerHTML='<span class="t" data-notr></span>'+(sh2?'<button class="btn" data-a="go">Ir al show</button>':'')+'<i class="br"></i><span class="s" style="flex-basis:100%"></span>';
+          if(r.state!=="opened") row.style.opacity=".55";
+          row.querySelector(".t").textContent="«"+r.show+"»";
+          const from=r.from ? tr("De {1}", r.from)+" · " : "";
+          row.querySelector(".s").textContent = from + (
+              r.state==="opened" ? tr("abierto el {1}", day(r.at))
+            : r.state==="rejected" ? tr("rechazado el {1}", day(r.at))
+            : r.state==="blocked" ? tr("bloqueaste a quien lo envió")
+            : r.state==="expired" ? tr("caducó el {1}: pide que te lo vuelvan a enviar", day(r.expiresAt))
+            : tr("ya no está pendiente: se abrió o se rechazó en otro dispositivo"));
+          const g=row.querySelector("[data-a=go]"); if(g) g.onclick=()=>{ close(); openShowById(sh2.id); };
+          l.appendChild(row); } }
+    };
+    draw();
+    $("#rc-ok",sh).onclick=close;
+  }, "small");
 }
 /* Downloads a show of the inbox (the server streams it from the sender's Drive) and opens it; once it is in, it leaves the
    inbox. Resolves true when it came in, false when not, null when the server could not be asked (the caller can fall back) */
@@ -5796,15 +5841,19 @@ async function openInboxItem(it){
   try{ r=await fetch(SRV.API+"/inbox/"+encodeURIComponent(it.id)+"/file", { credentials:"include", headers:{ "X-Jinglera":"1" }, cache:"no-store" }); }catch(e){}
   if(!r || !r.ok){ hideProgress();
     if(!r || r.status>=500 || r.status===401) return null;
+    if(r.status===404 || r.status===410) rcvSet(it.id, (+it.expiresAt||0)<=Date.now() ? "expired" : "gone");
     toast(r.status===410 ? tr("El show ya no está disponible en la cuenta de quien te lo envió. Pide que te lo vuelvan a enviar.")
       : r.status===429 ? tr("Hoy ya has abierto muchos shows recibidos. Mañana podrás seguir.")
       : tr("Este show ya no está disponible: caducó o lo quitaste."), true);
     return false; }
   let f; try{ f=new File([await r.blob()], (it.show||"show").replace(/[\\/:*?"<>|]/g,"-")+".zip", { type:"application/zip" }); }catch(e){ hideProgress(); return null; }
   hideProgress();
-  const count=()=>S.shows.map(x=>x.id+":"+x.pages.length).join(), before=count();   // a new show, or panels added to the open one
+  const sig=()=>S.shows.map(x=>x.id+":"+x.pages.length).join(), before=sig(), ids=new Set(S.shows.map(x=>x.id));   // a new show, or panels added to the open one
   await openCopyFile(f);
-  if(count()===before) return false;
+  if(sig()===before) return false;
+  const made=S.shows.find(x=>!ids.has(x.id)) || openShow();
+  if(!rcvList().some(x=>x.id===it.id)) rcvList().unshift({ id:it.id, from:it.from||"", show:it.show||"", message:"", sentAt:Date.now(), expiresAt:+it.expiresAt||Date.now(), state:"seen", at:Date.now() });
+  rcvSet(it.id, "opened", { showId:made ? made.id : "" });
   SRV.call("POST", "/inbox/"+encodeURIComponent(it.id)+"/dismiss", null, true).catch(()=>{});
   return true;
 }
@@ -6463,7 +6512,7 @@ function popMenu(anchor, title, items, titleIsData){
     }
     const b=document.createElement("button"); b.textContent=it.label+(it.sub?" ›":""); b.setAttribute("role","menuitem"); if(it.danger) b.className="danger"; if(it.recent){ b.className="recent"; b.setAttribute("data-notr",""); b.title=tr("Abrir este show reciente"); }
     if(it.icon && ICON[it.icon]) b.insertAdjacentHTML("afterbegin", ICON[it.icon]); if(it.disabled) b.disabled=true;
-    if(it.sub) b.className="sub"; if(it.nofs) b.setAttribute("data-nofs","");
+    if(it.sub) b.className="sub"; if(it.nofs) b.setAttribute("data-nofs",""); if(it.dot) b.classList.add("ndot");
     b.onclick=()=>{ close(); if(it.sub) popMenu(anchor, it.label, [{ label:"‹ "+tr("Atrás"), run:()=>popMenu(anchor, title, items, titleIsData) }, "-", ...it.sub]); else it.run(); }; m.appendChild(b);
   }
   // the menu opens when the long press is released: ignore that first pointerup
@@ -7241,7 +7290,7 @@ async function boot(){
   await takeSharedInbox(); inboxReady=true;
   if(gotLink) receiveSheet();
   else if(needModeChoice()) modeSheet(); else if(!openInbox()) maybeWelcome();
-  setTimeout(()=>checkInbox(true), 2000);
+  rcvDot(); setTimeout(()=>checkInbox(true), 2000);
   setTimeout(maybeOfferInstall, 4000);
   setTimeout(maybeAskSupport, 90000);
   setTimeout(maybeOfferMp3, 45000);

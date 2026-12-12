@@ -1,5 +1,5 @@
-// 0.58: send a show to a Google account with the saved session: it appears in their Jinglera (inbox on Jinglera's server)
-// with Abrir / Ahora no / Rechazar / Bloquear, Google emails the link, and the link opens it without the picker
+// 0.58/0.59: send a show to a Google account with the saved session: a dot on the show menu and «Shows recibidos» in their
+// Jinglera (Abrir / Rechazar / Bloquear, history of earlier ones), Google emails the link, and the link opens it without the picker
 const { chromium } = require('playwright'); const fs=require('fs');
 const path=require('path'); const ROOT=path.resolve(__dirname,'..'), SP=path.join(__dirname,'out')+'/', D=path.join(__dirname,'fixtures')+'/'; fs.mkdirSync(SP,{recursive:true});
 const { drive, route } = require('./lib/gmock.js');
@@ -51,45 +51,56 @@ const PORT=8798;
   ok(/le aparecerá a bea@gmail.com en su Jinglera/.test(s1.done), 'al terminar: '+s1.done);
   ok(perms[0].notify==='true' && perms[0].msg.includes(s1.link) && /&in=IN1/.test(s1.link), 'Google le manda el correo, con el enlace que apunta a su bandeja: '+s1.link);
 
-  // ---- Bea opens her Jinglera: the show is waiting
+  // ---- Bea opens her Jinglera: nothing pops up; a dot, one small notice and «Shows recibidos»
   const [cb,B]=await mk('B'); await signedIn(B);
-  await B.waitForSelector('.scrim h2:has-text("te ha enviado")', {timeout:10000});
-  ok((await B.textContent('.scrim h2'))==='Ana te ha enviado el show «La mañana»' && /Para el lunes/.test(await B.textContent('.scrim')), 'al abrir la app: «'+(await B.textContent('.scrim h2'))+'» con su mensaje');
-  const bb=await B.$$eval('.scrim button', e=>e.map(x=>x.textContent));
-  ok(['Rechazar','Ahora no','Abrir'].every(x=>bb.includes(x)) && bb.some(x=>/^Bloquear a Ana/.test(x)), 'opciones: '+bb.join(' · '));
-  await B.screenshot({path:SP+'v58-bandeja.png'});
-  await B.click('#ib-open'); await B.waitForSelector('.scrim h2:has-text("Abrir el show «La mañana»")', {timeout:10000});
+  await B.waitForFunction(()=>document.querySelector('.top .brand').classList.contains('rcv'), null, {timeout:10000});
+  const t1=await B.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' | '));
+  ok(!(await B.$('.scrim')) && /Ana te ha enviado el show «La mañana»/.test(t1) && /Ver/.test(t1), 'al abrir la app: sin ventanas, punto en el menú de shows y un aviso pequeño: '+t1);
+  await B.screenshot({path:SP+'v59-punto.png'});
+  await B.click('.top .brand'); await B.waitForTimeout(200);
+  const line=await B.$('.menu button:has-text("Shows recibidos")');
+  ok(line && await line.evaluate(e=>e.classList.contains('ndot')), 'menú de shows: «Shows recibidos» con su punto');
+  await B.screenshot({path:SP+'v59-menu.png'});
+  await line.click(); await B.waitForSelector('.scrim h2:has-text("Shows recibidos")');
+  ok(/Pendientes/.test(await B.textContent('.scrim')) && /De Ana/.test(await B.textContent('.scrim')) && /Para el lunes/.test(await B.textContent('.scrim')), 'la ventana lista lo pendiente, de quién y su mensaje');
+  ok(!(await B.evaluate(()=>document.querySelector('.top .brand').classList.contains('rcv'))), 'al abrir la ventana, el punto se va');
+  await B.screenshot({path:SP+'v59-recibidos.png'});
+  await B.click('.scrim [data-a=open]'); await B.waitForSelector('.scrim h2:has-text("Abrir el show «La mañana»")', {timeout:10000});
   await B.click('.scrim [data-a=yes]'); await B.waitForTimeout(1200);
   const st=await B.evaluate(()=>[openShow().name, openShow().pages[0].tiles.length]);
   ok(st[0]==='La mañana' && st[1]===2, 'se abre sin el selector de Google: '+JSON.stringify(st));
   await B.waitForTimeout(300);
-  ok(S.inbox.length===0 && S.calls.some(c=>c.who==='B' && /\/dismiss$/.test(c.p)), 'una vez dentro, sale de la bandeja');
+  ok(S.inbox.length===0 && S.calls.some(c=>c.who==='B' && /\/dismiss$/.test(c.p)), 'una vez dentro, sale de la bandeja del servidor');
 
-  // ---- «Ahora no» comes back the next time the app opens; «Rechazar» removes it
-  await send('La tarde');
-  await B.reload(); await B.waitForSelector('.scrim h2:has-text("La tarde")', {timeout:10000}); await B.click('#ib-later'); await B.waitForTimeout(300);
-  ok(!(await B.$('.scrim h2:has-text("La tarde")')) && S.inbox.length===1, '«Ahora no» lo deja esperando');
-  await B.evaluate(()=>checkInbox(true)); await B.waitForTimeout(500);
-  ok(!(await B.$('.scrim h2:has-text("La tarde")')), 'no vuelve a preguntar mientras la app sigue abierta');
-  await B.reload(); await B.waitForSelector('.scrim h2:has-text("La tarde")', {timeout:10000});
-  ok(true, 'vuelve a preguntar al abrir la app otra vez');
-  await B.click('#ib-no'); await B.waitForTimeout(400);
-  ok(S.inbox.length===0, '«Rechazar» lo quita');
+  // ---- «Rechazar» and «Bloquear» from the window; earlier ones stay listed
+  await send('La tarde'); await send('La noche');
+  await B.evaluate(()=>{ document.querySelectorAll('.scrim').forEach(x=>x.remove()); return checkInbox(true); }); await B.waitForTimeout(300);
+  const t2=await B.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' | '));
+  ok(/Te han enviado 2 shows/.test(t2), 'dos nuevos: un solo aviso: '+t2);
+  await B.evaluate(()=>receivedSheet()); await B.waitForSelector('.scrim h2:has-text("Shows recibidos")');
+  await B.click('.scrim .pl-row:has-text("La tarde") [data-a=no]'); await B.waitForTimeout(400);
+  ok(S.inbox.length===1 && /rechazado el/.test(await B.textContent('.scrim .pl-row:has-text("La tarde")')), '«Rechazar»: sale del servidor y queda en Anteriores como rechazado');
+  await B.click('.scrim .pl-row:has-text("La noche") [data-a=block]'); await B.waitForSelector('.scrim h2:has-text("¿Bloquear a Ana?")'); await B.click('.scrim [data-a=yes]'); await B.waitForTimeout(400);
+  ok(S.blocked && S.inbox.length===0 && /bloqueaste/.test(await B.textContent('.scrim .pl-row:has-text("La noche")')), 'bloquear pide confirmación, avisa al servidor y queda anotado');
+  const lm=await B.$('.scrim .pl-row:has-text("La mañana") [data-a=go]');
+  ok(!!lm, 'el abierto antes ofrece «Ir al show»');
+  await B.screenshot({path:SP+'v59-anteriores.png'});
+  await B.click('#rc-ok'); S.blocked=false;
 
-  // ---- «Bloquear»
-  await send('La noche');
-  await B.reload(); await B.waitForSelector('.scrim h2:has-text("La noche")', {timeout:10000}); await B.click('#ib-block');
-  await B.waitForSelector('.scrim h2:has-text("¿Bloquear a Ana?")'); await B.click('.scrim [data-a=yes]'); await B.waitForTimeout(400);
-  ok(S.blocked && S.inbox.length===0 && S.calls.some(c=>c.p==='/blocks' && JSON.parse(c.body).inboxId), 'bloquear pide confirmación y avisa al servidor');
-  S.blocked=false;
+  // ---- one that ends before it is opened: listed as expired, cannot be opened
+  await send('El lunes'); await B.evaluate(()=>checkInbox(true)); await B.waitForTimeout(300);
+  S.inbox=[]; await B.evaluate(()=>{ DEV.received[0].expiresAt=Date.now()-1000; return checkInbox(true); }); await B.waitForTimeout(300);
+  await B.evaluate(()=>{ document.querySelectorAll('.scrim').forEach(x=>x.remove()); receivedSheet(); }); await B.waitForSelector('.scrim h2:has-text("Shows recibidos")');
+  const ex=await B.textContent('.scrim .pl-row:has-text("El lunes")');
+  ok(/caducó el/.test(ex) && !(await B.$('.scrim .pl-row:has-text("El lunes") [data-a=open]')), 'caducado: se ve en la lista, sin «Abrir»: '+ex);
+  await B.click('#rc-ok');
 
   // ---- the link of Google's email, opened with the saved session: straight from the inbox, no picker
   const s4=await send('El finde');
   const [cc,C]=await mk('C'); await signedIn(C);
-  await C.waitForSelector('.scrim h2:has-text("El finde")', {timeout:10000}); await C.click('#ib-later');   // already listed when the app opened
   await C.goto(s4.link.replace(/^https?:\/\/[^/]+/,'http://localhost:'+PORT)); await C.waitForSelector('.scrim h2:has-text("Abrir el show «El finde»")', {timeout:10000});
   ok(!(await C.evaluate(()=>window.__fileIds)), 'el enlace del correo lo abre directamente, sin el selector de Google');
   await C.click('.scrim [data-a=yes]'); await C.waitForTimeout(1000);
-  ok(await C.evaluate(()=>openShow().name)==='El finde' && S.inbox.length===0, 'show abierto y fuera de la bandeja');
+  ok(await C.evaluate(()=>openShow().name)==='El finde' && S.inbox.length===0 && await C.evaluate(()=>DEV.received.some(r=>r.show==='El finde' && r.state==='opened')), 'show abierto, fuera de la bandeja y anotado como abierto');
   console.log('ERRORES:', errs.length?errs:'ninguno'); await b.close(); srv.close();
 })();

@@ -189,9 +189,12 @@ uploaded later. The status chip says which situation applies: «Guardado en Goog
   read-only with that account; Google's own notice email carries the sender's message and the link
   (`#receive=<id>&show=<name>&in=<inbox id>`; links sent before 0.35 use `#recibir=` and still work). Before 0.58 the sender's
   own mail app opened with the text written: one more step, dropped because Gmail turns the plain-text link into a link anyway.
-  With the saved session the show also goes to the recipient's inbox on the server (`POST /inbox`): their Jinglera asks
-  «Abrir / Ahora no / Rechazar / Bloquear a …» when it opens or the user comes back (at most every 10 minutes, never while
-  something plays, nothing comes in without a tap). «Abrir», and the email's link opened with a saved session, download
+  With the saved session the show also goes to the recipient's inbox on the server (`POST /inbox`). Their Jinglera checks it
+  when it opens or the user comes back (at most every 10 minutes) and never interrupts (0.59; 0.58 opened a window per show):
+  a new one puts a dot on the show menu (logo and show name, like the update dot) and on its line «Shows recibidos», with one
+  small notice («Ver»). The window lists «Pendientes» (Abrir, Rechazar, Bloquear) and «Anteriores» (opened → «Ir al show»,
+  rejected, blocked, expired). That history is device-only (`DEV.received`, kept 3 months after it ends): the server forgets
+  a send when it ends on purpose, so an expired one is listed but cannot be opened. «Abrir», and the email's link opened with a saved session, download
   through the server (`GET /inbox/:id/file`) with no Google picker; then the item is dismissed. Without a saved session the
   link opens Google's picker on that file (required by `drive.file`), as before. Spam: only the sender's Google name is
   shown, 20 sends a day per account, items expire, «Bloquear» removes everything from that sender and the sender is not told.
